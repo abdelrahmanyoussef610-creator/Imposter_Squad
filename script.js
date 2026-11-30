@@ -89,12 +89,14 @@ function authPick(){try{return localStorage.getItem(AUTHPICK)||''}catch(e){retur
 function setAuthPick(v){try{localStorage.setItem(AUTHPICK,v)}catch(e){}}
 function welcome(){
   V.h=1;
-  V(`<div class="hm-welcome"><div class="hmw-art">${DET}</div><h1>Imposter Squad</h1><p class="m">العب مع صحابك من أي مكان</p>
+  V(`<div class="hm-welcome"><div class="hmw-lang" dir="ltr"><button class="chip2 ${LANG==='ar'?'on':''}" onclick="setLangW('ar')">العربية</button><button class="chip2 ${LANG==='en'?'on':''}" onclick="setLangW('en')">English</button></div>
+  <div class="hmw-art">${DET}</div><h1>Imposter Squad</h1><p class="m">العب مع صحابك من أي مكان</p>
   <button class="hmw-g" onclick="pickGoogle()">${GICON}<b>المتابعة بجوجل</b></button>
   <button class="hmw-guest" onclick="pickGuest()">العب كضيف</button>
   <p class="m s">الكوينز بتتحفظ على أي جهاز لما تسجل دخول</p></div>`);
   try{const f=document.getElementById('coinfl');if(f)f.style.display='none'}catch(e){}
 }
+function setLangW(l){LANG=l;try{localStorage.setItem('lang',l)}catch(e){}applyDir();welcome()}
 function pickGuest(){setAuthPick('guest');home()}
 async function pickGoogle(){await fbSignIn();if(fbUser()){setAuthPick('google');home()}}
 function acctChip(){
