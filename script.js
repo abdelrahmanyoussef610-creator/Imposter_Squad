@@ -46,7 +46,7 @@ async function fbReady(){
   await fbLoad('firebase-app-compat');
   await fbLoad('firebase-auth-compat');
   await fbLoad('firebase-firestore-compat');
-  FB=firebase.initializeApp(FB_CFG);FBAUTH=firebase.auth();FBDB=firebase.firestore();return FB;
+  FB=firebase.initializeApp(FB_CFG);FBAUTH=firebase.auth();FBDB=firebase.firestore();try{FBAUTH.onAuthStateChanged(u=>{fbSync(u)})}catch(e){};return FB;
 }
 function fbWire(){
   fbReady().then(()=>{FBAUTH.onAuthStateChanged(u=>{fbSync(u)})}).catch(()=>{});
