@@ -228,3 +228,23 @@ html.a-lite .mconf i,html.a-lite .mtro,html.a-lite .mtm.hot #mtn{animation-durat
 @media (prefers-reduced-motion:no-preference){.hm-hero{animation:hin .5s cubic-bezier(.2,1.2,.4,1) both}.hm-card{animation:hin .5s cubic-bezier(.2,1.2,.4,1) both}.hm-card:nth-child(1){animation-delay:.08s}.hm-card:nth-child(2){animation-delay:.16s}.hm-card:nth-child(3){animation-delay:.24s}.hm-card:nth-child(4){animation-delay:.32s}}
 @media (max-width:360px){.hm-hero .hm-art{width:132px}.hm-hero h1{font-size:26px}.hm-card{min-height:116px}.hm-card .em{height:74px}}
 html{background:var(--bg)}
+
+/* حساب جوجل على الرئيسية */
+.hm-herowrap{position:relative;width:100%}
+.hm-acct{position:absolute;top:10px;inset-inline-start:10px;z-index:3;display:flex;align-items:center;gap:6px;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:13px;color:#fff;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28);backdrop-filter:blur(6px);border-radius:999px;padding:5px 12px 5px 8px}
+.hm-acct b{font-weight:800}
+.hm-acct svg{width:18px;height:18px;display:block;background:#fff;border-radius:50%;padding:2px}
+.hm-acct.on{padding:3px;width:40px;height:40px;justify-content:center}
+.hm-acct.on img{width:34px;height:34px;border-radius:50%;display:block;object-fit:cover}
+.hm-acct:active{transform:scale(.96)}
+
+/* شاشة الاختيار (جوجل أو ضيف) */
+.hm-welcome{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;padding:14px 2px 6px}
+.hmw-art{width:168px;margin-bottom:2px;filter:drop-shadow(0 12px 20px rgba(0,0,0,.4))}
+.hmw-art svg{width:100%;height:auto;display:block}
+.hm-welcome h1{font-size:30px;letter-spacing:.3px}
+.hm-welcome p{margin:0}
+.hmw-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:320px;border:0;border-radius:16px;padding:14px 18px;background:#fff;color:#1F2A5A;font:inherit;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.28);margin-top:4px}
+.hmw-g svg{width:22px;height:22px;display:block}
+.hmw-guest{width:100%;max-width:320px;border-radius:16px;padding:13px 18px;background:transparent;color:var(--ink);font:inherit;font-weight:800;font-size:15px;cursor:pointer;border:2px solid var(--line)}
+.hmw-g:active,.hmw-guest:active{transform:scale(.98)}
