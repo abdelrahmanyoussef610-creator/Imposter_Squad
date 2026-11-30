@@ -62,7 +62,7 @@ input[type=text]{font:inherit;font-size:18px;text-align:center;width:100%;max-wi
 .xb{font:inherit;font-weight:800;font-size:13px;border:0;border-radius:999px;padding:8px 16px;background:#fff;color:#1F2A5A;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}
 .oc{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800}
 .omsg{margin:8px 0 2px;min-height:22px;text-align:center;font-size:15px;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.2)}
-.games .g2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:400px}.games .g2 .home{display:flex;flex-direction:column;justify-content:center;width:auto;max-width:none;padding:12px 4px;min-width:0;border-radius:16px}.games .g2 .em{width:100%}.games .g2 h1{font-size:14px;line-height:1.3}.qcard.gq{background:linear-gradient(160deg,#8B5CF6,#4F2FC4);font-size:34px;padding:42px 12px}
+.games .g2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;max-width:400px}.games .g2 .home{display:flex;flex-direction:column;justify-content:center;width:auto;max-width:none;padding:12px 4px;min-width:0;border-radius:16px}.games .g2 .em{width:100%}.games .g2 h1{font-size:14px;line-height:1.3}.qcard.gq{background:linear-gradient(160deg,#8B5CF6,#4F2FC4);font-size:34px;padding:42px 12px}
 .games>.home:first-child .em{width:170px}
 .gwb{width:100%;border-radius:22px;padding:10px;color:#fff;display:flex;flex-direction:column;gap:8px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.14)}
 .gwh{display:flex;justify-content:space-between;align-items:center;gap:8px}.gwh b{font-size:20px;font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.2)}
@@ -154,3 +154,46 @@ html.a-lite .ohd .dc,html.a-lite .bomb,html.a-lite .big.bn,html.a-lite .pw.clk .
 .lv.boss.lock,.lv.boss.cur{background:rgba(216,67,43,.14);color:var(--red);box-shadow:none}
 .lv.boss.cur{box-shadow:0 0 0 3px rgba(216,67,43,.3)}
 .lv.lock{opacity:.5;cursor:not-allowed}
+
+/* ===== Oops: خلفية بلون دور اللاعب زي الفيديو ===== */
+body{transition:background-color .4s}
+body.oopsbg{background:var(--obg)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 45%)!important;box-shadow:inset 0 0 70px rgba(255,255,255,.35)}
+body.oopsbg footer,body.oopsbg footer a{color:rgba(255,255,255,.85)!important}
+.og{background:none!important;box-shadow:none!important;padding:6px 2px}
+.ogh{position:relative;justify-content:center;min-height:52px;margin-bottom:14px}
+.ogh b{font-size:34px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.22)}
+.ogh .xb{position:absolute;inset-inline-end:0;top:0;width:52px;height:52px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:#fff;color:#2b2b35;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.omsg{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);font-weight:800}
+
+.games .g2 .home:nth-child(4){animation-delay:.45s}
+/* ===== من سيربح المليون ===== */
+.mhd{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:100%}
+.mpill{background:var(--surf);box-shadow:inset 0 0 0 2px var(--line);border-radius:999px;padding:4px 14px;font-weight:800;font-size:15px}
+.mtm{display:flex;align-items:center;gap:10px;width:100%}.mbar{flex:1;height:12px;border-radius:8px;background:var(--line);overflow:hidden}.mbar i{display:block;height:100%;width:100%;background:var(--blue);transition:width .1s linear}
+#mtn{font-size:26px;font-weight:800;min-width:36px}
+.mtm.hot .mbar i{background:var(--red)}.mtm.hot #mtn{color:var(--red);animation:mpulse .5s ease-in-out infinite}
+@keyframes mpulse{50%{transform:scale(1.35)}}
+.mq{width:100%;background:var(--navy);color:#fff;border-radius:18px;padding:16px 14px;font-size:20px;font-weight:800;line-height:1.6;display:flex;flex-direction:column;gap:10px;align-items:center;box-shadow:inset 0 0 0 2px rgba(244,197,66,.55)}
+.mfl{width:200px;max-width:70%;border-radius:8px;overflow:hidden;box-shadow:0 3px 0 rgba(0,0,0,.3),0 0 0 3px #fff}.mfl svg{display:block;width:100%;height:auto}
+.mem{font-size:58px;line-height:1}
+.mopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.mo{font:inherit;font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;padding:10px 10px;border:0;border-radius:14px;background:var(--surf);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);cursor:pointer;text-align:start;min-height:56px}
+.mo b{flex:none;width:26px;height:26px;border-radius:50%;background:#F4C542;color:#3B2D00;display:flex;align-items:center;justify-content:center;font-size:14px}
+.mo span{flex:1;min-width:0;overflow-wrap:anywhere}
+.mo:active{transform:scale(.97)}
+.mo:disabled{cursor:default}.mo.ok{background:var(--green);color:#fff;box-shadow:none}.mo.no{background:var(--red);color:#fff;box-shadow:none;animation:mshake .4s}.mo.dim{opacity:.45}
+@keyframes mshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.mnx{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:10px}
+.mfb{font-size:20px;font-weight:800}.mfb.good{color:var(--green)}.mfb.bad{color:var(--red)}
+.mtro{font-size:72px;line-height:1;animation:mpop .6s cubic-bezier(.2,1.4,.4,1) both}@keyframes mpop{0%{transform:scale(.2) rotate(-20deg)}100%{transform:scale(1) rotate(0)}}
+.mlbs{display:flex;flex-direction:column;gap:6px;width:100%}
+.mlb{display:flex;align-items:center;gap:8px;background:var(--surf);border-radius:14px;padding:8px 12px;font-size:17px;box-shadow:inset 0 0 0 2px var(--line)}
+.mlb.w{box-shadow:inset 0 0 0 3px #F4C542;background:linear-gradient(90deg,rgba(244,197,66,.22),transparent)}
+.mlb .mrk{font-size:24px;width:34px;flex:none}.mlb b{flex:1;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mlb small{color:var(--mute);font-weight:800}.mlb em{font-style:normal;font-weight:800;color:#C99A12}
+.mconf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.mconf i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:mfall linear forwards}
+@keyframes mfall{to{top:105%;margin-left:40px}}
+@media (prefers-reduced-motion:reduce){.mconf,.mtro,.mo.no,.mtm.hot #mtn{animation:none!important}}
+html.a-lite .mconf i,html.a-lite .mtro,html.a-lite .mtm.hot #mtn{animation-duration:1.8s}
+
+.lang.hc::after{display:none}.lang.hc #coinb{flex:none;min-width:64px;justify-content:center}
