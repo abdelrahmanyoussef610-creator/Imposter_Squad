@@ -25,14 +25,86 @@ function coinFloat(){try{
   if(!f){f=document.createElement('div');f.id='coinfl';f.setAttribute('aria-label','الكوينز');
     f.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);inset-inline-end:12px;z-index:60;background:#F4C542;color:#3B2F47;font-weight:800;font-size:14px;padding:5px 12px;border-radius:999px;box-shadow:0 2px 0 rgba(0,0,0,.25);pointer-events:none';
     f.innerHTML='🪙 <b id="coinf"></b>';document.body.appendChild(f)}
-  const own=document.getElementById('coinb')||document.getElementById('coinn2')||document.getElementById('splash');
+  const own=document.getElementById('coinb')||document.getElementById('coinn2')||document.getElementById('splash')||document.querySelector('.hm-welcome');
   f.style.display=own?'none':'block';coinRefresh();
 }catch(e){}}
 function coinToast(t){try{const d=document.createElement('div');d.textContent=trT(t);d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);background:#3B2F47;color:#FFD54A;font-weight:800;padding:10px 18px;border-radius:999px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none;font-size:16px;max-width:90vw;text-align:center;transition:opacity .4s';document.body.appendChild(d);setTimeout(()=>{d.style.opacity='0'},1900);setTimeout(()=>d.remove(),2400)}catch(e){}}
-function coinAdd(n){COINS+=n;coinSave();coinRefresh();coinToast('+'+n+' 🪙');return n}
-function coinSpend(n){if(COINS<n){coinToast('محتاج '+n+' كوين 🪙 — معاك '+COINS);return false}COINS-=n;coinSave();coinRefresh();return true}
+function coinAdd(n){COINS+=n;coinSave();coinRefresh();coinToast('+'+n+' 🪙');fbSave();return n}
+function coinSpend(n){if(COINS<n){coinToast('محتاج '+n+' كوين 🪙 — معاك '+COINS);return false}COINS-=n;coinSave();coinRefresh();fbSave();return true}
 function coinTop(){
   return `<button class="chip2" id="coinb" onclick="coinInfo()" aria-label="الكوينز" style="font-weight:800;background:#F4C542;color:#3B2F47;border-color:#F4C542">🪙 <b id="coinn">${COINS}</b></button>`;
+}
+
+/* ===== تسجيل الدخول بجوجل + حفظ الكوينز على أي جهاز (Firebase Auth + Firestore) ===== */
+const FB_CFG={apiKey:"AIzaSyAFGhG7g4_MZ0MXZivDMBLYXi0VFqkh-YE",authDomain:"imposter-squad-7f29a.firebaseapp.com",projectId:"imposter-squad-7f29a",storageBucket:"imposter-squad-7f29a.firebasestorage.app",messagingSenderId:"137104694730",appId:"1:137104694730:web:f4cfbd4978ddee993bc333"};
+let FB=null,FBAUTH=null,FBDB=null,FBBUSY=false,FBERR='';
+const GICON='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.5-4.2 6.6-10.3 6.6-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.4 0 20.1 0 24s1 7.6 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.6-5.9c-2 1.4-4.7 2.4-7.6 2.4-6.4 0-11.7-3.7-13.6-8.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
+function fbUser(){try{return (FBAUTH&&FBAUTH.currentUser)||null}catch(e){return null}}
+function fbLoad(tag){return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://www.gstatic.com/firebasejs/10.12.2/'+tag+'.js';sc.async=true;sc.onload=()=>res();sc.onerror=()=>rej(new Error('load '+tag));document.head.appendChild(sc)})}
+async function fbReady(){
+  if(FB)return FB;
+  await fbLoad('firebase-app-compat');
+  await fbLoad('firebase-auth-compat');
+  await fbLoad('firebase-firestore-compat');
+  FB=firebase.initializeApp(FB_CFG);FBAUTH=firebase.auth();FBDB=firebase.firestore();return FB;
+}
+function fbWire(){
+  fbReady().then(()=>{FBAUTH.onAuthStateChanged(u=>{fbSync(u)})}).catch(()=>{});
+}
+function fbMaybe(){try{if(localStorage.getItem('fbw')==='1')fbWire()}catch(e){}}
+async function fbSignIn(){
+  if(FBBUSY)return;FBBUSY=true;FBERR='';
+  try{
+    await fbReady();
+    const p=new firebase.auth.GoogleAuthProvider();
+    p.setCustomParameters({prompt:'select_account'});
+    await FBAUTH.signInWithPopup(p);
+    try{localStorage.setItem('fbw','1');localStorage.setItem('authpick','google')}catch(e){}
+    if(document.querySelector('.hm'))home();
+    coinToast('تم تسجيل الدخول');
+  }catch(e){FBERR=(e&&e.code)||'';if(FBERR!=='auth/popup-closed-by-user'&&FBERR!=='auth/cancelled-popup-request')coinToast('مش قادر أسجل الدخول دلوقتي — جرّب تاني')}
+  finally{FBBUSY=false}
+}
+async function fbSignOut(){try{await fbReady();await FBAUTH.signOut()}catch(e){}try{localStorage.removeItem('fbw')}catch(e){}if(document.querySelector('.hm'))home();coinToast('تم تسجيل الخروج')}
+async function fbSync(u){
+  try{
+    if(!u){return}
+    const ref=FBDB.collection('users').doc(u.uid);
+    const snap=await ref.get();
+    const remote=snap.exists?(parseInt(snap.data().coins,10)||0):null;
+    if(remote!==null&&remote>COINS){COINS=remote;coinSave();coinRefresh()}
+    else if(remote===null||COINS>remote){await ref.set({coins:COINS,name:u.displayName||'',updated:Date.now()},{merge:true})}
+    coinFloat();
+    if(document.querySelector('.hm'))home();
+  }catch(e){}
+}
+function fbSave(){
+  const u=fbUser();if(!u||!FBDB)return;
+  try{FBDB.collection('users').doc(u.uid).set({coins:COINS,name:u.displayName||'',updated:Date.now()},{merge:true}).catch(()=>{})}catch(e){}
+}
+
+/* ===== شاشة أول زيارة: جوجل أو ضيف ===== */
+const AUTHPICK='authpick';
+function authPick(){try{return localStorage.getItem(AUTHPICK)||''}catch(e){return ''}}
+function setAuthPick(v){try{localStorage.setItem(AUTHPICK,v)}catch(e){}}
+function welcome(){
+  V.h=1;
+  V(`<div class="hm-welcome"><div class="hmw-art">${DET}</div><h1>Imposter Squad</h1><p class="m">العب مع صحابك من أي مكان</p>
+  <button class="hmw-g" onclick="pickGoogle()">${GICON}<b>المتابعة بجوجل</b></button>
+  <button class="hmw-guest" onclick="pickGuest()">العب كضيف</button>
+  <p class="m s">الكوينز بتتحفظ على أي جهاز لما تسجل دخول</p></div>`);
+  try{const f=document.getElementById('coinfl');if(f)f.style.display='none'}catch(e){}
+}
+function pickGuest(){setAuthPick('guest');home()}
+async function pickGoogle(){await fbSignIn();if(fbUser()){setAuthPick('google');home()}}
+function acctChip(){
+  const u=fbUser();
+  if(u)return `<button class="hm-acct on" onclick="acctOpen()" aria-label="الحساب">${u.photoURL?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">`:'<b>👤</b>'}</button>`;
+  return `<button class="hm-acct" onclick="fbSignIn()" aria-label="دخول بجوجل">${GICON}<b>دخول</b></button>`;
+}
+function acctOpen(){
+  const u=fbUser();
+  V(`<h2>الحساب</h2>`+(u?`<p style="font-weight:800">${esc(u.displayName||'')}</p><p class="m s">${esc(u.email||'')}</p><p class="m">الكوينز متزامنة: <b>${COINS}</b> 🪙</p>${btn('تسجيل الخروج','fbSignOut()')}`:`<p class="m">سجّل دخول بجوجل عشان الكوينز تتحفظ على أي جهاز</p>${btn('دخول بجوجل','fbSignIn()','bl')}`)+back('رجوع','toHome()'));
 }
 function coinInfo(){
   V(`<div class='mtro' style='font-size:64px'>🪙</div><h1 id='coinn2'>${COINS}</h1><h2>الكوينز</h2>
@@ -139,6 +211,8 @@ Object.assign(EN,{'اختار الوضع':'Choose mode','المراحل':'Levels
 Object.assign(EN,{'📺 شاهد إعلان واكسب':'📺 Watch an ad and earn','الكوينز':'Coins','كوين':'coins','معاك':'you have','اكسب':'Earn','وكمان':'Plus','مع كل دور تكسبه في أي لعبة':'for every round you win in any game','لما تكسب مرحلة في خمّن الشخصية':'when you win a level in Guess the Character','🃏 كارت زيادة في Oops (أوفلاين)':'🃏 Extra card in Oops (offline)','❓ سؤال زيادة في خمّن الشخصية (أوفلاين)':'❓ Extra question in Guess the Character (offline)','📺 شاهد إعلان وتخطَّ مرحلة في خمّن الشخصية':'📺 Watch an ad to skip a level in Guess the Character','📺 شاهد إعلان وتخطَّ المرحلة':'📺 Watch an ad to skip this level','الإعلانات مش متاحة دلوقتي، جرّب بعد شوية':'Ads are not available right now, try again later','الإعلانات مش متفعّلة':'Ads are not enabled','لازم تكمّل الإعلان للآخر عشان تاخد المكافأة':'Watch the whole ad to get the reward','تم تخطي المرحلة':'Skipped level','🪙 كارت زيادة':'🪙 Extra card','🪙 سؤال زيادة':'🪙 Extra question','🃏 كارت زيادة مفعّل — هتسحب كارت تاني بعد ده':'🃏 Extra card active — you will draw another card after this one','🃏 اسحب كارت الزيادة':'🃏 Draw your extra card','كارت زيادة! اسحب كارت تاني':'Extra card! Draw again'});
 Object.assign(EN,{'أونلاين':'Online','العب الامبوستر مع صحابك من أي مكان':'Play Imposter with friends from anywhere','اسمك':'Your name','إنشاء غرفة':'Create room','أو انضم لغرفة':'or join a room','كود الغرفة':'Room code','انضم':'Join','اكتب اسمك الأول':'Enter your name first','اكتب كود الغرفة (5 حروف)':'Enter the 5-character room code','بيتم إنشاء الغرفة…':'Creating room…','بيتم الاتصال…':'Connecting…','مش قادر يتصل بالسيرفر — اتأكد من النت':'Cannot reach the server — check your internet','الغرفة مش موجودة أو مفيش اتصال':'Room not found or no connection','الغرفة مش موجودة':'Room not found','اللعبة بدأت بالفعل':'The game has already started','الغرفة مليانة':'The room is full','انقطع الاتصال':'Disconnected','غرفة':'Room','لاعبين':'players','📋 نسخ الرابط':'📋 Copy link','تم نسخ الرابط ✔':'Link copied ✔','(أنت)':'(you)','مستني الهوست يبدأ التصويت':'Waiting for the host to start voting','مستني الهوست':'Waiting for the host','مستني الباقي…':'Waiting for the others…','جاهز ✔':'Ready ✔','إخفاء':'Hide','يسأل':'asks','ابدأ التصويت':'Start voting','اتصوّت ✔ — مستني الباقي':'Vote cast ✔ — waiting for the others','مستني':'Waiting for','يختار الكلمة':'to pick the word','الامبوستر نجا من التصويت':'The imposter survived the vote','الامبوستر كان:':'The imposter was:','رجوع للوبي':'Back to lobby','إلغاء الجولة':'Cancel round','الامبوستر خرج من الغرفة — الجولة اتلغت':'The imposter left the room — round cancelled','عدد اللاعبين قلّ عن 3 — الجولة اتلغت':'Fewer than 3 players — round cancelled','شارك الكود مع صحابك':'Share the code with your friends','الهوست بيختار الفئة':'The host picks the category','الامبوستر هو':'The imposter is'});
 Object.assign(EN,{'العب مع صحابك من أي مكان':'Play with friends from anywhere','اللعبة':'Game','اللعبة:':'Game:','العب مع صديق':'Play with a friend','على نفس الجهاز':'On the same device','عدد الأسئلة':'Number of questions','لاعب خرج — اللعبة اتلغت':'A player left — game cancelled','تأكيد التخمين':'Confirm guess','جاوبوا':'answered','اختار شخصيتك':'Choose your character'});
+Object.assign(EN,{'دخول':'Sign in','تسجيل الخروج':'Sign out','الحساب':'Account','الكوينز متزامنة':'Coins synced','سجّل دخول بجوجل عشان الكوينز تتحفظ على أي جهاز':'Sign in with Google so your coins follow you to any device','دخول بجوجل':'Sign in with Google','مش قادر أسجل الدخول دلوقتي — جرّب تاني':'Could not sign in right now — try again','تم تسجيل الدخول':'Signed in','تم تسجيل الخروج':'Signed out'});
+Object.assign(EN,{'المتابعة بجوجل':'Continue with Google','العب كضيف':'Play as guest','الكوينز بتتحفظ على أي جهاز لما تسجل دخول':'Your coins follow you to any device when you sign in'});
 const trRe=new RegExp('(?<![\\u0621-\\u063A\\u0641-\\u0652\\u0671-\\u06D3])('+Object.keys(EN).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\u0621-\\u063A\\u0641-\\u0652\\u0671-\\u06D3])','g');
 const trT=t=>LANG==='en'?t.replace(trRe,m=>EN[m]).replace(/،/g,',').replace(/؟/g,'?'):t;
 const pn=s=>'\u0001'+esc(s)+'\u0002';
@@ -177,7 +251,7 @@ function cfgSet(k,v){
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(b){vib(8);obeep(480,.04)}});
 function home(){V.h=1;V(`<div class="hm">
 <div class="hm-top"><button class="chip2 hm-ico" onclick="appSet()" aria-label="الإعدادات">⚙️</button><div class="hm-lang" dir="ltr"><button class="chip2 ${LANG==='ar'?'on':''}" onclick="setLang('ar')">العربية</button><button class="chip2 ${LANG==='en'?'on':''}" onclick="setLang('en')">English</button></div><div class="hm-tools"><button class="chip2 hm-ico" onclick="togTheme()" aria-label="الوضع الداكن">🌓</button>${coinTop()}</div></div>
-<button class="hm-hero" onclick="S.mode='imp';cats()"><div class="hm-art">${DET}</div><h1>Imposter Squad</h1><p>العب مع صحابك من أي مكان</p><span class="hm-cta">العب</span></button>
+<div class="hm-herowrap"><button class="hm-hero" onclick="S.mode='imp';cats()"><div class="hm-art">${DET}</div><h1>Imposter Squad</h1><p>العب مع صحابك من أي مكان</p><span class="hm-cta">العب</span></button>${acctChip()}</div>
 <div class="hm-grid"><button class="hm-card c-bomb" onclick="bombOpen()"><div class="em">${BOOMART}</div><h2>القنبلة</h2></button><button class="hm-card c-guess" onclick="guessHome()"><div class="em">${GUESSART}</div><h2>خمّن الشخصية</h2></button><button class="hm-card c-oops" onclick="oopsHome()"><div class="em">${OOPSART}</div><h2 dir="ltr">Oops!</h2></button><button class="hm-card c-mil" onclick="milOpen()"><div class="em">${MILART}</div><h2>المليون</h2></button></div>
 </div>`)}
 
@@ -1399,7 +1473,7 @@ function olRender(v){
   V(hd+b+exit);
 }
 
-applyDir();applyCfg();home();splash();setTimeout(coinFloat,2500);
+applyDir();applyCfg();(authPick()?home():welcome());splash();setTimeout(coinFloat,2500);setTimeout(fbMaybe,1200);
 try{if(new URLSearchParams(location.search).get('room'))onOpen()}catch(e){}
 
 /* يرجّع خلفية الصفحة العادية لما نخرج من Oops */
