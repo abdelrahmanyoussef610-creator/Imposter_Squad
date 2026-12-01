@@ -1,0 +1,13 @@
+/* button animations */
+button,.b,.ob,.mo,.lv,.hm-cta,.hm-card,.hm-acct,.hmw-g,.hmw-guest{transition:transform .18s cubic-bezier(.3,1.4,.5,1),box-shadow .18s ease,filter .18s ease;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){
+button:not(:disabled):hover,.b:not(:disabled):hover,.ob:hover,.mo:hover,.hm-cta:hover,.hm-card:hover,.hm-acct:hover,.hmw-g:hover,.hmw-guest:hover{transform:translateY(-3px) scale(1.03);filter:brightness(1.08)}
+}
+button:not(:disabled):active,.b:not(:disabled):active,.ob:active,.mo:active,.hm-cta:active,.hm-card:active,.hm-acct:active,.hmw-g:active,.hmw-guest:active{transform:scale(.94);filter:brightness(.95);transition-duration:.07s}
+.b.g,.b.bl,.hm-cta{position:relative;overflow:hidden}
+.b.g::after,.b.bl::after,.hm-cta::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);pointer-events:none;animation:btnshine 3.5s ease-in-out infinite}
+@keyframes btnshine{0%,60%{left:-70%}100%{left:130%}}
+@keyframes btnpop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.b{animation:btnpop .3s ease both}
+html.a-off .b.g::after,html.a-off .b.bl::after,html.a-off .hm-cta::after,html.a-lite .b.g::after,html.a-lite .b.bl::after,html.a-lite .hm-cta::after{animation:none;display:none}
+@media (prefers-reduced-motion:reduce){.b.g::after,.b.bl::after,.hm-cta::after{animation:none;display:none}.b{animation:none}}
