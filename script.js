@@ -1169,7 +1169,7 @@ function olCreate(){
   if(typeof Peer==='undefined')return olErr('مش قادر يتصل بالسيرفر — اتأكد من النت');
   olErr('بيتم إنشاء الغرفة…');
   const code=Array.from({length:5},()=>OLC[rnd(OLC.length)]).join(''),peer=new Peer(OLP+code,OLI);
-  const o=OL={host:true,code,peer,conns:{},ps:[{id:'host',name:n,score:0,ready:false,gone:false}],cfg:{cat:MIX,diff:false,game:OLG,mn:8},ph:'lobby',R:null,rid:0,note:''};
+  const o=OL={host:true,code,peer,conns:{},ps:[{id:'host',name:n,score:0,ready:false,gone:false}],cfg:{cat:MIX,diff:false,game:OLG,mn:8,mp:null,md:'ladder'},ph:'lobby',R:null,rid:0,note:''};
   let opened=false;
   peer.on('open',()=>{opened=true;if(OL===o)olHostSend()});
   peer.on('error',e=>{
@@ -1311,7 +1311,9 @@ function olAct(i,m){
       if(typeof m.cat==='string'&&(m.cat===MIX||WORDS[m.cat]))o.cfg.cat=m.cat;
       if(typeof m.diff==='boolean')o.cfg.diff=m.diff;
       if(typeof m.game==='string'&&OLLIM[m.game])o.cfg.game=m.game;
-      if([5,8,10].includes(m.mn))o.cfg.mn=m.mn;break;
+      if([5,8,10].includes(m.mn))o.cfg.mn=m.mn;
+      if(Array.isArray(m.mp)){const ids=m.mp.filter(x=>typeof x==='string'&&MP.some(p=>p.id===x));if(ids.length)o.cfg.mp=ids}
+      if(['ladder','1','2','3'].includes(m.md))o.cfg.md=m.md;break;
     case 'start':if(!i&&o.ph==='lobby')olStartGame();break;
     case 'gpick':if(o.ph==='gpick'&&i<2&&Number.isInteger(m.c)&&m.c>=0&&m.c<GWR.length&&o.G.pk[i]===null){o.G.pk[i]=m.c;if(o.G.pk[0]!==null&&o.G.pk[1]!==null){o.ph='gplay';o.G.turn=rnd(2)}}break;
     case 'gask':if(o.ph==='gplay'&&i===o.G.turn&&typeof m.id==='string'){const G=o.G,k=GWI.indexOf(m.id);if(k<0||G.asked[i].has(m.id))break;const a=!!GWQ[k][2](GWR[G.pk[1-i]]);G.asked[i].add(m.id);G.hist.push({f:i,q:GWQ[k][1],a});G.turn=1-i}break;
@@ -1330,6 +1332,7 @@ function olAct(i,m){
   olCheck();olHostSend();
 }
 
+function olMpTog(id){const o=OL;if(!o||!o.host)return;const cur=o.cfg.mp&&o.cfg.mp.length?o.cfg.mp.slice():MP.map(p=>p.id),i=cur.indexOf(id);if(i>=0){if(cur.length>1)cur.splice(i,1);else return}else cur.push(id);olSend({t:'cfg',mp:cur})}
 /* --- بدء الألعاب الأونلاين + محرك المليون --- */
 function olStartGame(){
   const o=OL,n=o.ps.length,g=o.cfg.game,L=OLLIM[g];
@@ -1341,9 +1344,10 @@ function olStartGame(){
   return true;
 }
 function olMilNew(){
-  const o=OL,R=o.cfg.mn||8,pool=MP.flatMap(p=>p.questions.map(q=>Object.assign({},q,{d:q.d||2}))),used=new Set(),plan=[];
+  const o=OL,R=o.cfg.mn||8,sel=o.cfg.mp&&o.cfg.mp.length?o.cfg.mp:MP.map(p=>p.id),pool=MP.filter(p=>sel.includes(p.id)).flatMap(p=>p.questions.map(q=>Object.assign({},q,{d:q.d||2}))),used=new Set(),plan=[];
   const take=lv=>{for(let k=0;k<2;k++){for(const L of [lv,lv-1,lv+1,lv-2,lv+2]){const c=pool.filter(q=>q.d===L&&!used.has(q));if(c.length){const q=pick(c);used.add(q);return q}}used.clear()}return pick(pool)};
-  for(let r=0;r<R;r++){const t=R<2?0:r/(R-1);plan.push(take(t<.34?1:t<.67?2:3))}
+  const lev=r=>{if(o.cfg.md&&o.cfg.md!=='ladder')return +o.cfg.md;const t=R<2?0:r/(R-1);return t<.34?1:t<.67?2:3};
+  for(let r=0;r<R;r++)plan.push(take(lev(r)))
   o.rid++;o.note='';o.G={plan,r:0,R,sc:o.ps.map(()=>0),ok:o.ps.map(()=>0),ans:{}};olMilQ();
 }
 function olMilQ(){
@@ -1478,11 +1482,17 @@ function olRender(v){
       if(g==='imp')b+=`<div class="wrap">${cats.map(x=>`<button class="chip2 ${v.cfg.cat===x?'on':''}" data-c="${x}" onclick="olSend({t:'cfg',cat:this.dataset.c})">${x}</button>`).join('')}</div>
       <label class="sw"><input type="checkbox" ${v.cfg.diff?'checked':''} onchange="olSend({t:'cfg',diff:this.checked})"> الامبوستر ياخد كلمة مختلفة</label>
       <p class="m s">لو مقفول: الامبوستر بيشوف «أنت برّه»</p>`;
-      if(g==='mil')b+=`<p class="m">عدد الأسئلة</p><div class="wrap">${[5,8,10].map(n=>`<button class="chip2 ${v.cfg.mn===n?'on':''}" onclick="olSend({t:'cfg',mn:${n}})">${n}</button>`).join('')}</div>`;
+      if(g==='mil'){
+        const omp=v.cfg.mp&&v.cfg.mp.length?v.cfg.mp:MP.map(p=>p.id),omd=v.cfg.md||'ladder';
+        b+=`<p class="m">المواضيع</p><div class="wrap">${MP.map(p=>`<button class="chip2 ${omp.includes(p.id)?'on':''}" data-p="${esc(p.id)}" onclick="olMpTog(this.dataset.p)">${esc(p.icon)} ${esc(p.title)} <small>(${p.questions.length})</small></button>`).join('')}</div>`;
+        b+=`<p class="m">الصعوبة</p><div class="wrap">${[['ladder','📈 متدرج (من السهل للصعب)'],['1','🟢 سهل'],['2','🟡 متوسط'],['3','🔴 صعب']].map(([k,t])=>`<button class="chip2 ${omd===k?'on':''}" onclick="olSend({t:'cfg',md:'${k}'})">${t}</button>`).join('')}</div>`;
+        b+=`<p class="m">عدد الأسئلة</p><div class="wrap">${[5,8,10].map(n=>`<button class="chip2 ${v.cfg.mn===n?'on':''}" onclick="olSend({t:'cfg',mn:${n}})">${n}</button>`).join('')}</div>`;
+      }
       b+=okn?btn('ابدأ',"olSend({t:'start'})",'bl'):`<p class="m">محتاج ${lim[0]===lim[1]?lim[0]:lim[0]+'–'+lim[1]} لاعبين</p>`;
     }else{
       b+=`<p class="m">اللعبة: ${OLGM.find(x=>x[0]===g)[1]}</p>`;
       if(g==='imp')b+=`<p class="m">الفئة: ${v.cfg.cat}</p>${v.cfg.diff?'<p class="m">الامبوستر ياخد كلمة مختلفة</p>':''}`;
+      if(g==='mil'){const omp=v.cfg.mp&&v.cfg.mp.length?v.cfg.mp:MP.map(p=>p.id);b+=`<p class="m">المواضيع: ${esc(MP.filter(p=>omp.includes(p.id)).map(p=>p.title).join('، '))}</p><p class="m">الصعوبة: ${{ladder:'📈 متدرج','1':'🟢 سهل','2':'🟡 متوسط','3':'🔴 صعب'}[v.cfg.md||'ladder']}</p>`}
       b+=`<p class="m">مستني الهوست</p>`;
     }
   }else if(v.ph==='word'){
