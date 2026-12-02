@@ -13,4 +13,12 @@ window.milQ=function(){_q.apply(this,arguments);if(!E())return;try{
  const p=document.querySelector('.mq p');if(p)p.textContent=q.en.q;
  MQ.opts.forEach((o,i)=>{const b=document.getElementById('mo'+i);if(!b)return;const s=b.querySelector('span');const k=q.a.indexOf(o.t);if(s&&k>=0)s.textContent=q.en.a[k]});
 }catch(e){}};
+const _omr=window.olMilRender;
+window.olMilRender=function(v){_omr.apply(this,arguments);if(!E())return;try{
+ const T=window.MILTR||(s=>s);let qq=null;
+ try{outer:for(const pk of (typeof MP!=='undefined'?MP:[])){for(const q of pk.questions){if(q.q===v.q&&v.opts.every(t=>q.a.includes(t))){qq=q;break outer}}}}catch(e){}
+ const p=document.querySelector('.mq p');if(p)p.textContent=qq&&qq.en?qq.en.q:T(v.q);
+ document.querySelectorAll('.mopts .mo').forEach((b,k)=>{const s=b.querySelector('span');if(s&&v.opts){const t=v.opts[k];let en=null;if(qq&&qq.en){const j=qq.a.indexOf(t);if(j>=0)en=qq.en.a[j]}s.textContent=en||T(t)}const lb=b.querySelector('b');if(lb)lb.textContent='ABCD'[k]});
+ document.querySelectorAll('.mfl svg').forEach(s=>s.setAttribute('aria-label','Country flag'));
+}catch(e){}};
 })();
