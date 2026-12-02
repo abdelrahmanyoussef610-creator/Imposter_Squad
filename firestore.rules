@@ -13,5 +13,13 @@ service cloud.firestore {
         && request.resource.data.coins >= 0
         && request.resource.data.coins <= 9999999;
     }
+    // عداد هدية أول 10 لاعبين: قراءة للكل، وزيادة 1 بس لحد 10
+    match /meta/gift10 {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if request.resource.data.keys().hasOnly(['n'])
+        && resource.data.n < 10
+        && request.resource.data.n == resource.data.n + 1;
+    }
   }
 }
