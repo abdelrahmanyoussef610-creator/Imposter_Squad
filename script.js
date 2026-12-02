@@ -1,6 +1,6 @@
 
 /* ===== اللغة / Language ===== */
-let LANG='ar';try{LANG=localStorage.getItem('lang')==='en'?'en':'ar'}catch(e){}
+let LANG='en';try{LANG=localStorage.getItem('lang')==='ar'?'ar':'en'}catch(e){}
 /* ===== الإعدادات ===== */
 const CFG={sound:true,vib:true,q:'high',anim:'full'};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
