@@ -232,7 +232,7 @@ html{background:var(--bg)}
 
 /* حساب جوجل على الرئيسية */
 .hm-herowrap{position:relative;width:100%}
-.hm-intro{max-width:340px;margin:10px auto 0;text-align:center;line-height:1.7}
+.hm-intro{max-width:340px;margin:16px auto 4px;text-align:center;line-height:1.7;font-size:12.5px;color:#98a2b8}
 .hm-acct{position:absolute;top:10px;inset-inline-start:10px;z-index:3;display:flex;align-items:center;gap:6px;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:13px;color:#fff;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28);backdrop-filter:blur(6px);border-radius:999px;padding:5px 12px 5px 8px}
 .hm-acct b{font-weight:800}
 .hm-acct svg{width:18px;height:18px;display:block;background:#fff;border-radius:50%;padding:2px}
