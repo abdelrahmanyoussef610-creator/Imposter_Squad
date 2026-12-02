@@ -1508,6 +1508,23 @@ function olRender(v){
   V(hd+b+exit);
 }
 
+/* ===== هدية أول 10 لاعبين: 100 كوين (عداد مشترك على Firestore) ===== */
+const GIFT_KEY='gift10',GIFT_MAX=10,GIFT_COINS=100;
+async function giftCheck(){
+  try{
+    if(localStorage.getItem(GIFT_KEY))return;
+    await fbReady();
+    const ref=FBDB.collection('meta').doc('gift10');
+    const won=await FBDB.runTransaction(async t=>{
+      const d=await t.get(ref);const n=d.exists?(parseInt(d.data().n,10)||0):0;
+      if(n>=GIFT_MAX)return false;
+      t.set(ref,{n:n+1});return true;
+    });
+    localStorage.setItem(GIFT_KEY,won?'won':'late');
+    if(won){coinAdd(GIFT_COINS);setTimeout(()=>coinToast('🎉 مبروك! خدت 100 كوين هدية لأول 10 لاعبين'),2600)}
+  }catch(e){}
+}
+setTimeout(giftCheck,3000);
 applyDir();applyCfg();(authPick()?home():welcome());splash();setTimeout(coinFloat,2500);setTimeout(fbMaybe,1200);
 try{if(new URLSearchParams(location.search).get('room'))onOpen()}catch(e){}
 
