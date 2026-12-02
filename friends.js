@@ -1,3 +1,4 @@
+const FRE={"ابدأ كضيف": "Start as guest", "تسجيل الدخول بجوجل": "Sign in with Google", "رجوع": "Back", "حفظ": "Save", "إضافة صديق": "Add friend", "أونلاين": "Online", "أوفلاين": "Offline", "العب معاه": "Play with them", "انضم": "Join", "لا": "No", "الأصحاب": "Friends", "اكتب اسم صاحبك": "Enter your friend's username", "اختار اسم مستخدم، وضيف صحابك بأسمائهم وشوف مين أونلاين وإلعب معاهم": "Pick a username, add your friends by name, see who is online and play with them", "اختار اسم مستخدم لك (حروف إنجليزي وأرقام، من 3 لـ 16)": "Choose your username (English letters and numbers, 3 to 16)", "لسه مفيش أصحاب. اكتب اسم صاحبك فوق.": "No friends yet. Type your friend's username above.", "مش قادر أبدأ دلوقتي، جرّب تاني": "Can't start right now, try again", "الاسم لازم حروف إنجليزي صغيرة وأرقام و _ من 3 لـ 16": "Name must be 3 to 16 lowercase letters, numbers or _", "الاسم ده مأخوذ، جرّب غيره": "That name is taken, try another", "مش قادر أحفظ الاسم دلوقتي، جرّب تاني": "Can't save the name right now, try again", "اكتب اسم صح (حروف إنجليزي وأرقام)": "Enter a valid username (English letters and numbers)", "ده اسمك انت 😄": "That's your own name 😄", "مفيش حد بالاسم ده": "No one with that name", "مش قادر أضيفه دلوقتي": "Can't add them right now", "تمت الإضافة ✔": "Friend added ✔", "اتبعتله الدعوة ✔": "Invite sent ✔", "مش قادر أبعت الدعوة": "Can't send the invite", "اسمك:": "Your name:", "صاحبك": "Your friend", "عزمك تلعب!": "invited you to play!"};const T=s=>(typeof LANG!=='undefined'&&LANG==='en'&&FRE[s])?FRE[s]:s;
 /* ===== الأصحاب: إضافة بالاسم + أونلاين + دعوة للعب (Firebase) ===== */
 (function(){
 const HRE=/^[a-z0-9_]{3,16}$/;
@@ -34,7 +35,7 @@ function frListen(){
 function frInviteToast(d,ref){
   const el=document.createElement('div');
   el.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translateX(-50%);background:#3B2F47;color:#FFD54A;font-weight:800;padding:12px 16px;border-radius:18px;z-index:120;text-align:center;max-width:90vw;direction:rtl';
-  el.innerHTML=esc(d.name||'صاحبك')+' عزمك تلعب! <br><button class="chip2 on" id="frj">انضم</button> <button class="chip2" id="frx">لا</button>';
+  el.innerHTML=esc(d.name||T('صاحبك'))+' '+T('عزمك تلعب!')+' <br><button class="chip2 on" id="frj">'+T('انضم')+'</button> <button class="chip2" id="frx">'+T('لا')+'</button>';
   document.body.appendChild(el);
   const close=()=>{try{el.remove()}catch(e){}ref.delete().catch(()=>{})};
   el.querySelector('#frx').onclick=close;
@@ -49,17 +50,17 @@ async function frScreen(msg){
   V.h=1;
   const u=U();
   if(!u){
-    V(`<h1>👥 الأصحاب</h1><p class="m">اختار اسم مستخدم، وضيف صحابك بأسمائهم وشوف مين أونلاين وإلعب معاهم</p>${btn('ابدأ كضيف','frGuest()','bl')}${btn('تسجيل الدخول بجوجل',"fbSignIn().then(()=>frScreen())",'g')}<p class="e" id="frerr">${esc(msg||'')}</p>${back('رجوع','toHome()')}`);return;
+    V(`<h1>👥 ${T('الأصحاب')}</h1><p class="m">${T('اختار اسم مستخدم، وضيف صحابك بأسمائهم وشوف مين أونلاين وإلعب معاهم')}</p>${btn(T('ابدأ كضيف'),'frGuest()','bl')}${btn(T('تسجيل الدخول بجوجل'),"fbSignIn().then(()=>frScreen())",'g')}<p class="e" id="frerr">${esc(msg||'')}</p>${back(T('رجوع'),'toHome()')}`);return;
   }
-  V(`<h1>👥 الأصحاب</h1><p class="m">...</p>`);
+  V(`<h1>👥 ${T('الأصحاب')}</h1><p class="m">...</p>`);
   const ok=await frInit();if(!ok)return;
   if(!FR.h){
-    V(`<h1>👥 الأصحاب</h1><p class="m">اختار اسم مستخدم لك (حروف إنجليزي وأرقام، من 3 لـ 16)</p><input type="text" id="frme" maxlength="16" placeholder="username" dir="ltr" style="text-transform:lowercase">${btn('حفظ','frSetName()','bl')}<p class="e" id="frerr">${esc(msg||'')}</p>${back('رجوع','toHome()')}`);return;
+    V(`<h1>👥 ${T('الأصحاب')}</h1><p class="m">${T('اختار اسم مستخدم لك (حروف إنجليزي وأرقام، من 3 لـ 16)')}</p><input type="text" id="frme" maxlength="16" placeholder="username" dir="ltr" style="text-transform:lowercase">${btn(T('حفظ'),'frSetName()','bl')}<p class="e" id="frerr">${esc(msg||'')}</p>${back(T('رجوع'),'toHome()')}`);return;
   }
   frBeat();frListen();
-  V(`<h1>👥 الأصحاب</h1><p class="m">اسمك: <b dir="ltr">${esc(FR.h)}</b></p>
-  <input type="text" id="fradd" maxlength="16" placeholder="اكتب اسم صاحبك" dir="ltr" style="text-transform:lowercase">${btn('إضافة صديق','frAdd()','g')}
-  <p class="e" id="frerr">${esc(msg||'')}</p><div id="frlist" class="pnl"></div>${back('رجوع','frLeave()')}`);
+  V(`<h1>👥 ${T('الأصحاب')}</h1><p class="m">${T('اسمك:')} <b dir="ltr">${esc(FR.h)}</b></p>
+  <input type="text" id="fradd" maxlength="16" placeholder="${T('اكتب اسم صاحبك')}" dir="ltr" style="text-transform:lowercase">${btn(T('إضافة صديق'),'frAdd()','g')}
+  <p class="e" id="frerr">${esc(msg||'')}</p><div id="frlist" class="pnl"></div>${back(T('رجوع'),'frLeave()')}`);
   frRefresh();clearInterval(FR.timer);FR.timer=setInterval(()=>{if(document.getElementById('frlist'))frRefresh();else clearInterval(FR.timer)},15000);
 }
 function frLeave(){clearInterval(FR.timer);toHome()}
@@ -74,34 +75,34 @@ async function frRefresh(){
     }));
     items.sort((a,b)=>(b.on-a.on)||a.name.localeCompare(b.name));
     const el=document.getElementById('frlist');if(!el)return;
-    el.innerHTML=items.length?items.map(f=>`<div class="ob" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span dir="ltr">${dot(f.on)}${esc(f.name)}<small style="opacity:.7"> ${f.on?'أونلاين':'أوفلاين'}</small></span><span>${f.on?`<button class="chip2 on" onclick="frInvite('${f.id}','${esc(f.name)}')">العب معاه</button> `:''}<button class="chip2" onclick="frDel('${f.id}')">✕</button></span></div>`).join(''):'<p class="m">لسه مفيش أصحاب. اكتب اسم صاحبك فوق.</p>';
+    el.innerHTML=items.length?items.map(f=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin:8px 0;width:100%;box-sizing:border-box;border-radius:14px;background:#1E2547;color:#fff"><span dir="ltr">${dot(f.on)}${esc(f.name)}<small style="opacity:.7"> ${f.on?T('أونلاين'):T('أوفلاين')}</small></span><span style="display:flex;gap:6px;flex-shrink:0;white-space:nowrap">${f.on?`<button class="chip2 on" style="padding:8px 12px;font-size:14px" onclick="frInvite('${f.id}','${esc(f.name)}')">${T('العب معاه')}</button> `:''}<button class="chip2" onclick="frDel('${f.id}')">✕</button></span></div>`).join(''):`<p class="m">${T('لسه مفيش أصحاب. اكتب اسم صاحبك فوق.')}</p>`;
   }catch(e){}
 }
-async function frGuest(){try{await fbReady();await FBAUTH.signInAnonymously();try{localStorage.setItem('fbw','1')}catch(e){}}catch(e){return frScreen('مش قادر أبدأ دلوقتي، جرّب تاني')}frScreen()}
+async function frGuest(){try{await fbReady();await FBAUTH.signInAnonymously();try{localStorage.setItem('fbw','1')}catch(e){}}catch(e){return frScreen(T('مش قادر أبدأ دلوقتي، جرّب تاني'))}frScreen()}
 async function frSetName(){
   const h=((document.getElementById('frme')||{}).value||'').trim().toLowerCase(),u=U();
   if(!u)return;
-  if(!HRE.test(h))return frScreen('الاسم لازم حروف إنجليزي صغيرة وأرقام و _ من 3 لـ 16');
+  if(!HRE.test(h))return frScreen(T('الاسم لازم حروف إنجليزي صغيرة وأرقام و _ من 3 لـ 16'));
   try{
     const ref=db().collection('handles').doc(h);
     const ex=await ref.get();
-    if(ex.exists)return frScreen('الاسم ده مأخوذ، جرّب غيره');
+    if(ex.exists)return frScreen(T('الاسم ده مأخوذ، جرّب غيره'));
     await ref.set({uid:u.uid,name:h});
     await db().collection('profiles').doc(u.uid).set({handle:h});
     FR.h=h;frBeat();
-  }catch(e){return frScreen('مش قادر أحفظ الاسم دلوقتي، جرّب تاني')}
+  }catch(e){return frScreen(T('مش قادر أحفظ الاسم دلوقتي، جرّب تاني'))}
   frScreen();
 }
 async function frAdd(){
   const h=((document.getElementById('fradd')||{}).value||'').trim().toLowerCase(),u=U();
-  if(!u||!HRE.test(h))return frScreen('اكتب اسم صح (حروف إنجليزي وأرقام)');
-  if(h===FR.h)return frScreen('ده اسمك انت 😄');
+  if(!u||!HRE.test(h))return frScreen(T('اكتب اسم صح (حروف إنجليزي وأرقام)'));
+  if(h===FR.h)return frScreen(T('ده اسمك انت 😄'));
   try{
     const s=await db().collection('handles').doc(h).get();
-    if(!s.exists)return frScreen('مفيش حد بالاسم ده');
+    if(!s.exists)return frScreen(T('مفيش حد بالاسم ده'));
     await db().collection('friends').doc(u.uid).collection('list').doc(s.data().uid).set({name:h,at:now()});
-  }catch(e){return frScreen('مش قادر أضيفه دلوقتي')}
-  frScreen('تمت الإضافة ✔');
+  }catch(e){return frScreen(T('مش قادر أضيفه دلوقتي'))}
+  frScreen(T('تمت الإضافة ✔'));
 }
 async function frDel(id){const u=U();if(!u)return;try{await db().collection('friends').doc(u.uid).collection('list').doc(id).delete()}catch(e){}frRefresh()}
 async function frInvite(id,name){
@@ -113,8 +114,8 @@ async function frInvite(id,name){
     for(let i=0;i<40&&!(OL&&OL.code&&OL.peer&&OL.peer.open);i++)await new Promise(r=>setTimeout(r,250));
     if(!(OL&&OL.peer&&OL.peer.open))return;
     await db().collection('invites').add({from:u.uid,to:id,name:FR.h,code:OL.code,game:OLG,at:now()});
-    coinToast('اتبعتله الدعوة ✔');
-  }catch(e){coinToast('مش قادر أبعت الدعوة')}
+    coinToast(T('اتبعتله الدعوة ✔'));
+  }catch(e){coinToast(T('مش قادر أبعت الدعوة'))}
 }
 window.frScreen=frScreen;window.frGuest=frGuest;window.frSetName=frSetName;window.frAdd=frAdd;window.frDel=frDel;window.frInvite=frInvite;window.frLeave=frLeave;
 
@@ -129,7 +130,7 @@ window.home=function(){
   _home.apply(this,arguments);
   try{
     const tg=document.querySelector('button[onclick="togTheme()"]');
-    const b=document.createElement('button');b.id='frbtn';b.className='chip2 hm-ico';b.setAttribute('aria-label','الأصحاب');b.textContent='👥';b.onclick=()=>frScreen();
+    const b=document.createElement('button');b.id='frbtn';b.className='chip2 hm-ico';b.setAttribute('aria-label',T('الأصحاب'));b.textContent='👥';b.onclick=()=>frScreen();
     if(tg){tg.replaceWith(b)}else{const t=document.querySelector('.hm-tools');if(t&&!document.getElementById('frbtn'))t.insertBefore(b,t.firstChild)}
   }catch(e){}
 };
