@@ -1508,8 +1508,8 @@ function olRender(v){
   V(hd+b+exit);
 }
 
-/* ===== هدية أول 10 لاعبين: 100 كوين (عداد مشترك على Firestore) ===== */
-const GIFT_KEY='gift10',GIFT_MAX=10,GIFT_COINS=100;
+/* ===== هدية أول 30 لاعب: 100 كوين (عداد مشترك على Firestore) ===== */
+const GIFT_KEY='gift10',GIFT_MAX=30,GIFT_COINS=100;
 async function giftCheck(){
   try{
     if(localStorage.getItem(GIFT_KEY))return;
@@ -1521,7 +1521,7 @@ async function giftCheck(){
       t.set(ref,{n:n+1});return true;
     });
     localStorage.setItem(GIFT_KEY,won?'won':'late');
-    if(won){coinAdd(GIFT_COINS);setTimeout(()=>coinToast('🎉 مبروك! خدت 100 كوين هدية لأول 10 لاعبين'),2600)}
+    if(won){coinAdd(GIFT_COINS);setTimeout(()=>coinToast('🎉 مبروك! خدت 100 كوين هدية لأول 30 لاعب'),2600)}
   }catch(e){}
 }
 setTimeout(giftCheck,3000);
