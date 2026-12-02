@@ -486,7 +486,7 @@ function gwHow(k){
     {a:()=>gwGrid('gwmg','mini')+`<p style='font-weight:800;margin-top:6px'>اختار شخصيتك!</p>`,t:'اختار شخصيتك في بداية اللعبة.'},
     {a:()=>gwGrid('gwmg','mini')+box('طول الشعر: أصلع؟',false),t:'اسأل أسئلة عشان تعرف مواصفات شخصية خصمك.'},
     {a:()=>{off(GWR.map((c,i)=>gwLen(c)==='bald'?i:-1).filter(i=>i>=0));return gwGrid('gwmg','mini')+box('طول الشعر: أصلع؟',false)},t:'استعمل الإجابات عشان تشيل الشخصيات اللي مش مطابقة.'},
-    {a:()=>`<div class='gwgs'><div><small>خمّنت</small><div class='gwt big'><div class='f'>${gwAv(11)}<span>${GWR[11].n}</span></div></div></div><div><small>خصمك اختار</small><div class='gwt big'><div class='b' style='transform:none;position:absolute;inset:0;border-radius:10px;background:#3FA9F5'>?</div></div></div></div>`,t:'أول واحد يخمّن شخصية خصمه يكسب اللعبة.'}
+    {a:()=>`<div class='gwgs'><div><small>خمّنت</small><div class='gwt big'><div class='f'>${gwAv(11)}<span>${GWR[11].n}</span></div></div></div><div><small>خصمك اختار</small><div class='gwt big'><div class='b' style='display:flex;align-items:center;justify-content:center;position:absolute;inset:0;border-radius:10px;background:#3FA9F5'>?</div></div></div></div>`,t:'أول واحد يخمّن شخصية خصمه يكسب اللعبة.'}
   ][k];
   V.h=1;
   V(`<h2>كيف تلعب</h2><div class='pnl' style='padding:12px'><div class='gwhow'>${S.a()}</div><p style='font-weight:800;font-size:18px;line-height:1.6'>${S.t}</p></div><div class='dotsr'>${[0,1,2,3].map(i=>`<i class='${i===k?'on':''}'></i>`).join('')}</div><div class='wrap'>${k>0?`<button class='b' onclick='gwHow(${k-1})'>${LANG==='en'?'←':'→'}</button>`:''}${btn('تمام','guessHome()','g')}${k<3?`<button class='b' onclick='gwHow(${k+1})'>${LANG==='en'?'→':'←'}</button>`:''}</div>`);
