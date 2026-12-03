@@ -403,7 +403,7 @@ const BOTI='<svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor
 let HB=[],HBT=0;
 const HBQ=[['قواعد الامبوستر','Imposter rules'],['النقاط','Scoring'],['الكوينز','Coins'],['الأصحاب','Friends'],['خمّن الشخصية','Guess the Character'],['مين عمل اللعبة؟','Who made the game?']];
 function helpBot(){
-  V.h=1;HB=[];clearTimeout(HBT);
+  V.h=1;HB=[];clearTimeout(HBT);try{HELPBOT&&HELPBOT.reset&&HELPBOT.reset()}catch(e){}
   const en=LANG==='en';
   V(`<div class="hbw"><div class="hbh"><span class="hba">${BOTI}</span><div><b>ريكس 🤖</b><small>مساعد اللعبة — بيجاوب عن اللعبة بس</small></div></div><div class="hbl" id="chat"></div><button class="hbdn" id="hbdn" onclick="hbDown()" aria-label="↓"><i>↓</i><span>رسائل جديدة</span></button><div class="hbq" id="hbq">${HBQ.map(q=>`<button class="hbchip" data-q="${esc(q[en?1:0])}">${esc(q[en?1:0])}</button>`).join('')}</div><div class="hbc"><textarea id="hbin" rows="1" maxlength="120" placeholder="اسأل عن اللعبة…"></textarea><button class="hbs" onclick="hbSend()" aria-label="أرسل">↑</button></div></div>`+back('رجوع','home()'));
   const l=$('#chat');l.onscroll=hbScr;
