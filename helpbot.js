@@ -140,7 +140,7 @@ function tail(t,ar){
  return t+pool[Math.floor(Math.random()*pool.length)];
 }
 window.HELPBOT={
- greet(){return AR()?'أهلاً! أنا زوزو 🤖 مساعد اللعبة. اسألني عن أي حاجة في اللعبة: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.':'Hi! I am Zozo 🤖 the game helper. Ask me anything about the game: rules, scoring, coins, friends, online play, settings, where to play or the Android download.'},
+ greet(){return AR()?'أهلاً! أنا ريكس 🤖 مساعد اللعبة. اسألني عن أي حاجة في اللعبة: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.':'Hi! I am Rex 🤖 the game helper. Ask me anything about the game: rules, scoring, coins, friends, online play, settings, where to play or the Android download.'},
  answer(q){
   const ar=AR();
   let r=personal(q);
