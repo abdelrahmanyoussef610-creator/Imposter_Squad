@@ -510,7 +510,7 @@ function hbMsg(t,u,typing){
   const c=$('#chat');if(!c)return;
   const near=hbNear(c);
   const d=document.createElement('div');d.className='hbm'+(u?' u':'');
-  d.innerHTML=typing?`<div class="hbb"><span class="hbdots"><i></i><i></i><i></i></span></div>`:`<div class="hbb">${u?esc(t):hbLnk(t)}</div><small>${hbTime()}</small>`;
+  d.innerHTML=typing?`<div class="hbb"><span class="hbthink"><span class="hbbars anim"><i></i><i></i><i></i><i></i><i></i></span><span class="hbtxt">${LANG==='en'?'Rex is thinking...':'ريكس بيفكر...'}</span></span></div>`:`<div class="hbb">${u?esc(t):hbLnk(t)}</div><small>${hbTime()}</small>`;
   c.appendChild(d);HB.push([t,u]);
   if(near||u)c.scrollTop=c.scrollHeight;else{const b=$('#hbdn');if(b)b.classList.add('on','lb')}
   return d;
