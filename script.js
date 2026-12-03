@@ -207,7 +207,7 @@ function shopApply(){
 function myName(){const u=fbUser();if(u&&u.displayName&&String(u.displayName).trim())return u.displayName;try{const o=olSaved();if(o&&String(o).trim())return String(o)}catch(e){}try{const g=localStorage.getItem('pname');if(g&&String(g).trim())return String(g)}catch(e){}return ''}
 function nameTagChip(){
   let n='';try{n=myName()||''}catch(e){}
-  if(!n||!String(n).trim())return '';
+  n=nmOk(n)||nmLabel();
   let f=null;try{f=shopEqItem('frame')}catch(e){}
   const ring=f?'box-shadow:0 0 0 2px '+f.v.c+';':'';
   return `<span class="chip2 nmchip" style="font-weight:800;${ring}">${esc(String(n).slice(0,12))}</span>`;
@@ -429,7 +429,9 @@ Object.assign(EN,{'تسريحة الشعر':'Hair style','كيرلي':'Curly','�
 Object.assign(EN,{'ريكس 🤖':'Rex 🤖','مساعد اللعبة — بيجاوب عن اللعبة بس':'Game helper — answers about the game only'});
 const trRe=new RegExp('(?<![\\u0621-\\u063A\\u0641-\\u0652\\u0671-\\u06D3])('+Object.keys(EN).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\u0621-\\u063A\\u0641-\\u0652\\u0671-\\u06D3])','g');
 const trT=t=>LANG==='en'?t.replace(trRe,m=>EN[m]).replace(/،/g,',').replace(/؟/g,'?'):t;
-const pn=s=>'\u0001'+esc(s)+'\u0002';
+const nmLabel=()=>LANG==='en'?'Player':'لاعب';
+const nmOk=v=>{const t=(v===undefined||v===null)?'':String(v).trim();return (t&&t!=='undefined'&&t!=='null')?t:''};
+const pn=s=>{const v=nmOk(s)||nmLabel();return '\u0001'+esc(v)+'\u0002'};
 const trP=t=>t.split(/(\u0001[^\u0002]*\u0002)/).map(x=>x[0]==='\u0001'?x:trT(x)).join('');
 Object.assign(EN,{'تعادل! إعادة التصويت بين المتعادلين بس':'Tie! Re-vote between the tied players only'});
 const TRH=h=>{h=TRH0(h);return h.replace(/[\u0001\u0002]/g,'')};
