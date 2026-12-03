@@ -1,7 +1,11 @@
 {
-  "v": 5,
+  "v": 6,
   "date": "2026-12-03",
   "items": [
+    {
+      "ar": "محل الكوينز 🛍️: دوس على عداد الكوينز واشتري ثيمات وألوان اسم وإطارات وظهور كروت",
+      "en": "Coin shop 🛍️: tap the coin counter to buy themes, name colors, avatar frames and card backs"
+    },
     {
       "ar": "تحديات يومية جديدة 🎯: 3 تحديات كل يوم في الرئيسية، خلّصهم وخد كوينز",
       "en": "New daily challenges 🎯: 3 challenges every day on the home screen, finish them for coins"
