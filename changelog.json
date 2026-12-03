@@ -1,10 +1,18 @@
 {
-  "v": 16,
+  "v": 17,
   "date": "2026-12-03",
   "items": [
     {
+      "ar": "إصلاح تاني للمزيكا: لو المتصفح رافض يشغّل الصوت، اللعبة بتشغّل موسيقى بديلة كملف صوتي عادي وبتشتغل برضه",
+      "en": "Music fix 2: if the browser refuses Web Audio, the game now falls back to a plain audio file and still plays"
+    },
+    {
       "ar": "إصلاح: المزيكا بتشتغل من أول لمسة على الموبايل كمان، ولو المتصفح كان قافل الصوت بترجع لوحدها",
       "en": "Fix: the music now starts on the first tap on phones too, and if the browser blocked audio it comes back by itself"
+    },
+    {
+      "ar": "المزيكا بقت أعلى بكتير، وفيه تحكم في الصوت من الإعدادات",
+      "en": "The music is much louder now, with a volume control in Settings"
     },
     {
       "ar": "شكل الزراير اللي فوق في الرئيسية بقى أنضف، وخانة الاسم اتشالت من فوق",
@@ -20,7 +28,7 @@
     },
     {
       "ar": "إصلاح: اسم اللاعب ما يظهرش «undefined» لو مفيش اسم — بيظهر «لاعب»، وترتيب الشريط اللي فوق بقى أحسن",
-      "en": "Fix: a player with no name now shows \"Player\" instead of undefined, and the top bar layout is tidier"
+      "en": "Fix: a player with no name now shows "Player" instead of undefined, and the top bar layout is tidier"
     },
     {
       "ar": "اسمك وإطارك بقوا باينين على الرئيسية وجوه الألعاب وغرف الأونلاين — وكمان الضيوف بقى ليهم اسم وإطار",
@@ -36,7 +44,7 @@
     },
     {
       "ar": "زرار إعلان في الصفحة الرئيسية جنب مكافأة اليوم — اتفرج واكسب 40 كوين",
-      "en": "A watch-an-ad button on the home screen next to the daily bonus - watch and earn 40 coins"
+      "en": "A watch-an-ad button on the home page next to the daily bonus - watch and earn 40 coins"
     },
     {
       "ar": "محل الكوينز بقى أنضف: زرار رجوع واضح، رصيدك في النص، وعناوين الأقسام بأيقونات",
@@ -63,7 +71,7 @@
       "en": "The game helper is now called Rex 🤖 replies at a natural pace, with friendly little comments"
     },
     {
-      "ar": "المساعد بقى يعرف بياناتك: اسأله معاك كام كوين، مين أصحابك ومين أونلاين، وواقف في أنهي مرحلة",
+      "ar": "المساعد بقى يعرف بياناتك: اسأله معاك كام كوين، مين أصحابك ومين اونلاين، وواقف في أنهي مرحلة",
       "en": "The helper now knows your data: ask it how many coins you have, who your friends are and who is online, and which level you are on"
     },
     {
@@ -95,7 +103,7 @@
       "en": "Game helper answers about the rules of every game and scoring"
     },
     {
-      "ar": "جرس الإشعارات 🔔: بيعرفك لما صاحبك يبقى أونلاين وبيوريك الجديد",
+      "ar": "جرس الإشعارات 🔔: بيعرفك لما صاحبك يبقى اونلاين وبيوريك الجديد",
       "en": "Notification bell 🔔: tells you when a friend comes online and shows what is new"
     }
   ]
