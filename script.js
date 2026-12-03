@@ -567,6 +567,10 @@ async function rexSpeak(t){
       au.onended=au.onerror=()=>{try{if(typeof musDuck==='function')musDuck(false)}catch(e){};try{URL.revokeObjectURL(url)}catch(e){};const v2=document.getElementById('hbv');if(v2)v2.classList.remove('spk')};
       try{await au.play();return}catch(e){}
     }
+    else if(r.ok&&ct.indexOf('application/json')===0){
+      let dj=null;try{dj=await r.json()}catch(e){}
+      if(dj&&dj.speak===false){const v0=document.getElementById('hbv');if(v0)v0.classList.remove('spk');return}
+    }
   }catch(e){}
   const vb2=document.getElementById('hbv');if(vb2)vb2.classList.remove('spk');
   try{if(window.rexSpeakDevice)window.rexSpeakDevice(txt)}catch(e){}
