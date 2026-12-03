@@ -1,7 +1,11 @@
 {
-  "v": 14,
+  "v": 15,
   "date": "2026-12-03",
   "items": [
+    {
+      "ar": "شكل الزراير اللي فوق في الرئيسية بقى أنضف، وخانة الاسم اتشالت من فوق",
+      "en": "The top buttons on the home screen look cleaner, and the name box is gone from the header"
+    },
     {
       "ar": "إصلاح: خانة الهدية اليومية بتتشال نضافة بعد ما تستلمها، من غير فراغ ولا زقّة في الصفحة",
       "en": "Fix: the daily gift slot now clears away cleanly after you claim it, with no leftover gap and no jump in the panel"
