@@ -159,6 +159,9 @@ function shopApply(){
   myNameTag();
 }
 function myName(){const u=fbUser();return u&&u.displayName?u.displayName:''}
+function shopPreviewName(){try{const n=myName();if(n&&n.trim())return n}catch(e){}
+ try{if(typeof olSaved==='function'){const o=olSaved();if(o&&String(o).trim())return String(o)}}catch(e){}
+ return LANG==='en'?'Your name':'اسمك'}
 function myNameTag(){
   const n=myName();if(!n||!n.trim())return;
   try{
@@ -190,13 +193,17 @@ function shopEquip(id){
 function shopRow(it){
   const en=LANG==='en',x=shopGet(),own=!!x.o[it.id],eq=x.eq[it.k]===it.id;
   const label=en?it.en:it.ar;
-  const act=eq?`<span class="dchp">${en?'equipped':'مفعّل'} ✔</span>`:own?`<button class="b" style="padding:6px 14px;font-size:13px" onclick="shopEquip('${it.id}')">${en?'equip':'تفعيل'}</button>`:`<button class="b g" style="padding:6px 14px;font-size:13px" onclick="shopBuy('${it.id}')">${it.p} 🪙</button>`;
+  const act=eq?`<button class="b" style="padding:6px 14px;font-size:13px;background:#2E9E4F;color:#fff;border-color:#2E9E4F" onclick="shopEquip('${it.id}')">${en?'equipped ✔ (tap to remove)':'مفعّل ✔ (اضغط عشان تشيله)'}</button>`:own?`<button class="b" style="padding:6px 14px;font-size:13px" onclick="shopEquip('${it.id}')">${en?'equip':'تفعيل'}</button>`:`<button class="b g" style="padding:6px 14px;font-size:13px" onclick="shopBuy('${it.id}')">${it.p} 🪙</button>`;
   return `<div class="dchr" style="align-items:center"><span class="dchn">${label}</span>${act}</div>`;
 }
 function shopOpen(){
   const en=LANG==='en',sec=(k,t)=>`<div class="dchc" style="margin-bottom:8px"><div class="dchh"><span>${t}</span></div>${SHOP_ITEMS.filter(i=>i.k===k).map(shopRow).join('')}</div>`;
   V(`<div class='mtro' style='font-size:56px'>🛍️</div><h1 id='coinn2'>${COINS} 🪙</h1><h2>${en?'Coin shop':'محل الكوينز'}</h2>
   <div class="dchc" id="dchbox" style="margin-bottom:10px">${dchInner()}</div>
+  <div class="dchc" style="margin-bottom:10px;display:flex;align-items:center;gap:12px;justify-content:center">
+    <span style="width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--surf);box-shadow:0 0 0 3px var(--fr,transparent);font-size:20px">👤</span>
+    <span class="nc" style="font-weight:800;font-size:17px">${esc(shopPreviewName())}</span>
+  </div>
   <p class='m s' style='margin-bottom:10px'>${en?'Spend your coins on themes and cosmetics. Tap again to unequip.':'اصرف كوينزك على ثيمات وحاجات شكلية. اضغط تاني عشان تشيل التفعيل.'}</p>
   ${sec('theme',en?'Themes':'الثيمات')}${sec('name',en?'Name colors':'ألوان الاسم')}${sec('frame',en?'Avatar frames':'إطارات الصورة')}${sec('card',en?'Card backs (Oops)':'ظهور الكروت (Oops)')}
   ${btn(en?'How to earn coins':'إزاي أكسب كوينز؟','coinInfo()')}${back(en?'Back':'رجوع','toHome()')}`);
