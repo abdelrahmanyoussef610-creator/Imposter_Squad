@@ -289,10 +289,26 @@ async function rexAI(q){
 
 window.HELPBOT={
  greet(){
-  const n=nmGet();
-  if(n)return (AR()?'أهلاً يا '+n+'! ':'Hi '+n+'! ')+(AR()?'أنا ريكس 🤖 مساعد اللعبة. اسألني عن أي حاجة في اللعبة: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.':'I am Rex 🤖 the game helper. Ask me anything about the game: rules, scoring, coins, friends, online play, settings, where to play or the Android download.');
+  const ar0=AR(),n=nmGet();
+  let extra='';
+  try{
+   const cl=(typeof NW!=='undefined'&&NW&&NW.cl)?NW.cl:null;
+   if(cl&&cl.items&&cl.items.length){const it=cl.items[0];const line=ar0?it.ar:it.en;if(line)extra+=(ar0?'\n\n🆕 آخر تحديث: ':'\n\n🆕 What is new: ')+String(line).slice(0,160)}
+  }catch(e){}
+  try{
+   if(typeof dchToday==='function'){
+    const x=dchGet(),list=dchToday();
+    if(list&&list.length){
+     const done=list.filter(c=>x.c[c.id]).length;
+     const nx=list.filter(c=>!x.c[c.id]).sort((a,b)=>((+x.p[b.id]||0)/b.goal)-((+x.p[a.id]||0)/a.goal))[0];
+     extra+=(ar0?'\n\n🎯 تحديات النهارده: خلصت '+done+' من '+list.length:'\n\n🎯 Today challenges: '+done+' of '+list.length+' done');
+     if(nx&&done<list.length)extra+=ar0?' — أقربها «'+nx.ar+'» ('+(+x.p[nx.id]||0)+'/'+nx.goal+')':' — closest: "'+nx.en+'" ('+(+x.p[nx.id]||0)+'/'+nx.goal+')';
+    }
+   }
+  }catch(e){}
+  if(n)return (AR()?'أهلاً يا '+n+'! ':'Hi '+n+'! ')+(AR()?'أنا ريكس 🤖 مساعد اللعبة. اسألني عن أي حاجة في اللعبة: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.':'I am Rex 🤖 the game helper. Ask me anything about the game: rules, scoring, coins, friends, online play, settings, where to play or the Android download.')+extra;
   NMWAIT=true;
-  return (AR()?'أهلاً! أنا ريكس 🤖 مساعد اللعبة. اسألني عن أي حاجة في اللعبة: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.\n\n':'Hi! I am Rex 🤖 the game helper. Ask me anything about the game: rules, scoring, coins, friends, online play, settings, where to play or the Android download.\n\n')+nmAsk(AR());
+  return (AR()?'أهلاً! أنا ريكس 🤖 مساعد اللعبة. اسألني عن أي حاجة في اللعبة: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.\n\n':'Hi! I am Rex 🤖 the game helper. Ask me anything about the game: rules, scoring, coins, friends, online play, settings, where to play or the Android download.\n\n')+nmAsk(AR())+extra;
  },
  answer(q){
   const c=rexCmd(q);
