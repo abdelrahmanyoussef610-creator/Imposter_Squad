@@ -188,7 +188,10 @@ const SHOP_ITEMS=[
  {id:'fr_newyear',k:'frame',p:180,ar:'إطار رأس السنة',en:'New Year frame',v:{c:'#D4AF37'}},
  {id:'cb_night',k:'card',p:80,ar:'ظهر كارت ليلي',en:'Night card back',v:{bg:'#2D3562',fg:'#8FA0FF'}},
  {id:'cb_sand',k:'card',p:80,ar:'ظهر كارت رملي',en:'Sand card back',v:{bg:'#F3E3C3',fg:'#A9803A'}},
- {id:'cb_rose',k:'card',p:100,ar:'ظهر كارت وردي',en:'Rose card back',v:{bg:'#FFD9E6',fg:'#C2557F'}}
+ {id:'cb_rose',k:'card',p:100,ar:'ظهر كارت وردي',en:'Rose card back',v:{bg:'#FFD9E6',fg:'#C2557F'}},
+ {id:'fx_confetti',k:'fx',p:120,ar:'كونفيتي وقت الفوز',en:'Confetti on win',v:{f:'confetti'}},
+ {id:'fx_thunder',k:'fx',p:150,ar:'برق وقت الفوز',en:'Thunder on win',v:{f:'thunder'}},
+ {id:'fx_stars',k:'fx',p:180,ar:'نجوم وقت الفوز',en:'Stars on win',v:{f:'stars'}}
 ];
 function shopGet(){let x;try{x=JSON.parse(localStorage.getItem(SHOPK)||'{}')}catch(e){x={}}
   if(!x||typeof x!=='object')x={};x.o=x.o||{};x.eq=x.eq||{};return x}
@@ -203,6 +206,20 @@ function shopApply(){
   if(n)d.style.setProperty('--nc',n.v.c);else d.style.removeProperty('--nc');
   if(f)d.style.setProperty('--fr',f.v.c);else d.style.removeProperty('--fr');
   myNameTag();
+}
+function winReward(){try{winFx()}catch(e){}coinAdd(COIN_WIN)}
+function winFx(){
+  let it=null;try{it=shopEqItem('fx')}catch(e){}
+  if(!it||!it.v||!it.v.f)return;
+  const f=it.v.f;
+  const box=document.createElement('div');box.className='winfx winfx-'+f;
+  let h='';
+  if(f==='confetti'){for(let i=0;i<40;i++){h+=`<i style="--x:${(Math.random()*100).toFixed(1)}%;--d:${(0.9+Math.random()*1.1).toFixed(2)}s;--t:${(-20-Math.random()*40)|0}deg;--c:hsl(${(Math.random()*360)|0} 90% 60%)"></i>`}}
+  else if(f==='stars'){for(let i=0;i<26;i++){h+=`<i style="--x:${(Math.random()*100).toFixed(1)}%;--d:${(0.8+Math.random()*1.2).toFixed(2)}s;--s:${(10+Math.random()*18)|0}px">★</i>`}}
+  else{h='<b>⚡</b>'}
+  box.innerHTML=h;
+  document.body.appendChild(box);
+  setTimeout(()=>{try{box.remove()}catch(e){}},2600);
 }
 function myName(){const u=fbUser();if(u&&u.displayName&&String(u.displayName).trim())return u.displayName;try{const o=olSaved();if(o&&String(o).trim())return String(o)}catch(e){}try{const g=localStorage.getItem('pname');if(g&&String(g).trim())return String(g)}catch(e){}return ''}
 function nameTagChip(){
@@ -263,7 +280,7 @@ function shopOpen(){
     <span class="nc" style="font-weight:800;font-size:17px">${esc(shopPreviewName())}</span>
   </div>
   <p class='m s' style='margin-bottom:10px'>${en?'Spend your coins on themes and cosmetics. Tap again to unequip.':'اصرف كوينزك على ثيمات وحاجات شكلية. اضغط تاني عشان تشيل التفعيل.'}</p>
-  ${sec('theme','🎨',en?'Themes':'الثيمات')}${sec('name','🔤',en?'Name colors':'ألوان الاسم')}${sec('frame','🖼️',en?'Avatar frames':'إطارات الصورة')}${sec('card','🃏',en?'Card backs (Oops)':'ظهور الكروت (Oops)')}
+  ${sec('theme','🎨',en?'Themes':'الثيمات')}${sec('name','🔤',en?'Name colors':'ألوان الاسم')}${sec('frame','🖼️',en?'Avatar frames':'إطارات الصورة')}${sec('card','🃏',en?'Card backs (Oops)':'ظهور الكروت (Oops)')}${sec('fx','✨',en?'Win effects':'تأثيرات الفوز')}
   ${btn(en?'How to earn coins':'إزاي أكسب كوينز؟','coinInfo()')}${back(en?'Back':'رجوع','toHome()')}`);
 }
 
@@ -609,7 +626,7 @@ function guess(){
 }
 function fin(r){
   dchAdd('imp');
-  if(!G.paid){G.paid=1;coinAdd(COIN_WIN)}
+  if(!G.paid){G.paid=1;winReward()}
   const odd=G.P[G.odd],c=caught(),win=!c||r===true;
   if(win)S.scores[odd]=(S.scores[odd]||0)+2;
   else G.P.forEach(p=>{if(p!==odd)S.scores[p]=(S.scores[p]||0)+1});
@@ -666,7 +683,7 @@ function bombShow(){
 function bombNext(){if(Date.now()>=BG.end)return boom();BG.cur=(BG.cur+1)%BG.P.length;BG.q=newQ();obeep(600,.05);vib(15);bombShow()}
 function bombChange(){if(Date.now()>=BG.end)return boom();BG.q=newQ();bombShow()}
 function boom(){
-  if(BG.over)return;BG.over=true;dchAdd('bomb');coinAdd(COIN_WIN);clearTimeout(BG.t);obeep(120,.5);vib([250,80,250]);
+  if(BG.over)return;BG.over=true;dchAdd('bomb');winReward();clearTimeout(BG.t);obeep(120,.5);vib([250,80,250]);
   V(`<div class='boomfig'>${BOOMBIG}</div><h1>القنبلة فرقعت!</h1><h2 style='color:var(--red)'>${pn(BG.P[BG.cur])} خسران</h2><div class='wrap'>${btn('إعادة اللعب','bombStart()','bl')}${btn('خروج','bombExit()')}</div>`);
 }
 function toHome(){onClose();milStop();clearTimeout(BG.t);clearOT();guessClear();clearTimeout(G.tmr);O=null;S.mode=null;home()}
@@ -963,7 +980,7 @@ function gwBot(){
 function gwBotDone(){GW.qa[0]=null;gwTurnStart(0)}
 function gwOver(w,g,gt){
   if(GW.bot&&w===0)dchAdd('gw_win');
-  if(!GW.paid){GW.paid=1;if(!GW.bot||w===0)coinAdd(COIN_WIN)}
+  if(!GW.paid){GW.paid=1;if(!GW.bot||w===0)winReward()}
   obeep(880,.3);guessClear();V.h=1;GW.mode='over';const sr=GW.bot&&!GW.L?stkRec('gw',w===0):null,lvr=GW.L?gwLvDone(w===0):'';
   const real=GW.p[1-gt],ok=g===real;
   V(`<div class='og' style='--oc:#8B5CF6;color:#fff;padding:22px 12px'><h1 class='big bn'>🏆</h1><h2>${esc(gwNm(w))} ${GW.bot&&w===0?'كسبت':'كسب'}!</h2><p style='font-size:14px'>${esc(gwNm(gt))} خمّن ${esc(GWR[g].n)} — ${ok?'تخمين صح ✔':'تخمين غلط ✘'}</p>${sr?`<p style='font-weight:800;margin-top:6px'>${stkMsg(sr)}</p>`:''}${lvr}</div><div class='gwgs'><div><small>اللي اتخمّن</small><div class='gwt big'><div class='f'>${gwAv(g)}<span>${esc(GWR[g].n)}</span></div></div></div><div><small>شخصية ${esc(gwNm(1-gt))}</small><div class='gwt big'><div class='f'>${gwAv(real)}<span>${esc(GWR[real].n)}</span></div></div></div></div><div class='wrap'>${GW.L?gwLvBtns(w===0):btn('العب تاني',`gwStart(${GW.bot},'${GW.lv}')`,'bl')+btn('القائمة','toHome()')}</div>`);
@@ -1357,7 +1374,7 @@ function oscore(x,t){
 
 function oWin(t){if(O.online)return olOopsWin(t);
   if(O.bot&&t===0)dchAdd('oops_win');
-  if(!O.paid){O.paid=true;if(!O.bot||t===0)coinAdd(COIN_WIN)}
+  if(!O.paid){O.paid=true;if(!O.bot||t===0)winReward()}
   obeep(880,.3);V.h=1;const s=O.S[t],r=O.bot?stkRec('oops',t===0):null;
   V(`<div class='og' style='--oc:${SC[s]};color:${s===3?'#1F2A5A':'#fff'};padding:24px 12px'><h1 class='big bn'>🏆</h1><h2>${esc(oname(t))} ${O.bot&&t===0?'فزت':'فاز'}!</h2><p style='font-size:14px'>${esc(O.msg)}</p>${r?`<p style='font-weight:800;margin-top:6px'>${stkMsg(r)}</p>`:''}</div><div class='wrap'>${btn('العب تاني',`oopsStart(${O.bot},${O.n},'${O.lv}')`,'bl')}${btn('القائمة','oopsHome()')}</div>`);
 }
@@ -1696,7 +1713,7 @@ function olOopsRender(v){
 }
 function olOopsWin(t){O.ov=t;olOopsPush();olOopsShow(t)}
 function olOopsShow(t){
-  if(OL.paidO!==O.rid){OL.paidO=O.rid;if(t===O.me){dchAdd('online');coinAdd(COIN_WIN)}}
+  if(OL.paidO!==O.rid){OL.paidO=O.rid;if(t===O.me){dchAdd('online');winReward()}}
   obeep(880,.3);V.h=1;const s=O.S[t],me=t===O.me;
   V(`<div class='og' style='--oc:${SC[s]};color:${s===3?'#1F2A5A':'#fff'};padding:24px 12px'><h1 class='big bn'>🏆</h1><h2>${pn(oname(t))} ${me?'فزت':'فاز'}!</h2></div><div class='wrap'>${OL.host?btn('العب تاني',"olSend({t:'again'})",'bl')+btn('رجوع للوبي',"olSend({t:'lobby'})"):'<p class="m">مستني الهوست</p>'}</div>${back('خروج','olLeave()')}`);
 }
@@ -1723,7 +1740,7 @@ function olGwRender(v){
   }
   if(v.ph==='gover'){
     const w=v.over.w,me=w===v.me,ok=v.over.g===v.over.real[1-v.over.gt];
-    if(o.paidG!==v.rid){o.paidG=v.rid;if(me){dchAdd('online');coinAdd(COIN_WIN)}}
+    if(o.paidG!==v.rid){o.paidG=v.rid;if(me){dchAdd('online');winReward()}}
     obeep(880,.3);
     return V(`<div class='og' style='--oc:#8B5CF6;color:#fff;padding:22px 12px'><h1 class='big bn'>🏆</h1><h2>${pn(v.ps[w].n)} ${me?'كسبت':'كسب'}!</h2><p style='font-size:14px'>${pn(v.ps[v.over.gt].n)} خمّن ${esc(GWR[v.over.g].n)} — ${ok?'تخمين صح ✔':'تخمين غلط ✘'}</p></div><div class='gwgs'>${v.over.real.map((c,k)=>`<div><small>شخصية ${pn(v.ps[k].n)}</small><div class='gwt big'><div class='f'>${gwAv(c)}<span>${esc(GWR[c].n)}</span></div></div></div>`).join('')}</div><div class='wrap'>${host?btn('العب تاني',"olSend({t:'again'})",'bl')+btn('رجوع للوبي',"olSend({t:'lobby'})"):'<p class="m">مستني الهوست</p>'}</div>${back('خروج','olLeave()')}`);
   }
@@ -1743,7 +1760,7 @@ function olMilRender(v){
   const o=OL;V.h=1;const host=v.me===0,act=v.ps.filter(p=>!p.g).length;
   if(v.ph==='mend'){
     const top=Math.max(...v.sc),rows=v.ps.map((p,j)=>({p,j})).sort((a,b)=>v.sc[b.j]-v.sc[a.j]),med=['🥇','🥈','🥉'];
-    if(top>0&&v.sc[v.me]===top&&o.paidM!==v.rid){o.paidM=v.rid;dchAdd('online');coinAdd(COIN_WIN);msnd('win')}
+    if(top>0&&v.sc[v.me]===top&&o.paidM!==v.rid){o.paidM=v.rid;dchAdd('online');winReward();msnd('win')}
     const lb=rows.map(({p,j},k)=>`<div class='mlb ${v.sc[j]===top&&top>0?'w':''}'><span class='mrk'>${med[k]||k+1}</span><b>${pn(p.n)}</b><small>${v.okc[j]}/${v.R} ✔</small><em>💰 ${mfmt(v.sc[j])}</em></div>`).join('');
     return V(`<div class='mtro'>${top>0?'🏆':'😅'}</div><div class='mlbs'>${lb}</div>${host?btn('العب تاني',"olSend({t:'again'})",'bl')+btn('رجوع للوبي',"olSend({t:'lobby'})"):'<p class="m">مستني الهوست</p>'}${back('خروج','olLeave()')}`);
   }
@@ -1820,7 +1837,7 @@ function olRender(v){
     b+=v.opts?`<h2>الامبوستر يختار الكلمة</h2><div class="wrap">${v.opts.map((w,k)=>btn(esc(w),`olSend({t:'guess',w:${k}})`)).join('')}</div>`:`<p class="m">مستني ${pn(v.ps[v.odd].n)} يختار الكلمة</p>`;
     b+=cancel;
   }else if(v.ph==='final'){
-    if(OL.paid!==v.rid){OL.paid=v.rid;if((v.me===v.odd)===v.win){dchAdd('online');coinAdd(COIN_WIN)}}
+    if(OL.paid!==v.rid){OL.paid=v.rid;if((v.me===v.odd)===v.win){dchAdd('online');winReward()}}
     const rows=[...v.ps].sort((a,c)=>c.s-a.s).map(p=>`<div class="sc"><span>${pn(p.n)}</span><span>${p.s}</span></div>`).join('');
     b=`<h1 style="color:var(--${v.col})">${v.msg}</h1><p>الكلمة: <b>${esc(v.main)}</b> · الفئة: ${v.cat}</p>${v.oddWord?`<p class="m">كلمة الامبوستر كانت: ${esc(v.oddWord)}</p>`:''}<p class="m">الامبوستر كان: ${pn(v.ps[v.odd].n)}</p><p class="m">النقاط</p>${rows}${host?`<div class="wrap">${btn('دور جديد',"olSend({t:'again'})",'bl')}${btn('رجوع للوبي',"olSend({t:'lobby'})")}</div>`:'<p class="m">مستني الهوست</p>'}`;
   }
@@ -1982,7 +1999,7 @@ function milEnd(){try{musDuck(false)}catch(e){}
   const lb=rows.map((p,i)=>{if(MQ.sc[p]!==prev){rk=i;prev=MQ.sc[p]}return `<div class='mlb ${MQ.sc[p]===top&&top>0?'w':''}'><span class='mrk'>${med[rk]||rk+1}</span><b>${pn(p)}</b><small>${MQ.ok[p]}/${MQ.R} ✔</small><em>💰 ${mfmt(MQ.sc[p])}</em></div>`}).join('');
   const head=top>0?`<div class='mtro'>🏆</div><h2>${winners.map(pn).join(' + ')} ${winners.length>1?'فازوا!':'فاز!'}</h2>`:`<div class='mtro'>😅</div><h2>محدش جاوب صح المرة دي</h2>`;
   V(`${head}<div class='mlbs'>${lb}</div>${btn('العب تاني','milStart()','bl')}${btn('تغيير الإعدادات','milSetup()')}${back('القائمة','toHome()')}`);
-  if(top>0){if(first)dchAdd('mil_win');if(first)coinAdd(COIN_WIN);msnd('win');vib([60,40,60,40,150]);milConfetti()}
+  if(top>0){if(first)dchAdd('mil_win');if(first)winReward();msnd('win');vib([60,40,60,40,150]);milConfetti()}
 }
 function milConfetti(){
   const c=document.createElement('div');c.className='mconf';c.setAttribute('aria-hidden','true');
