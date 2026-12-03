@@ -35,8 +35,10 @@ function coinToast(t){try{const d=document.createElement('div');d.textContent=tr
 function coinAdd(n){COINS=Math.min(9999999,COINS+n);coinSave();coinRefresh();coinToast('+'+n+' 🪙');fbSave();return n}
 function coinSpend(n){if(COINS<n){coinToast('محتاج '+n+' كوين 🪙 — معاك '+COINS);return false}COINS-=n;coinSave();coinRefresh();fbSave();return true}
 const PZ_OPEN='pz_open',PZ_BUY='pz_buy';
+const TESTMODE=/[?&]t=1(&|$)/.test(location.search||'');
 async function prizeClaim(kind){
   try{
+    if(TESTMODE)return;
     const key=kind==='buy'?PZ_BUY:PZ_OPEN;
     if(localStorage.getItem(key))return;
     const path=kind==='buy'?'first-buy-claim':'first-claim';
@@ -474,7 +476,7 @@ const DET='<svg xmlns="http://www.w3.org/2000/svg" viewBox="220 270 700 754"><pa
 function appSet(){
   const cur=k=>k==='sound'||k==='vib'?(CFG[k]?'on':'off'):k==='mus'?(musOn()?'on':'off'):CFG[k];
   const row=(l,k,o)=>`<div class="srow"><b>${l}</b><div class="wrap">${o.map(([v,t])=>`<button class="chip2 ${cur(k)===v?'on':''}" data-k="${k}" data-v="${v}" onclick="cfgSet(this.dataset.k,this.dataset.v)">${t}</button>`).join('')}</div></div>`;
-  V(`<h1>⚙️ الإعدادات</h1>`+row('الصوت','sound',[['on','شغال'],['off','مقفول']])+row('موسيقى الخلفية','mus',[['on','شغال'],['off','مقفول']])+row('الاهتزاز','vib',[['on','شغال'],['off','مقفول']])+row('الجودة (الدقة)','q',[['high','عالية'],['mid','متوسطة'],['low','منخفضة']])+row('الحركة (الفريمات)','anim',[['full','كاملة · 60'],['lite','خفيفة · 30'],['off','بدون']])+`<p class="m s">الاهتزاز بيشتغل على الموبايلات اللي بتدعمه بس. الجودة المنخفضة والحركة الخفيفة بيوفّروا البطارية ويخلّوا اللعب أسلس على الأجهزة الضعيفة.</p>
+  V(`<h1>⚙️ الإعدادات</h1>`+row('الصوت','sound',[['on','شغال'],['off','مقفول']])+row('موسيقى الخلفية','mus',[['on','شغال'],['off','مقفول']])+`<p class="m s" id="musSt" style="margin:-8px 0 10px">${(musOn()&&CFG.sound)?(MUS.started?'🎵 ✓':'🎵 …'):'🎵 ⏸'}</p>`+row('الاهتزاز','vib',[['on','شغال'],['off','مقفول']])+row('الجودة (الدقة)','q',[['high','عالية'],['mid','متوسطة'],['low','منخفضة']])+row('الحركة (الفريمات)','anim',[['full','كاملة · 60'],['lite','خفيفة · 30'],['off','بدون']])+`<p class="m s">الاهتزاز بيشتغل على الموبايلات اللي بتدعمه بس. الجودة المنخفضة والحركة الخفيفة بيوفّروا البطارية ويخلّوا اللعب أسلس على الأجهزة الضعيفة.</p>
   <p class="m">تابعنا</p>
   <div class="soc"><a href="${SOCIAL.tiktok}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="15" fill="#111"/><path transform="translate(3 3) scale(.9)" d="M16.5 3c.3 2.3 1.7 3.8 4 4v3.2c-1.5 0-2.9-.5-4-1.3v6.1c0 3-2.4 5.5-5.5 5.5S5.5 18 5.5 15s2.4-5.5 5.5-5.5c.3 0 .6 0 .9.1v3.3c-.3-.1-.6-.2-.9-.2-1.2 0-2.2 1-2.2 2.3s1 2.3 2.2 2.3 2.3-1 2.3-2.3V3h3.2z" fill="#fff"/></svg>تيك توك</a><a href="${SOCIAL.facebook}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="15" fill="#1877F2"/><path d="M16.6 24v-8h2.7l.4-3.2h-3.1v-2c0-.9.3-1.5 1.600-1.500h1.700V6.400c-.3 0-1.300-.1-2.400-.1-2.400 0-4 1.500-4 4.100v2.400H10.800V16h2.700v8z" fill="#fff"/></svg>فيسبوك</a></div>`);
 }
@@ -1039,7 +1041,7 @@ const otitle=q=>O.online?(q===O.me?'دورك':'دور '+oname(q)):O.bot&&q===0?'
 function clearOT(){OTM.forEach(clearTimeout);OTM=[]}
 function oLater(fn,ms){const me=O;OTM.push(setTimeout(()=>{if(O&&O===me)fn()},ms))}
 /* ===== موسيقى الخلفية (WebAudio, بدون ملفات) ===== */
-const MUS={on:true,started:false,gain:null,ducked:false,timer:null,step:0};
+const MUS={on:true,started:false,gain:null,ducked:false,timer:null,step:0,mode:null,el:null,elUrl:null,elT:null};
 const ISI=/iP(hone|ad|od)/.test(navigator.userAgent||'')||((navigator.platform||'')==='MacIntel'&&(navigator.maxTouchPoints||0)>1);
 let SIL=null;
 function silPlay(){
@@ -1061,32 +1063,93 @@ function silPlay(){
   }catch(e){}
 }
 function musOn(){try{const v=localStorage.getItem('mus');return v===null?true:v==='1'}catch(e){return true}}
-function musSet(v){try{localStorage.setItem('mus',v?'1':'0')}catch(e){}MUS.on=!!v;if(!MUS.on)musStop();else if(CFG.sound)musKick()}
-function musStop(){if(MUS.timer){clearTimeout(MUS.timer);MUS.timer=null}if(MUS.gain&&OAC){try{const t=OAC.currentTime;MUS.gain.gain.cancelScheduledValues(t);MUS.gain.gain.setTargetAtTime(.0001,t,.35)}catch(e){}}MUS.started=false}
-function musKick(){
-  try{if(MUS.started&&(!OAC||OAC.state!=='running'))MUS.started=false}catch(e){}
-  if(MUS.started)return;
-  MUS.on=musOn();
-  if(!MUS.on||!CFG.sound)return;
+function musSet(v){try{localStorage.setItem('mus',v?'1':'0')}catch(e){}MUS.on=!!v;if(!MUS.on)musStop();else if(CFG.sound)musKick();musStat()}
+function musStop(){
+  if(MUS.timer){clearTimeout(MUS.timer);MUS.timer=null}
+  if(MUS.elT){clearTimeout(MUS.elT);MUS.elT=null}
+  if(MUS.gain&&OAC){try{const t=OAC.currentTime;MUS.gain.gain.cancelScheduledValues(t);MUS.gain.gain.setTargetAtTime(.0001,t,.35)}catch(e){}}
+  if(MUS.el){try{MUS.el.pause()}catch(e){}}
+  MUS.started=false;MUS.mode=null;musStat();
+}
+function musStat(){
   try{
-    if(!OAC){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;OAC=new AC()}
-    const go=function(){
-      try{
-        if(!OAC||OAC.state!=='running'||MUS.started)return;
-        silPlay();
-        if(!MUS.gain){MUS.gain=OAC.createGain();MUS.gain.gain.value=.0001;MUS.gain.connect(OAC.destination)}
-        MUS.started=true;MUS.step=0;musRun();
-      }catch(e){}
-    };
-    if(OAC.state==='running'){go();return}
-    try{const pr=OAC.resume();if(pr&&pr.then)pr.then(go,function(){})}catch(e){}
-    setTimeout(go,0);setTimeout(go,200);
+    const el=document.getElementById('musSt');if(!el)return;
+    el.textContent=(musOn()&&CFG.sound)?(MUS.started?'🎵 ✓':'🎵 …'):'🎵 ⏸';
   }catch(e){}
+}
+function musBuild(){
+  if(MUS.elUrl)return true;
+  try{
+    const sr=12000,segN=Math.floor(sr*7.5),n=segN*4;
+    const buf=new ArrayBuffer(44+n*2),dv=new DataView(buf);
+    const ws=(o,t)=>{for(let i=0;i<t.length;i++)dv.setUint8(o+i,t.charCodeAt(i))};
+    ws(0,'RIFF');dv.setUint32(4,36+n*2,true);ws(8,'WAVE');ws(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,'data');dv.setUint32(40,n*2,true);
+    const CH=[[220,277.18,329.63],[196,246.94,293.66],[174.61,220,261.63],[196,246.94,329.63]];
+    const TWO=Math.PI*2;
+    for(let c=0;c<4;c++){
+      const f=CH[c],base=c*segN;
+      for(let i=0;i<segN;i++){
+        const t=i/sr,env=Math.min(1,t/1.8)*Math.min(1,(7.5-t)/1.8);
+        let x=(Math.sin(TWO*f[0]*t)*.5+Math.sin(TWO*f[1]*t)*.32+Math.sin(TWO*f[2]*t)*.26)*env*.22;
+        if(x>1)x=1;else if(x<-1)x=-1;
+        dv.setInt16(44+(base+i)*2,x*32767,true);
+      }
+    }
+    MUS.elUrl=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+    const a=document.createElement('audio');
+    a.setAttribute('playsinline','');a.setAttribute('webkit-playsinline','');
+    a.setAttribute('preload','auto');a.loop=true;a.src=MUS.elUrl;
+    a.style.cssText='position:fixed;left:-9999px;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none';
+    (document.body||document.documentElement).appendChild(a);
+    MUS.el=a;
+    return true;
+  }catch(e){return false}
+}
+function musElPlay(silent){
+  try{
+    if(!MUS.el&&!musBuild())return false;
+    MUS.el.volume=silent?0:(MUS.ducked?.35:.85);
+    const pr=MUS.el.play();
+    if(pr&&pr.catch)pr.catch(function(){});
+    return true;
+  }catch(e){return false}
+}
+function waStart(){
+  try{
+    if(!OAC||OAC.state!=='running')return false;
+    silPlay();
+    if(!MUS.gain){MUS.gain=OAC.createGain();MUS.gain.gain.value=.0001;MUS.gain.connect(OAC.destination)}
+    if(MUS.el&&!MUS.el.paused){try{MUS.el.pause()}catch(e){}}
+    MUS.mode='wa';MUS.started=true;MUS.step=0;musRun();musStat();
+    return true;
+  }catch(e){return false}
+}
+function musKick(){
+  MUS.on=musOn();
+  if(!MUS.on||!CFG.sound){musStat();return}
+  try{
+    if(!OAC){const AC=window.AudioContext||window.webkitAudioContext;if(AC)OAC=new AC()}
+    if(OAC&&OAC.state!=='running'){try{const pr=OAC.resume();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}
+  }catch(e){}
+  if(OAC&&OAC.state==='running'){if(waStart())return}
+  if(MUS.mode!=='el'){
+    if(musElPlay(true)){
+      if(MUS.elT)clearTimeout(MUS.elT);
+      MUS.elT=setTimeout(function(){
+        try{
+          if(OAC&&OAC.state==='running'){if(waStart())return}
+          if(MUS.mode!=='wa'&&MUS.el){MUS.el.volume=MUS.ducked?.35:.85;MUS.mode='el';MUS.started=true;musStat()}
+        }catch(e){}
+      },700);
+    }
+  }
+  setTimeout(function(){try{if(MUS.mode!=='wa'&&OAC&&OAC.state==='running')waStart()}catch(e){}},450);
+  musStat();
 }
 const MUS_CH=[[220,277.18,329.63],[196,246.94,293.66],[174.61,220,261.63],[196,246.94,329.63]];
 function musRun(){
-  if(!MUS.started||!MUS.gain||!OAC)return;
-  const t=OAC.currentTime,dur=7.5,lvl=MUS.ducked?.005:.028;
+  if(MUS.mode!=='wa'||!MUS.started||!MUS.gain||!OAC)return;
+  const t=OAC.currentTime,dur=7.5,lvl=MUS.ducked?.03:.14;
   try{MUS.gain.gain.cancelScheduledValues(t);MUS.gain.gain.setTargetAtTime(lvl,t,.8)}catch(e){}
   const ch=MUS_CH[MUS.step%MUS_CH.length];
   ch.forEach((f,i)=>{
@@ -1103,6 +1166,7 @@ function musRun(){
 }
 function musDuck(on){
   on=!!on;if(MUS.ducked===on)return;MUS.ducked=on;
+  if(MUS.mode==='el'&&MUS.el){try{MUS.el.volume=on?.22:.5}catch(e){}return}
   if(!MUS.started||!MUS.gain||!OAC)return;
   try{const t=OAC.currentTime;MUS.gain.gain.cancelScheduledValues(t);MUS.gain.gain.setTargetAtTime(on?.005:.028,t,.45)}catch(e){}
 }
@@ -1110,6 +1174,7 @@ function musSync(){if(!CFG.sound||!musOn())musStop();else musKick()}
 function musTap(){try{musKick()}catch(e){}}
 try{['pointerdown','pointerup','touchstart','touchend','click','keydown'].forEach(function(t){try{document.addEventListener(t,musTap,{passive:true})}catch(e){try{document.addEventListener(t,musTap)}catch(e2){}}})}catch(e){}
 try{document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){try{musKick()}catch(e){}}})}catch(e){}
+setTimeout(function(){try{if(musOn()&&CFG.sound)musBuild()}catch(e){}},1500);
 function obeep(f,d=.12){
   if(f<=200&&d>.2)vib(70);else if(f>=880&&d>.15)vib([40,40,40]);
   if(!CFG.sound)return;
