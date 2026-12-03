@@ -197,6 +197,23 @@ function rexCmd(q){
   const steps=WT[g.id]||[];
   return (ar?'خطوات '+g.ar+' خطوة بخطوة:\n':'How '+g.en+' works, step by step:\n')+steps.map((s,i)=>(i+1)+'. '+(ar?s[0]:s[1])).join('\n');
  }
+ if(/(اقترحلي|اقترح ليا|اعمل ايه|أعمل إيه|العب ايه|ألعب إيه|suggest|what should i play|what now|what next)/.test(t)){
+  const tips=[];
+  try{if(typeof dailyDue==='function'&&dailyDue())tips.push(ar?'خد مكافأتك اليومية الأول 🎁 ('+dailyAmt()+' 🪙)':'Grab your daily bonus first 🎁 ('+dailyAmt()+' 🪙)')}catch(e){}
+  try{
+   const x=dchGet(),list=dchToday();
+   const near=list.filter(c=>!x.c[c.id]&&(+x.p[c.id]||0)>0).sort((a,b)=>((+x.p[b.id]||0)/b.goal)-((+x.p[a.id]||0)/a.goal))[0];
+   if(near){const need=near.goal-(+x.p[near.id]||0);tips.push(ar?'تحدي «'+near.ar+'» ناقصك فيه '+need+' — '+near.coin+' 🪙':'Your challenge "'+near.en+'" needs '+need+' more — '+near.coin+' 🪙')}
+   else if(list.length)tips.push(ar?'ابدأ تحدي «'+list[0].ar+'» النهارده — '+list[0].coin+' 🪙':'Start today\'s "'+list[0].en+'" — '+list[0].coin+' 🪙');
+  }catch(e){}
+  try{
+   const x=shopGet(),left=SHOP_ITEMS.filter(i=>!x.o[i.id]&&i.p<=COINS).sort((a,b)=>a.p-b.p)[0];
+   if(left)tips.push(ar?'معاك '+COINS+' 🪙 وتقدر تشتري «'+left.ar+'» بـ'+left.p+' 🪙':'You have '+COINS+' 🪙 and can afford "'+left.en+'" for '+left.p+' 🪙');
+  }catch(e){}
+  tips.push(ar?'لو معاك حد: جولة سريعة قنبلة أو Oops 👥':'If someone is with you: a quick Bomb or Oops round 👥');
+  tips.push(ar?'لوحدك: خمّن الشخصية ضد الكمبيوتر أو المليون 🎯':'Alone: Guess the Character vs the computer, or Millionaire 🎯');
+  return (ar?'اقتراحاتي:\n':'My suggestions:\n')+tips.map(t=>'• '+t).join('\n');
+ }
  if(/(تحديات|تحدي|challenges|challenge progress|تقدمي)/.test(t)&&typeof dchToday==='function'){
   const x=dchGet(),list=dchToday();
   return (ar?'تحديات اليوم 🎯 (بتتصفّر نص الليل):\n':'Today challenges 🎯 (reset at midnight):\n')+list.map(c=>{
