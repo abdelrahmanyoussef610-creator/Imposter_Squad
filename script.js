@@ -289,18 +289,19 @@ const DAILYK='dailyb2',COIN_DAILY=25,COIN_DAILY_MAX=50;
 const dstr=o=>{const t=new Date();t.setDate(t.getDate()-(o||0));return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 function dailyGet(){try{const x=JSON.parse(localStorage.getItem(DAILYK)||'{}');return{d:String(x.d||''),s:+x.s||0}}catch(e){return{d:'',s:0}}}
 function dailyDue(){return dailyGet().d!==dstr(0)}
-function dailyNextStreak(){const g=dailyGet();return g.d===dstr(1)?g.s+1:1}
+function dailyNextStreak(){const g=dailyGet();return (g.d===dstr(0)||g.d===dstr(1))?g.s+1:1}
 function dailyAmt(){return Math.min(COIN_DAILY_MAX,COIN_DAILY+5*(dailyNextStreak()-1))}
 function dailyBar(){
   if(!dailyDue())return '';
-  const s=dailyNextStreak();
-  return `<button class="b g" onclick="dailyClaim()" style="background:#F4C542;color:#3B2F47;border-color:#F4C542;font-weight:800;margin-bottom:10px">🎁 مكافأة يومية: ${dailyAmt()} 🪙${s>1?` · 🔥 ${s} يوم`:''}</button>`;
+  const en=LANG==='en',s=dailyNextStreak();
+  return `<button class="b g" id="dlyslot" onclick="dailyClaim()" style="background:#F4C542;color:#3B2F47;border-color:#F4C542;font-weight:800;margin-bottom:10px">🎁 ${en?'Daily gift':'مكافأة يومية'}: ${dailyAmt()} 🪙${s>1?` · 🔥 ${s} ${en?'days':'يوم'}`:''}</button>`;
 }
 function dailyClaim(){
   if(!dailyDue())return;
-  const s=dailyNextStreak();
+  const s=dailyNextStreak(),amt=dailyAmt();
   try{localStorage.setItem(DAILYK,JSON.stringify({d:dstr(0),s}))}catch(e){}
-  coinAdd(dailyAmt());obeep(880,.3);home();
+  coinAdd(amt);obeep(880,.3);
+  try{const el=document.getElementById('dlyslot');if(el)el.remove()}catch(e){}
 }
 
 /* ===== daily challenges: 3 challenges, new set every day, reset at local midnight ===== */
