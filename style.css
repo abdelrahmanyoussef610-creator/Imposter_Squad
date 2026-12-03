@@ -378,3 +378,6 @@ html{background:var(--bg)}
 #ad-slot-bottom{background:transparent}
 #ad-slot-bottom ins.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
 #ad-slot-bottom:has(ins.adsbygoogle[data-ad-status="unfilled"]){min-height:0!important;padding:0!important;margin:0!important}
+
+/* قائمة الإشعارات: من غير قص */
+.nwlist{max-height:none;overflow:visible;padding-bottom:10px}
