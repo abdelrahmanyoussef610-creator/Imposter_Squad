@@ -30,12 +30,18 @@ const KB=[
 {id:'oops',k:['oops','اوبس','أوبس','كروت','كارت','cards','card'],
  ar:'Oops: لعبة كروت بتسحب فيها كارت بالدور وتنفذ اللي عليه. ممكن تاخد كارت زيادة بالكوينز.',
  en:'Oops: a card game where you draw a card in turn and follow it. You can get an extra card with coins.'},
-{id:'coin',k:['كوينز','كوين','عمله','عملة','coins','coin','مكافاه','مكافأة','يومي','daily','bonus','اعلان','إعلان','ad','ads','ادز'],
- ar:'الكوينز: بتكسبها لما تكسب أدوار، ومن المكافأة اليومية اللي بتكبر كل يوم تدخل فيه ورا بعض، ومن مشاهدة إعلان. بتصرفها على كارت زيادة في Oops وسؤال زيادة في خمّن الشخصية أو تخطي مرحلة.',
- en:'Coins: you earn them by winning rounds, from the daily login bonus (it grows each day in a row) and by watching an ad. Spend them on an extra card in Oops, an extra question in Guess the Character or to skip a level.'},
-{id:'online',k:['اونلاين','أونلاين','online','غرفه','غرفة','room','كود','code','صحاب','اصحاب','friends','friend','دعوه','invite','جرس','notification','اشعار','إشعار'],
- ar:'أونلاين: اختار اللعبة واضغط «أونلاين» وأنشئ غرفة، وابعت الكود أو الرابط لصحابك. فيه زر 👥 للأصحاب: تضيف صاحبك باسمه، تشوف مين أونلاين وتعزمه. الجرس 🔔 بيعرفك لما صاحبك يبقى أونلاين (والتطبيق مفتوح) وبيفتح «إيه الجديد».',
- en:'Online: pick a game, tap "Online", create a room and send the code or link to your friends. The 👥 button lets you add friends by name, see who is online and invite them. The 🔔 bell tells you when a friend comes online (while the app is open) and opens "What is new".'},
+{id:'friends',k:['صحاب','اصحاب','صديق','صاحبي','اضيف','اضافه','اضافة','friends','friend','add friend','buddy','mate','username','يوزر','اسم المستخدم','دعوه','عزومه','invite','اونلاين','online status','offline','اوفلاين','متصل','مين اونلاين','who is online','الجرس','جرس','اشعار','اشعارات','notification','notifications','bell'],
+ ar:'الأصحاب 👥: اضغط زر 👥 في الرئيسية وابدأ كضيف أو سجّل بجوجل، واختار اسم مستخدم (حروف إنجليزي صغيرة وأرقام و _ من 3 لـ 16). اكتب اسم صاحبك واضغط «إضافة صديق». هتشوفه في القايمة بنقطة خضرا لو أونلاين (يعني فاتح اللعبة من أقل من دقيقة تقريباً) أو رمادي لو أوفلاين. لو أونلاين اضغط «العب معاه»: بتتفتح غرفة وبيوصله عزومة يضغط عليها وينضم. الجرس 🔔 بيبعتلك إشعار لما صاحبك يبقى أونلاين وانت فاتح اللعبة.',
+ en:'Friends 👥: tap the 👥 button on the home screen, start as a guest or sign in with Google, and choose a username (lowercase English letters, numbers and _, 3 to 16 characters). Type your friend\'s username and tap "Add friend". They show in the list with a green dot when online (meaning they had the game open in about the last minute) or grey when offline. If they are online tap "Play with them": a room opens and they get an invite they can tap to join. The 🔔 bell notifies you when a friend comes online while you have the game open.'},
+{id:'online',k:['اونلاين','أونلاين','online','غرفه','غرفة','room','كود','code','رابط','link','عن بعد','multiplayer'],
+ ar:'اللعب أونلاين: اختار اللعبة واضغط «أونلاين» وأنشئ غرفة، وابعت الكود أو الرابط لصحابك عشان ينضموا. الهوست بيبدأ الجولة. تقدر كمان تعزم صحابك مباشرة من زر 👥 الأصحاب.',
+ en:'Playing online: pick a game, tap "Online", create a room and send the code or link to your friends so they can join. The host starts the round. You can also invite friends directly from the 👥 Friends button.'},
+{id:'coin',k:['كوينز','كوين','عمله','عملة','فلوس','coins','coin','money','مكافاه','مكافأة','يومي','daily','bonus','اعلان','إعلان','ad','ads','ادز','اكسب كوينز','earn','spend','يصرف','اصرف','تتحفظ','احفظ','sync','save coins'],
+ ar:'الكوينز 🪙: عملة اللعبة. بتكسب 10 كوين مع كل دور تكسبه في أي لعبة، و10 كمان لما تكسب مرحلة في خمّن الشخصية. المكافأة اليومية بتبدأ بـ 25 كوين وبتزيد 5 كل يوم تدخل فيه ورا بعض لحد 50 كوين. وكمان تقدر تاخد 20 كوين لما تشاهد إعلان للآخر. بتصرفها على: كارت زيادة في Oops (20 كوين، أوفلاين)، وسؤال زيادة في خمّن الشخصية (20 كوين، أوفلاين)، وتخطي مرحلة في خمّن الشخصية بإعلان. لو سجّلت دخول بجوجل الكوينز بتتحفظ على أي جهاز.',
+ en:'Coins 🪙: the in-game currency. You earn 10 coins for every round you win in any game, plus 10 when you win a level in Guess the Character. The daily bonus starts at 25 coins and grows by 5 for each day in a row you come back, up to 50. You can also get 20 coins by watching an ad all the way through. Spend them on an extra card in Oops (20 coins, offline), an extra question in Guess the Character (20 coins, offline), and skipping a Guess the Character level by watching an ad. If you sign in with Google your coins follow you to any device.'},
+{id:'dev',k:['مين عمل','مين صنع','مين اللي عمل','مين صاحب','المطور','مطور','صانع','عمل اللعبه','عمل اللعبة','developer','creator','who made','who created','who built','made by','author','owner','صاحب اللعبه','صاحب اللعبة','تواصل','contact','عبدالرحمن','abdelrahman'],
+ ar:'اللعبة من تطوير عبدالرحمن يوسف (Abdelrahman Youssef). للمتابعة، فيه روابط تيك توك وفيسبوك في الإعدادات ⚙️ تحت «تابعنا».',
+ en:'The game was made by Abdelrahman Youssef. To follow the game, there are TikTok and Facebook links in Settings ⚙️ under "Follow us".'},
 {id:'lang',k:['لغه','لغة','language','انجليزي','english','عربي','arabic'],
  ar:'اللغة: من أعلى الشاشة الرئيسية اضغط «العربية» أو «English» وكل اللعبة بتتبدّل.',
  en:'Language: at the top of the home screen tap "العربية" or "English" and the whole game switches.'},
@@ -44,12 +50,12 @@ const KB=[
  en:'Settings ⚙️: you can turn sound and vibration off and lower quality and motion on a weak device.'},
 {id:'how',k:['ازاي','كيف','how','العب','play','ابدا','start','اساسيات','rules','قواعد','شرح','help','مساعده','مساعدة'],
  ar:'اللعبة فيها: الامبوستر (الأساسية)، القنبلة، خمّن الشخصية، Oops، والمليون. اضغط على أي لعبة من الرئيسية. اسألني عن قواعد أي لعبة أو النقاط أو الأونلاين أو الكوينز.',
- en:'The game has: Imposter (the main one), Bomb, Guess the Character, Oops and Millionaire. Tap any game on the home screen. Ask me about the rules of any game, scoring, online play or coins.'},
+ en:'The game has: Imposter (the main one), Bomb, Guess the Character, Oops and Millionaire. Tap any game on the home screen. Ask me about the rules of any game, scoring, coins, friends or online play.'},
 ];
-const TOP={ar:'الامبوستر · النقاط · التصويت · القنبلة · خمّن الشخصية · المليون · Oops · الكوينز · أونلاين · اللاعب الكمبيوتر',en:'Imposter · scoring · voting · Bomb · Guess the Character · Millionaire · Oops · coins · online · computer player'};
-function score(q,e){let s=0;const nq=' '+norm(q)+' ';e.k.forEach(k=>{const nk=norm(k);if(nk&&nq.indexOf(nk)>=0)s+=nk.length>3?2:1});return s}
+const TOP={ar:'الامبوستر · النقاط · التصويت · القنبلة · خمّن الشخصية · المليون · Oops · الكوينز · الأصحاب · أونلاين · اللاعب الكمبيوتر · مين عمل اللعبة',en:'Imposter · scoring · voting · Bomb · Guess the Character · Millionaire · Oops · coins · friends · online · computer player · who made the game'};
+function score(q,e){let s=0;const nq=' '+norm(q)+' ';e.k.forEach(k=>{const nk=norm(k);if(!nk)return;const hit=nk.length<=3&&/^[a-z0-9 ]+$/.test(nk)?nq.indexOf(' '+nk+' ')>=0:nq.indexOf(nk)>=0;if(hit)s+=nk.length>3?2:1});return s}
 window.HELPBOT={
- greet(){return AR()?'أهلاً! أنا مساعد اللعبة 🤖 اسألني عن قواعد أي لعبة، النقاط، الأونلاين أو الكوينز.':'Hi! I am the game helper 🤖 Ask me about the rules of any game, scoring, online play or coins.'},
+ greet(){return AR()?'أهلاً! أنا مساعد اللعبة 🤖 اسألني عن قواعد أي لعبة، النقاط، الكوينز، الأصحاب أو الأونلاين.':'Hi! I am the game helper 🤖 Ask me about the rules of any game, scoring, coins, friends or online play.'},
  answer(q){
   let best=null,bs=0;
   KB.forEach(e=>{const s=score(q,e);if(s>bs){bs=s;best=e}});
