@@ -96,7 +96,7 @@ function personal(q){
    }
   })();
  }
- if(has(q,['واقف فين','وصلت لحد فين','مرحلتي','المستوى بتاعي','مستواي','جاي فين','my level','what level am i','تقدمي','my progress'])){
+ if(has(q,['واقف في','وصلت لحد','مرحلتي','المستوى بتاعي','مستواي','جاي فين','أنهي مرحلة','انهي مرحلة','رحلتي','my level','what level am i','تقدمي','my progress'])){
   const l=(typeof GWP!=='undefined')?GWP:1;
   const gw=l>=51?(ar?'خلّصت كل مراحل خمّن الشخصية الـ 50 🏆':'you finished all 50 Guess the Character levels 🏆'):(ar?`انت واقف عند مرحلة ${l} من 50 في خمّن الشخصية`:`you are on level ${l} of 50 in Guess the Character`);
   let t=ar?`${gw}.`:`${gw}.`;
