@@ -536,7 +536,7 @@ async function hbVoice(){
       const btype=(HBREC&&HBREC.mimeType)||'audio/webm';
       const blob=new Blob(parts,{type:btype});
       const shortMsg=ar?'مقدرتش أسمع حاجة — اتكلم شوية أطول وجرّب تاني.':'I did not catch any audio — talk a bit longer and try again.';
-      const offMsg=ar?'سماع الصوت مش شغال دلوقتي — اكتب سؤالك وريكس هيرد.':'Voice input is not available right now — type your question and Rex will answer.';
+      const offMsg=ar?'الرسائل الصوتية مش شغالة دلوقتي، اكتبلي هنا وأنا أرد.':'Voice is not working right now. Type to me here and I will answer.';
       if(blob.size<1200){hbMsg(shortMsg,0);return}
       const ty=hbMsg('',0,true);
       try{
@@ -544,7 +544,7 @@ async function hbVoice(){
         let d=null;try{d=await r.json()}catch(e){}
         if(ty)ty.remove();
         if(r.ok&&d&&d.ok&&d.text)hbSend(d.text,1);
-        else if(!r.ok)hbMsg(offMsg,0);
+        else if((d&&d.unavailable)||!r.ok)hbMsg(offMsg,0);
         else hbMsg(ar?'مقدرتش أفهم الكلام، جرّب تاني؟':'I could not make out the words, try again?',0);
       }catch(e){if(ty)ty.remove();hbMsg(offMsg,0)}
     };
