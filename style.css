@@ -373,3 +373,8 @@ html{background:var(--bg)}
 .rxn{position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(6,10,24,.62);backdrop-filter:blur(3px)}
 .rxnb{width:min(86vw,340px);background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:22px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.5);text-align:center}
 .rxnt{font-weight:800;font-size:19px;line-height:1.5;margin-bottom:16px;word-break:break-word}
+
+/* مساحة الإعلان: متسيبش مستطيل أبيض لو مفيش إعلان */
+#ad-slot-bottom{background:transparent}
+#ad-slot-bottom ins.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
+#ad-slot-bottom:has(ins.adsbygoogle[data-ad-status="unfilled"]){min-height:0!important;padding:0!important;margin:0!important}
