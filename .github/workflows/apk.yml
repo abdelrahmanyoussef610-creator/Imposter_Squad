@@ -57,7 +57,7 @@ jobs:
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: imposterbuildpass
           BUBBLEWRAP_KEY_PASSWORD: imposterbuildpass
-        run: printf 'y\ny\ny\ny\n' | bubblewrap build --skipPwaValidation
+        run: yes y | bubblewrap build --skipPwaValidation
 
       - name: Publish to the release
         uses: softprops/action-gh-release@v2
