@@ -635,7 +635,7 @@ async function nwPoll(){
     const s=await FBDB.collection('friends').doc(u.uid).collection('list').get();
     for(const d of s.docs){
       let on=false;const p=await FBDB.collection('presence').doc(d.id).get();
-      if(p.exists)on=(Date.now()-(p.data().last||0))<75000;
+      if(p.exists)on=(Date.now()-(p.data().last||0))<180000;
       const nm=(p.exists&&p.data().name)||d.data().name||d.id;
       if(NW.fr[d.id]===false&&on)nwPush(nm+' بقى أونلاين 🟢',nm+' is online 🟢');
       NW.fr[d.id]=on;
