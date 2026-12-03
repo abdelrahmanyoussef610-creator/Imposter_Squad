@@ -255,10 +255,11 @@ const WORDS={"وظائف":["طبيب","مهندس","مدرس","طيار","موس
 const MIX='ميكس',MIN=3;
 const S={cat:MIX,players:[],scores:{},oddDiff:false};let G={};
 const app=document.getElementById('app'),$=s=>document.querySelector(s);
+const toTop=()=>{const sc=document.getElementById('scroll');if(sc)sc.scrollTop=0;window.scrollTo(0,0)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const V=h=>{const up=V.h?'':`<button class='up' onclick='toHome()' aria-label='رجوع للرئيسية'>${LANG==='en'?'←':'→'}</button>`;V.h=0;applyDir();app.innerHTML=TRH(up+h);window.scrollTo(0,0);coinFloat()};
+const V=h=>{const up=V.h?'':`<button class='up' onclick='toHome()' aria-label='رجوع للرئيسية'>${LANG==='en'?'←':'→'}</button>`;V.h=0;applyDir();app.innerHTML=TRH(up+h);toTop();coinFloat()};
 const btn=(t,fn,c='')=>`<button class="b ${c}" onclick="${fn}">${t}</button>`;
 const back=(t,fn)=>`<button class="t" onclick="${fn}">${t}</button>`;
 
@@ -621,7 +622,7 @@ function gwAsk(id){
   gwUp();gwPop(x[1],a);
 }
 function gwPop(q,a){
-  window.scrollTo(0,0);
+  toTop();
   const e=document.querySelector('#gwq .gwqb');
   if(e&&e.animate)e.animate([{transform:'scale(1.07)',filter:'brightness(1.15)'},{transform:'scale(1)',filter:'none'}],{duration:650,easing:'ease-out'});
 }
