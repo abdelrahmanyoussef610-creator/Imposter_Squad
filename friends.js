@@ -16,8 +16,8 @@ async function frInit(){
   return true;
 }
 function frBeat(){
-  const u=U();if(!u||!FR.h||!FBDB||document.hidden)return;
-  try{db().collection('presence').doc(u.uid).set({last:now(),name:FR.h})}catch(e){}
+  const u=U();if(!u||!FBDB||document.hidden)return;
+  try{db().collection('presence').doc(u.uid).set({last:now(),name:FR.h||''})}catch(e){}
 }
 function frListen(){
   const u=U();if(!u||!FR.h||FR.invUnsub)return;
@@ -70,7 +70,7 @@ async function frRefresh(){
     const s=await db().collection('friends').doc(u.uid).collection('list').get();
     const items=await Promise.all(s.docs.map(async d=>{
       let on=false,name=d.data().name||d.id;
-      try{const p=await db().collection('presence').doc(d.id).get();if(p.exists){on=now()-(p.data().last||0)<75000;name=p.data().name||name}}catch(e){}
+      try{const p=await db().collection('presence').doc(d.id).get();if(p.exists){on=now()-(p.data().last||0)<180000;name=p.data().name||name}}catch(e){}
       return {id:d.id,name,on};
     }));
     items.sort((a,b)=>(b.on-a.on)||a.name.localeCompare(b.name));
