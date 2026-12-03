@@ -1,7 +1,11 @@
 {
-  "v": 10,
+  "v": 11,
   "date": "2026-12-03",
   "items": [
+    {
+      "ar": "اسمك وإطارك بقوا باينين على الرئيسية وجوه الألعاب وغرف الأونلاين — وكمان الضيوف بقى ليهم اسم وإطار",
+      "en": "Your name colour and frame now show on the home screen, inside games and in online rooms, and guests get a name tag too"
+    },
     {
       "ar": "ثيمات جديدة في المحل: نيون، البحر، ورأس السنة — وكمان ألوان اسم وإطارات نيون ورأس السنة",
       "en": "New shop themes: Neon, Sea and New Year, plus Neon and New Year name colours and frames"
