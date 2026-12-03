@@ -5,6 +5,14 @@ const norm=s=>String(s||'').toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أ�
 const SITE='https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/';
 const ITCH='https://abdelrahmanyoussef610.itch.io/imposter-squad';
 const APK='https://drive.google.com/file/d/1PV1OVIPs8nwi_hUryWyrt6whBXkjAGoY/view';
+const NMK='rexName';
+function nmGet(){try{return String(localStorage.getItem(NMK)||'').trim()}catch(e){return ''}}
+function nmSet(v){try{localStorage.setItem(NMK,v)}catch(e){}}
+function nmClean(v){return String(v||'').replace(/[<>]/g,'').replace(/[\u064B-\u0652\u0640]/g,'').trim().replace(/^[:"'\-]+/,'').replace(/[.:"'!?\u060C]+$/,'').slice(0,20)}
+function nmAsk(ar){return ar?'ناديني بإيه؟ اكتب اسمك وأنا هفتكره 👋':'What should I call you? Type your name and I will remember it 👋'}
+function nmOk(n,ar){return ar?'تشرفنا يا '+n+' 🤝 هفتكر اسمك وأستخدمه معاك.':'Nice to meet you, '+n+' 🤝 I will remember your name.'}
+function nmPlausible(q){const s=String(q||'').trim();if(!s||s.length>20)return false;if(/[?\u061F]/.test(s))return false;if(s.split(/\s+/).length>3)return false;return !/\d{3,}/.test(s)}
+let NMWAIT=false;
 const KB=[
 {id:'how',k:['ازاي','كيف','how','how to play','طريقة اللعب','طريقه اللعب','بيتلعب ازاي','ابدا','start','اساسيات','rules','قواعد','شرح','help','مساعده','مساعدة','ايه اللعبه','ايه اللعبة','ايه ده','فيها ايه','ايه الالعاب','ايه الألعاب','الالعاب','games'],
  ar:'اللعبة فيها 5 ألعاب: الامبوستر (الأساسية)، القنبلة، خمّن الشخصية، Oops، والمليون. اضغط على أي لعبة من الرئيسية وابدأ، على نفس الموبايل أو أونلاين مع صحابك. اسألني عن قواعد أي لعبة، النقاط، الكوينز، الأصحاب، الأونلاين أو الإعدادات.',
@@ -189,6 +197,18 @@ function gameOf(t){
 }
 function rexCmd(q){
  const t=norm(q),ar=AR(),g=gameOf(t);
+ if(/(اسمي ايه|اسمي إيه|فاكر اسمي|اسمى ايه|what.?s my name|what is my name|do you know my name)/.test(t)){
+  const n=nmGet();
+  return n?(ar?'اسمك '+n+' 🤝':'Your name is '+n+' 🤝'):(NMWAIT=true,nmAsk(ar));
+ }
+ if(/(ناديني|نديني|سمني|اسمي|انا اسمي|my name is|call me)/.test(t)){
+  const qn=String(q||'').replace(/[\u064B-\u0652\u0640]/g,'');
+  const mm=qn.match(/(?:ناديني|نديني|سمني|أنا اسمي|انا اسمي|اسمي|my name is|call me)\s*[:\uFF1A]?\s*(.{1,24})/i);
+  const nm=mm?nmClean(mm[1]):'';
+  if(nm&&!/^(ايه|إيه|what)$/i.test(nm)){nmSet(nm);NMWAIT=false;return nmOk(nm,ar)}
+  NMWAIT=true;
+  return nmAsk(ar);
+ }
  if(g&&/(افتح|شغل|يلا نلعب|open|play|start)/.test(t)){
   setTimeout(()=>{try{g.open()}catch(e){}},500);
   return ar?'تمام، فتحتلك '+g.ar+' 🎮':'Opening '+g.en+' 🎮';
@@ -212,7 +232,8 @@ function rexCmd(q){
   }catch(e){}
   tips.push(ar?'لو معاك حد: جولة سريعة قنبلة أو Oops 👥':'If someone is with you: a quick Bomb or Oops round 👥');
   tips.push(ar?'لوحدك: خمّن الشخصية ضد الكمبيوتر أو المليون 🎯':'Alone: Guess the Character vs the computer, or Millionaire 🎯');
-  return (ar?'اقتراحاتي:\n':'My suggestions:\n')+tips.map(t=>'• '+t).join('\n');
+  const nm=nmGet();
+  return (ar?(nm?'اقتراحاتي يا '+nm+':\n':'اقتراحاتي:\n'):(nm?'My suggestions, '+nm+':\n':'My suggestions:\n'))+tips.map(t=>'• '+t).join('\n');
  }
  if(/(تحديات|تحدي|challenges|challenge progress|تقدمي)/.test(t)&&typeof dchToday==='function'){
   const x=dchGet(),list=dchToday();
@@ -261,11 +282,18 @@ async function rexAI(q){
 }
 
 window.HELPBOT={
- greet(){return AR()?'أهلاً! أنا ريكس 🤖 مساعد اللعبة. اسألني عن أي حاجة في اللعبة: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.':'Hi! I am Rex 🤖 the game helper. Ask me anything about the game: rules, scoring, coins, friends, online play, settings, where to play or the Android download.'},
+ greet(){
+  const n=nmGet();
+  if(n)return (AR()?'أهلاً يا '+n+'! ':'Hi '+n+'! ')+(AR()?'أنا ريكس 🤖 مساعد اللعبة. اسألني عن أي حاجة في اللعبة: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.':'I am Rex 🤖 the game helper. Ask me anything about the game: rules, scoring, coins, friends, online play, settings, where to play or the Android download.');
+  NMWAIT=true;
+  return (AR()?'أهلاً! أنا ريكس 🤖 مساعد اللعبة. اسألني عن أي حاجة في اللعبة: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.\n\n':'Hi! I am Rex 🤖 the game helper. Ask me anything about the game: rules, scoring, coins, friends, online play, settings, where to play or the Android download.\n\n')+nmAsk(AR());
+ },
  answer(q){
   const c=rexCmd(q);
   if(c)return c;
   const ar=AR();
+  if(NMWAIT&&!nmGet()&&nmPlausible(q)){const nm=nmClean(q);if(nm){nmSet(nm);NMWAIT=false;return nmOk(nm,ar)}}
+
   const p=personal(q);
   if(p){
    if(p&&typeof p.then==='function')return p.then(t=>tail(t,ar));
