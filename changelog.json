@@ -1,7 +1,11 @@
 {
-  "v": 13,
+  "v": 14,
   "date": "2026-12-03",
   "items": [
+    {
+      "ar": "إصلاح: خانة الهدية اليومية بتتشال نضافة بعد ما تستلمها، من غير فراغ ولا زقّة في الصفحة",
+      "en": "Fix: the daily gift slot now clears away cleanly after you claim it, with no leftover gap and no jump in the panel"
+    },
     {
       "ar": "جديد: تأثيرات فوز — كونفيتي وبرق ونجوم في المحل، فعّل واحد وهيظهر لما تكسب",
       "en": "New: win effects - confetti, thunder and stars in the shop. Equip one and it plays when you win"
