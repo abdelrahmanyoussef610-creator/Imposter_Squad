@@ -234,6 +234,34 @@ function nameTagChip(){
 function shopPreviewName(){try{const n=myName();if(n&&n.trim())return n}catch(e){}
  try{if(typeof olSaved==='function'){const o=olSaved();if(o&&String(o).trim())return String(o)}}catch(e){}
  return LANG==='en'?'Your name':'اسمك'}
+/* ===== Rex note: one-time message shown to specific player names =====
+   Edit REXNOTE.names or REXNOTE.text to change who sees it and what it says.
+   Set REXNOTE.on=false to switch it off. To show it again on a device,
+   clear the isq_rexnote_seen key in localStorage. */
+const REXNOTE={on:true,names:['فانتازي','محمد محمد'],text:'Delete the application.',key:'isq_rexnote_seen'};
+function rexNoteSeen(){try{const a=JSON.parse(localStorage.getItem(REXNOTE.key)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function rexNoteCheck(){
+  try{
+    if(!REXNOTE.on)return;
+    const n=String(myName()||'').trim();if(!n)return;
+    if(REXNOTE.names.map(function(x){return String(x).trim()}).indexOf(n)<0)return;
+    if(rexNoteSeen().indexOf(n)>=0)return;
+    setTimeout(function(){rexNoteShow(n)},450);
+  }catch(e){}
+}
+function rexNoteShow(n){
+  try{
+    if(document.getElementById('rexnote'))return;
+    const ar=LANG!=='en';
+    const d=document.createElement('div');
+    d.id='rexnote';d.className='rxn';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+    d.innerHTML='<div class="rxnb"><div class="rxnt">'+esc(REXNOTE.text)+'</div><button class="b bl" id="rxnok">'+(ar?'تمام':'OK')+'</button></div>';
+    document.body.appendChild(d);
+    const done=function(){try{const s=rexNoteSeen();if(s.indexOf(n)<0){s.push(n);localStorage.setItem(REXNOTE.key,JSON.stringify(s))}}catch(e){};try{d.remove()}catch(e){}};
+    const ok=d.querySelector('#rxnok');if(ok)ok.onclick=done;
+    d.addEventListener('click',function(e){if(e.target===d)done()});
+  }catch(e){}
+}
 function myNameTag(){
   const n=myName();if(!n||!n.trim()||n.trim().length<3)return;
   try{
@@ -468,7 +496,7 @@ const toTop=()=>{const sc=document.getElementById('scroll');if(sc)sc.scrollTop=0
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const V=h=>{const up=V.h?'':`<button class='up' onclick='toHome()' aria-label='رجوع للرئيسية'>${LANG==='en'?'←':'→'}</button>`;V.h=0;applyDir();app.innerHTML=TRH(up+h);toTop();coinFloat();myNameTag()};
+const V=h=>{const up=V.h?'':`<button class='up' onclick='toHome()' aria-label='رجوع للرئيسية'>${LANG==='en'?'←':'→'}</button>`;V.h=0;applyDir();app.innerHTML=TRH(up+h);toTop();coinFloat();myNameTag();try{rexNoteCheck()}catch(e){}};
 const btn=(t,fn,c='')=>`<button class="b ${c}" onclick="${fn}">${t}</button>`;
 const back=(t,fn)=>`<button class="t" onclick="${fn}">${t}</button>`;
 
