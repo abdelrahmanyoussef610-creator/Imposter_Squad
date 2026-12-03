@@ -345,3 +345,15 @@ html{background:var(--bg)}
 .hbbars.rec i:nth-child(5),.hbbars.spk i:nth-child(5){animation-delay:-.9s}
 @keyframes hbbar{0%{transform:scaleY(.25)}50%{transform:scaleY(1)}100%{transform:scaleY(.5)}}
 @media (prefers-reduced-motion: reduce){.hbbars.rec i,.hbbars.spk i{animation:none;transform:scaleY(.6)}}
+
+/* Rex thinking bubble */
+.hbthink{display:inline-flex;align-items:center;gap:9px}
+.hbthink .hbbars{width:34px;height:20px;padding:0;background:none;color:#9fb0e0;cursor:default}
+.hbthink .hbbars i{width:14%;height:64%;opacity:.85;animation:hbbar 2s ease-in-out infinite}
+.hbthink .hbbars i:nth-child(1){animation-delay:-.5s}
+.hbthink .hbbars i:nth-child(2){animation-delay:-.2s}
+.hbthink .hbbars i:nth-child(3){animation-delay:-.7s}
+.hbthink .hbbars i:nth-child(4){animation-delay:-.35s}
+.hbthink .hbbars i:nth-child(5){animation-delay:-.9s}
+.hbtxt{font-size:12px;opacity:.75}
+@media (prefers-reduced-motion: reduce){.hbthink .hbbars i{animation:none;transform:scaleY(.6)}}
