@@ -6,7 +6,7 @@ const SITE='https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/';
 const ITCH='https://abdelrahmanyoussef610.itch.io/imposter-squad';
 const APK='https://drive.google.com/file/d/1PV1OVIPs8nwi_hUryWyrt6whBXkjAGoY/view';
 const KB=[
-{id:'how',k:['ازاي','كيف','how','العب','play','ابدا','start','اساسيات','rules','قواعد','شرح','help','مساعده','مساعدة','ايه اللعبه','ايه اللعبة','ايه ده','فيها ايه','ايه الالعاب','ايه الألعاب','الالعاب','games'],
+{id:'how',k:['ازاي','كيف','how','how to play','طريقة اللعب','طريقه اللعب','بيتلعب ازاي','ابدا','start','اساسيات','rules','قواعد','شرح','help','مساعده','مساعدة','ايه اللعبه','ايه اللعبة','ايه ده','فيها ايه','ايه الالعاب','ايه الألعاب','الالعاب','games'],
  ar:'اللعبة فيها 5 ألعاب: الامبوستر (الأساسية)، القنبلة، خمّن الشخصية، Oops، والمليون. اضغط على أي لعبة من الرئيسية وابدأ، على نفس الموبايل أو أونلاين مع صحابك. اسألني عن قواعد أي لعبة، النقاط، الكوينز، الأصحاب، الأونلاين أو الإعدادات.',
  en:'There are 5 games: Imposter (the main one), Bomb, Guess the Character, Oops and Millionaire. Tap any game on the home screen, on the same phone or online with friends. Ask me about the rules of any game, scoring, coins, friends, online play or settings.'},
 {id:'imp',k:['امبوستر','إمبوستر','جاسوس','imposter','spy','كلمه','كلمة','word','رئيسي','main game','فئات','فئه','فئة','categories','ميكس','mix'],
