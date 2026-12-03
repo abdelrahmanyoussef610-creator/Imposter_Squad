@@ -240,7 +240,7 @@ Object.assign(EN,{'الإمبوستر':'the Imposter'});
 Object.assign(EN,{'العب مع صحابك من أي مكان':'Play with friends from anywhere','اللعبة':'Game','اللعبة:':'Game:','العب مع صديق':'Play with a friend','على نفس الجهاز':'On the same device','عدد الأسئلة':'Number of questions','لاعب خرج — اللعبة اتلغت':'A player left — game cancelled','تأكيد التخمين':'Confirm guess','جاوبوا':'answered','اختار شخصيتك':'Choose your character'});
 Object.assign(EN,{'دخول':'Sign in','تسجيل الخروج':'Sign out','الحساب':'Account','الكوينز متزامنة':'Coins synced','سجّل دخول بجوجل عشان الكوينز تتحفظ على أي جهاز':'Sign in with Google so your coins follow you to any device','دخول بجوجل':'Sign in with Google','مش قادر أسجل الدخول دلوقتي — جرّب تاني':'Could not sign in right now — try again','تم تسجيل الدخول':'Signed in','تم تسجيل الخروج':'Signed out'});
 Object.assign(EN,{'المتابعة بجوجل':'Continue with Google','العب كضيف':'Play as guest','الكوينز بتتحفظ على أي جهاز لما تسجل دخول':'Your coins follow you to any device when you sign in'});
-Object.assign(EN,{'تسريحة الشعر':'Hair style','كيرلي':'Curly','كعكة':'Bun','سيف':'Saif','كريم':'Karim','جنى':'Jana','مريم':'Mariam','فريدة':'Farida','زياد':'Ziyad','آدم':'Adam','سلمى':'Salma','ياسين':'Yassin','حبيبة':'Habiba','+ كمبيوتر':'+ Computer','كمبيوتر':'Computer','الكمبيوتر شاف كلمته ✔':'The computer saw its word ✔','مساعد اللعبة 🤖':'Game helper 🤖','مساعدة':'Help','اسأل عن اللعبة…':'Ask about the game…','أرسل':'Send','الجديد':'News','الإشعارات':'Notifications','مفيش إشعارات جديدة 🎉':'No new notifications 🎉','بقى أونلاين 🟢':'is online 🟢','إيه الجديد':'What is new','🔔 الإشعارات':'🔔 Notifications','مساعد اللعبة':'Game helper','يجاوب عن اللعبة بس':'Answers about the game only','رسائل جديدة':'New messages'});
+Object.assign(EN,{'تسريحة الشعر':'Hair style','كيرلي':'Curly','كعكة':'Bun','سيف':'Saif','كريم':'Karim','جنى':'Jana','مريم':'Mariam','فريدة':'Farida','زياد':'Ziyad','آدم':'Adam','سلمى':'Salma','ياسين':'Yassin','حبيبة':'Habiba','+ كمبيوتر':'+ Computer','كمبيوتر':'Computer','الكمبيوتر شاف كلمته ✔':'The computer saw its word ✔','مساعدة':'Help','اسأل عن اللعبة…':'Ask about the game…','أرسل':'Send','الجديد':'News','الإشعارات':'Notifications','مفيش إشعارات جديدة 🎉':'No new notifications 🎉','بقى أونلاين 🟢':'is online 🟢','إيه الجديد':'What is new','🔔 الإشعارات':'🔔 Notifications','مساعد اللعبة':'Game helper','يجاوب عن اللعبة بس':'Answers about the game only','رسائل جديدة':'New messages'});
 const trRe=new RegExp('(?<![\\u0621-\\u063A\\u0641-\\u0652\\u0671-\\u06D3])('+Object.keys(EN).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\u0621-\\u063A\\u0641-\\u0652\\u0671-\\u06D3])','g');
 const trT=t=>LANG==='en'?t.replace(trRe,m=>EN[m]).replace(/،/g,',').replace(/؟/g,'?'):t;
 const pn=s=>'\u0001'+esc(s)+'\u0002';
@@ -279,12 +279,13 @@ function cfgSet(k,v){
   appSet();
 }
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(b){vib(8);obeep(480,.04)}});
+const BOTI='<svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5V6"/><circle cx="12" cy="2.6" r="1.1" fill="currentColor" stroke="none"/><rect x="4.5" y="7" width="15" height="12" rx="5"/><circle cx="9.3" cy="12.2" r="1.15" fill="currentColor" stroke="none"/><circle cx="14.7" cy="12.2" r="1.15" fill="currentColor" stroke="none"/><path d="M9.5 15.6c.8.7 1.6 1 2.5 1s1.7-.3 2.5-1"/></svg>';
 let HB=[],HBT=0;
 const HBQ=[['قواعد الامبوستر','Imposter rules'],['النقاط','Scoring'],['الكوينز','Coins'],['الأصحاب','Friends'],['خمّن الشخصية','Guess the Character'],['مين عمل اللعبة؟','Who made the game?']];
 function helpBot(){
   V.h=1;HB=[];clearTimeout(HBT);
   const en=LANG==='en';
-  V(`<div class="hbw"><div class="hbh"><span class="hba">🤖</span><div><b>مساعد اللعبة</b><small>يجاوب عن اللعبة بس</small></div></div><div class="hbl" id="chat"></div><button class="hbdn" id="hbdn" onclick="hbDown()" aria-label="↓"><i>↓</i><span>رسائل جديدة</span></button><div class="hbq" id="hbq">${HBQ.map(q=>`<button class="hbchip" data-q="${esc(q[en?1:0])}">${esc(q[en?1:0])}</button>`).join('')}</div><div class="hbc"><textarea id="hbin" rows="1" maxlength="120" placeholder="اسأل عن اللعبة…"></textarea><button class="hbs" onclick="hbSend()" aria-label="أرسل">↑</button></div></div>`+back('رجوع','home()'));
+  V(`<div class="hbw"><div class="hbh"><span class="hba">${BOTI}</span><div><b>مساعد اللعبة</b><small>يجاوب عن اللعبة بس</small></div></div><div class="hbl" id="chat"></div><button class="hbdn" id="hbdn" onclick="hbDown()" aria-label="↓"><i>↓</i><span>رسائل جديدة</span></button><div class="hbq" id="hbq">${HBQ.map(q=>`<button class="hbchip" data-q="${esc(q[en?1:0])}">${esc(q[en?1:0])}</button>`).join('')}</div><div class="hbc"><textarea id="hbin" rows="1" maxlength="120" placeholder="اسأل عن اللعبة…"></textarea><button class="hbs" onclick="hbSend()" aria-label="أرسل">↑</button></div></div>`+back('رجوع','home()'));
   const l=$('#chat');l.onscroll=hbScr;
   $('#hbq').onclick=e=>{const b=e.target.closest('.hbchip');if(b)hbSend(b.dataset.q)};
   hbMsg(HELPBOT.greet(),0);
@@ -295,11 +296,12 @@ function hbNear(c){return c.scrollHeight-c.scrollTop-c.clientHeight<60}
 function hbScr(){const c=$('#chat'),b=$('#hbdn');if(!c||!b)return;if(hbNear(c))b.classList.remove('on','lb');else b.classList.add('on')}
 function hbDown(){const c=$('#chat');if(c){c.scrollTo({top:c.scrollHeight,behavior:'smooth'});const b=$('#hbdn');if(b)b.classList.remove('on','lb')}}
 function hbTime(){try{return new Date().toLocaleTimeString(LANG==='en'?'en-US':'ar-EG',{hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
+const hbLnk=s=>esc(s).replace(/https?:\/\/[^\s]+/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer" dir="ltr">${u}</a>`);
 function hbMsg(t,u,typing){
   const c=$('#chat');if(!c)return;
   const near=hbNear(c);
   const d=document.createElement('div');d.className='hbm'+(u?' u':'');
-  d.innerHTML=typing?`<div class="hbb"><span class="hbdots"><i></i><i></i><i></i></span></div>`:`<div class="hbb">${esc(t)}</div><small>${hbTime()}</small>`;
+  d.innerHTML=typing?`<div class="hbb"><span class="hbdots"><i></i><i></i><i></i></span></div>`:`<div class="hbb">${u?esc(t):hbLnk(t)}</div><small>${hbTime()}</small>`;
   c.appendChild(d);HB.push([t,u]);
   if(near||u)c.scrollTop=c.scrollHeight;else{const b=$('#hbdn');if(b)b.classList.add('on','lb')}
   return d;
@@ -346,7 +348,7 @@ async function nwPoll(){
 setInterval(()=>{nwPoll()},60000);
 nwLoad();
 function home(){V.h=1;V(`<div class="hm">
-<div class="hm-top"><button class="chip2 hm-ico" onclick="appSet()" aria-label="الإعدادات">⚙️</button><div class="hm-lang" dir="ltr"><button class="chip2 on" onclick="setLang(LANG==='ar'?'en':'ar')" aria-label="Language">🌐 ${LANG==='ar'?'العربية':'English'}</button></div><div class="hm-tools"><button class="chip2 hm-ico" onclick="helpBot()" aria-label="مساعدة">🤖</button><button class="chip2 hm-ico nwbtn" onclick="nwOpen()" aria-label="الجديد">🔔<span class="nwbdg" id="nwbdg" style="display:none"></span></button><button class="chip2 hm-ico" onclick="togTheme()" aria-label="الوضع الداكن">🌓</button>${coinTop()}</div></div>
+<div class="hm-top"><button class="chip2 hm-ico" onclick="appSet()" aria-label="الإعدادات">⚙️</button><div class="hm-lang" dir="ltr"><button class="chip2 on" onclick="setLang(LANG==='ar'?'en':'ar')" aria-label="Language">🌐 ${LANG==='ar'?'العربية':'English'}</button></div><div class="hm-tools"><button class="chip2 hm-ico" onclick="helpBot()" aria-label="مساعدة">${BOTI}</button><button class="chip2 hm-ico nwbtn" onclick="nwOpen()" aria-label="الجديد">🔔<span class="nwbdg" id="nwbdg" style="display:none"></span></button><button class="chip2 hm-ico" onclick="togTheme()" aria-label="الوضع الداكن">🌓</button>${coinTop()}</div></div>
 <div class="hm-herowrap"><button class="hm-hero" onclick="S.mode='imp';cats()"><div class="hm-art">${DET}</div><h1>Imposter Squad</h1><p>العب مع صحابك من أي مكان</p><span class="hm-cta">العب</span></button>${acctChip()}</div>
 ${dailyBar()}<div class="hm-grid"><button class="hm-card c-bomb" onclick="bombOpen()"><div class="em">${BOOMART}</div><h2>القنبلة</h2></button><button class="hm-card c-guess" onclick="guessHome()"><div class="em">${GUESSART}</div><h2>خمّن الشخصية</h2></button><button class="hm-card c-oops" onclick="oopsHome()"><div class="em">${OOPSART}</div><h2 dir="ltr">Oops!</h2></button><button class="hm-card c-mil" onclick="milOpen()"><div class="em">${MILART}</div><h2>المليون</h2></button></div>
 <p class="m hm-intro">لعبة الجاسوس الجماعية للشلة (Imposter Squad) — العب أونلاين أو على نفس الموبايل مجاناً وبدون تحميل، واستمتع بألعاب القنبلة، خمّن الشخصية، والمليون مع أصحابك.</p>
@@ -359,7 +361,7 @@ function cats(){
 function setCat(c){S.cat=c;players()}
 
 function players(err=''){
-  const rows=S.players.map((p,i)=>`<div class="row"><b>${S.bots.has(p)?'🤖 ':''}${pn(p)}</b><span>${S.bots.has(p)?'':`<button class="t" onclick="nameForm(${i})">تعديل</button>`}<button class="t" onclick="del(${i})">حذف</button></span></div>`).join('');
+  const rows=S.players.map((p,i)=>`<div class="row"><b>${S.bots.has(p)?BOTI+' ':''}${pn(p)}</b><span>${S.bots.has(p)?'':`<button class="t" onclick="nameForm(${i})">تعديل</button>`}<button class="t" onclick="del(${i})">حذف</button></span></div>`).join('');
   V(`<h1>اللاعبين</h1><p class="m">الفئة: ${S.cat}</p>${rows}${btn('+ لاعب جديد','nameForm(-1)','g')}${btn('+ كمبيوتر','addBot()','g')}${err?`<p class="e">${err}</p>`:''}
   <label class="sw"><input type="checkbox" ${S.oddDiff?'checked':''} onchange="S.oddDiff=this.checked"> الامبوستر ياخد كلمة مختلفة</label>
   <p class="m s">لو مقفول: الامبوستر بيشوف «أنت برّه»</p>
@@ -392,7 +394,7 @@ function start(){
 function deal(c,rev){
   const n=G.P.length,h=`<p class="m">اللاعب ${c+1} من ${n}</p>`;
   if(rev)obeep(700,.06);
-  if(S.bots.has(G.P[c])){if(!rev){V(h+`<p>أعطِ الهاتف إلى</p><h1 class="big">🤖 ${pn(G.P[c])}</h1><p class="m">الكمبيوتر بيفكر…</p>`);G.tmr=setTimeout(()=>{if(S.mode==='imp')deal(c,true)},900)}else{G.tmr=setTimeout(()=>{if(S.mode==='imp')c+1<n?deal(c+1,false):ask(0)},800);V(h+`<h2>🤖 ${pn(G.P[c])}</h2><div class="card">الكمبيوتر شاف كلمته ✔</div>`)}return}
+  if(S.bots.has(G.P[c])){if(!rev){V(h+`<p>أعطِ الهاتف إلى</p><h1 class="big">${BOTI} ${pn(G.P[c])}</h1><p class="m">الكمبيوتر بيفكر…</p>`);G.tmr=setTimeout(()=>{if(S.mode==='imp')deal(c,true)},900)}else{G.tmr=setTimeout(()=>{if(S.mode==='imp')c+1<n?deal(c+1,false):ask(0)},800);V(h+`<h2>${BOTI} ${pn(G.P[c])}</h2><div class="card">الكمبيوتر شاف كلمته ✔</div>`)}return}
   if(!rev)return V(h+`<p>أعطِ الهاتف إلى</p><h1 class="big">${pn(G.P[c])}</h1>`+btn('اعرض كلمتي',`deal(${c},true)`,'bl'));
   const odd=c===G.odd,w=odd?G.oddWord:G.main,imp=odd&&!w;
   V(h+`<h2>${pn(G.P[c])}</h2><div class="card ${imp?'r':''}">${imp?'أنت برّه 🕵️':esc(w)}</div>`+btn('إخفاء والتالي',c+1<n?`deal(${c+1},false)`:'ask(0)','bl'));
@@ -730,7 +732,7 @@ function gwEnd(){
 function gwBot(){
   V.h=1;GW.mode='botturn';
   const cand=GW.cand,keepOff=GWR.map((_,i)=>i).filter(i=>!cand.includes(i));
-  V(`<div class='gwb' style='background:#6B8FC9'><div class='gwh'><b>🤖 دور الكمبيوتر</b><button class='xb' onclick='guessHome()'>خروج</button></div><div class='gwqb' id='gwbs'></div>${gwGrid('gwgrid')}<div class='wrap' id='gwbar'></div></div>`);
+  V(`<div class='gwb' style='background:#6B8FC9'><div class='gwh'><b>${BOTI} دور الكمبيوتر</b><button class='xb' onclick='guessHome()'>خروج</button></div><div class='gwqb' id='gwbs'></div>${gwGrid('gwgrid')}<div class='wrap' id='gwbar'></div></div>`);
   keepOff.forEach(i=>{const e=document.getElementById('gw'+i);e&&e.classList.add('off')});
   const st=h=>{const e=document.getElementById('gwbs');if(e)e.innerHTML=TRH(h)};
   const wait=(f,ms)=>{GW.c=setTimeout(f,ms)};
