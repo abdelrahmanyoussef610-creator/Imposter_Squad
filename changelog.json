@@ -1,26 +1,22 @@
 {
-  "v": 19,
+  "v": 20,
   "date": "2026-12-03",
   "items": [
     {
-      "ar": "اللعبة بقت تفتح بالإنجليزي أول مرة، وتقدر تغيّر اللغة من زرار اللغة",
-      "en": "The game now opens in English the first time; switch it any time with the language button"
+      "ar": "شات ريكس بقى فيه زرار مايك تسجل منه، وخمس شرايط بتتحرك وانت بتتكلم وريكس بيرد",
+      "en": "Rex chat has a mic button to record with, and five bars that move while you talk and while Rex replies"
     },
     {
-      "ar": "ريكس بيرحب بيك أول ما تفتح اللعبة",
-      "en": "Rex greets you the first time you open the game"
+      "ar": "وانت مستني رد ريكس بيظهر فقاعة تحميل شيك، وبتختفي أول ما الرد يوصل",
+      "en": "While Rex is thinking you see a shimmering loading bubble that clears the moment the reply lands"
     },
     {
-      "ar": "ريكس بقى يسمع رسايلك الصوتية ويرد عليك بصوت طبيعي",
-      "en": "Rex now hears your voice notes and replies in a natural voice"
+      "ar": "زرار ينزلك لآخر الرسايل لما تكون طلعت لفوق، وبيتوسّع ويقول رسايل جديدة",
+      "en": "A button drops you to the newest message when you scroll up, and expands with New messages when a reply arrives"
     },
     {
-      "ar": "بعد ما تسجل دخول تقدر تقيّم اللعبة من ١ لـ ٥ نجوم",
-      "en": "After signing in you can rate the game from 1 to 5 stars"
-    },
-    {
-      "ar": "اللعبة بقت تتثبت على الموبايل كتطبيق",
-      "en": "The game can now be installed on your phone as an app"
+      "ar": "ريكس بقى عارف انت في أنهي لعبة وكام لاعب ومعاك كام كوين وتحديات النهاردة",
+      "en": "Rex now knows which game you are in, how many players, your coins and today's challenges"
     }
   ]
 }
