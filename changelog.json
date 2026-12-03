@@ -1,7 +1,11 @@
 {
-  "v": 9,
+  "v": 10,
   "date": "2026-12-03",
   "items": [
+    {
+      "ar": "ثيمات جديدة في المحل: نيون، البحر، ورأس السنة — وكمان ألوان اسم وإطارات نيون ورأس السنة",
+      "en": "New shop themes: Neon, Sea and New Year, plus Neon and New Year name colours and frames"
+    },
     {
       "ar": "موسيقى خلفية هادية في اللعبة، وبتقدر تقفلها من الإعدادات",
       "en": "Soft background music in the game, and you can turn it off in Settings"
