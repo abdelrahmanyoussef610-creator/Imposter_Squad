@@ -4,7 +4,7 @@
   var SRC='https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/music-v1.mp3',el=null,ducked=false,pageHidden=false,started=false;
   function on(){try{var v=localStorage.getItem('mus');return v===null?true:v==='1'}catch(e){return true}}
   function want(){try{return on()&&(!window.CFG||CFG.sound!==false)&&!pageHidden}catch(e){return !pageHidden}}
-  function vol(){return ducked?0.3:0.95}
+  function vol(){var b=(typeof window.MUSV==='number')?window.MUSV:0.8;var m=(typeof window.MUSMUTE==='number')?window.MUSMUTE:1;return Math.max(0,Math.min(1,(ducked?0.32:1)*b*m))}
   function stat(){try{var s=document.getElementById('musSt');if(!s)return;s.textContent=want()?(started?'🎵 ✓':'🎵 …'):'🎵 ⏸'}catch(e){}}
   function ensure(){
     if(el)return el;
