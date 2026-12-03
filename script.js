@@ -240,7 +240,7 @@ Object.assign(EN,{'الإمبوستر':'the Imposter'});
 Object.assign(EN,{'العب مع صحابك من أي مكان':'Play with friends from anywhere','اللعبة':'Game','اللعبة:':'Game:','العب مع صديق':'Play with a friend','على نفس الجهاز':'On the same device','عدد الأسئلة':'Number of questions','لاعب خرج — اللعبة اتلغت':'A player left — game cancelled','تأكيد التخمين':'Confirm guess','جاوبوا':'answered','اختار شخصيتك':'Choose your character'});
 Object.assign(EN,{'دخول':'Sign in','تسجيل الخروج':'Sign out','الحساب':'Account','الكوينز متزامنة':'Coins synced','سجّل دخول بجوجل عشان الكوينز تتحفظ على أي جهاز':'Sign in with Google so your coins follow you to any device','دخول بجوجل':'Sign in with Google','مش قادر أسجل الدخول دلوقتي — جرّب تاني':'Could not sign in right now — try again','تم تسجيل الدخول':'Signed in','تم تسجيل الخروج':'Signed out'});
 Object.assign(EN,{'المتابعة بجوجل':'Continue with Google','العب كضيف':'Play as guest','الكوينز بتتحفظ على أي جهاز لما تسجل دخول':'Your coins follow you to any device when you sign in'});
-Object.assign(EN,{'تسريحة الشعر':'Hair style','كيرلي':'Curly','كعكة':'Bun','سيف':'Saif','كريم':'Karim','جنى':'Jana','مريم':'Mariam','فريدة':'Farida','زياد':'Ziyad','آدم':'Adam','سلمى':'Salma','ياسين':'Yassin','حبيبة':'Habiba','+ كمبيوتر':'+ Computer','كمبيوتر':'Computer','الكمبيوتر شاف كلمته ✔':'The computer saw its word ✔','مساعد اللعبة 🤖':'Game helper 🤖','مساعدة':'Help','اسأل عن اللعبة…':'Ask about the game…','أرسل':'Send','الجديد':'News','الإشعارات':'Notifications','مفيش إشعارات جديدة 🎉':'No new notifications 🎉','بقى أونلاين 🟢':'is online 🟢','إيه الجديد':'What is new','🔔 الإشعارات':'🔔 Notifications'});
+Object.assign(EN,{'تسريحة الشعر':'Hair style','كيرلي':'Curly','كعكة':'Bun','سيف':'Saif','كريم':'Karim','جنى':'Jana','مريم':'Mariam','فريدة':'Farida','زياد':'Ziyad','آدم':'Adam','سلمى':'Salma','ياسين':'Yassin','حبيبة':'Habiba','+ كمبيوتر':'+ Computer','كمبيوتر':'Computer','الكمبيوتر شاف كلمته ✔':'The computer saw its word ✔','مساعد اللعبة 🤖':'Game helper 🤖','مساعدة':'Help','اسأل عن اللعبة…':'Ask about the game…','أرسل':'Send','الجديد':'News','الإشعارات':'Notifications','مفيش إشعارات جديدة 🎉':'No new notifications 🎉','بقى أونلاين 🟢':'is online 🟢','إيه الجديد':'What is new','🔔 الإشعارات':'🔔 Notifications','مساعد اللعبة':'Game helper','يجاوب عن اللعبة بس':'Answers about the game only','رسائل جديدة':'New messages'});
 const trRe=new RegExp('(?<![\\u0621-\\u063A\\u0641-\\u0652\\u0671-\\u06D3])('+Object.keys(EN).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\u0621-\\u063A\\u0641-\\u0652\\u0671-\\u06D3])','g');
 const trT=t=>LANG==='en'?t.replace(trRe,m=>EN[m]).replace(/،/g,',').replace(/؟/g,'?'):t;
 const pn=s=>'\u0001'+esc(s)+'\u0002';
@@ -279,15 +279,39 @@ function cfgSet(k,v){
   appSet();
 }
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(b){vib(8);obeep(480,.04)}});
-let HB=[];
+let HB=[],HBT=0;
+const HBQ=[['قواعد الامبوستر','Imposter rules'],['النقاط','Scoring'],['الكوينز','Coins'],['الأصحاب','Friends'],['خمّن الشخصية','Guess the Character'],['مين عمل اللعبة؟','Who made the game?']];
 function helpBot(){
-  V.h=1;HB=[];
-  V(`<h1>مساعد اللعبة 🤖</h1><div class="chat" id="chat"></div><div class="chatin"><input type="text" id="hbin" maxlength="120" placeholder="اسأل عن اللعبة…"><button class="b g" onclick="hbSend()">أرسل</button></div>`+back('رجوع','home()'));
+  V.h=1;HB=[];clearTimeout(HBT);
+  const en=LANG==='en';
+  V(`<div class="hbw"><div class="hbh"><span class="hba">🤖</span><div><b>مساعد اللعبة</b><small>يجاوب عن اللعبة بس</small></div></div><div class="hbl" id="chat"></div><button class="hbdn" id="hbdn" onclick="hbDown()" aria-label="↓"><i>↓</i><span>رسائل جديدة</span></button><div class="hbq" id="hbq">${HBQ.map(q=>`<button class="hbchip" data-q="${esc(q[en?1:0])}">${esc(q[en?1:0])}</button>`).join('')}</div><div class="hbc"><textarea id="hbin" rows="1" maxlength="120" placeholder="اسأل عن اللعبة…"></textarea><button class="hbs" onclick="hbSend()" aria-label="أرسل">↑</button></div></div>`+back('رجوع','home()'));
+  const l=$('#chat');l.onscroll=hbScr;
+  $('#hbq').onclick=e=>{const b=e.target.closest('.hbchip');if(b)hbSend(b.dataset.q)};
   hbMsg(HELPBOT.greet(),0);
-  const f=$('#hbin');f.focus();f.onkeydown=e=>{if(e.key==='Enter')hbSend()};
+  const f=$('#hbin');f.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();hbSend()}};
+  f.oninput=()=>{f.style.height='auto';f.style.height=Math.min(96,f.scrollHeight)+'px'};
 }
-function hbMsg(t,u){HB.push([t,u]);const c=$('#chat');if(!c)return;c.innerHTML=HB.map(m=>`<div class="cm${m[1]?' u':''}">${esc(m[0])}</div>`).join('');c.scrollTop=c.scrollHeight}
-function hbSend(){const f=$('#hbin'),q=(f.value||'').trim();if(!q)return;f.value='';hbMsg(q,1);setTimeout(()=>hbMsg(HELPBOT.answer(q),0),350)}
+function hbNear(c){return c.scrollHeight-c.scrollTop-c.clientHeight<60}
+function hbScr(){const c=$('#chat'),b=$('#hbdn');if(!c||!b)return;if(hbNear(c))b.classList.remove('on','lb');else b.classList.add('on')}
+function hbDown(){const c=$('#chat');if(c){c.scrollTo({top:c.scrollHeight,behavior:'smooth'});const b=$('#hbdn');if(b)b.classList.remove('on','lb')}}
+function hbTime(){try{return new Date().toLocaleTimeString(LANG==='en'?'en-US':'ar-EG',{hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
+function hbMsg(t,u,typing){
+  const c=$('#chat');if(!c)return;
+  const near=hbNear(c);
+  const d=document.createElement('div');d.className='hbm'+(u?' u':'');
+  d.innerHTML=typing?`<div class="hbb"><span class="hbdots"><i></i><i></i><i></i></span></div>`:`<div class="hbb">${esc(t)}</div><small>${hbTime()}</small>`;
+  c.appendChild(d);HB.push([t,u]);
+  if(near||u)c.scrollTop=c.scrollHeight;else{const b=$('#hbdn');if(b)b.classList.add('on','lb')}
+  return d;
+}
+function hbSend(q){
+  const f=$('#hbin');q=(q||(f&&f.value)||'').trim();if(!q)return;
+  if(f){f.value='';f.style.height='auto'}
+  const qb=$('#hbq');if(qb)qb.style.display='none';
+  hbMsg(q,1);
+  const ty=hbMsg('',0,true);
+  clearTimeout(HBT);HBT=setTimeout(()=>{if(ty)ty.remove();HB.pop();hbMsg(HELPBOT.answer(q),0)},550);
+}
 
 /* ===== الإشعارات: جرس + إيه الجديد + أونلاين ===== */
 let NW={ev:[],fr:{},cl:null};
