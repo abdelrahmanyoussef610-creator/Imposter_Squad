@@ -6,7 +6,9 @@ const SITE='https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/';
 const ITCH='https://abdelrahmanyoussef610.itch.io/imposter-squad';
 const APK='https://drive.google.com/file/d/1PV1OVIPs8nwi_hUryWyrt6whBXkjAGoY/view';
 const NMK='rexName';
-function nmGet(){try{return String(localStorage.getItem(NMK)||'').trim()}catch(e){return ''}}
+function nmGet(){try{const m=String(localStorage.getItem(NMK)||'').trim();if(m)return m}catch(e){}
+ try{if(typeof myName==='function'){const g=String(myName()||'').trim();if(g)return g}}catch(e){}
+ return ''}
 function nmSet(v){try{localStorage.setItem(NMK,v)}catch(e){}}
 function nmClean(v){return String(v||'').replace(/[<>]/g,'').replace(/[\u064B-\u0652\u0640]/g,'').trim().replace(/^[:"'\-]+/,'').replace(/[.:"'!?\u060C]+$/,'').slice(0,20)}
 function nmAsk(ar){return ar?'ناديني بإيه؟ اكتب اسمك وأنا هفتكره 👋':'What should I call you? Type your name and I will remember it 👋'}
@@ -44,6 +46,7 @@ const KB=[
 {id:'oops',k:['oops','اوبس','أوبس','كروت','كارت','cards','card','بيدق','بيادق','زحليقه','زحليقة','قلعه','قلعة','لوحه','لوحة','board','pawn'],
  ar:'Oops: لعبة كروت وبيادق. كل لاعب معاه 3 بيادق، وفي دورك بتسحب كارت وتحرّك بيدق: كروت +1 لـ +5 و+12 بتقدّم أو تخرج بيدق من البيت، -1 و-2 بترجع للخلف، SWAP بتبدّل مكانك مع بيدق خصم، وOOPS! بترجّع بيدق خصم للبيت. فيه زحاليق بتنزّلك لو وقفت على أولها. البيدق يلف لفة وبعدين يدخل ممر قلعته، ولازم توصل القلعة بالعدد المظبوط. أول واحد يوصّل بيادقه الثلاثة يكسب. من 2 لـ 4 لاعبين أو ضد الكمبيوتر بمستويات.',
  en:'Oops: a cards-and-pawns board game. Each player has 3 pawns; on your turn you draw a card and move: +1 to +5 and +12 move forward or bring a pawn out, -1 and -2 move back, SWAP trades places with an opponent\'s pawn, and OOPS! sends an opponent\'s pawn home. Slides drag you down if you land on their start. A pawn goes once around the board, enters its castle lane, and must reach the castle by exact count. First to bring all 3 pawns home wins. 2 to 4 players or vs the computer with levels.'},
+{id:'dev',k:['مين عمل','مين عامل','مين اللي عمل','مطور','مطوره','المطور','صاحب اللعبه','صاحب اللعبة','who made','who created','who built','developer','creator','made the game','made this'], ar:'Imposter Squad من تطوير عبدالرحمن يوسف — هو اللي عمل اللعبة وكل ألعابها. لو عندك اقتراح أو لقيت مشكلة، قوله وهو هيشوفها.', en:'Imposter Squad is made by Abdelrahman Youssef — he built the game and all of its modes. If you have a suggestion or found a bug, tell him and he will look at it.'},
 {id:'shop',k:['محل','متجر','شوب','shop','store','اشتري','شراء','buy','ثيم','ثيمات','theme','themes','لون اسمي','اسم ذهبي','gold name','اطار','إطار','frame','سكن','skin','skins','كوينز اصرف','spend coins'],
  ar:'محل الكوينز 🛍️: اضغط على عداد الكوينز (🪙) فوق في الرئيسية وهيفتح المحل على طول. فيه ثيمات، ألوان للاسم (منها الاسم الذهبي)، إطارات للصورة، وظهور كروت Oops. اشتري الحاجة مرة واحدة وبتفضل معاك، واضغط عليها تاني عشان تفعّلها أو تشيلها. الأسعار من 80 لـ 200 كوين.',
  en:'Coin shop 🛍️: tap the coin counter (🪙) at the top of the home screen and the shop opens right there. It has themes, name colors (including the gold name), avatar frames and Oops card backs. Buy once and keep it forever; tap again to equip or unequip. Prices run from 80 to 200 coins.'},
@@ -215,6 +218,18 @@ function rexCmd(q){
   NMWAIT=true;
   return nmAsk(ar);
  }
+ if(/(واتس|واتساب|whats|دعوه|دعوة|اعزم|اعزملي|اعزم صحابي|اعزم اصحابي|ابعت دعوه|ابعت دعوة|دعوه لعب|دعوة لعب|invite|invitation)/.test(t)){
+  const link=/itch\.zone|itch\.io/.test(location.hostname)?ITCH:SITE;
+  let code='';
+  try{code=(typeof OL!=='undefined'&&OL&&OL.code)?String(OL.code):''}catch(e){}
+  const txt=ar?('تعالى نلعب Imposter Squad 🎮\n'+link+(code?'\nكود الغرفة: '+code:'')+'\nببلاش ومن غير تسجيل، افتح اللينك وابدأ')
+                 :('Come play Imposter Squad 🎮\n'+link+(code?'\nRoom code: '+code:'')+'\nFree, no sign-up. Open the link and play');
+  const url='https://wa.me/?text='+encodeURIComponent(txt);
+  try{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.click()}catch(e){}
+  setTimeout(()=>{try{navigator.clipboard&&navigator.clipboard.writeText(txt)}catch(e){}},700);
+  return ar?('فتحتلك واتساب برسالة دعوة جاهزة'+(code?' فيها كود الغرفة '+code:'')+' — اضغط إرسال وخلاص 👌\nولو واتساب مفتحش، الرسالة اتنسخت، الصقها في أي مكان.')
+            :('I opened WhatsApp with a ready invite'+(code?' including room code '+code:'')+' — just tap send 👌\nIf WhatsApp did not open, the text is copied so you can paste it anywhere.');
+ }
  if(g&&/(افتح|شغل|يلا نلعب|open|play|start)/.test(t)){
   setTimeout(()=>{try{g.open()}catch(e){}},500);
   return ar?'تمام، فتحتلك '+g.ar+' 🎮':'Opening '+g.en+' 🎮';
@@ -306,9 +321,9 @@ window.HELPBOT={
     }
    }
   }catch(e){}
-  if(n)return (AR()?'أهلاً يا '+n+'! ':'Hi '+n+'! ')+(AR()?'أنا ريكس 🤖 مساعد اللعبة. اسألني عن أي حاجة في اللعبة: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.':'I am Rex 🤖 the game helper. Ask me anything about the game: rules, scoring, coins, friends, online play, settings, where to play or the Android download.')+extra;
+  if(n)return (AR()?'أهلاً يا '+n+'! ':'Hi '+n+'! ')+(AR()?'أنا ريكس 🤖 مساعد اللعبة. اسألني عن أي حاجة في اللعبة أو أي سؤال تاني: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.':'I am Rex 🤖 the game helper. Ask me anything about the game, or any other question: rules, scoring, coins, friends, online play, settings, where to play or the Android download.')+extra;
   NMWAIT=true;
-  return (AR()?'أهلاً! أنا ريكس 🤖 مساعد اللعبة. اسألني عن أي حاجة في اللعبة: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.\n\n':'Hi! I am Rex 🤖 the game helper. Ask me anything about the game: rules, scoring, coins, friends, online play, settings, where to play or the Android download.\n\n')+nmAsk(AR())+extra;
+  return (AR()?'أهلاً! أنا ريكس 🤖 مساعد اللعبة. اسألني عن أي حاجة في اللعبة أو أي سؤال تاني: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.\n\n':'Hi! I am Rex 🤖 the game helper. Ask me anything about the game, or any other question: rules, scoring, coins, friends, online play, settings, where to play or the Android download.\n\n')+nmAsk(AR())+extra;
  },
  answer(q){
   const c=rexCmd(q);
@@ -324,7 +339,7 @@ window.HELPBOT={
   let best=null,bs=0;
   KB.forEach(e=>{const s=score(q,e);if(s>bs){bs=s;best=e}});
   if(best&&bs>=2)return tail(ar?best.ar:best.en,ar);
-  const fb=best?(ar?best.ar:best.en):(ar?'أنا بجاوب عن اللعبة بس. جرّب تسأل عن: '+TOP.ar:'I only answer questions about the game. Try asking about: '+TOP.en);
+  const fb=best?(ar?best.ar:best.en):(ar?'مش لاقي إجابة للسؤال ده دلوقتي. جرّب تسألني بطريقة تانية أو عن حاجة في اللعبة: '+TOP.ar:'I could not find an answer for that right now. Try asking another way, or ask me about the game: '+TOP.en);
   return rexAI(q).then(t=>tail(t?String(t):fb,ar));
  },
  reset(){REXH=[]}
