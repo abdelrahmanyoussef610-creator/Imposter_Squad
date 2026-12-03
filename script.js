@@ -494,7 +494,7 @@ const HBQ=[['قواعد الامبوستر','Imposter rules'],['النقاط','S
 function helpBot(){
   V.h=1;HB=[];clearTimeout(HBT);try{HELPBOT&&HELPBOT.reset&&HELPBOT.reset()}catch(e){}
   const en=LANG==='en';
-  V(`<div class="hbw"><div class="hbh"><span class="hba">${BOTI}</span><div><b>ريكس 🤖</b><small>مساعد اللعبة — بيجاوب عن اللعبة بس</small></div></div><div class="hbl" id="chat"></div><button class="hbdn" id="hbdn" onclick="hbDown()" aria-label="↓"><i>↓</i><span>رسائل جديدة</span></button><div class="hbq" id="hbq">${HBQ.map(q=>`<button class="hbchip" data-q="${esc(q[en?1:0])}">${esc(q[en?1:0])}</button>`).join('')}</div><div class="hbc"><textarea id="hbin" rows="1" maxlength="120" placeholder="اسأل عن اللعبة…"></textarea><button class="hbs" onclick="hbSend()" aria-label="أرسل">↑</button></div></div>`+back('رجوع','home()'));
+  V(`<div class="hbw"><div class="hbh"><span class="hba">${BOTI}</span><div><b>ريكس 🤖</b><small>مساعد اللعبة — بيجاوب عن اللعبة بس</small></div></div><div class="hbl" id="chat"></div><button class="hbdn" id="hbdn" onclick="hbDown()" aria-label="↓"><i>↓</i><span>رسائل جديدة</span></button><div class="hbq" id="hbq">${HBQ.map(q=>`<button class="hbchip" data-q="${esc(q[en?1:0])}">${esc(q[en?1:0])}</button>`).join('')}</div><div class="hbc"><textarea id="hbin" rows="1" maxlength="120" placeholder="اسأل عن اللعبة…"></textarea><button class="hbs hbv" id="hbv" onclick="hbVoice()" aria-label="رسالة صوتية">🎤</button><button class="hbs" onclick="hbSend()" aria-label="أرسل">↑</button></div></div>`+back('رجوع','home()'));
   const l=$('#chat');l.onscroll=hbScr;
   $('#hbq').onclick=e=>{const b=e.target.closest('.hbchip');if(b)hbSend(b.dataset.q)};
   hbMsg(HELPBOT.greet(),0);
@@ -515,13 +515,63 @@ function hbMsg(t,u,typing){
   if(near||u)c.scrollTop=c.scrollHeight;else{const b=$('#hbdn');if(b)b.classList.add('on','lb')}
   return d;
 }
-function hbSend(q){dchAdd('ask');
+const REXW='https://rex-ai.abdelrahmanyoussef610-d05.workers.dev';
+let HBREC=null;
+async function hbVoice(){
+  const btn=$('#hbv');
+  if(HBREC&&HBREC.state==='recording'){try{HBREC.stop()}catch(e){}return}
+  const ar=LANG!=='en';
+  if(!navigator.mediaDevices||!window.MediaRecorder){hbMsg(ar?'الرسائل الصوتية مش مدعومة على الجهاز ده.':'Voice notes are not supported on this device.',0);return}
+  let st=null;
+  try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){hbMsg(ar?'محتاج إذن المايك عشان أسمعك.':'I need microphone permission to hear you.',0);return}
+  try{
+    let mt='';
+    try{if(MediaRecorder.isTypeSupported('audio/webm;codecs=opus'))mt='audio/webm;codecs=opus';else if(MediaRecorder.isTypeSupported('audio/mp4'))mt='audio/mp4'}catch(e){}
+    HBREC=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st);
+    const parts=[];
+    HBREC.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+    HBREC.onstop=async()=>{
+      try{st.getTracks().forEach(t=>t.stop())}catch(e){}
+      if(btn)btn.classList.remove('rec');
+      const blob=new Blob(parts,{type:(HBREC&&HBREC.mimeType)||'audio/webm'});
+      if(blob.size<1200)return;
+      const ty=hbMsg('',0,true);
+      try{
+        const r=await fetch(REXW+'/stt',{method:'POST',headers:{'Content-Type':blob.type},body:blob});
+        const d=await r.json();
+        if(ty)ty.remove();
+        if(d&&d.ok&&d.text)hbSend(d.text,1);
+        else hbMsg(ar?'مقدرتش أسمع الرسالة، جرّب تاني؟':'I could not hear that one, try again?',0);
+      }catch(e){if(ty)ty.remove();hbMsg(ar?'مقدرتش أسمع الرسالة، جرّب تاني؟':'I could not hear that one, try again?',0)}
+    };
+    HBREC.start();
+    if(btn)btn.classList.add('rec');
+    setTimeout(()=>{try{if(HBREC&&HBREC.state==='recording')HBREC.stop()}catch(e){}},20000);
+  }catch(e){try{st.getTracks().forEach(t=>t.stop())}catch(_){}}
+}
+async function rexSpeak(t){
+  const txt=String(t||'').replace(/[*_`#>|]/g,' ').slice(0,320);
+  if(!txt)return;
+  try{
+    const r=await fetch(REXW+'/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:txt,lang:LANG==='en'?'en':'ar'})});
+    const ct=(r.headers.get('Content-Type')||'');
+    if(r.ok&&ct.indexOf('audio')===0){
+      const url=URL.createObjectURL(await r.blob());
+      const au=new Audio(url);
+      try{if(typeof musDuck==='function')musDuck(true)}catch(e){}
+      au.onended=au.onerror=()=>{try{if(typeof musDuck==='function')musDuck(false)}catch(e){};try{URL.revokeObjectURL(url)}catch(e){}};
+      try{await au.play();return}catch(e){}
+    }
+  }catch(e){}
+  try{if(window.rexSpeakDevice)window.rexSpeakDevice(txt)}catch(e){}
+}
+function hbSend(q,voice){dchAdd('ask');
   const f=$('#hbin');q=(q||(f&&f.value)||'').trim();if(!q)return;
   if(f){f.value='';f.style.height='auto'}
   const qb=$('#hbq');if(qb)qb.style.display='none';
   hbMsg(q,1);
   const ty=hbMsg('',0,true);
-  clearTimeout(HBT);HBT=setTimeout(()=>{Promise.resolve(HELPBOT.answer(q)).then(a=>{const ms=Math.min(2200,350+String(a).length*14+Math.random()*400);setTimeout(()=>{if(ty)ty.remove();HB.pop();hbMsg(a,0)},ms)})},250+Math.random()*250);
+  clearTimeout(HBT);HBT=setTimeout(()=>{Promise.resolve(HELPBOT.answer(q)).then(a=>{const ms=Math.min(2200,350+String(a).length*14+Math.random()*400);setTimeout(()=>{if(ty)ty.remove();HB.pop();hbMsg(a,0);if(voice)rexSpeak(a)},ms)})},250+Math.random()*250);
 }
 
 /* ===== الإشعارات: جرس + إيه الجديد + أونلاين ===== */
