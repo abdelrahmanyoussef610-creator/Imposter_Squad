@@ -60,8 +60,8 @@ const KB=[
  ar:'اللعب أونلاين: اضغط «أونلاين» من أي لعبة، اكتب اسمك وأنشئ غرفة، وابعت كود الغرفة (5 حروف) أو رابطها لصحابك عشان ينضموا. الغرفة بتشيل لحد 10 لاعبين والهوست هو اللي بيبدأ الجولة. الأربع ألعاب متاحين أونلاين: الامبوستر، خمّن الشخصية، Oops والمليون. وتقدر كمان تعزم صاحبك مباشرة من زر 👥 الأصحاب.',
  en:'Playing online: tap "Online" from any game, enter your name and create a room, then send the 5-letter room code or its link to your friends so they can join. Rooms hold up to 10 players and the host starts the round. All four games work online: Imposter, Guess the Character, Oops and Millionaire. You can also invite a friend directly from the 👥 Friends button.'},
 {id:'coin',k:['كوينز','كوين','عمله','عملة','فلوس','coins','coin','money','مكافاه','مكافأة','يومي','daily','bonus','اعلان','إعلان','ad','ads','ادز','اكسب كوينز','earn','spend','يصرف','اصرف','اجمع'],
- ar:'الكوينز 🪙: عملة اللعبة. بتكسب 10 كوين مع كل دور تكسبه في أي لعبة، و10 كمان لما تكسب مرحلة في خمّن الشخصية. المكافأة اليومية بتبدأ بـ 25 كوين وبتزيد 5 كل يوم تدخل فيه ورا بعض لحد 50 كوين. وكمان تقدر تاخد 20 كوين لما تشاهد إعلان للآخر. بتصرفها على: كارت زيادة في Oops (20 كوين، أوفلاين)، وسؤال زيادة في خمّن الشخصية (20 كوين، أوفلاين)، وتخطي مرحلة في خمّن الشخصية بإعلان. اضغط على عداد الكوينز فوق عشان تشوف كل التفاصيل.',
- en:'Coins 🪙: the in-game currency. You earn 10 coins for every round you win in any game, plus 10 when you win a level in Guess the Character. The daily bonus starts at 25 coins and grows by 5 for each day in a row you come back, up to 50. You can also get 20 coins by watching an ad all the way through. Spend them on an extra card in Oops (20 coins, offline), an extra question in Guess the Character (20 coins, offline), and skipping a Guess the Character level by watching an ad. Tap the coins counter at the top for all the details.'},
+ ar:'الكوينز 🪙: عملة اللعبة. بتكسب 10 كوين مع كل دور تكسبه في أي لعبة، و10 كمان لما تكسب مرحلة في خمّن الشخصية. المكافأة اليومية بتبدأ بـ 25 كوين وبتزيد 5 كل يوم تدخل فيه ورا بعض لحد 50 كوين. وكمان تقدر تاخد 40 كوين لما تشاهد إعلان للآخر. بتصرفها على: كارت زيادة في Oops (20 كوين، أوفلاين)، وسؤال زيادة في خمّن الشخصية (20 كوين، أوفلاين)، وتخطي مرحلة في خمّن الشخصية بإعلان. اضغط على عداد الكوينز فوق عشان تشوف كل التفاصيل.',
+ en:'Coins 🪙: the in-game currency. You earn 10 coins for every round you win in any game, plus 10 when you win a level in Guess the Character. The daily bonus starts at 25 coins and grows by 5 for each day in a row you come back, up to 50. You can also get 40 coins by watching an ad all the way through. Spend them on an extra card in Oops (20 coins, offline), an extra question in Guess the Character (20 coins, offline), and skipping a Guess the Character level by watching an ad. Tap the coins counter at the top for all the details.'},
 {id:'account',k:['حساب','اسجل','سجل','account','جوجل','google','تسجيل','دخول','sign in','login','log in','ضيف','guest','خروج','sign out','logout','احفظ','تتحفظ','sync','جهاز تاني','موبايل تاني'],
  ar:'الحساب: تقدر تلعب كضيف من غير تسجيل، أو تسجّل دخول بجوجل من الزر اللي فوق في الرئيسية. التسجيل بيحفظ الكوينز بتاعتك على أي جهاز تفتح منه. عشان تسجّل خروج اضغط على صورة حسابك فوق وبعدين «تسجيل الخروج».',
  en:'Account: you can play as a guest with no sign-up, or sign in with Google from the button at the top of the home screen. Signing in keeps your coins saved on any device you open. To sign out, tap your account picture at the top, then "Sign out".'},
@@ -93,6 +93,18 @@ function score(q,e){let s=0;const nq=' '+norm(q)+' ';const toks=nq.trim().split(
 function has(q,ws){q=q.toLowerCase();return ws.some(w=>q.includes(w))}
 function personal(q){
  const ar=AR();
+ if(has(q,['ايه الجديد','إيه الجديد','الجديد','اخر تحديث','آخر تحديث','اخر التحديثات','whats new',"what's new",'what is new','latest updates','last updates'])){
+  return (async()=>{
+   let cl=null;
+   try{if(typeof NW!=='undefined'&&NW&&NW.cl)cl=NW.cl}catch(e){}
+   if(!cl){try{const r=await fetch('changelog.json',{cache:'no-cache'});if(r.ok)cl=await r.json()}catch(e){}}
+   const it=(cl&&cl.items)||[];
+   if(!it.length)return ar?'لسه مفيش تحديثات مسجلة. بص على الجرس 🔔 من وقت للتاني عشان تعرف كل جديد.':'No updates recorded yet. Check the bell 🔔 now and then to see what is new.';
+   const n=Math.min(3,it.length);
+   const lines=it.slice(0,n).map(i=>ar?(i.ar||i.en):(i.en||i.ar)).join(' • ');
+   return (ar?'آخر التحديثات في اللعبة: ':'Latest updates in the game: ')+lines+(ar?' — افتح الجرس 🔔 فوق عشان تشوف كل التحديثات.':' - open the bell 🔔 at the top to see all of them.');
+  })();
+ }
  if(has(q,['اصحابي','أصحابي','صحابي','my friends','مين اونلاين','مين متصل','who is online',"who's online",'عندي كام صاحب'])){
   return (async()=>{
    const u=(typeof fbUser==='function')?fbUser():null;
