@@ -3,24 +3,24 @@
   "date": "2026-12-03",
   "items": [
     {
-      "ar": "حالة الأونلاين في قائمة الأصحاب بقت أدق: القلب بيشتغل من أول ما تفتح اللعبة حتى لو لسه مختارتش اسم، واللاعب بيفضل ظاهر أونلاين ٣ دقايق بدل دقيقة وربع",
-      "en": "Friends online status is steadier: the heartbeat starts as soon as the game opens even before you pick a username, and a player stays shown online for 3 minutes instead of 75 seconds"
+      "ar": "أصحابك اللي أونلاين بقوا يظهروا صح، ومن أول ما تفتح اللعبة",
+      "en": "Your friends now show online properly, from the moment you open the game"
     },
     {
-      "ar": "شات ريكس بقى فيه زرار مايك تسجل منه، وخمس شرايط بتتحرك وانت بتتكلم وريكس بيرد",
-      "en": "Rex chat has a mic button to record with, and five bars that move while you talk and while Rex replies"
+      "ar": "شات ريكس فيه زرار مايك: دوس واتكلم، وريكس يرد عليك",
+      "en": "Rex chat has a mic button: tap it, talk, and Rex answers you"
     },
     {
-      "ar": "وانت مستني رد ريكس بيظهر فقاعة تحميل شيك، وبتختفي أول ما الرد يوصل",
-      "en": "While Rex is thinking you see a shimmering loading bubble that clears the moment the reply lands"
+      "ar": "لما تستنى رد ريكس بتشوف فقاعة صغيرة بتلمع لحد ما يرد",
+      "en": "While you wait for Rex you see a little bubble shimmering until the reply lands"
     },
     {
-      "ar": "زرار ينزلك لآخر الرسايل لما تكون طلعت لفوق، وبيتوسّع ويقول رسايل جديدة",
-      "en": "A button drops you to the newest message when you scroll up, and expands with New messages when a reply arrives"
+      "ar": "زرار ينزلك لآخر الرسايل في الشات",
+      "en": "A button jumps you to the newest messages in the chat"
     },
     {
-      "ar": "ريكس بقى عارف انت في أنهي لعبة وكام لاعب ومعاك كام كوين وتحديات النهاردة",
-      "en": "Rex now knows which game you are in, how many players, your coins and today's challenges"
+      "ar": "ريكس بقى يعرف انت في أنهي لعبة وكام لاعب ومعاك كام كوين",
+      "en": "Rex now knows which game you are in, how many players and how many coins you have"
     }
   ]
 }
