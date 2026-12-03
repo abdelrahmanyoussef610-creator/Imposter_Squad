@@ -143,6 +143,48 @@ function dailyClaim(){
   coinAdd(dailyAmt());obeep(880,.3);home();
 }
 
+/* ===== daily challenges: 3 challenges, new set every day, reset at local midnight ===== */
+const DCHK='dch1';
+const DCH_POOL=[
+ {id:'imp',type:'imp',goal:3,coin:25,ar:'العب 3 جولات إمبوستر',en:'Play 3 Imposter rounds'},
+ {id:'bomb',type:'bomb',goal:3,coin:20,ar:'العب 3 جولات قنبلة',en:'Play 3 Bomb rounds'},
+ {id:'gw',type:'gw_win',goal:2,coin:30,ar:'اكسب جولتين خمّن الشخصية',en:'Win 2 Guess the Character rounds'},
+ {id:'oops',type:'oops_win',goal:2,coin:30,ar:'اكسب جولتين Oops',en:'Win 2 Oops rounds'},
+ {id:'mil',type:'mil_win',goal:1,coin:25,ar:'اكسب جولة المليون',en:'Win a Millionaire round'},
+ {id:'online',type:'online',goal:1,coin:40,ar:'اكسب جولة أونلاين',en:'Win an online round'},
+ {id:'ask',type:'ask',goal:2,coin:10,ar:'اسأل زوزو سؤالين',en:'Ask Zozo 2 questions'}
+];
+function dchSeed(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h||1}
+function dchToday(){
+  const pool=DCH_POOL.slice(),pick=[];let s=dchSeed(dstr(0));
+  while(pick.length<3&&pool.length){s=(s*1103515245+12345)>>>0;pick.push(pool.splice(s%pool.length,1)[0])}
+  return pick;
+}
+function dchGet(){let x;try{x=JSON.parse(localStorage.getItem(DCHK)||'{}')}catch(e){x={}}
+  if(!x||x.d!==dstr(0))x={d:dstr(0),p:{},c:{}};
+  return x;
+}
+function dchSave(x){try{localStorage.setItem(DCHK,JSON.stringify(x))}catch(e){}}
+function dchAdd(type){
+  const x=dchGet();let hit=false;
+  dchToday().forEach(c=>{
+    if(c.type!==type||x.c[c.id])return;
+    const cur=+x.p[c.id]||0;if(cur>=c.goal)return;
+    x.p[c.id]=cur+1;hit=true;
+    if(x.p[c.id]>=c.goal){x.c[c.id]=1;
+      setTimeout(()=>{coinAdd(c.coin);coinToast('🎯 '+(LANG==='en'?'Challenge done: ':'تحدي مكتمل: ')+(LANG==='en'?c.en:c.ar)+' +'+c.coin+' 🪙')},350)}
+  });
+  if(hit){dchSave(x);dchRender()}
+}
+function dchInner(){
+  const x=dchGet(),en=LANG==='en';
+  return `<div class="dchh"><span>🎯 ${en?'Today challenges':'تحديات اليوم'}</span><small>${en?'new set every day':'بتتغير كل يوم'}</small></div>`+
+   dchToday().map(c=>{const v=Math.min(c.goal,+x.p[c.id]||0),done=!!x.c[c.id];
+     return `<div class="dchr"><span class="dchn">${done?'✅':(v>0?'🔸':'▫️')} ${esc(en?c.en:c.ar)}</span><span class="dchp">${done?(en?'done':'خلص'):v+'/'+c.goal} · +${c.coin} 🪙</span></div>`}).join('');
+}
+function dchRender(){const e=document.getElementById('dchbox');if(e)e.innerHTML=dchInner()}
+function dchCard(){return `<div class="dchc" id="dchbox">${dchInner()}</div>`}
+
 /* ===== إعلانات H5 Games Ads (إعلانات المكافأة) =====
    حط الـ Publisher ID بتاعك في ADS.client. ADS.test=true لوضع التجربة (شيله قبل النشر). */
 const ADS={client:'ca-pub-8682422749659743',test:false,busy:false};
@@ -307,7 +349,7 @@ function hbMsg(t,u,typing){
   if(near||u)c.scrollTop=c.scrollHeight;else{const b=$('#hbdn');if(b)b.classList.add('on','lb')}
   return d;
 }
-function hbSend(q){
+function hbSend(q){dchAdd('ask');
   const f=$('#hbin');q=(q||(f&&f.value)||'').trim();if(!q)return;
   if(f){f.value='';f.style.height='auto'}
   const qb=$('#hbq');if(qb)qb.style.display='none';
@@ -351,7 +393,7 @@ nwLoad();
 function home(){V.h=1;V(`<div class="hm">
 <div class="hm-top"><button class="chip2 hm-ico" onclick="appSet()" aria-label="الإعدادات">⚙️</button><div class="hm-lang" dir="ltr"><button class="chip2 on" onclick="setLang(LANG==='ar'?'en':'ar')" aria-label="Language">🌐 ${LANG==='ar'?'العربية':'English'}</button></div><div class="hm-tools"><button class="chip2 hm-ico" onclick="helpBot()" aria-label="مساعدة">${BOTI}</button><button class="chip2 hm-ico nwbtn" onclick="nwOpen()" aria-label="الجديد">🔔<span class="nwbdg" id="nwbdg" style="display:none"></span></button><button class="chip2 hm-ico" onclick="togTheme()" aria-label="الوضع الداكن">🌓</button>${coinTop()}</div></div>
 <div class="hm-herowrap"><button class="hm-hero" onclick="S.mode='imp';cats()"><div class="hm-art">${DET}</div><h1>Imposter Squad</h1><p>العب مع صحابك من أي مكان</p><span class="hm-cta">العب</span></button>${acctChip()}</div>
-${dailyBar()}<div class="hm-grid"><button class="hm-card c-bomb" onclick="bombOpen()"><div class="em">${BOOMART}</div><h2>القنبلة</h2></button><button class="hm-card c-guess" onclick="guessHome()"><div class="em">${GUESSART}</div><h2>خمّن الشخصية</h2></button><button class="hm-card c-oops" onclick="oopsHome()"><div class="em">${OOPSART}</div><h2 dir="ltr">Oops!</h2></button><button class="hm-card c-mil" onclick="milOpen()"><div class="em">${MILART}</div><h2>المليون</h2></button></div>
+${dailyBar()}${dchCard()}<div class="hm-grid"><button class="hm-card c-bomb" onclick="bombOpen()"><div class="em">${BOOMART}</div><h2>القنبلة</h2></button><button class="hm-card c-guess" onclick="guessHome()"><div class="em">${GUESSART}</div><h2>خمّن الشخصية</h2></button><button class="hm-card c-oops" onclick="oopsHome()"><div class="em">${OOPSART}</div><h2 dir="ltr">Oops!</h2></button><button class="hm-card c-mil" onclick="milOpen()"><div class="em">${MILART}</div><h2>المليون</h2></button></div>
 <p class="m hm-intro">لعبة الجاسوس الجماعية للشلة (Imposter Squad) — العب أونلاين أو على نفس الموبايل مجاناً وبدون تحميل، واستمتع بألعاب القنبلة، خمّن الشخصية، والمليون مع أصحابك.</p>
 </div>`);nwBadge()}
 
@@ -421,6 +463,7 @@ function guess(){
   V(`<h2>الامبوستر يختار الكلمة</h2><div class="wrap">${G.options.map((w,i)=>btn(esc(w),`fin(G.options[${i}]===G.main)`)).join('')}</div>`);
 }
 function fin(r){
+  dchAdd('imp');
   if(!G.paid){G.paid=1;coinAdd(COIN_WIN)}
   const odd=G.P[G.odd],c=caught(),win=!c||r===true;
   if(win)S.scores[odd]=(S.scores[odd]||0)+2;
@@ -478,7 +521,7 @@ function bombShow(){
 function bombNext(){if(Date.now()>=BG.end)return boom();BG.cur=(BG.cur+1)%BG.P.length;BG.q=newQ();obeep(600,.05);vib(15);bombShow()}
 function bombChange(){if(Date.now()>=BG.end)return boom();BG.q=newQ();bombShow()}
 function boom(){
-  if(BG.over)return;BG.over=true;coinAdd(COIN_WIN);clearTimeout(BG.t);obeep(120,.5);vib([250,80,250]);
+  if(BG.over)return;BG.over=true;dchAdd('bomb');coinAdd(COIN_WIN);clearTimeout(BG.t);obeep(120,.5);vib([250,80,250]);
   V(`<div class='boomfig'>${BOOMBIG}</div><h1>القنبلة فرقعت!</h1><h2 style='color:var(--red)'>${pn(BG.P[BG.cur])} خسران</h2><div class='wrap'>${btn('إعادة اللعب','bombStart()','bl')}${btn('خروج','bombExit()')}</div>`);
 }
 function toHome(){onClose();milStop();clearTimeout(BG.t);clearOT();guessClear();clearTimeout(G.tmr);O=null;S.mode=null;home()}
@@ -774,6 +817,7 @@ function gwBot(){
 }
 function gwBotDone(){GW.qa[0]=null;gwTurnStart(0)}
 function gwOver(w,g,gt){
+  if(GW.bot&&w===0)dchAdd('gw_win');
   if(!GW.paid){GW.paid=1;if(!GW.bot||w===0)coinAdd(COIN_WIN)}
   obeep(880,.3);guessClear();V.h=1;GW.mode='over';const sr=GW.bot&&!GW.L?stkRec('gw',w===0):null,lvr=GW.L?gwLvDone(w===0):'';
   const real=GW.p[1-gt],ok=g===real;
@@ -1126,6 +1170,7 @@ function oscore(x,t){
 }
 
 function oWin(t){if(O.online)return olOopsWin(t);
+  if(O.bot&&t===0)dchAdd('oops_win');
   if(!O.paid){O.paid=true;if(!O.bot||t===0)coinAdd(COIN_WIN)}
   obeep(880,.3);V.h=1;const s=O.S[t],r=O.bot?stkRec('oops',t===0):null;
   V(`<div class='og' style='--oc:${SC[s]};color:${s===3?'#1F2A5A':'#fff'};padding:24px 12px'><h1 class='big bn'>🏆</h1><h2>${esc(oname(t))} ${O.bot&&t===0?'فزت':'فاز'}!</h2><p style='font-size:14px'>${esc(O.msg)}</p>${r?`<p style='font-weight:800;margin-top:6px'>${stkMsg(r)}</p>`:''}</div><div class='wrap'>${btn('العب تاني',`oopsStart(${O.bot},${O.n},'${O.lv}')`,'bl')}${btn('القائمة','oopsHome()')}</div>`);
@@ -1465,7 +1510,7 @@ function olOopsRender(v){
 }
 function olOopsWin(t){O.ov=t;olOopsPush();olOopsShow(t)}
 function olOopsShow(t){
-  if(OL.paidO!==O.rid){OL.paidO=O.rid;if(t===O.me)coinAdd(COIN_WIN)}
+  if(OL.paidO!==O.rid){OL.paidO=O.rid;if(t===O.me){dchAdd('online');coinAdd(COIN_WIN)}}
   obeep(880,.3);V.h=1;const s=O.S[t],me=t===O.me;
   V(`<div class='og' style='--oc:${SC[s]};color:${s===3?'#1F2A5A':'#fff'};padding:24px 12px'><h1 class='big bn'>🏆</h1><h2>${pn(oname(t))} ${me?'فزت':'فاز'}!</h2></div><div class='wrap'>${OL.host?btn('العب تاني',"olSend({t:'again'})",'bl')+btn('رجوع للوبي',"olSend({t:'lobby'})"):'<p class="m">مستني الهوست</p>'}</div>${back('خروج','olLeave()')}`);
 }
@@ -1492,7 +1537,7 @@ function olGwRender(v){
   }
   if(v.ph==='gover'){
     const w=v.over.w,me=w===v.me,ok=v.over.g===v.over.real[1-v.over.gt];
-    if(o.paidG!==v.rid){o.paidG=v.rid;if(me)coinAdd(COIN_WIN)}
+    if(o.paidG!==v.rid){o.paidG=v.rid;if(me){dchAdd('online');coinAdd(COIN_WIN)}}
     obeep(880,.3);
     return V(`<div class='og' style='--oc:#8B5CF6;color:#fff;padding:22px 12px'><h1 class='big bn'>🏆</h1><h2>${pn(v.ps[w].n)} ${me?'كسبت':'كسب'}!</h2><p style='font-size:14px'>${pn(v.ps[v.over.gt].n)} خمّن ${esc(GWR[v.over.g].n)} — ${ok?'تخمين صح ✔':'تخمين غلط ✘'}</p></div><div class='gwgs'>${v.over.real.map((c,k)=>`<div><small>شخصية ${pn(v.ps[k].n)}</small><div class='gwt big'><div class='f'>${gwAv(c)}<span>${esc(GWR[c].n)}</span></div></div></div>`).join('')}</div><div class='wrap'>${host?btn('العب تاني',"olSend({t:'again'})",'bl')+btn('رجوع للوبي',"olSend({t:'lobby'})"):'<p class="m">مستني الهوست</p>'}</div>${back('خروج','olLeave()')}`);
   }
@@ -1512,7 +1557,7 @@ function olMilRender(v){
   const o=OL;V.h=1;const host=v.me===0,act=v.ps.filter(p=>!p.g).length;
   if(v.ph==='mend'){
     const top=Math.max(...v.sc),rows=v.ps.map((p,j)=>({p,j})).sort((a,b)=>v.sc[b.j]-v.sc[a.j]),med=['🥇','🥈','🥉'];
-    if(top>0&&v.sc[v.me]===top&&o.paidM!==v.rid){o.paidM=v.rid;coinAdd(COIN_WIN);msnd('win')}
+    if(top>0&&v.sc[v.me]===top&&o.paidM!==v.rid){o.paidM=v.rid;dchAdd('online');coinAdd(COIN_WIN);msnd('win')}
     const lb=rows.map(({p,j},k)=>`<div class='mlb ${v.sc[j]===top&&top>0?'w':''}'><span class='mrk'>${med[k]||k+1}</span><b>${pn(p.n)}</b><small>${v.okc[j]}/${v.R} ✔</small><em>💰 ${mfmt(v.sc[j])}</em></div>`).join('');
     return V(`<div class='mtro'>${top>0?'🏆':'😅'}</div><div class='mlbs'>${lb}</div>${host?btn('العب تاني',"olSend({t:'again'})",'bl')+btn('رجوع للوبي',"olSend({t:'lobby'})"):'<p class="m">مستني الهوست</p>'}${back('خروج','olLeave()')}`);
   }
@@ -1589,7 +1634,7 @@ function olRender(v){
     b+=v.opts?`<h2>الامبوستر يختار الكلمة</h2><div class="wrap">${v.opts.map((w,k)=>btn(esc(w),`olSend({t:'guess',w:${k}})`)).join('')}</div>`:`<p class="m">مستني ${pn(v.ps[v.odd].n)} يختار الكلمة</p>`;
     b+=cancel;
   }else if(v.ph==='final'){
-    if(OL.paid!==v.rid){OL.paid=v.rid;if((v.me===v.odd)===v.win)coinAdd(COIN_WIN)}
+    if(OL.paid!==v.rid){OL.paid=v.rid;if((v.me===v.odd)===v.win){dchAdd('online');coinAdd(COIN_WIN)}}
     const rows=[...v.ps].sort((a,c)=>c.s-a.s).map(p=>`<div class="sc"><span>${pn(p.n)}</span><span>${p.s}</span></div>`).join('');
     b=`<h1 style="color:var(--${v.col})">${v.msg}</h1><p>الكلمة: <b>${esc(v.main)}</b> · الفئة: ${v.cat}</p>${v.oddWord?`<p class="m">كلمة الامبوستر كانت: ${esc(v.oddWord)}</p>`:''}<p class="m">الامبوستر كان: ${pn(v.ps[v.odd].n)}</p><p class="m">النقاط</p>${rows}${host?`<div class="wrap">${btn('دور جديد',"olSend({t:'again'})",'bl')}${btn('رجوع للوبي',"olSend({t:'lobby'})")}</div>`:'<p class="m">مستني الهوست</p>'}`;
   }
@@ -1751,7 +1796,7 @@ function milEnd(){
   const lb=rows.map((p,i)=>{if(MQ.sc[p]!==prev){rk=i;prev=MQ.sc[p]}return `<div class='mlb ${MQ.sc[p]===top&&top>0?'w':''}'><span class='mrk'>${med[rk]||rk+1}</span><b>${pn(p)}</b><small>${MQ.ok[p]}/${MQ.R} ✔</small><em>💰 ${mfmt(MQ.sc[p])}</em></div>`}).join('');
   const head=top>0?`<div class='mtro'>🏆</div><h2>${winners.map(pn).join(' + ')} ${winners.length>1?'فازوا!':'فاز!'}</h2>`:`<div class='mtro'>😅</div><h2>محدش جاوب صح المرة دي</h2>`;
   V(`${head}<div class='mlbs'>${lb}</div>${btn('العب تاني','milStart()','bl')}${btn('تغيير الإعدادات','milSetup()')}${back('القائمة','toHome()')}`);
-  if(top>0){if(first)coinAdd(COIN_WIN);msnd('win');vib([60,40,60,40,150]);milConfetti()}
+  if(top>0){if(first)dchAdd('mil_win');if(first)coinAdd(COIN_WIN);msnd('win');vib([60,40,60,40,150]);milConfetti()}
 }
 function milConfetti(){
   const c=document.createElement('div');c.className='mconf';c.setAttribute('aria-hidden','true');
