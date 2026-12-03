@@ -203,9 +203,14 @@ function rexCmd(q){
   return n?(ar?'اسمك '+n+' 🤝':'Your name is '+n+' 🤝'):(NMWAIT=true,nmAsk(ar));
  }
  if(/(ناديني|نديني|نادينى|ندهني|سمني|اسمي|انا اسمي|my name is|call me)/.test(t)){
-  const qn=String(q||'').replace(/[\u064B-\u0652\u0640]/g,'');
-  const mm=qn.match(/(?:ناديني|نديني|سمني|أنا اسمي|انا اسمي|اسمي|my name is|call me)\s*[:\uFF1A]?\s*(.{1,24})/i);
-  const nm=mm?nmClean(mm[1]):'';
+  const rw=String(q||'').replace(/[\u064B-\u0652\u0640]/g,'').trim().split(/\s+/).filter(Boolean);
+  const nw=t.split(' ').filter(Boolean);
+  const SKIP=/^(ناديني|نديني|نادينى|ندهني|سمني|اسمي|انا|my|name|is|call|me|please)$/;
+  let k=-1;
+  nw.forEach((w,ix)=>{if(k<0&&SKIP.test(w))k=ix});
+  let nm='';
+  if(k>=0){let j2=k+1;while(j2<nw.length&&SKIP.test(nw[j2]))j2++;if(rw.length>j2)nm=nmClean(rw.slice(j2).join(' '))}
+  else if(rw.length<=3)nm=nmClean(rw.join(' '));
   if(nm&&!/^(ايه|إيه|what)$/i.test(nm)){nmSet(nm);NMWAIT=false;return nmOk(nm,ar)}
   NMWAIT=true;
   return nmAsk(ar);
