@@ -178,9 +178,7 @@
       vh.innerHTML=ink('vox',en?'Rex speaks replies':'ريكس يتكلم',!!CFG.vox);
       if(vibRow&&vibRow.nextSibling)host.insertBefore(vh.firstChild,vibRow.nextSibling);else host.appendChild(vh.firstChild);
       host.querySelectorAll('.srow').forEach(function(r){
-        var w=r.querySelector('.wrap');
-        if(!w)return;
-        var ch=w.querySelectorAll('.chip2');
+        var ch=r.querySelectorAll('.chip2');
         if(ch.length!==2)return;
         var vs=[];ch.forEach(function(c){vs.push(c.dataset.v)});
         if(vs.indexOf('on')<0||vs.indexOf('off')<0)return;
@@ -196,7 +194,10 @@
           try{obeep(520,.06)}catch(e){}
           try{cfgSet(kk,now?'on':'off')}catch(e){}
         });
-        w.innerHTML='';w.appendChild(nb);w.style.justifyContent='flex-end';
+        var w=r.querySelector('.wrap');
+        if(w){w.innerHTML='';w.appendChild(nb);w.style.justifyContent='flex-end';}
+        else{var par=ch[0].parentNode;par.insertBefore(nb,ch[0]);ch[0].remove();ch[1].remove();}
+        r.style.flexDirection='row';r.style.alignItems='center';r.style.justifyContent='space-between';
       });
       host.querySelectorAll('.sw').forEach(function(sw){bind(sw);paint(sw)});
       host.querySelectorAll('.ink').forEach(function(b){
