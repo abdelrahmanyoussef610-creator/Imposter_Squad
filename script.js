@@ -565,13 +565,13 @@ async function rexSpeak(t){
   }catch(e){}
   try{if(window.rexSpeakDevice)window.rexSpeakDevice(txt)}catch(e){}
 }
-function hbSend(q,voice){dchAdd('ask');
+function hbSend(q,voice){window.HBVOICE=!!voice;dchAdd('ask');
   const f=$('#hbin');q=(q||(f&&f.value)||'').trim();if(!q)return;
   if(f){f.value='';f.style.height='auto'}
   const qb=$('#hbq');if(qb)qb.style.display='none';
   hbMsg(q,1);
   const ty=hbMsg('',0,true);
-  clearTimeout(HBT);HBT=setTimeout(()=>{Promise.resolve(HELPBOT.answer(q)).then(a=>{const ms=Math.min(2200,350+String(a).length*14+Math.random()*400);setTimeout(()=>{if(ty)ty.remove();HB.pop();hbMsg(a,0);if(voice)rexSpeak(a)},ms)})},250+Math.random()*250);
+  clearTimeout(HBT);HBT=setTimeout(()=>{Promise.resolve(HELPBOT.answer(q)).then(a=>{const ms=Math.min(2200,350+String(a).length*14+Math.random()*400);setTimeout(()=>{if(ty)ty.remove();HB.pop();hbMsg(a,0);if(voice)rexSpeak(a);window.HBVOICE=false},ms)})},250+Math.random()*250);
 }
 
 /* ===== الإشعارات: جرس + إيه الجديد + أونلاين ===== */
