@@ -1040,18 +1040,47 @@ function clearOT(){OTM.forEach(clearTimeout);OTM=[]}
 function oLater(fn,ms){const me=O;OTM.push(setTimeout(()=>{if(O&&O===me)fn()},ms))}
 /* ===== موسيقى الخلفية (WebAudio, بدون ملفات) ===== */
 const MUS={on:true,started:false,gain:null,ducked:false,timer:null,step:0};
+const ISI=/iP(hone|ad|od)/.test(navigator.userAgent||'')||((navigator.platform||'')==='MacIntel'&&(navigator.maxTouchPoints||0)>1);
+let SIL=null;
+function silPlay(){
+  try{
+    if(!ISI)return;
+    if(!SIL){
+      const sr=8000,n=sr,buf=new ArrayBuffer(44+n*2),dv=new DataView(buf);
+      const ws=(o,t)=>{for(let i=0;i<t.length;i++)dv.setUint8(o+i,t.charCodeAt(i))};
+      ws(0,'RIFF');dv.setUint32(4,36+n*2,true);ws(8,'WAVE');ws(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,'data');dv.setUint32(40,n*2,true);
+      SIL=document.createElement('audio');
+      SIL.setAttribute('playsinline','');SIL.setAttribute('webkit-playsinline','');
+      SIL.setAttribute('preload','auto');SIL.loop=true;SIL.volume=.02;
+      try{SIL.src=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))}catch(e){}
+      SIL.style.cssText='position:fixed;left:-9999px;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none';
+      (document.body||document.documentElement).appendChild(SIL);
+    }
+    const pr=SIL.play();
+    if(pr&&pr.catch)pr.catch(function(){});
+  }catch(e){}
+}
 function musOn(){try{const v=localStorage.getItem('mus');return v===null?true:v==='1'}catch(e){return true}}
 function musSet(v){try{localStorage.setItem('mus',v?'1':'0')}catch(e){}MUS.on=!!v;if(!MUS.on)musStop();else if(CFG.sound)musKick()}
 function musStop(){if(MUS.timer){clearTimeout(MUS.timer);MUS.timer=null}if(MUS.gain&&OAC){try{const t=OAC.currentTime;MUS.gain.gain.cancelScheduledValues(t);MUS.gain.gain.setTargetAtTime(.0001,t,.35)}catch(e){}}MUS.started=false}
 function musKick(){
+  try{if(MUS.started&&(!OAC||OAC.state!=='running'))MUS.started=false}catch(e){}
   if(MUS.started)return;
   MUS.on=musOn();
   if(!MUS.on||!CFG.sound)return;
   try{
-    OAC=OAC||new(window.AudioContext||window.webkitAudioContext)();
-    if(OAC.state==='suspended')OAC.resume();
-    if(!MUS.gain){MUS.gain=OAC.createGain();MUS.gain.gain.value=.0001;MUS.gain.connect(OAC.destination)}
-    MUS.started=true;MUS.step=0;musRun();
+    if(!OAC){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;OAC=new AC()}
+    const go=function(){
+      try{
+        if(!OAC||OAC.state!=='running'||MUS.started)return;
+        silPlay();
+        if(!MUS.gain){MUS.gain=OAC.createGain();MUS.gain.gain.value=.0001;MUS.gain.connect(OAC.destination)}
+        MUS.started=true;MUS.step=0;musRun();
+      }catch(e){}
+    };
+    if(OAC.state==='running'){go();return}
+    try{const pr=OAC.resume();if(pr&&pr.then)pr.then(go,function(){})}catch(e){}
+    setTimeout(go,0);setTimeout(go,200);
   }catch(e){}
 }
 const MUS_CH=[[220,277.18,329.63],[196,246.94,293.66],[174.61,220,261.63],[196,246.94,329.63]];
@@ -1077,8 +1106,10 @@ function musDuck(on){
   if(!MUS.started||!MUS.gain||!OAC)return;
   try{const t=OAC.currentTime;MUS.gain.gain.cancelScheduledValues(t);MUS.gain.gain.setTargetAtTime(on?.005:.028,t,.45)}catch(e){}
 }
-function musSync(){if(!CFG.sound||!musOn())musStop();else if(MUS.started)musRun()}
-try{document.addEventListener('pointerdown',function musFirst(){try{musKick()}catch(e){}},{once:true})}catch(e){}
+function musSync(){if(!CFG.sound||!musOn())musStop();else musKick()}
+function musTap(){try{musKick()}catch(e){}}
+try{['pointerdown','pointerup','touchstart','touchend','click','keydown'].forEach(function(t){try{document.addEventListener(t,musTap,{passive:true})}catch(e){try{document.addEventListener(t,musTap)}catch(e2){}}})}catch(e){}
+try{document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){try{musKick()}catch(e){}}})}catch(e){}
 function obeep(f,d=.12){
   if(f<=200&&d>.2)vib(70);else if(f>=880&&d>.15)vib([40,40,40]);
   if(!CFG.sound)return;
