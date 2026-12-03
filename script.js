@@ -35,7 +35,7 @@ function coinToast(t){try{const d=document.createElement('div');d.textContent=tr
 function coinAdd(n){COINS=Math.min(9999999,COINS+n);coinSave();coinRefresh();coinToast('+'+n+' 🪙');fbSave();return n}
 function coinSpend(n){if(COINS<n){coinToast('محتاج '+n+' كوين 🪙 — معاك '+COINS);return false}COINS-=n;coinSave();coinRefresh();fbSave();return true}
 function coinTop(){
-  return `<button class="chip2" id="coinb" onclick="coinInfo()" aria-label="الكوينز" style="font-weight:800;background:#F4C542;color:#3B2F47;border-color:#F4C542">🪙 <b id="coinn">${COINS}</b></button>`;
+  return `<button class="chip2" id="coinb" onclick="shopOpen()" aria-label="الكوينز" style="font-weight:800;background:#F4C542;color:#3B2F47;border-color:#F4C542">🪙 <b id="coinn">${COINS}</b></button>`;
 }
 
 /* ===== تسجيل الدخول بجوجل + حفظ الكوينز على أي جهاز (Firebase Auth + Firestore) ===== */
@@ -123,6 +123,83 @@ function coinInfo(){
   ${back('رجوع','toHome()')}`);
 }
 function coinAd(){adReward('earn_coins',()=>coinAdd(COIN_AD))}
+
+/* ===== coin shop: tap the coin counter to open ===== */
+const SHOPK='shop1';
+const SHOP_ITEMS=[
+ {id:'th_sky',k:'theme',p:80,ar:'ثيم سماوي',en:'Sky theme',v:{blue:'#0EA5E9',navy:'#123A5A'}},
+ {id:'th_sunset',k:'theme',p:80,ar:'ثيم غروب',en:'Sunset theme',v:{blue:'#E2572B',navy:'#3B2340'}},
+ {id:'th_forest',k:'theme',p:120,ar:'ثيم غابة',en:'Forest theme',v:{blue:'#2E9E4F',navy:'#1E3A2B'}},
+ {id:'th_grape',k:'theme',p:150,ar:'ثيم عنبي',en:'Grape theme',v:{blue:'#8B5CF6',navy:'#2E2450'}},
+ {id:'th_gold',k:'theme',p:200,ar:'ثيم ذهبي',en:'Gold theme',v:{blue:'#C9962B',navy:'#3A2E12'}},
+ {id:'nc_gold',k:'name',p:150,ar:'اسمك بلون ذهبي',en:'Gold name',v:{c:'#F4C542'}},
+ {id:'nc_rose',k:'name',p:80,ar:'اسم وردي',en:'Rose name',v:{c:'#FF6FA5'}},
+ {id:'nc_mint',k:'name',p:80,ar:'اسم نعناعي',en:'Mint name',v:{c:'#34D399'}},
+ {id:'nc_sky',k:'name',p:80,ar:'اسم سماوي',en:'Sky name',v:{c:'#38BDF8'}},
+ {id:'nc_violet',k:'name',p:100,ar:'اسم بنفسجي',en:'Violet name',v:{c:'#A78BFA'}},
+ {id:'fr_gold',k:'frame',p:120,ar:'إطار ذهبي',en:'Gold frame',v:{c:'#F4C542'}},
+ {id:'fr_rose',k:'frame',p:90,ar:'إطار وردي',en:'Rose frame',v:{c:'#FF6FA5'}},
+ {id:'fr_mint',k:'frame',p:90,ar:'إطار نعناعي',en:'Mint frame',v:{c:'#34D399'}},
+ {id:'cb_night',k:'card',p:80,ar:'ظهر كارت ليلي',en:'Night card back',v:{bg:'#2D3562',fg:'#8FA0FF'}},
+ {id:'cb_sand',k:'card',p:80,ar:'ظهر كارت رملي',en:'Sand card back',v:{bg:'#F3E3C3',fg:'#A9803A'}},
+ {id:'cb_rose',k:'card',p:100,ar:'ظهر كارت وردي',en:'Rose card back',v:{bg:'#FFD9E6',fg:'#C2557F'}}
+];
+function shopGet(){let x;try{x=JSON.parse(localStorage.getItem(SHOPK)||'{}')}catch(e){x={}}
+  if(!x||typeof x!=='object')x={};x.o=x.o||{};x.eq=x.eq||{};return x}
+function shopSave(x){try{localStorage.setItem(SHOPK,JSON.stringify(x))}catch(e){}}
+function shopItem(id){return SHOP_ITEMS.find(i=>i.id===id)||null}
+function shopEqItem(k){const x=shopGet();return shopItem(x.eq[k]||'')||null}
+function shopOwned(id){return !!shopGet().o[id]}
+function shopApply(){
+  const d=document.documentElement,t=shopEqItem('theme'),n=shopEqItem('name'),f=shopEqItem('frame');
+  if(t){d.style.setProperty('--blue',t.v.blue);d.style.setProperty('--navy',t.v.navy)}
+  else{d.style.removeProperty('--blue');d.style.removeProperty('--navy')}
+  if(n)d.style.setProperty('--nc',n.v.c);else d.style.removeProperty('--nc');
+  if(f)d.style.setProperty('--fr',f.v.c);else d.style.removeProperty('--fr');
+  myNameTag();
+}
+function myName(){const u=fbUser();return u&&u.displayName?u.displayName:''}
+function myNameTag(){
+  const n=myName();if(!n||!n.trim())return;
+  try{
+    const root=document.getElementById('app')||document.body;
+    if(!root)return;
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),hits=[];
+    while(w.nextNode()){const t=w.currentNode;if(t.nodeValue&&t.nodeValue.indexOf(n)>-1&&!(t.parentElement&&t.parentElement.classList&&t.parentElement.classList.contains('nc')))hits.push(t)}
+    hits.forEach(t=>{
+      const parts=t.nodeValue.split(n);if(parts.length<2)return;
+      const frag=document.createDocumentFragment();
+      parts.forEach((p,i)=>{if(p)frag.appendChild(document.createTextNode(p));if(i<parts.length-1){const sp=document.createElement('span');sp.className='nc';sp.textContent=n;frag.appendChild(sp)}});
+      t.parentNode.replaceChild(frag,t);
+    });
+  }catch(e){}
+}
+function shopBuy(id){
+  const it=shopItem(id);if(!it)return;
+  const x=shopGet();
+  if(x.o[id]){shopEquip(id);return}
+  if(!coinSpend(it.p))return;
+  x.o[id]=1;x.eq[it.k]=id;shopSave(x);shopApply();obeep(880,.25);coinToast('🛍️ '+(LANG==='en'?'Bought: ':'اشتريت: ')+(LANG==='en'?it.en:it.ar));
+  shopOpen();
+}
+function shopEquip(id){
+  const it=shopItem(id);if(!it)return;
+  const x=shopGet();if(!x.o[id])return;
+  x.eq[it.k]=x.eq[it.k]===id?'':id;shopSave(x);shopApply();obeep(660,.15);shopOpen();
+}
+function shopRow(it){
+  const en=LANG==='en',x=shopGet(),own=!!x.o[it.id],eq=x.eq[it.k]===it.id;
+  const label=en?it.en:it.ar;
+  const act=eq?`<span class="dchp">${en?'equipped':'مفعّل'} ✔</span>`:own?`<button class="b" style="padding:6px 14px;font-size:13px" onclick="shopEquip('${it.id}')">${en?'equip':'تفعيل'}</button>`:`<button class="b g" style="padding:6px 14px;font-size:13px" onclick="shopBuy('${it.id}')">${it.p} 🪙</button>`;
+  return `<div class="dchr" style="align-items:center"><span class="dchn">${label}</span>${act}</div>`;
+}
+function shopOpen(){
+  const en=LANG==='en',sec=(k,t)=>`<div class="dchc" style="margin-bottom:8px"><div class="dchh"><span>${t}</span></div>${SHOP_ITEMS.filter(i=>i.k===k).map(shopRow).join('')}</div>`;
+  V(`<div class='mtro' style='font-size:56px'>🛍️</div><h1 id='coinn2'>${COINS} 🪙</h1><h2>${en?'Coin shop':'محل الكوينز'}</h2>
+  <p class='m s' style='margin-bottom:10px'>${en?'Spend your coins on themes and cosmetics. Tap again to unequip.':'اصرف كوينزك على ثيمات وحاجات شكلية. اضغط تاني عشان تشيل التفعيل.'}</p>
+  ${sec('theme',en?'Themes':'الثيمات')}${sec('name',en?'Name colors':'ألوان الاسم')}${sec('frame',en?'Avatar frames':'إطارات الصورة')}${sec('card',en?'Card backs (Oops)':'ظهور الكروت (Oops)')}
+  ${btn(en?'How to earn coins':'إزاي أكسب كوينز؟','coinInfo()')}${back(en?'Back':'رجوع','toHome()')}`);
+}
 
 /* ===== المكافأة اليومية 🎁 ===== */
 const DAILYK='dailyb2',COIN_DAILY=25,COIN_DAILY_MAX=50;
@@ -303,7 +380,7 @@ const toTop=()=>{const sc=document.getElementById('scroll');if(sc)sc.scrollTop=0
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const V=h=>{const up=V.h?'':`<button class='up' onclick='toHome()' aria-label='رجوع للرئيسية'>${LANG==='en'?'←':'→'}</button>`;V.h=0;applyDir();app.innerHTML=TRH(up+h);toTop();coinFloat()};
+const V=h=>{const up=V.h?'':`<button class='up' onclick='toHome()' aria-label='رجوع للرئيسية'>${LANG==='en'?'←':'→'}</button>`;V.h=0;applyDir();app.innerHTML=TRH(up+h);toTop();coinFloat();myNameTag()};
 const btn=(t,fn,c='')=>`<button class="b ${c}" onclick="${fn}">${t}</button>`;
 const back=(t,fn)=>`<button class="t" onclick="${fn}">${t}</button>`;
 
@@ -390,7 +467,7 @@ async function nwPoll(){
 }
 setInterval(()=>{nwPoll()},60000);
 nwLoad();
-function home(){V.h=1;V(`<div class="hm">
+function home(){V.h=1;shopApply();V(`<div class="hm">
 <div class="hm-top"><button class="chip2 hm-ico" onclick="appSet()" aria-label="الإعدادات">⚙️</button><div class="hm-lang" dir="ltr"><button class="chip2 on" onclick="setLang(LANG==='ar'?'en':'ar')" aria-label="Language">🌐 ${LANG==='ar'?'العربية':'English'}</button></div><div class="hm-tools"><button class="chip2 hm-ico" onclick="helpBot()" aria-label="مساعدة">${BOTI}</button><button class="chip2 hm-ico nwbtn" onclick="nwOpen()" aria-label="الجديد">🔔<span class="nwbdg" id="nwbdg" style="display:none"></span></button><button class="chip2 hm-ico" onclick="togTheme()" aria-label="الوضع الداكن">🌓</button>${coinTop()}</div></div>
 <div class="hm-herowrap"><button class="hm-hero" onclick="S.mode='imp';cats()"><div class="hm-art">${DET}</div><h1>Imposter Squad</h1><p>العب مع صحابك من أي مكان</p><span class="hm-cta">العب</span></button>${acctChip()}</div>
 ${dailyBar()}${dchCard()}<div class="hm-grid"><button class="hm-card c-bomb" onclick="bombOpen()"><div class="em">${BOOMART}</div><h2>القنبلة</h2></button><button class="hm-card c-guess" onclick="guessHome()"><div class="em">${GUESSART}</div><h2>خمّن الشخصية</h2></button><button class="hm-card c-oops" onclick="oopsHome()"><div class="em">${OOPSART}</div><h2 dir="ltr">Oops!</h2></button><button class="hm-card c-mil" onclick="milOpen()"><div class="em">${MILART}</div><h2>المليون</h2></button></div>
@@ -1215,7 +1292,7 @@ function deckSvg(clk){
   const c=O.card,st=clk?'stroke="#FFD54A" stroke-width="3.5"':'stroke="#fff" stroke-width="2.5"';
   let g=RR(172,176,48,66,8,'#000','fill-opacity="0.35"')+RR(173,173,48,66,8,'#8F79D8')+RR(171.5,171.5,48,66,8,'#A895EA');
   if(c===null){
-    g+=`<g class='dback'>${RR(170,170,48,66,8,'#E9DEFB',st)}<text x='170' y='175' font-size='13' font-weight='800' fill='#A68FDB' text-anchor='middle' direction='ltr' style='unicode-bidi:bidi-override' transform='rotate(-28 170 170)'>Oops!!</text></g>`;
+    g+=`<g class='dback'>${RR(170,170,48,66,8,(shopEqItem('card')||{v:{bg:'#E9DEFB'}}).v.bg,st)}<text x='170' y='175' font-size='13' font-weight='800' fill='${(shopEqItem('card')||{v:{fg:'#A68FDB'}}).v.fg}' text-anchor='middle' direction='ltr' style='unicode-bidi:bidi-override' transform='rotate(-28 170 170)'>Oops!!</text></g>`;
   }else{
     const nm=cname(c);let ic;
     if(isNum(c)||c[0]==='b')ic=`<text x='170' y='${nm.length>2?180:181}' font-size='${nm.length>2?27:30}' font-weight='800' fill='${CDK}' text-anchor='middle' direction='ltr' style='unicode-bidi:bidi-override'>${nm}</text>`;
