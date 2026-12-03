@@ -261,7 +261,7 @@
       var u=new SpeechSynthesisUtterance(t);
       var ar=isAr(t);
       var v=pickVoice(ar);
-      if(v){u.voice=v;u.lang=v.lang}
+      if(v){u.voice=v;u.lang=v.lang||(ar?'ar-EG':'en-US')}else{u.lang=ar?'ar-EG':'en-US'}
       u.rate=0.94;u.pitch=1;u.volume=1;
       u.onstart=function(){try{if(typeof musDuck==='function')musDuck(true)}catch(e){}};
       u.onend=function(){try{if(typeof musDuck==='function')musDuck(false)}catch(e){}if(curU===u)curU=null};
