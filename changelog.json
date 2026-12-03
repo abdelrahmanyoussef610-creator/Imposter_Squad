@@ -1,7 +1,31 @@
 {
-  "v": 17,
+  "v": 18,
   "date": "2026-12-03",
   "items": [
+    {
+      "ar": "السلايدرز بقت أنعم: موجة بتتحرك مع السحب ورقم جانبها بيوريك المستوى",
+      "en": "Smoother sliders: a wave bar moves as you drag, with the level shown next to it"
+    },
+    {
+      "ar": "مفاتيح التشغيل والقفل بقت بشكل سويتش جديد في الإعدادات",
+      "en": "On/off settings now use a new switch look"
+    },
+    {
+      "ar": "ثيمات ألوان جديدة في المحل، وكل ثيم بيوريك ألوانه قبل ما تشتريه",
+      "en": "New color themes in the shop, and each one shows its colors before you buy"
+    },
+    {
+      "ar": "ريكس بقى يرد بصوته في الشات، وبيتكلم عربي أو إنجليزي حسب لغة الرسالة",
+      "en": "Rex now speaks his replies in chat, in Arabic or English to match the message"
+    },
+    {
+      "ar": "المزيكا بتهدى لوحدها وقت الجولات وترجع بعد ما تخلص",
+      "en": "The music quiets down during rounds and comes back when they end"
+    },
+    {
+      "ar": "موسيقى جديدة حقيقية بدل النغمة القديمة",
+      "en": "A real new music track replaces the old one"
+    },
     {
       "ar": "إصلاح تاني للمزيكا: لو المتصفح رافض يشغّل الصوت، اللعبة بتشغّل موسيقى بديلة كملف صوتي عادي وبتشتغل برضه",
       "en": "Music fix 2: if the browser refuses Web Audio, the game now falls back to a plain audio file and still plays"
@@ -28,7 +52,7 @@
     },
     {
       "ar": "إصلاح: اسم اللاعب ما يظهرش «undefined» لو مفيش اسم — بيظهر «لاعب»، وترتيب الشريط اللي فوق بقى أحسن",
-      "en": "Fix: a player with no name now shows "Player" instead of undefined, and the top bar layout is tidier"
+      "en": "Fix: a player with no name now shows Player instead of undefined, and the top bar layout is tidier"
     },
     {
       "ar": "اسمك وإطارك بقوا باينين على الرئيسية وجوه الألعاب وغرف الأونلاين — وكمان الضيوف بقى ليهم اسم وإطار",
