@@ -1,4 +1,4 @@
-/* ui3 - sign-in identify, rating flow, sign-in notice */
+/* ui3 - welcome greeting, sign-in identify, rating flow, sign-in notice */
 (function(){
   var W='https://rex-ai.abdelrahmanyoussef610-d05.workers.dev';
   var TEST=false;
@@ -106,4 +106,23 @@
     document.addEventListener('click',function(){setTimeout(notice,80)},true);
     setTimeout(notice,1500);
   }catch(e){}
+  function welcome(){
+    try{
+      if(TEST)return;
+      var seen=null;try{seen=localStorage.getItem('isq_welc')}catch(e){}
+      if(seen)return;
+      var fu=(typeof window.fbUser==='function')?window.fbUser():null;
+      var nm=(fu&&fu.displayName)?String(fu.displayName):'';
+      fetch(W+'/welcome',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:did(),name:nm,lang:ar()?'ar':'en'}),keepalive:true,mode:'cors'})
+        .then(function(r){return r.json()})
+        .then(function(j){
+          if(j&&j.greeting){
+            try{localStorage.setItem('isq_welc','1')}catch(e){}
+            var g=String(j.greeting);
+            setTimeout(function(){try{if(typeof window.hbMsg==='function')window.hbMsg(g)}catch(e){}},1200);
+          }
+        }).catch(function(){});
+    }catch(e){}
+  }
+  try{setTimeout(welcome,2200)}catch(e){}
 })();
