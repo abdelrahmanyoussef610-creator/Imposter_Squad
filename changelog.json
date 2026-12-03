@@ -1,7 +1,11 @@
 {
-  "v": 6,
+  "v": 7,
   "date": "2026-12-03",
   "items": [
+    {
+      "ar": "ريكس بقى يفتحلك الألعاب، يشرحلك خطوة بخطوة، يقولك تحدياتك ويقترحلك تشتري إيه، ويعمل غرفة ويغيّر اللغة والثيم بأمر منك",
+      "en": "Rex can now open games, walk you through the rules, report your challenges, suggest shop buys, create a room and switch language or theme on command"
+    },
     {
       "ar": "محل الكوينز 🛍️: دوس على عداد الكوينز واشتري ثيمات وألوان اسم وإطارات وظهور كروت",
       "en": "Coin shop 🛍️: tap the coin counter to buy themes, name colors, avatar frames and card backs"
