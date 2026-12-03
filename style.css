@@ -368,3 +368,8 @@ html{background:var(--bg)}
 .hbsk .skl:nth-of-type(4){top:70%;width:38%;animation-delay:.16s}
 @keyframes hbskshine{from{background-position:100% 0}to{background-position:0 0}}
 @media (prefers-reduced-motion: reduce){.hbsk>*{animation:none;background-position:0 0}}
+
+/* Rex note */
+.rxn{position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(6,10,24,.62);backdrop-filter:blur(3px)}
+.rxnb{width:min(86vw,340px);background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:22px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.5);text-align:center}
+.rxnt{font-weight:800;font-size:19px;line-height:1.5;margin-bottom:16px;word-break:break-word}
