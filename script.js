@@ -2105,7 +2105,7 @@ function milLoad(){
   }).catch(()=>{});
 }
 function milStop(){clearInterval(MQ.t);MQ.t=0;MQ.lock=true}
-function milOpen(){S.mode='mil';milSetup()}
+function milOpen(){S.mode='mil';try{MP=MIL_BUILTIN.slice()}catch(e){}milSetup()}
 function milSetup(){
   milStop();S.mode='mil';MQ.scr='setup';
   const pc=MP.map(p=>`<button class='chip2 ${MC.sel.has(p.id)?'on':''}' data-p='${esc(p.id)}' onclick='milTogPack(this.dataset.p)'>${esc(p.icon)} ${esc(p.title)} <small>(${p.questions.length})</small></button>`).join('');
