@@ -283,3 +283,8 @@ html{background:var(--bg)}
 .hbdn{position:absolute;inset-inline:0;margin-inline:auto;width:max-content;bottom:118px;display:none;align-items:center;gap:6px;padding:8px;border-radius:999px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:inherit;font-weight:800;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
 .hbdn.on{display:flex}.hbdn i{font-style:normal;font-size:16px;line-height:1;width:20px;text-align:center}.hbdn span{display:none;padding-inline-end:6px}.hbdn.lb span{display:inline}
 .hbl{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+/* bot icon (SVG) */
+.bi{width:1.15em;height:1.15em;vertical-align:-.22em;flex:none}
+.hba .bi{width:22px;height:22px;vertical-align:0}
+.hm-ico .bi{width:20px;height:20px;vertical-align:0}
+.hbb a{color:#8FB0FF;text-decoration:underline;word-break:break-all}
