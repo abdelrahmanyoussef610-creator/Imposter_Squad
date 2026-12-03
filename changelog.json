@@ -1,7 +1,11 @@
 {
-  "v": 20,
+  "v": 21,
   "date": "2026-12-03",
   "items": [
+    {
+      "ar": "حالة الأونلاين في قائمة الأصحاب بقت أدق: القلب بيشتغل من أول ما تفتح اللعبة حتى لو لسه مختارتش اسم، واللاعب بيفضل ظاهر أونلاين ٣ دقايق بدل دقيقة وربع",
+      "en": "Friends online status is steadier: the heartbeat starts as soon as the game opens even before you pick a username, and a player stays shown online for 3 minutes instead of 75 seconds"
+    },
     {
       "ar": "شات ريكس بقى فيه زرار مايك تسجل منه، وخمس شرايط بتتحرك وانت بتتكلم وريكس بيرد",
       "en": "Rex chat has a mic button to record with, and five bars that move while you talk and while Rex replies"
