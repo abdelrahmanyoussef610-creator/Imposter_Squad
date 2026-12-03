@@ -494,7 +494,7 @@ const HBQ=[['قواعد الامبوستر','Imposter rules'],['النقاط','S
 function helpBot(){
   V.h=1;HB=[];clearTimeout(HBT);try{HELPBOT&&HELPBOT.reset&&HELPBOT.reset()}catch(e){}
   const en=LANG==='en';
-  V(`<div class="hbw"><div class="hbh"><span class="hba">${BOTI}</span><div><b>ريكس 🤖</b><small>مساعد اللعبة — بيجاوب عن اللعبة بس</small></div></div><div class="hbl" id="chat"></div><button class="hbdn" id="hbdn" onclick="hbDown()" aria-label="↓"><i>↓</i><span>رسائل جديدة</span></button><div class="hbq" id="hbq">${HBQ.map(q=>`<button class="hbchip" data-q="${esc(q[en?1:0])}">${esc(q[en?1:0])}</button>`).join('')}</div><div class="hbc"><textarea id="hbin" rows="1" maxlength="120" placeholder="اسأل عن اللعبة…"></textarea><div class="hbs hbbars" id="hbv" role="button" tabindex="0" onclick="hbVoice()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();hbVoice()}" aria-label="رسالة صوتية"><i></i><i></i><i></i><i></i><i></i></div><button class="hbs" onclick="hbSend()" aria-label="أرسل">↑</button></div></div>`+back('رجوع','home()'));
+  V(`<div class="hbw"><div class="hbh"><span class="hba">${BOTI}</span><div><b>ريكس 🤖</b><small>مساعد اللعبة — بيجاوب عن اللعبة بس</small></div></div><div class="hbl" id="chat"></div><button class="hbdn" id="hbdn" onclick="hbDown()" aria-label="رسائل جديدة"><span class="hbdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="hbdnl">رسائل جديدة</span></button><div class="hbq" id="hbq">${HBQ.map(q=>`<button class="hbchip" data-q="${esc(q[en?1:0])}">${esc(q[en?1:0])}</button>`).join('')}</div><div class="hbc"><textarea id="hbin" rows="1" maxlength="120" placeholder="اسأل عن اللعبة…"></textarea><button class="hbs hbdict" id="hbv" type="button" onclick="hbVoice()" aria-label="رسالة صوتية" aria-pressed="false"><span class="hbmic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><span class="hbbars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><button class="hbs" onclick="hbSend()" aria-label="أرسل">↑</button></div></div>`+back('رجوع','home()'));
   const l=$('#chat');l.onscroll=hbScr;
   $('#hbq').onclick=e=>{const b=e.target.closest('.hbchip');if(b)hbSend(b.dataset.q)};
   hbMsg(HELPBOT.greet(),0);
@@ -510,7 +510,7 @@ function hbMsg(t,u,typing){
   const c=$('#chat');if(!c)return;
   const near=hbNear(c);
   const d=document.createElement('div');d.className='hbm'+(u?' u':'');
-  d.innerHTML=typing?`<div class="hbb"><span class="hbthink"><span class="hbbars anim"><i></i><i></i><i></i><i></i><i></i></span><span class="hbtxt">${LANG==='en'?'Rex is thinking...':'ريكس بيفكر...'}</span></span></div>`:`<div class="hbb">${u?esc(t):hbLnk(t)}</div><small>${hbTime()}</small>`;
+  d.innerHTML=typing?`<div class="hbb hbsk" role="status" aria-label="${LANG==='en'?'Rex is thinking...':'ريكس بيفكر...'}"><span class="skav"></span><span class="skl"></span><span class="skl"></span><span class="skl"></span></div>`:`<div class="hbb">${u?esc(t):hbLnk(t)}</div><small>${hbTime()}</small>`;
   c.appendChild(d);HB.push([t,u]);
   if(near||u)c.scrollTop=c.scrollHeight;else{const b=$('#hbdn');if(b)b.classList.add('on','lb')}
   return d;
@@ -532,7 +532,7 @@ async function hbVoice(){
     HBREC.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
     HBREC.onstop=async()=>{
       try{st.getTracks().forEach(t=>t.stop())}catch(e){}
-      if(btn)btn.classList.remove('rec');
+      if(btn){btn.classList.remove('rec');btn.setAttribute('aria-pressed','false')}
       const blob=new Blob(parts,{type:(HBREC&&HBREC.mimeType)||'audio/webm'});
       if(blob.size<1200)return;
       const ty=hbMsg('',0,true);
@@ -545,7 +545,7 @@ async function hbVoice(){
       }catch(e){if(ty)ty.remove();hbMsg(ar?'مقدرتش أسمع الرسالة، جرّب تاني؟':'I could not hear that one, try again?',0)}
     };
     HBREC.start();
-    if(btn)btn.classList.add('rec');
+    if(btn){btn.classList.add('rec');btn.setAttribute('aria-pressed','true')}
     setTimeout(()=>{try{if(HBREC&&HBREC.state==='recording')HBREC.stop()}catch(e){}},20000);
   }catch(e){try{st.getTracks().forEach(t=>t.stop())}catch(_){}}
 }
