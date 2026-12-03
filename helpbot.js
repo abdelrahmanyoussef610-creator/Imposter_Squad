@@ -10,8 +10,8 @@ const KB=[
  ar:'اللعبة فيها 5 ألعاب: الامبوستر (الأساسية)، القنبلة، خمّن الشخصية، Oops، والمليون. اضغط على أي لعبة من الرئيسية وابدأ، على نفس الموبايل أو أونلاين مع صحابك. اسألني عن قواعد أي لعبة، النقاط، الكوينز، الأصحاب، الأونلاين أو الإعدادات.',
  en:'There are 5 games: Imposter (the main one), Bomb, Guess the Character, Oops and Millionaire. Tap any game on the home screen, on the same phone or online with friends. Ask me about the rules of any game, scoring, coins, friends, online play or settings.'},
 {id:'imp',k:['امبوستر','إمبوستر','جاسوس','imposter','spy','كلمه','كلمة','word','رئيسي','main game','فئات','فئه','فئة','categories','ميكس','mix'],
- ar:'لعبة الامبوستر: بتختار فئة (ميكس، وظائف، حيوانات، أماكن، دول، أكل) وكل اللاعبين ياخدوا نفس الكلمة ما عدا الامبوستر اللي بيشوف «أنت برّه». بتسألوا بعض أسئلة بالدور من غير ما تقولوا الكلمة، وبعدين بتصوّتوا على اللي شاكين فيه. لو اتكشف الامبوستر بيحاول يخمّن الكلمة من قايمة، ولو عرفها بيكسب. محتاج 3 لاعبين على الأقل وتقدر تضيف كمبيوتر.',
- en:'Imposter: pick a category (Mix, Jobs, Animals, Places, Countries, Food). Everyone gets the same word except the imposter, who sees "You are out". You ask each other questions in turns without saying the word, then vote on who you suspect. If caught, the imposter tries to guess the word from a list and wins if right. Needs at least 3 players, and you can add a computer player.'},
+ ar:'لعبة الامبوستر: بتختار فئة (ميكس، وظائف، حيوانات، أماكن، دول، أكل) وكل اللاعبين ياخدوا نفس الكلمة ما عدا الامبوستر اللي بيشوف «أنت برّه». بتسألوا بعض أسئلة بالدور من غير ما تقولوا الكلمة، وبعدين بتصوّتوا على اللي شاكين فيه. لو اتكشف الامبوستر بيحاول يخمّن الكلمة من قايمة، ولو عرفها بيكسب. محتاج 3 لاعبين على الأقل.',
+ en:'Imposter: pick a category (Mix, Jobs, Animals, Places, Countries, Food). Everyone gets the same word except the imposter, who sees "You are out". You ask each other questions in turns without saying the word, then vote on who you suspect. If caught, the imposter tries to guess the word from a list and wins if right. Needs at least 3 players.'},
 {id:'score',k:['نقاط','نقطه','سكور','score','points','point','يكسب','فوز','win','اكسب','يحسب','بتحسب','يتحسب'],
  ar:'النقاط في الامبوستر: لو الامبوستر نجا من التصويت أو خمّن الكلمة صح ياخد 2 نقطة. لو اتكشف وغلط في الكلمة كل باقي اللاعبين ياخدوا نقطة. كمان بتكسب 10 كوين مع كل دور تكسبه في أي لعبة.',
  en:'Imposter scoring: if the imposter survives the vote or guesses the word, he gets 2 points. If he is caught and guesses wrong, every other player gets 1 point. You also earn 10 coins for every round you win in any game.'},
@@ -22,8 +22,8 @@ const KB=[
  ar:'الامبوستر محتاج 3 لاعبين على الأقل. القنبلة لاعبين على الأقل. خمّن الشخصية لاعبين أو ضد الكمبيوتر. Oops من 2 لـ 4 لاعبين أو ضد الكمبيوتر. المليون من لاعب واحد. والأونلاين لحد 10 لاعبين في الغرفة.',
  en:'Imposter needs at least 3 players. Bomb needs at least 2. Guess the Character is 2 players or vs the computer. Oops is 2 to 4 players or vs the computer. Millionaire works from 1 player. Online rooms hold up to 10 players.'},
 {id:'bot',k:['كمبيوتر','بوت','computer','bot','لوحدي','alone','solo','العب لوحدي','ضد الجهاز','روبوت','robot','مستوي','مستويات','level','levels','مراحل','زعيم','boss','صعوبه','صعوبة','difficulty'],
- ar:'اللاعب الكمبيوتر: في الامبوستر اضغط «+ كمبيوتر» في شاشة اللاعبين، وهو بياخد كلمته لوحده وبيصوّت، ولو كان الامبوستر واتكشف بيخمّن الكلمة. في خمّن الشخصية فيه وضع مراحل فيه 50 مرحلة بتصعب، وكل 10 مراحل فيه زعيم أقوى بكتير، وكمان وضع كلاسيك (عادي، صعب، اكستريم). وفي Oops تقدر تلعب ضد 1 لـ 3 كمبيوتر بنفس المستويات.',
- en:'Computer player: in Imposter tap "+ Computer" on the players screen; it sees its own word, votes, and guesses the word if caught as the imposter. In Guess the Character there is a 50-level mode that gets harder, with a much stronger boss every 10 levels, plus a classic mode (normal, hard, extreme). In Oops you can play against 1 to 3 computer opponents at the same levels.'},
+ ar:'اللاعب الكمبيوتر موجود في خمّن الشخصية وOops. في خمّن الشخصية فيه وضع مراحل فيه 50 مرحلة بتصعب، وكل 10 مراحل فيه زعيم أقوى بكتير، وكمان وضع كلاسيك (عادي، صعب، اكستريم). وفي Oops تقدر تلعب ضد 1 لـ 3 كمبيوتر بنفس المستويات.',
+ en:'Computer player: in Guess the Character there is a 50-level mode that gets harder, with a much stronger boss every 10 levels, plus a classic mode (normal, hard, extreme). In Oops you can play against 1 to 3 computer opponents at the same levels.'},
 {id:'bomb',k:['قنبله','قنبلة','bomb','فرقعه','تفرقع','فرقعة','انفجار'],
  ar:'القنبلة: بتختار أنواع الأسئلة (كرة القدم، أفلام، أكلات، أو عشوائي) وبعدين القنبلة بتتمرر بين اللاعبين. كل لاعب بيجاوب السؤال بسرعة ويضغط على القنبلة عشان يمررها للي بعده قبل ما تفرقع. اللي بتفرقع في إيده بيخسر الدور. لو السؤال صعب اضغط «صعبة، غيّر السؤال». محتاجة لاعبين على الأقل.',
  en:'Bomb: pick the question types (football, movies, food, or random), then the bomb is passed between players. Each player answers the question quickly and taps the bomb to pass it on before it explodes. Whoever holds it when it explodes loses the round. Stuck on a question? Tap "Too hard, change it". Needs at least 2 players.'},
@@ -70,11 +70,71 @@ const KB=[
  ar:'اللعبة من تطوير عبدالرحمن يوسف (Abdelrahman Youssef). للمتابعة، فيه روابط تيك توك وفيسبوك في الإعدادات ⚙️ تحت «تابعنا».',
  en:'The game was made by Abdelrahman Youssef. To follow the game, there are TikTok and Facebook links in Settings ⚙️ under "Follow us".'},
 ];
-const TOP={ar:'الامبوستر · النقاط · التصويت · القنبلة · خمّن الشخصية · المليون · Oops · الكوينز · الأصحاب · أونلاين · اللاعب الكمبيوتر · الإعدادات · فين ألعب · تحميل APK · مين عمل اللعبة',en:'Imposter · scoring · voting · Bomb · Guess the Character · Millionaire · Oops · coins · friends · online · computer player · settings · where to play · APK download · who made the game'};
+const TOP={ar:'الامبوستر · النقاط · التصويت · القنبلة · خمّن الشخصية · المليون · Oops · الكوينز · الأصحاب · أونلاين · اللاعب الكمبيوتر · الإعدادات · فين ألعب · تحميل APK · مين عمل اللعبة · معاك كام كوين · واقف في أنهي مرحلة',en:'Imposter · scoring · voting · Bomb · Guess the Character · Millionaire · Oops · coins · friends · online · computer player · settings · where to play · APK download · who made the game · your coins · your level'};
 function score(q,e){let s=0;const nq=' '+norm(q)+' ';e.k.forEach(k=>{const nk=norm(k);if(!nk)return;const hit=nk.length<=3&&/^[a-z0-9 ]+$/.test(nk)?nq.indexOf(' '+nk+' ')>=0:nq.indexOf(nk)>=0;if(hit)s+=nk.length>3?2:1});return s}
+function has(q,ws){q=q.toLowerCase();return ws.some(w=>q.includes(w))}
+function personal(q){
+ const ar=AR();
+ if(has(q,['اصحابي','أصحابي','صحابي','my friends','مين اونلاين','مين متصل','who is online',"who's online",'عندي كام صاحب'])){
+  return (async()=>{
+   const u=(typeof fbUser==='function')?fbUser():null;
+   if(!u)return ar?'الأصحاب بيتحفظوا في حسابك مش على الموبايل. سجّل دخول من زر 👥 في الرئيسية وبعدين اسألني تاني وهقولك مين أصحابك ومين أونلاين.':'Friends are saved in your account, not on the device. Sign in from the 👥 button on the home screen, then ask me again and I will tell you who your friends are and who is online.';
+   try{
+    await fbReady();
+    const s=await FBDB.collection('friends').doc(u.uid).collection('list').get();
+    if(s.empty)return ar?'لسه مفيش عندك أصحاب. من شاشة الأصحاب اكتب اسم صاحبك واضغط «إضافة صديق».':'You have no friends yet. On the friends screen, type your friend\'s username and tap "Add friend".';
+    const items=await Promise.all(s.docs.map(async d=>{
+     let on=false,name=(d.data()&&d.data().name)||d.id;
+     try{const p=await FBDB.collection('presence').doc(d.id).get();if(p.exists){on=Date.now()-(p.data().last||0)<75000;name=p.data().name||name}}catch(e){}
+     return {name,on};
+    }));
+    items.sort((a,b)=>(b.on-a.on)||String(a.name).localeCompare(String(b.name)));
+    const list=items.map(f=>(f.on?'🟢 ':'⚪ ')+f.name).join('، ');
+    return ar?`عندك ${items.length} ${items.length===1?'صاحب':'أصحاب'}: ${list}. 🟢 يعني أونلاين دلوقتي.`:`You have ${items.length} friend${items.length>1?'s':''}: ${list}. 🟢 means online right now.`;
+   }catch(e){
+    return ar?'مش قادر أجيب قائمة الأصحاب دلوقتي (محتاجة نت). جرّب تاني بعد شوية.':'I cannot load your friends right now (it needs internet). Try again in a bit.';
+   }
+  })();
+ }
+ if(has(q,['واقف فين','وصلت لحد فين','مرحلتي','المستوى بتاعي','مستواي','جاي فين','my level','what level am i','تقدمي','my progress'])){
+  const l=(typeof GWP!=='undefined')?GWP:1;
+  const gw=l>=51?(ar?'خلّصت كل مراحل خمّن الشخصية الـ 50 🏆':'you finished all 50 Guess the Character levels 🏆'):(ar?`انت واقف عند مرحلة ${l} من 50 في خمّن الشخصية`:`you are on level ${l} of 50 in Guess the Character`);
+  let t=ar?`${gw}.`:`${gw}.`;
+  try{
+   if(typeof STK!=='undefined'){
+    const parts=[];
+    if(STK.gw&&(STK.gw.c||STK.gw.b))parts.push(ar?`سلسلة انتصاراتك ضد الكمبيوتر في خمّن الشخصية: ${STK.gw.c} (الأفضل: ${STK.gw.b})`:`your win streak vs the computer in Guess the Character: ${STK.gw.c} (best: ${STK.gw.b})`);
+    if(STK.oops&&(STK.oops.c||STK.oops.b))parts.push(ar?`وفي Oops: ${STK.oops.c} (الأفضل: ${STK.oops.b})`:`and in Oops: ${STK.oops.c} (best: ${STK.oops.b})`);
+    if(parts.length)t+=' '+parts.join(' ')+'.';
+   }
+  }catch(e){}
+  t+=ar?' البيانات دي محفوظة على جهازك بس.':' This is saved on your device only.';
+  return t;
+ }
+ if(has(q,['الستريك','ستريك','سلسلة الايام','سلسلة الأيام','سلسلتي','my streak','daily streak'])){
+  try{
+   const g=dailyGet();const s=dailyNextStreak();const due=g.d!==dstr(0);
+   let t=ar?(due?`سلسلة دخولك اليومي: ${g.s||s} يوم 🔥 ومكافأة النهاردة مستنيةك: ${dailyAmt()} كوين — خدها من الرئيسية.`:`سلسلة دخولك اليومي: ${g.s} يوم 🔥 وخدت مكافأة النهاردة ✔ ارجع بكرة لسلسلة ${g.s+1}.`):`your daily login streak is ${g.s||s} day(s) 🔥`;
+   if(!ar)t+=due?` and today\'s bonus is waiting: ${dailyAmt()} coins, grab it on the home screen.`:` and you already claimed today\'s bonus ✔ come back tomorrow.`;
+   return t;
+  }catch(e){}
+ }
+ if(has(q,['معايا كام','معايا كوينز','عندي كام كوين','عندي كوينز','رصيدي','فلوسي','كوينزي','كوينز بتاعتي','my coins','my balance','how many coins'])){
+  let t=ar?`معاك دلوقتي ${COINS} كوين 🪙`:`You have ${COINS} coins 🪙 right now.`;
+  try{
+   const g=dailyGet();const due=g.d!==dstr(0);const s=dailyNextStreak();
+   t+=ar?(due?` ومكافأتك اليومية مستنيةك: ${dailyAmt()} كوين${s>1?` (سلسلة ${s} يوم 🔥)`:''} — خدها من الرئيسية.`:` وخدت مكافأة النهاردة ✔`):(due?` Your daily bonus is waiting: ${dailyAmt()} coins${s>1?` (${s} day streak 🔥)`:''}, grab it on the home screen.`:` You already claimed today's bonus ✔`);
+  }catch(e){}
+  t+=ar?' الرصيد محفوظ على جهازك، ولو مسجّل بجوجل بيتزامن على أجهزتك.':' The balance is saved on your device, and syncs across your devices if you sign in with Google.';
+  return t;
+ }
+ return null;
+}
 window.HELPBOT={
  greet(){return AR()?'أهلاً! أنا مساعد اللعبة. اسألني عن أي حاجة في اللعبة: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.':'Hi! I am the game helper. Ask me anything about the game: rules, scoring, coins, friends, online play, settings, where to play or the Android download.'},
  answer(q){
+  const p=personal(q);
+  if(p)return p;
   let best=null,bs=0;
   KB.forEach(e=>{const s=score(q,e);if(s>bs){bs=s;best=e}});
   if(!best)return AR()?'أنا بجاوب عن اللعبة بس. جرّب تسأل عن: '+TOP.ar:'I only answer questions about the game. Try asking about: '+TOP.en;
