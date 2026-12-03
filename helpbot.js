@@ -229,20 +229,37 @@ function rexCmd(q){
  return null;
 }
 
+
+const REX_API='https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/';
+let REXH=[];
+async function rexAI(q){
+ try{
+  const hist=REXH.concat([{role:'user',content:String(q).slice(0,500)}]).slice(-6);
+  const r=await fetch(REX_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:hist})});
+  if(!r.ok)throw 0;
+  const d=await r.json();
+  if(d&&d.ok&&d.reply){REXH=hist.concat([{role:'assistant',content:String(d.reply).slice(0,900)}]).slice(-6);return d.reply}
+  throw 0;
+ }catch(e){return null}
+}
+
 window.HELPBOT={
  greet(){return AR()?'أهلاً! أنا ريكس 🤖 مساعد اللعبة. اسألني عن أي حاجة في اللعبة: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.':'Hi! I am Rex 🤖 the game helper. Ask me anything about the game: rules, scoring, coins, friends, online play, settings, where to play or the Android download.'},
  answer(q){
   const c=rexCmd(q);
   if(c)return c;
   const ar=AR();
-  let r=personal(q);
-  if(!r){
-   let best=null,bs=0;
-   KB.forEach(e=>{const s=score(q,e);if(s>bs){bs=s;best=e}});
-   r=best?(ar?best.ar:best.en):(ar?'أنا بجاوب عن اللعبة بس. جرّب تسأل عن: '+TOP.ar:'I only answer questions about the game. Try asking about: '+TOP.en);
+  const p=personal(q);
+  if(p){
+   if(p&&typeof p.then==='function')return p.then(t=>tail(t,ar));
+   return tail(p,ar);
   }
-  if(r&&typeof r.then==='function')return r.then(t=>tail(t,ar));
-  return tail(r,ar);
- }
+  let best=null,bs=0;
+  KB.forEach(e=>{const s=score(q,e);if(s>bs){bs=s;best=e}});
+  if(best&&bs>=2)return tail(ar?best.ar:best.en,ar);
+  const fb=best?(ar?best.ar:best.en):(ar?'أنا بجاوب عن اللعبة بس. جرّب تسأل عن: '+TOP.ar:'I only answer questions about the game. Try asking about: '+TOP.en);
+  return rexAI(q).then(t=>tail(t?String(t):fb,ar));
+ },
+ reset(){REXH=[]}
 };
 })();
