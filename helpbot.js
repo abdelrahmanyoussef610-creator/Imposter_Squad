@@ -1,7 +1,7 @@
 /* Game help bot: rule-based keyword FAQ (Arabic + English). No network, no API, no key. Answers only about the game. */
 (function(){
 const AR=()=>document.documentElement.getAttribute('lang')!=='en';
-const norm=s=>String(s||'').toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[؟?!.,،]/g,' ');
+const norm=s=>String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\u0621/g,'').replace(/[^\p{L}\p{N} ]+/gu,' ').replace(/(.)\1+/g,'$1').replace(/\s+/g,' ').trim();
 const SITE='https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/';
 const ITCH='https://abdelrahmanyoussef610.itch.io/imposter-squad';
 const APK='https://drive.google.com/file/d/1PV1OVIPs8nwi_hUryWyrt6whBXkjAGoY/view';
@@ -85,7 +85,8 @@ const KB=[
  en:'The game was made by Abdelrahman Youssef. To follow the game, there are TikTok and Facebook links in Settings ⚙️ under "Follow us".'},
 ];
 const TOP={ar:'الامبوستر · النقاط · التصويت · القنبلة · خمّن الشخصية · المليون · Oops · الكوينز · الأصحاب · أونلاين · اللاعب الكمبيوتر · الإعدادات · فين ألعب · تحميل APK · مين عمل اللعبة · معاك كام كوين · واقف في أنهي مرحلة',en:'Imposter · scoring · voting · Bomb · Guess the Character · Millionaire · Oops · coins · friends · online · computer player · settings · where to play · APK download · who made the game · your coins · your level'};
-function score(q,e){let s=0;const nq=' '+norm(q)+' ';e.k.forEach(k=>{const nk=norm(k);if(!nk)return;const hit=nk.length<=3&&/^[a-z0-9 ]+$/.test(nk)?nq.indexOf(' '+nk+' ')>=0:nq.indexOf(nk)>=0;if(hit)s+=nk.length>3?2:1});return s}
+function lev(a,b){if(Math.abs(a.length-b.length)>1)return 2;const m=a.length,n=b.length;const d=[];for(let i=0;i<=m;i++){d[i]=[i]}for(let j=0;j<=n;j++){d[0][j]=j}for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1))}return d[m][n]}
+function score(q,e){let s=0;const nq=' '+norm(q)+' ';const toks=nq.trim().split(' ').filter(x=>x);e.k.forEach(k=>{const nk=norm(k);if(!nk)return;const hit=nk.length<=3&&/^[a-z0-9 ]+$/.test(nk)?nq.indexOf(' '+nk+' ')>=0:nq.indexOf(nk)>=0;if(hit){s+=nk.length>3?2:1;return}if(nk.length>=4&&nk.indexOf(' ')<0&&toks.some(w=>w.length>=3&&lev(w,nk)<=1))s+=1});return s}
 function has(q,ws){q=q.toLowerCase();return ws.some(w=>q.includes(w))}
 function personal(q){
  const ar=AR();
@@ -201,7 +202,7 @@ function rexCmd(q){
   const n=nmGet();
   return n?(ar?'اسمك '+n+' 🤝':'Your name is '+n+' 🤝'):(NMWAIT=true,nmAsk(ar));
  }
- if(/(ناديني|نديني|سمني|اسمي|انا اسمي|my name is|call me)/.test(t)){
+ if(/(ناديني|نديني|نادينى|ندهني|سمني|اسمي|انا اسمي|my name is|call me)/.test(t)){
   const qn=String(q||'').replace(/[\u064B-\u0652\u0640]/g,'');
   const mm=qn.match(/(?:ناديني|نديني|سمني|أنا اسمي|انا اسمي|اسمي|my name is|call me)\s*[:\uFF1A]?\s*(.{1,24})/i);
   const nm=mm?nmClean(mm[1]):'';
@@ -217,7 +218,7 @@ function rexCmd(q){
   const steps=WT[g.id]||[];
   return (ar?'خطوات '+g.ar+' خطوة بخطوة:\n':'How '+g.en+' works, step by step:\n')+steps.map((s,i)=>(i+1)+'. '+(ar?s[0]:s[1])).join('\n');
  }
- if(/(اقترحلي|اقترح ليا|اعمل ايه|أعمل إيه|العب ايه|ألعب إيه|suggest|what should i play|what now|what next)/.test(t)){
+ if(/(اقترح|اقتراح|اعمل ايه|أعمل إيه|اعمل ايوه|العب ايه|ألعب إيه|العب ايوه|suggest|what should i play|what now|what next)/.test(t)){
   const tips=[];
   try{if(typeof dailyDue==='function'&&dailyDue())tips.push(ar?'خد مكافأتك اليومية الأول 🎁 ('+dailyAmt()+' 🪙)':'Grab your daily bonus first 🎁 ('+dailyAmt()+' 🪙)')}catch(e){}
   try{
