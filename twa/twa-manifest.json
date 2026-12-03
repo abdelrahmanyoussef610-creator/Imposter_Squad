@@ -1,0 +1,42 @@
+{
+  "packageId": "com.abdelrahmanyoussef.impostersquad",
+  "host": "abdelrahmanyoussef610-creator.github.io",
+  "name": "Imposter Squad",
+  "launcherName": "Imposter Squad",
+  "display": "standalone",
+  "themeColor": "#12172B",
+  "themeColorDark": "#000000",
+  "navigationColor": "#12172B",
+  "navigationColorDark": "#000000",
+  "navigationDividerColor": "#12172B",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#12172B",
+  "enableNotifications": false,
+  "startUrl": "/Imposter_Squad/",
+  "iconUrl": "https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/1-icon-512.png",
+  "maskableIconUrl": "https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/4-icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "android"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/",
+  "minSdkVersion": 21,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": []
+}
