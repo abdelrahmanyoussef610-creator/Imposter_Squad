@@ -626,7 +626,7 @@ function nwOpen(){
   const clItems=NW.cl&&NW.cl.v>v?NW.cl.items:[];
   const evs=[...NW.ev].reverse();
   const h=clItems.map(i=>`<div class="cm">✨ ${esc(LANG==='en'&&i.en?i.en:i.ar)}</div>`).join('')+evs.map(e=>`<div class="cm">👥 ${esc(LANG==='en'&&e.te?e.te:e.t)}</div>`).join('');
-  V(`<h1>🔔 الإشعارات</h1><div class="chat">${h||'<p class="m">مفيش إشعارات جديدة 🎉</p>'}</div>`+back('رجوع','home()'));
+  V(`<h1>🔔 الإشعارات</h1><div class="chat nwlist">${h||'<p class="m">مفيش إشعارات جديدة 🎉</p>'}</div>`+back('رجوع','home()'));
   try{localStorage.setItem('nwseen',String(Date.now()));if(NW.cl)localStorage.setItem('nwv',String(NW.cl.v))}catch(e){}
 }
 async function nwPoll(){
