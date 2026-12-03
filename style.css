@@ -296,4 +296,6 @@ html{background:var(--bg)}
 .dchn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dchp{font-weight:800;color:#B8860B;white-space:nowrap}
 .nc{color:var(--nc,inherit);font-weight:800}
+.nc[data-fr]{box-shadow:0 0 0 2px var(--fr);border-radius:999px;padding:0 7px;display:inline-block}
 .hm-acct.on{box-shadow:0 0 0 3px var(--fr,transparent)}
+.nmchip{max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--nc,inherit)}
