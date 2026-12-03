@@ -494,7 +494,7 @@ const HBQ=[['قواعد الامبوستر','Imposter rules'],['النقاط','S
 function helpBot(){
   V.h=1;HB=[];clearTimeout(HBT);try{HELPBOT&&HELPBOT.reset&&HELPBOT.reset()}catch(e){}
   const en=LANG==='en';
-  V(`<div class="hbw"><div class="hbh"><span class="hba">${BOTI}</span><div><b>ريكس 🤖</b><small>مساعد اللعبة — بيجاوب عن اللعبة بس</small></div></div><div class="hbl" id="chat"></div><button class="hbdn" id="hbdn" onclick="hbDown()" aria-label="↓"><i>↓</i><span>رسائل جديدة</span></button><div class="hbq" id="hbq">${HBQ.map(q=>`<button class="hbchip" data-q="${esc(q[en?1:0])}">${esc(q[en?1:0])}</button>`).join('')}</div><div class="hbc"><textarea id="hbin" rows="1" maxlength="120" placeholder="اسأل عن اللعبة…"></textarea><button class="hbs hbv" id="hbv" onclick="hbVoice()" aria-label="رسالة صوتية">🎤</button><button class="hbs" onclick="hbSend()" aria-label="أرسل">↑</button></div></div>`+back('رجوع','home()'));
+  V(`<div class="hbw"><div class="hbh"><span class="hba">${BOTI}</span><div><b>ريكس 🤖</b><small>مساعد اللعبة — بيجاوب عن اللعبة بس</small></div></div><div class="hbl" id="chat"></div><button class="hbdn" id="hbdn" onclick="hbDown()" aria-label="↓"><i>↓</i><span>رسائل جديدة</span></button><div class="hbq" id="hbq">${HBQ.map(q=>`<button class="hbchip" data-q="${esc(q[en?1:0])}">${esc(q[en?1:0])}</button>`).join('')}</div><div class="hbc"><textarea id="hbin" rows="1" maxlength="120" placeholder="اسأل عن اللعبة…"></textarea><div class="hbs hbbars" id="hbv" role="button" tabindex="0" onclick="hbVoice()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();hbVoice()}" aria-label="رسالة صوتية"><i></i><i></i><i></i><i></i><i></i></div><button class="hbs" onclick="hbSend()" aria-label="أرسل">↑</button></div></div>`+back('رجوع','home()'));
   const l=$('#chat');l.onscroll=hbScr;
   $('#hbq').onclick=e=>{const b=e.target.closest('.hbchip');if(b)hbSend(b.dataset.q)};
   hbMsg(HELPBOT.greet(),0);
@@ -559,10 +559,12 @@ async function rexSpeak(t){
       const url=URL.createObjectURL(await r.blob());
       const au=new Audio(url);
       try{if(typeof musDuck==='function')musDuck(true)}catch(e){}
-      au.onended=au.onerror=()=>{try{if(typeof musDuck==='function')musDuck(false)}catch(e){};try{URL.revokeObjectURL(url)}catch(e){}};
+      const vb=document.getElementById('hbv');if(vb)vb.classList.add('spk');
+      au.onended=au.onerror=()=>{try{if(typeof musDuck==='function')musDuck(false)}catch(e){};try{URL.revokeObjectURL(url)}catch(e){};const v2=document.getElementById('hbv');if(v2)v2.classList.remove('spk')};
       try{await au.play();return}catch(e){}
     }
   }catch(e){}
+  const vb2=document.getElementById('hbv');if(vb2)vb2.classList.remove('spk');
   try{if(window.rexSpeakDevice)window.rexSpeakDevice(txt)}catch(e){}
 }
 function hbSend(q,voice){window.HBVOICE=!!voice;dchAdd('ask');
