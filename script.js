@@ -2218,10 +2218,11 @@ function rexHello(){
   try{
     var en=(typeof LANG!=='undefined'&&LANG==='en');
     if(localStorage.getItem('isq_rexhello')==='1')return;
-    var lines=en?["Hey! I'm Rex, the game's assistant.","You all play on one phone that gets passed around. Everyone sees their role in secret, then you ask each other questions and vote for the impostor.","And if your friends aren't next to you, there's online mode: create a room and send them the code.","Hit Play and let's go."]:["أهلاً! أنا ريكس، مساعد اللعبة.","اللعبة بتتلعب بموبايل واحد بيعدي بينكم: كل واحد يشوف دوره في السر، وبعدين تسألوا بعض أسئلة وتصوّتوا مين الجاسوس.","ولو صحابك مش جانبك، فيه لعب أونلاين: اعمل روم وابعت الكود ليهم.","دوس Play ونبدأ."];
-    var txt=lines.join('<br>');
+    var ar=["أهلاً! أنا ريكس، مساعد اللعبة.","اللعبة بتتلعب بموبايل واحد بيعدي بينكم: كل واحد يشوف دوره في السر، وبعدين تسألوا بعض أسئلة وتصوّتوا مين الجاسوس.","ولو صحابك مش جانبك، فيه لعب أونلاين: اعمل روم وابعت الكود ليهم.","دوس Play ونبدأ."];
+    var eng=["Hey! I'm Rex, the game's assistant.","You all play on one phone that gets passed around. Everyone sees their role in secret, then you ask each other questions and vote for the impostor.","And if your friends aren't next to you, there's online mode: create a room and send them the code.","Hit Play and let's go."];
+    var txt='<div dir="rtl">'+ar.join('<br>')+'</div><div dir="ltr" style="margin-top:10px;opacity:.92">'+eng.join('<br>')+'</div>';
     var d=document.createElement('div');d.className='rxn';d.id='rexhello';
-    d.innerHTML='<div class="rxnb"><div class="rxnt">'+txt+'</div><button class="b" style="margin-top:10px" onclick="rexHelloDone()">'+(en?'Got it':'تمام')+'</button></div>';
+    d.innerHTML='<div class="rxnb"><div class="rxnt">'+txt+'</div><button class="b" style="margin-top:10px" onclick="rexHelloDone()">'+'تمام / Got it''</button></div>';
     document.body.appendChild(d);
     localStorage.setItem('isq_rexhello','1');
   }catch(e){}
