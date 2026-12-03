@@ -533,18 +533,22 @@ async function hbVoice(){
     HBREC.onstop=async()=>{
       try{st.getTracks().forEach(t=>t.stop())}catch(e){}
       if(btn){btn.classList.remove('rec');btn.setAttribute('aria-pressed','false')}
-      const blob=new Blob(parts,{type:(HBREC&&HBREC.mimeType)||'audio/webm'});
-      if(blob.size<1200)return;
+      const btype=(HBREC&&HBREC.mimeType)||'audio/webm';
+      const blob=new Blob(parts,{type:btype});
+      const shortMsg=ar?'مقدرتش أسمع حاجة — اتكلم شوية أطول وجرّب تاني.':'I did not catch any audio — talk a bit longer and try again.';
+      const offMsg=ar?'سماع الصوت مش شغال دلوقتي — اكتب سؤالك وريكس هيرد.':'Voice input is not available right now — type your question and Rex will answer.';
+      if(blob.size<1200){hbMsg(shortMsg,0);return}
       const ty=hbMsg('',0,true);
       try{
-        const r=await fetch(REXW+'/stt',{method:'POST',headers:{'Content-Type':blob.type},body:blob});
-        const d=await r.json();
+        const r=await fetch(REXW+'/stt',{method:'POST',headers:{'Content-Type':btype},body:blob});
+        let d=null;try{d=await r.json()}catch(e){}
         if(ty)ty.remove();
-        if(d&&d.ok&&d.text)hbSend(d.text,1);
-        else hbMsg(ar?'مقدرتش أسمع الرسالة، جرّب تاني؟':'I could not hear that one, try again?',0);
-      }catch(e){if(ty)ty.remove();hbMsg(ar?'مقدرتش أسمع الرسالة، جرّب تاني؟':'I could not hear that one, try again?',0)}
+        if(r.ok&&d&&d.ok&&d.text)hbSend(d.text,1);
+        else if(!r.ok)hbMsg(offMsg,0);
+        else hbMsg(ar?'مقدرتش أفهم الكلام، جرّب تاني؟':'I could not make out the words, try again?',0);
+      }catch(e){if(ty)ty.remove();hbMsg(offMsg,0)}
     };
-    HBREC.start();
+    HBREC.start(1000);
     if(btn){btn.classList.add('rec');btn.setAttribute('aria-pressed','true')}
     setTimeout(()=>{try{if(HBREC&&HBREC.state==='recording')HBREC.stop()}catch(e){}},20000);
   }catch(e){try{st.getTracks().forEach(t=>t.stop())}catch(_){}}
