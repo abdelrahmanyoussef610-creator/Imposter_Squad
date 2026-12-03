@@ -1,7 +1,19 @@
 {
-  "v": 7,
+  "v": 8,
   "date": "2026-12-03",
   "items": [
+    {
+      "ar": "زرار إعلان في الصفحة الرئيسية جنب مكافأة اليوم — اتفرج واكسب 40 كوين",
+      "en": "A watch-an-ad button on the home screen next to the daily bonus - watch and earn 40 coins"
+    },
+    {
+      "ar": "محل الكوينز بقى أنضف: زرار رجوع واضح، رصيدك في النص، وعناوين الأقسام بأيقونات",
+      "en": "The coin shop is cleaner: a clear back button, your balance in the middle, and section headers with icons"
+    },
+    {
+      "ar": "لو جوجل مش عايز يسجّل دخول جوه إطار itch، اللعبة بتقولك تفتحها في تاب لوحدها بدل رسالة خطأ",
+      "en": "If Google sign-in fails inside the itch frame, the game now tells you to open it in its own tab instead of showing an error"
+    },
     {
       "ar": "ريكس بقى يفتحلك الألعاب، يشرحلك خطوة بخطوة، يقولك تحدياتك ويقترحلك تشتري إيه، ويعمل غرفة ويغيّر اللغة والثيم بأمر منك",
       "en": "Rex can now open games, walk you through the rules, report your challenges, suggest shop buys, create a room and switch language or theme on command"
