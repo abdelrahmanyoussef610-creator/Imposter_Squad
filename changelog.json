@@ -1,38 +1,42 @@
 {
-"v": 2,
-"date": "2026-12-03",
-"items": [
-{
-"ar": "مساعد اللعبة بقى أشطر: بيجاوب عن كل حاجة في اللعبة، وفيه لينك تحميل نسخة الأندرويد",
-"en": "The game helper got smarter: answers everything about the game, with an Android download link"
-},
-{
-"ar": "شكل شات المساعدة اتجدد بالكامل بأيقونة جديدة",
-"en": "The helper chat has a fresh new look with a new icon"
-},
-{
-"ar": "اللعبة بتفتح أسرع دلوقتي",
-"en": "The game now loads faster"
-},
-{
-"ar": "أسئلة جديدة كتير في المليون (ثقافة عامة، كورة، أفلام، جغرافيا وأعلام) بالعربي والإنجليزي",
-"en": "Lots of new Millionaire questions (general, football, movies, geography, flags) in Arabic and English"
-},
-{
-"ar": "10 شخصيات جديدة وسؤال جديد عن تسريحة الشعر في خمّن الشخصية",
-"en": "10 new characters and a new hair style question in Guess the Character"
-},
-{
-"ar": "لاعب كمبيوتر في الامبوستر: اضغط «+ كمبيوتر» في شاشة اللاعبين",
-"en": "Computer player in Imposter: tap \"+ Computer\" on the players screen"
-},
-{
-"ar": "مساعد اللعبة بيجاوب عن قواعد كل لعبة والنقاط",
-"en": "Game helper answers about the rules of every game and scoring"
-},
-{
-"ar": "جرس الإشعارات 🔔: بيعرفك لما صاحبك يبقى أونلاين وبيوريك الجديد",
-"en": "Notification bell 🔔: tells you when a friend comes online and shows what is new"
-}
-]
+  "v": 3,
+  "date": "2026-12-03",
+  "items": [
+    {
+      "ar": "المساعد بقى يعرف بياناتك: اسأله معاك كام كوين، مين أصحابك ومين أونلاين، وواقف في أنهي مرحلة",
+      "en": "The helper now knows your data: ask it how many coins you have, who your friends are and who is online, and which level you are on"
+    },
+    {
+      "ar": "شيلنا لاعب الكمبيوتر من الامبوستر (لسه موجود في خمّن الشخصية وOops)",
+      "en": "Removed the computer player from Imposter (still available in Guess the Character and Oops)"
+    },
+    {
+      "ar": "مساعد اللعبة بقى أشطر: بيجاوب عن كل حاجة في اللعبة، وفيه لينك تحميل نسخة الأندرويد",
+      "en": "The game helper got smarter: answers everything about the game, with an Android download link"
+    },
+    {
+      "ar": "شكل شات المساعدة اتجدد بالكامل بأيقونة جديدة",
+      "en": "The helper chat has a fresh new look with a new icon"
+    },
+    {
+      "ar": "اللعبة بتفتح أسرع دلوقتي",
+      "en": "The game now loads faster"
+    },
+    {
+      "ar": "أسئلة جديدة كتير في المليون (ثقافة عامة، كورة، أفلام، جغرافيا وأعلام) بالعربي والإنجليزي",
+      "en": "Lots of new Millionaire questions (general, football, movies, geography, flags) in Arabic and English"
+    },
+    {
+      "ar": "10 شخصيات جديدة وسؤال جديد عن تسريحة الشعر في خمّن الشخصية",
+      "en": "10 new characters and a new hair style question in Guess the Character"
+    },
+    {
+      "ar": "مساعد اللعبة بيجاوب عن قواعد كل لعبة والنقاط",
+      "en": "Game helper answers about the rules of every game and scoring"
+    },
+    {
+      "ar": "جرس الإشعارات 🔔: بيعرفك لما صاحبك يبقى أونلاين وبيوريك الجديد",
+      "en": "Notification bell 🔔: tells you when a friend comes online and shows what is new"
+    }
+  ]
 }
