@@ -240,7 +240,7 @@ Object.assign(EN,{'الإمبوستر':'the Imposter'});
 Object.assign(EN,{'العب مع صحابك من أي مكان':'Play with friends from anywhere','اللعبة':'Game','اللعبة:':'Game:','العب مع صديق':'Play with a friend','على نفس الجهاز':'On the same device','عدد الأسئلة':'Number of questions','لاعب خرج — اللعبة اتلغت':'A player left — game cancelled','تأكيد التخمين':'Confirm guess','جاوبوا':'answered','اختار شخصيتك':'Choose your character'});
 Object.assign(EN,{'دخول':'Sign in','تسجيل الخروج':'Sign out','الحساب':'Account','الكوينز متزامنة':'Coins synced','سجّل دخول بجوجل عشان الكوينز تتحفظ على أي جهاز':'Sign in with Google so your coins follow you to any device','دخول بجوجل':'Sign in with Google','مش قادر أسجل الدخول دلوقتي — جرّب تاني':'Could not sign in right now — try again','تم تسجيل الدخول':'Signed in','تم تسجيل الخروج':'Signed out'});
 Object.assign(EN,{'المتابعة بجوجل':'Continue with Google','العب كضيف':'Play as guest','الكوينز بتتحفظ على أي جهاز لما تسجل دخول':'Your coins follow you to any device when you sign in'});
-Object.assign(EN,{'تسريحة الشعر':'Hair style','كيرلي':'Curly','كعكة':'Bun','سيف':'Saif','كريم':'Karim','جنى':'Jana','مريم':'Mariam','فريدة':'Farida','زياد':'Ziyad','آدم':'Adam','سلمى':'Salma','ياسين':'Yassin','حبيبة':'Habiba','+ كمبيوتر':'+ Computer','كمبيوتر':'Computer','الكمبيوتر شاف كلمته ✔':'The computer saw its word ✔','مساعدة':'Help','اسأل عن اللعبة…':'Ask about the game…','أرسل':'Send','الجديد':'News','الإشعارات':'Notifications','مفيش إشعارات جديدة 🎉':'No new notifications 🎉','بقى أونلاين 🟢':'is online 🟢','إيه الجديد':'What is new','🔔 الإشعارات':'🔔 Notifications','مساعد اللعبة':'Game helper','يجاوب عن اللعبة بس':'Answers about the game only','رسائل جديدة':'New messages'});
+Object.assign(EN,{'تسريحة الشعر':'Hair style','كيرلي':'Curly','كعكة':'Bun','سيف':'Saif','كريم':'Karim','جنى':'Jana','مريم':'Mariam','فريدة':'Farida','زياد':'Ziyad','آدم':'Adam','سلمى':'Salma','ياسين':'Yassin','حبيبة':'Habiba','كمبيوتر':'Computer','مساعدة':'Help','اسأل عن اللعبة…':'Ask about the game…','أرسل':'Send','الجديد':'News','الإشعارات':'Notifications','مفيش إشعارات جديدة 🎉':'No new notifications 🎉','بقى أونلاين 🟢':'is online 🟢','إيه الجديد':'What is new','🔔 الإشعارات':'🔔 Notifications','مساعد اللعبة':'Game helper','يجاوب عن اللعبة بس':'Answers about the game only','رسائل جديدة':'New messages'});
 const trRe=new RegExp('(?<![\\u0621-\\u063A\\u0641-\\u0652\\u0671-\\u06D3])('+Object.keys(EN).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\u0621-\\u063A\\u0641-\\u0652\\u0671-\\u06D3])','g');
 const trT=t=>LANG==='en'?t.replace(trRe,m=>EN[m]).replace(/،/g,',').replace(/؟/g,'?'):t;
 const pn=s=>'\u0001'+esc(s)+'\u0002';
@@ -254,7 +254,7 @@ function setLang(l){LANG=l;try{localStorage.setItem('lang',l)}catch(e){}applyDir
 
 const WORDS={"وظائف":["طبيب","مهندس","مدرس","طيار","موسيقي","محامي","شرطي","طباخ"],"حيوانات":["أسد","فيل","قطة","كلب","نمر","زرافة","حصان","دلفين"],"أماكن":["كافيه","فندق","مول","سوبر ماركت","مطار","مستشفى","شاطئ","مدرسة"],"دول":["مصر","السعودية","سوريا","إيطاليا","فرنسا","إسبانيا","الصين","الهند","أمريكا"],"أكل":["كشري","بيتزا","سوشي","نودلز","برجر"]};
 const MIX='ميكس',MIN=3;
-const S={cat:MIX,players:[],scores:{},oddDiff:false,bots:new Set()};let G={};
+const S={cat:MIX,players:[],scores:{},oddDiff:false};let G={};
 const app=document.getElementById('app'),$=s=>document.querySelector(s);
 const toTop=()=>{const sc=document.getElementById('scroll');if(sc)sc.scrollTop=0;window.scrollTo(0,0)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -312,7 +312,7 @@ function hbSend(q){
   const qb=$('#hbq');if(qb)qb.style.display='none';
   hbMsg(q,1);
   const ty=hbMsg('',0,true);
-  clearTimeout(HBT);HBT=setTimeout(()=>{if(ty)ty.remove();HB.pop();hbMsg(HELPBOT.answer(q),0)},550);
+  clearTimeout(HBT);HBT=setTimeout(()=>{Promise.resolve(HELPBOT.answer(q)).then(a=>{if(ty)ty.remove();HB.pop();hbMsg(a,0)})},550);
 }
 
 /* ===== الإشعارات: جرس + إيه الجديد + أونلاين ===== */
@@ -361,8 +361,8 @@ function cats(){
 function setCat(c){S.cat=c;players()}
 
 function players(err=''){
-  const rows=S.players.map((p,i)=>`<div class="row"><b>${S.bots.has(p)?BOTI+' ':''}${pn(p)}</b><span>${S.bots.has(p)?'':`<button class="t" onclick="nameForm(${i})">تعديل</button>`}<button class="t" onclick="del(${i})">حذف</button></span></div>`).join('');
-  V(`<h1>اللاعبين</h1><p class="m">الفئة: ${S.cat}</p>${rows}${btn('+ لاعب جديد','nameForm(-1)','g')}${btn('+ كمبيوتر','addBot()','g')}${err?`<p class="e">${err}</p>`:''}
+  const rows=S.players.map((p,i)=>`<div class="row"><b>${pn(p)}</b><span><button class="t" onclick="nameForm(${i})">تعديل</button><button class="t" onclick="del(${i})">حذف</button></span></div>`).join('');
+  V(`<h1>اللاعبين</h1><p class="m">الفئة: ${S.cat}</p>${rows}${btn('+ لاعب جديد','nameForm(-1)','g')}${err?`<p class="e">${err}</p>`:''}
   <label class="sw"><input type="checkbox" ${S.oddDiff?'checked':''} onchange="S.oddDiff=this.checked"> الامبوستر ياخد كلمة مختلفة</label>
   <p class="m s">لو مقفول: الامبوستر بيشوف «أنت برّه»</p>
   ${S.players.length>=MIN?btn('العب','start()','bl'):`<p class="m">محتاج ${MIN} لاعبين على الأقل</p>`}${back('تغيير الفئة','cats()')}`);
@@ -379,8 +379,7 @@ function saveName(i){
   else{const o=S.players[i];S.players[i]=n;if(o!==n){S.scores[n]=S.scores[o]||0;delete S.scores[o]}}
   goBack();
 }
-function del(i){const n=S.players[i];delete S.scores[n];S.bots.delete(n);S.players.splice(i,1);goBack()}
-function addBot(){let k=1;while(S.players.includes('كمبيوتر '+k))k++;const n='كمبيوتر '+k;S.players.push(n);S.bots.add(n);S.scores[n]=S.scores[n]||0;players()}
+function del(i){const n=S.players[i];delete S.scores[n];S.players.splice(i,1);goBack()}
 
 function start(){
   if(S.players.length<MIN)return players();
@@ -394,7 +393,6 @@ function start(){
 function deal(c,rev){
   const n=G.P.length,h=`<p class="m">اللاعب ${c+1} من ${n}</p>`;
   if(rev)obeep(700,.06);
-  if(S.bots.has(G.P[c])){if(!rev){V(h+`<p>أعطِ الهاتف إلى</p><h1 class="big">${BOTI} ${pn(G.P[c])}</h1><p class="m">الكمبيوتر بيفكر…</p>`);G.tmr=setTimeout(()=>{if(S.mode==='imp')deal(c,true)},900)}else{G.tmr=setTimeout(()=>{if(S.mode==='imp')c+1<n?deal(c+1,false):ask(0)},800);V(h+`<h2>${BOTI} ${pn(G.P[c])}</h2><div class="card">الكمبيوتر شاف كلمته ✔</div>`)}return}
   if(!rev)return V(h+`<p>أعطِ الهاتف إلى</p><h1 class="big">${pn(G.P[c])}</h1>`+btn('اعرض كلمتي',`deal(${c},true)`,'bl'));
   const odd=c===G.odd,w=odd?G.oddWord:G.main,imp=odd&&!w;
   V(h+`<h2>${pn(G.P[c])}</h2><div class="card ${imp?'r':''}">${imp?'أنت برّه 🕵️':esc(w)}</div>`+btn('إخفاء والتالي',c+1<n?`deal(${c+1},false)`:'ask(0)','bl'));
@@ -407,7 +405,6 @@ function vote(v){
   const cand=G.tie||G.P.map((_,i)=>i);
   const b=cand.map(j=>j===v?'':btn(pn(G.P[j]),`cast(${v},${j})`)).join('');
   V(`${G.tie?'<p class="m">تعادل! إعادة التصويت بين المتعادلين بس</p>':''}<p class="m">التصويت · ${v+1} من ${G.P.length}</p><p>أعطِ الهاتف إلى</p><h1>${pn(G.P[v])}</h1><h2 style="color:var(--red)">شاكك في مين؟</h2><div class="wrap">${b}</div>`);
-  if(S.bots.has(G.P[v]))G.tmr=setTimeout(()=>{if(S.mode==='imp')cast(v,pick(cand.filter(j=>j!==v)))},1100);
 }
 function cast(v,j){obeep(560,.05);G.votes[j]++;v+1<G.P.length?vote(v+1):imp()}
 const caught=()=>{const m=Math.max(...G.votes),t=G.votes.map((c,i)=>c===m?i:-1).filter(i=>i>=0);return t.length===1&&t[0]===G.odd};
@@ -420,7 +417,6 @@ function imp(){
   V(`<p class="m">الامبوستر هو</p><h1 class="big" style="color:var(--red)">${pn(G.P[G.odd])}</h1><b>${c?'اتكشف بالتصويت':'نجا من التصويت'}</b>`+btn('التالي',c?'guess()':'fin(null)','bl'));
 }
 function guess(){
-  if(S.bots.has(G.P[G.odd])){V(`<h2>الامبوستر يختار الكلمة</h2><p class="m">الكمبيوتر بيخمّن…</p>`);G.tmr=setTimeout(()=>{if(S.mode==='imp')fin(G.options[rnd(G.options.length)]===G.main)},1400);return}
   V(`<h2>الامبوستر يختار الكلمة</h2><div class="wrap">${G.options.map((w,i)=>btn(esc(w),`fin(G.options[${i}]===G.main)`)).join('')}</div>`);
 }
 function fin(r){
