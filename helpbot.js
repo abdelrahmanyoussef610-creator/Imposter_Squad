@@ -142,9 +142,98 @@ function tail(t,ar){
  const pool=ar?[' اتفضل! 😊',' تحب تسأل عن حاجة تانية؟ 🙂',' 🎮']:[' There you go! 😊',' Anything else you want to know? 🙂',' 🎮'];
  return t+pool[Math.floor(Math.random()*pool.length)];
 }
+
+const WT={
+ imp:[
+  ['اختار فئة من الرئيسية (ميكس، وظائف، حيوانات، أماكن، دول، أكل).','Pick a category from the home screen (Mix, Jobs, Animals, Places, Countries, Food).'],
+  ['ضيف اللاعبين — 3 على الأقل — وكل واحد ياخد الموبايل يشوف كلمته.','Add the players (at least 3); each one takes the phone to see their word.'],
+  ['الامبوستر بيشوف «أنت برّه» والباقي بيشوفوا نفس الكلمة.','The imposter sees "You are out"; everyone else sees the same word.'],
+  ['بالدور كل لاعب يسأل سؤال عن الكلمة من غير ما يقولها.','In turns, each player asks a question about the word without saying it.'],
+  ['بعد كده صوتوا: مين شاكك فيه؟ لو تعادل يتعاد التصويت بين المتعادلين.','Then vote: who do you suspect? A tie is re-voted between the tied players only.'],
+  ['لو الامبوستر اتكشف بيحاول يخمّن الكلمة — لو عرفها كسب، لو غلط الباقي بياخدوا نقطة.','If caught, the imposter tries to guess the word: right wins, wrong gives the others a point.']
+ ],
+ bomb:[
+  ['اختار أنواع الأسئلة (كرة، أفلام، أكلات، أو عشوائي).','Pick the question types (football, movies, food, or random).'],
+  ['القنبلة بتبدأ والوقت شغال.','The bomb starts and the timer runs.'],
+  ['اللي معاه الموبايل بيجاوب السؤال بسرعة ويضغط على القنبلة يمررها.','Whoever holds the phone answers fast and taps the bomb to pass it.'],
+  ['اللي القنبلة تفرقع في إيده يخسر الجولة.','Whoever is holding it when it explodes loses the round.']
+ ],
+ gw:[
+  ['كل لاعب بيختار شخصية سرية من الشبكة من غير ما التاني يشوف.','Each player secretly picks a character from the grid without the other seeing.'],
+  ['بالدور اسأل سؤال أيوه/لا عن شكل شخصية الخصم (شعر، نظارة، تسريحة).','In turns ask a yes/no question about the opponent character (hair, glasses, hair style).'],
+  ['اشطب الشخصيات اللي مستبعدة من الشبكة.','Flip down the characters that no longer fit.'],
+  ['لما تتأكد اضغط على الشخصية واختار تأكيد التخمين.','When sure, tap the character and confirm the guess.'],
+  ['اللي يخمّن شخصية التاني صح الأول يكسب.','Whoever guesses the other character right first wins.']
+ ],
+ oops:[
+  ['كل لاعب عنده 3 بيادق في البيت.','Each player has 3 pawns at home.'],
+  ['في دورك اسحب كارت: +1 لـ +5 و+12 بتحرّك أو تطلّع بيدق، -1 و-2 بترجع، SWAP بتبدّل، وOOPS! بترجّع بيدق الخصم.','On your turn draw a card: +1 to +5 and +12 move or bring a pawn out, -1 and -2 move back, SWAP trades, and OOPS! sends an opponent pawn home.'],
+  ['اضغط على البيدق اللي عايز تحرّكه، ولو الكارت هجومي اضغط على بيدق الخصم.','Tap the pawn you want to move; for attack cards tap the opponent pawn.'],
+  ['أول واحد يوصل كل بيادقه للقلعة يكسب.','First to get all pawns to the castle wins.']
+ ],
+ mil:[
+  ['اختار المواضيع والصعوبة وعدد الأسئلة.','Pick the topics, difficulty and number of questions.'],
+  ['كل لاعب بيجاوب بالدور على نفس الموبايل.','Each player answers in turn on the same phone.'],
+  ['كل سؤال له وقت 25 ثانية — لما يخلص السؤال بيتقفل.','Every question has 25 seconds; when it runs out the question closes.'],
+  ['الإجابة الصح بتزود الفلوس، والغلط بيوقف دورك.','A right answer grows the prize; a wrong one ends your turn.'],
+  ['اللي يجمع أعلى مبلغ في الآخر يكسب.','Highest total at the end wins.']
+ ]
+};
+function gameOf(t){
+ if(/مليون|millionaire/.test(t))return{id:'mil',ar:'المليون',en:'Millionaire',open:()=>milOpen()};
+ if(/قنبله|قنبلة|bomb/.test(t))return{id:'bomb',ar:'القنبلة',en:'Bomb',open:()=>bombOpen()};
+ if(/خمن|خمّن|guess/.test(t))return{id:'gw',ar:'خمّن الشخصية',en:'Guess the Character',open:()=>guessHome()};
+ if(/oops|اوبس|أوبس/.test(t))return{id:'oops',ar:'Oops',en:'Oops',open:()=>oopsHome()};
+ if(/امبوستر|إمبوستر|imposter|جاسوس/.test(t))return{id:'imp',ar:'الامبوستر',en:'Imposter',open:()=>cats()};
+ return null;
+}
+function rexCmd(q){
+ const t=norm(q),ar=AR(),g=gameOf(t);
+ if(g&&/(افتح|شغل|يلا نلعب|open|play|start)/.test(t)){
+  setTimeout(()=>{try{g.open()}catch(e){}},500);
+  return ar?'تمام، فتحتلك '+g.ar+' 🎮':'Opening '+g.en+' 🎮';
+ }
+ if(g&&/(اشرح|خطوه|خطوة|walkthrough|steps|how do i play|ازاي العب|علمني)/.test(t)){
+  const steps=WT[g.id]||[];
+  return (ar?'خطوات '+g.ar+' خطوة بخطوة:\n':'How '+g.en+' works, step by step:\n')+steps.map((s,i)=>(i+1)+'. '+(ar?s[0]:s[1])).join('\n');
+ }
+ if(/(تحديات|تحدي|challenges|challenge progress|تقدمي)/.test(t)&&typeof dchToday==='function'){
+  const x=dchGet(),list=dchToday();
+  return (ar?'تحديات اليوم 🎯 (بتتصفّر نص الليل):\n':'Today challenges 🎯 (reset at midnight):\n')+list.map(c=>{
+   const v=Math.min(c.goal,+x.p[c.id]||0),done=!!x.c[c.id];
+   return (done?'✅ ':'▫️ ')+(ar?c.ar:c.en)+' — '+(done?(ar?'خلص':'done'):v+'/'+c.goal)+' · +'+c.coin+' 🪙';
+  }).join('\n');
+ }
+ if(/(اجيب ايه|أجيب إيه|انصحني|shop advice|what to buy|اقترح)/.test(t)&&typeof SHOP_ITEMS!=='undefined'){
+  const x=shopGet(),own=x.o||{},left=SHOP_ITEMS.filter(i=>!own[i.id]).sort((a,b)=>a.p-b.p);
+  if(!left.length)return ar?'انت شاري كل حاجة في المحل 😎 وفر كوينزك لبكرة.':'You own everything in the shop 😎 save your coins.';
+  const pick=left.filter(i=>i.p<=COINS).slice(0,3);
+  if(!pick.length){const c=left[0];return ar?'معاك '+COINS+' 🪙. أرخص حاجة ناقصة «'+c.ar+'» بـ'+c.p+' 🪙 — ناقصك '+(c.p-COINS)+' كوين. اكسب جولة أو خد مكافأة اليوم وارجع.':'You have '+COINS+' 🪙. Cheapest missing item is "'+c.en+'" for '+c.p+' 🪙 — '+(c.p-COINS)+' short.'}
+  return (ar?'معاك '+COINS+' 🪙. أقترح:\n':'You have '+COINS+' 🪙. I would get:\n')+pick.map(i=>'• '+(ar?i.ar:i.en)+' — '+i.p+' 🪙').join('\n');
+ }
+ if(/(اعمل غرفه|اعمل غرفة|غرفه جديده|create room|new room|هات كود)/.test(t)&&typeof onOpen==='function'){
+  setTimeout(()=>{try{onOpen('imp');const f=document.getElementById('olname');if(f&&typeof olSaved==='function')f.value=olSaved();if(typeof olCreate==='function')olCreate()}catch(e){}},500);
+  return ar?'فتحتلك اللوبي وبدأت إنشاء غرفة — الكود بيظهر جوه اللوبي، انسخه وابعته لصحابك 📋':'Opened the lobby and started creating a room — the code shows in the lobby, copy it and send it to your friends 📋';
+ }
+ if(/(انجليزي|english|عربي|arabic|غير اللغه|غير اللغة|change language)/.test(t)&&typeof setLang==='function'){
+  const to=/انجليزي|english/.test(t)?'en':'ar';
+  setTimeout(()=>{try{setLang(to)}catch(e){}},400);
+  return to==='en'?'Switching to English 🌐':'بحوّلك للعربي 🌐';
+ }
+ if(/(دارك|لايت|dark|light|ثيم|theme|الوان|ألوان)/.test(t)){
+  if(typeof SHOP_ITEMS!=='undefined'&&/(ذهبي|gold)/.test(t)&&shopItem('th_gold')&&shopOwned('th_gold')){setTimeout(()=>shopEquip('th_gold'),400);return ar?'فعّلتلك الثيم الذهبي ✨':'Gold theme equipped ✨'}
+  if(/(دارك|dark)/.test(t)){setTimeout(()=>{try{document.documentElement.setAttribute('data-theme','dark');localStorage.setItem('theme','dark')}catch(e){}},400);return ar?'الوضع الداكن اتفعّل 🌙':'Dark mode on 🌙'}
+  if(/(لايت|light)/.test(t)){setTimeout(()=>{try{document.documentElement.setAttribute('data-theme','light');localStorage.setItem('theme','light')}catch(e){}},400);return ar?'الوضع الفاتح اتفعّل ☀️':'Light mode on ☀️'}
+  if(typeof shopOpen==='function'){setTimeout(()=>{try{shopOpen()}catch(e){}},400);return ar?'فتحتلك المحل 🛍️ — فيه ثيمات وألوان':'Opened the shop 🛍️ — themes and colors inside'}
+ }
+ return null;
+}
+
 window.HELPBOT={
  greet(){return AR()?'أهلاً! أنا ريكس 🤖 مساعد اللعبة. اسألني عن أي حاجة في اللعبة: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.':'Hi! I am Rex 🤖 the game helper. Ask me anything about the game: rules, scoring, coins, friends, online play, settings, where to play or the Android download.'},
  answer(q){
+  const c=rexCmd(q);
+  if(c)return c;
   const ar=AR();
   let r=personal(q);
   if(!r){
