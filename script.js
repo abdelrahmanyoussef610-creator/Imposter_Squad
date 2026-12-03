@@ -20,7 +20,7 @@ const COINK='coinsv2';
 const coinEnc=n=>{try{return btoa(encodeURIComponent('IS\u2022'+n+'\u2022'+String(n).split('').reverse().join('')))}catch(e){return ''}};
 const coinDec=s=>{try{const p=decodeURIComponent(atob(s)).split('\u2022');if(p.length===3&&p[0]==='IS'&&p[1]===p[2].split('').reverse().join('')){const n=parseInt(p[1],10);if(Number.isFinite(n)&&n>=0&&n<=9999999)return n}}catch(e){}return null};
 let COINS=0;try{const d=coinDec(localStorage.getItem(COINK)||'');COINS=d===null?Math.max(0,parseInt(localStorage.getItem('coins')||'0',10)||0):d}catch(e){}
-const COIN_WIN=10,COIN_ASK=20,COIN_CARD=20,COIN_AD=20;
+const COIN_WIN=10,COIN_ASK=20,COIN_CARD=20,COIN_AD=40;
 function coinSave(){try{localStorage.setItem(COINK,coinEnc(COINS));localStorage.removeItem('coins')}catch(e){}}
 function coinRefresh(){['coinn','coinn2','coinf'].forEach(i=>{const e=document.getElementById(i);if(e)e.textContent=COINS})}
 function coinFloat(){try{
@@ -77,17 +77,34 @@ function fbWire(){
   fbReady().then(()=>{FBAUTH.onAuthStateChanged(u=>{fbSync(u)})}).catch(()=>{});
 }
 function fbMaybe(){try{if(localStorage.getItem('fbw')==='1')fbWire()}catch(e){}}
+function inFrame(){try{return window.top!==window.self}catch(e){return true}}
+function openStandalone(){try{window.open(SITE_STANDALONE,'_blank','noopener')}catch(e){try{location.href=SITE_STANDALONE}catch(_){}}}
+const SITE_STANDALONE='https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/';
+function signInHelp(){
+  const en=LANG==='en';
+  V(`<h2>${en?'Sign in with Google':'تسجيل الدخول بجوجل'}</h2>
+  <p class="m">${en?'Google sign-in does not work inside the game frame. Open the game in its own tab and sign in there — your coins will still be there when you come back.':'تسجيل الدخول بجوجل مش شغال جوه إطار اللعبة. افتح اللعبة في تاب لوحدها وسجّل الدخول هناك — كوينزك هتفضل زي ما هي لما ترجع.'}</p>
+  ${btn(en?'Open the game in its own tab':'افتح اللعبة في تاب لوحدها','openStandalone()','bl')}
+  ${back(en?'Back':'رجوع','toHome()')}`);
+}
 async function fbSignIn(){
   if(FBBUSY)return;FBBUSY=true;FBERR='';
   try{
+    if(inFrame()){signInHelp();return}
     await fbReady();
     const p=new firebase.auth.GoogleAuthProvider();
     p.setCustomParameters({prompt:'select_account'});
     await FBAUTH.signInWithPopup(p);
     try{localStorage.setItem('fbw','1');localStorage.setItem('authpick','google')}catch(e){}
     if(document.querySelector('.hm'))home();
-    coinToast('تم تسجيل الدخول');
-  }catch(e){FBERR=(e&&e.code)||'';if(FBERR!=='auth/popup-closed-by-user'&&FBERR!=='auth/cancelled-popup-request')coinToast('مش قادر أسجل الدخول دلوقتي — جرّب تاني')}
+    coinToast(LANG==='en'?'Signed in':'تم تسجيل الدخول');
+  }catch(e){
+    FBERR=(e&&e.code)||'';
+    const msg=String((e&&e.message)||'');
+    if(FBERR==='auth/popup-closed-by-user'||FBERR==='auth/cancelled-popup-request')return;
+    if(/initial state|sessionStorage|storage-partition|redirect/i.test(msg+FBERR)){signInHelp();return}
+    coinToast(LANG==='en'?'Could not sign in right now — try again':'مش قادر أسجل الدخول دلوقتي — جرّب تاني');
+  }
   finally{FBBUSY=false}
 }
 async function fbSignOut(){try{await fbReady();await FBAUTH.signOut()}catch(e){}try{localStorage.removeItem('fbw')}catch(e){}if(document.querySelector('.hm'))home();coinToast('تم تسجيل الخروج')}
