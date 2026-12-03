@@ -224,13 +224,16 @@
     if(!list.length)return null;
     function score(v){
       var l=(v.lang||'').toLowerCase(),s=0;
-      if(ar){ if(l.indexOf('ar-eg')===0)s=100; else if(l.indexOf('ar')===0)s=80; else return -1; }
-      else{ if(l.indexOf('en-us')===0)s=90; else if(l.indexOf('en-gb')===0)s=88; else if(l.indexOf('en')===0)s=70; else return -1; }
+      if(ar){
+        if(l.indexOf('ar-eg')===0)s=104; else if(l.indexOf('ar-xa')===0)s=96; else if(l.indexOf('ar-sa')===0)s=92; else if(l.indexOf('ar')===0)s=84; else return -1;
+      } else {
+        if(l.indexOf('en-us')===0)s=92; else if(l.indexOf('en-gb')===0)s=90; else if(l.indexOf('en')===0)s=72; else return -1;
+      }
       var nm=v.name||'';
-      if(/natural|neural|premium|enhanced/i.test(nm))s+=40;
+      if(/natural|neural|premium|enhanced/i.test(nm))s+=44;
       if(/google/i.test(nm))s+=30;
-      if(/siri|samantha|ava|allison|zoe|nicky|aria|jenny|salma|hala|maged|shakir/i.test(nm))s+=12;
-      if(/compact|espeak|pico|robot|festival/i.test(nm))s-=30;
+      if(/siri|samantha|ava|allison|zoe|nicky|aria|jenny|salma|hala|maged|shakir|layla|laila|hoda|tarik|tariq/i.test(nm))s+=14;
+      if(/compact|espeak|pico|robot|festival|eSpeak/i.test(nm))s-=34;
       if(v.localService)s-=6;
       if(v.default)s-=2;
       return s;
@@ -266,7 +269,8 @@
       var ar=isAr(t);
       var v=pickVoice(ar);
       if(v){u.voice=v;u.lang=v.lang||(ar?'ar-EG':'en-US')}else{u.lang=ar?'ar-EG':'en-US'}
-      u.rate=1;u.pitch=1.02;u.volume=1;
+      if(ar&&u.lang&&u.lang.indexOf('ar')!==0)u.lang='ar-EG';
+      u.rate=ar?0.98:1;u.pitch=ar?1:1.02;u.volume=1;
       u.onstart=function(){try{if(typeof musDuck==='function')musDuck(true)}catch(e){}};
       u.onend=function(){try{if(typeof musDuck==='function')musDuck(false)}catch(e){}if(curU===u)curU=null};
       u.onerror=function(){try{if(typeof musDuck==='function')musDuck(false)}catch(e){}if(curU===u)curU=null};
