@@ -1,14 +1,14 @@
 /* Imposter Squad service worker - offline shell with a versioned cache */
-var CACHE = 'isq-2026-12-03c';
+var CACHE = 'isq-2026-12-03d';
 var SHELL = [
   './',
   'index.html',
   'style.css?v=20261204k',
   'anim.css?v=1',
-  'script.js?v=20261204ag',
+  'script.js?v=20261204ah',
   'ui2.js?v=7',
   'music2.js?v=2',
-  'helpbot.js?v=20',
+  'helpbot.js?v=21',
   'friends.js?v=2',
   'milen.js?v=2',
   'milx.js?v=5',
