@@ -16,6 +16,15 @@ function nmOk(n,ar){return ar?'تشرفنا يا '+n+' 🤝 هفتكر اسمك 
 function nmPlausible(q){const s=String(q||'').trim();if(!s||s.length>20)return false;if(/[?\u061F]/.test(s))return false;if(s.split(/\s+/).length>3)return false;return !/\d{3,}/.test(s)}
 let NMWAIT=false;
 const KB=[
+{id:'voice',k:['صوت','صوتية','رسالة صوتية','فويس','voice','mic','مايك','ميكروفون','اسمعك','record','تسجيل','كلام'],
+ ar:'اضغط زرار المايك 🎤 جنب زرار الإرسال في شات ريكس، اتكلم وبعدها كلامك يظهر كرسالة وريكس يرد عليك بصوته. الرسايل المكتوبة بيرد عليها كتابة بس.',
+ en:'Tap the mic 🎤 next to send in Rex chat, talk, and your words show up as a message with a spoken reply. Typed messages get a written reply only.'},
+{id:'rate',k:['تقييم','قيّم','قيم','نجوم','نجمه','نجمة','stars','rate','rating','review','رأيك','راي'],
+ ar:'بعد ما تسجل دخول بيظهر كارت تقييم من ١ لـ ٥ نجوم. اختار النجوم وده بيساعدنا نطوّر اللعبة.',
+ en:'After you sign in, a rating card asks for 1 to 5 stars. Pick the stars and it helps us improve the game.'},
+{id:'install',k:['تثبيت','انستال','install','تطبيق','ابليكيشن','ابلكيشن','app','شاشة رئيسية','home screen','تحميل','download'],
+ ar:'تقدر تثبت اللعبة على شاشتك الرئيسية من المتصفح: زرار التثبيت أو Add to Home Screen، وتفتح بعدها كتطبيق من غير متصفح.',
+ en:'You can install the game on your home screen from the browser: the install button or Add to Home Screen. After that it opens like an app, without the browser bar.'},
 {id:'how',k:['ازاي','كيف','how','how to play','طريقة اللعب','طريقه اللعب','بيتلعب ازاي','ابدا','start','اساسيات','rules','قواعد','شرح','help','مساعده','مساعدة','ايه اللعبه','ايه اللعبة','ايه ده','فيها ايه','ايه الالعاب','ايه الألعاب','الالعاب','games'],
  ar:'اللعبة فيها 5 ألعاب: الامبوستر (الأساسية)، القنبلة، خمّن الشخصية، Oops، والمليون. اضغط على أي لعبة من الرئيسية وابدأ، على نفس الموبايل أو أونلاين مع صحابك. اسألني عن قواعد أي لعبة، النقاط، الكوينز، الأصحاب، الأونلاين أو الإعدادات.',
  en:'There are 5 games: Imposter (the main one), Bomb, Guess the Character, Oops and Millionaire. Tap any game on the home screen, on the same phone or online with friends. Ask me about the rules of any game, scoring, coins, friends, online play or settings.'},
