@@ -311,7 +311,7 @@ function shopOpen(){
   </div>
   <p class='m s' style='margin-bottom:10px'>${en?'Spend your coins on themes and cosmetics. Tap again to unequip.':'اصرف كوينزك على ثيمات وحاجات شكلية. اضغط تاني عشان تشيل التفعيل.'}</p>
   ${sec('theme','🎨',en?'Themes':'الثيمات')}${sec('name','🔤',en?'Name colors':'ألوان الاسم')}${sec('frame','🖼️',en?'Avatar frames':'إطارات الصورة')}${sec('card','🃏',en?'Card backs (Oops)':'ظهور الكروت (Oops)')}${sec('fx','✨',en?'Win effects':'تأثيرات الفوز')}
-  ${btn(en?'How to earn coins':'إزاي أكسب كوينز؟','coinInfo()')}${back(en?'Back':'رجوع','toHome()')}`);
+  ${btn(en?'How to earn coins':'إزاي أكسب كوينز؟','coinInfo()')}`);
 }
 
 /* ===== المكافأة اليومية 🎁 ===== */
@@ -484,7 +484,7 @@ const trP=t=>t.split(/(\u0001[^\u0002]*\u0002)/).map(x=>x[0]==='\u0001'?x:trT(x)
 Object.assign(EN,{'تعادل! إعادة التصويت بين المتعادلين بس':'Tie! Re-vote between the tied players only'});
 const TRH=h=>{h=TRH0(h);return h.replace(/[\u0001\u0002]/g,'')};
 const TRH0=h=>LANG==='en'?('>'+h+'<').replace(/>([^<>]+)</g,(m,t)=>'>'+trP(t)+'<').replace(/(placeholder|aria-label)=(["'])(.*?)\2/g,(m,a,q,v)=>a+'='+q+trT(v)+q).slice(1,-1).replace(/text-align:right/g,'text-align:left'):h;
-function applyDir(){const d=LANG==='en'?'ltr':'rtl';document.documentElement.setAttribute('dir',d);document.documentElement.setAttribute('lang',LANG);if(typeof app!=='undefined')app.setAttribute('dir',d)}
+function applyDir(){const d=LANG==='en'?'ltr':'rtl';document.documentElement.setAttribute('dir',d);document.documentElement.setAttribute('lang',LANG);document.title=LANG==='en'?'Imposter Squad - Play the spy game online for free':'Imposter Squad - لعبة الجاسوس أونلاين مجاناً';if(typeof app!=='undefined')app.setAttribute('dir',d)}
 function togTheme(){const d=document.documentElement,c=d.getAttribute('data-theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');const n=c==='dark'?'light':'dark';d.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
 function setLang(l){LANG=l;try{localStorage.setItem('lang',l)}catch(e){}applyDir();toHome()}
 
@@ -503,7 +503,7 @@ const back=(t,fn)=>`<button class="t" onclick="${fn}">${t}</button>`;
 const DET='<svg xmlns="http://www.w3.org/2000/svg" viewBox="220 270 700 754"><path d="M230 1024 L250 790 Q262 690 380 668 L644 668 Q762 690 774 790 L794 1024 Z" fill="#C99A5B"/><polygon points="380,668 470,668 512,800 430,880" fill="#A97E45"/><polygon points="644,668 554,668 512,800 594,880" fill="#A97E45"/><polygon points="458,668 566,668 512,790" fill="#F4F4F8"/><polygon points="500,730 524,730 534,820 512,848 490,820" fill="#D8432B"/><rect x="470" y="600" width="84" height="80" fill="#E8B88A"/><ellipse cx="512" cy="520" rx="118" ry="132" fill="#F1C9A0"/><ellipse cx="394" cy="525" rx="16" ry="28" fill="#E8B88A"/><ellipse cx="630" cy="525" rx="16" ry="28" fill="#E8B88A"/><ellipse cx="512" cy="440" rx="228" ry="50" fill="#14182E"/><path d="M384 440 Q384 290 512 284 Q640 290 640 440 Z" fill="#14182E"/><rect x="384" y="388" width="256" height="40" fill="#D8432B"/><path d="M440 492 q30 -22 62 -4 M522 488 q32 -18 62 4" stroke="#3B2A1E" stroke-width="12" fill="none" stroke-linecap="round"/><ellipse cx="470" cy="525" rx="13" ry="16" fill="#1F2A5A"/><ellipse cx="554" cy="525" rx="13" ry="16" fill="#1F2A5A"/><path d="M512 535 q-16 36 4 46" stroke="#D9A57B" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M450 598 q62 -42 124 0 q-30 -16 -62 -6 q-32 -10 -62 6z" fill="#3B2A1E"/><path d="M480 628 q32 14 64 0" stroke="#9B5B43" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M730 800 L842 742" stroke="#C99A5B" stroke-width="96" stroke-linecap="round"/><path d="M836 664 L900 740" stroke="#7A4A28" stroke-width="38" stroke-linecap="round"/><circle cx="872" cy="740" r="42" fill="#F1C9A0"/><circle cx="750" cy="560" r="150" fill="#9AD1FF" fill-opacity=".38"/><circle cx="750" cy="560" r="150" fill="none" stroke="#E8B04A" stroke-width="26"/><path d="M660 500 q30 -60 100 -66" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round" opacity=".75"/></svg>';
 function appSet(){
   const cur=k=>k==='sound'||k==='vib'?(CFG[k]?'on':'off'):k==='mus'?(musOn()?'on':'off'):CFG[k];
-  const row=(l,k,o)=>`<div class="srow"><b>${l}</b><div class="wrap">${o.map(([v,t])=>`<button class="chip2 ${cur(k)===v?'on':''}" data-k="${k}" data-v="${v}" onclick="cfgSet(this.dataset.k,this.dataset.v)">${t}</button>`).join('')}</div></div>`;
+  const row=(l,k,o)=>`<div class="srow"><b>${l}</b><div class="wrap">${o.map(([v,t])=>`<button class="chip2 ${cur(k)===v?'on':''}" data-k="${k}" data-v="${v}" onclick="cfgSet(this.dataset.k,this.dataset.v)" aria-label="${l}" aria-pressed="${cur(k)===v}">${t}</button>`).join('')}</div></div>`;
   V(`<h1>⚙️ الإعدادات</h1>`+row('الصوت','sound',[['on','شغال'],['off','مقفول']])+row('موسيقى الخلفية','mus',[['on','شغال'],['off','مقفول']])+`<p class="m s" id="musSt" style="margin:-8px 0 10px">${(musOn()&&CFG.sound)?(MUS.started?'🎵 ✓':'🎵 …'):'🎵 ⏸'}</p>`+row('الاهتزاز','vib',[['on','شغال'],['off','مقفول']])+row('الجودة (الدقة)','q',[['high','عالية'],['mid','متوسطة'],['low','منخفضة']])+row('الحركة (الفريمات)','anim',[['full','كاملة · 60'],['lite','خفيفة · 30'],['off','بدون']])+`<p class="m s">الاهتزاز بيشتغل على الموبايلات اللي بتدعمه بس. الجودة المنخفضة والحركة الخفيفة بيوفّروا البطارية ويخلّوا اللعب أسلس على الأجهزة الضعيفة.</p>
   <p class="m">تابعنا</p>
   <div class="soc"><a href="${SOCIAL.tiktok}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="15" fill="#111"/><path transform="translate(3 3) scale(.9)" d="M16.5 3c.3 2.3 1.7 3.8 4 4v3.2c-1.5 0-2.9-.5-4-1.3v6.1c0 3-2.4 5.5-5.5 5.5S5.5 18 5.5 15s2.4-5.5 5.5-5.5c.3 0 .6 0 .9.1v3.3c-.3-.1-.6-.2-.9-.2-1.2 0-2.2 1-2.2 2.3s1 2.3 2.2 2.3 2.3-1 2.3-2.3V3h3.2z" fill="#fff"/></svg>تيك توك</a><a href="${SOCIAL.facebook}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="15" fill="#1877F2"/><path d="M16.6 24v-8h2.7l.4-3.2h-3.1v-2c0-.9.3-1.5 1.600-1.500h1.700V6.400c-.3 0-1.300-.1-2.400-.1-2.400 0-4 1.500-4 4.100v2.400H10.800V16h2.700v8z" fill="#fff"/></svg>فيسبوك</a></div>`);
@@ -645,7 +645,7 @@ async function nwPoll(){
 setInterval(()=>{nwPoll()},60000);
 nwLoad();
 function home(){try{musDuck(false)}catch(e){}V.h=1;shopApply();V(`<div class="hm">
-<div class="hm-top"><button class="chip2 hm-ico" onclick="appSet()" aria-label="الإعدادات">⚙️</button><div class="hm-lang" dir="ltr"><button class="chip2 on" onclick="setLang(LANG==='ar'?'en':'ar')" aria-label="Language">🌐 ${LANG==='ar'?'العربية':'English'}</button></div><div class="hm-tools"><button class="chip2 hm-ico" onclick="helpBot()" aria-label="مساعدة">${BOTI}</button><button class="chip2 hm-ico nwbtn" onclick="nwOpen()" aria-label="الجديد">🔔<span class="nwbdg" id="nwbdg" style="display:none"></span></button><button class="chip2 hm-ico" onclick="togTheme()" aria-label="الوضع الداكن">🌓</button>${coinTop()}</div></div>
+<div class="hm-top"><button class="chip2 hm-ico" onclick="appSet()" aria-label="الإعدادات">⚙️</button><div class="hm-lang" dir="ltr"><button class="chip2 on" onclick="setLang(LANG==='ar'?'en':'ar')" aria-label="${LANG==='ar'?'Switch to English':'التبديل للعربية'}">🌐 ${LANG==='ar'?'English':'العربية'}</button></div><div class="hm-tools"><button class="chip2 hm-ico" onclick="helpBot()" aria-label="مساعدة">${BOTI}</button><button class="chip2 hm-ico nwbtn" onclick="nwOpen()" aria-label="الجديد">🔔<span class="nwbdg" id="nwbdg" style="display:none"></span></button><button class="chip2 hm-ico" onclick="togTheme()" aria-label="الوضع الداكن">🌓</button>${coinTop()}</div></div>
 <div class="hm-herowrap"><button class="hm-hero" onclick="S.mode='imp';cats()"><div class="hm-art">${DET}</div><h1>Imposter Squad</h1><p>العب مع صحابك من أي مكان</p><span class="hm-cta">العب</span></button>${acctChip()}</div>
 ${dailyBar()}<button class="b" onclick="coinAd()" style="width:100%;margin-bottom:10px;font-weight:800;background:#2F6FDE;color:#fff;border-color:#2F6FDE">📺 ${LANG==='en'?'Watch an ad and earn '+COIN_AD+' 🪙':'اتفرج على إعلان واكسب '+COIN_AD+' 🪙'}</button><div class="hm-grid"><button class="hm-card c-bomb" onclick="bombOpen()"><div class="em">${BOOMART}</div><h2>القنبلة</h2></button><button class="hm-card c-guess" onclick="guessHome()"><div class="em">${GUESSART}</div><h2>خمّن الشخصية</h2></button><button class="hm-card c-oops" onclick="oopsHome()"><div class="em">${OOPSART}</div><h2 dir="ltr">Oops!</h2></button><button class="hm-card c-mil" onclick="milOpen()"><div class="em">${MILART}</div><h2>المليون</h2></button></div>
 <p class="m hm-intro">لعبة الجاسوس الجماعية للشلة (Imposter Squad) — العب أونلاين أو على نفس الموبايل مجاناً وبدون تحميل، واستمتع بألعاب القنبلة، خمّن الشخصية، والمليون مع أصحابك.</p>
@@ -1997,7 +1997,7 @@ function olRender(v){
       <p class="m s">لو مقفول: الامبوستر بيشوف «أنت برّه»</p>`;
       if(g==='mil'){
         const omp=v.cfg.mp&&v.cfg.mp.length?v.cfg.mp:MP.map(p=>p.id),omd=v.cfg.md||'ladder';
-        b+=`<p class="m">المواضيع</p><div class="wrap">${MP.map(p=>`<button class="chip2 ${omp.includes(p.id)?'on':''}" data-p="${esc(p.id)}" onclick="olMpTog(this.dataset.p)">${esc(p.icon)} ${esc(p.title)} <small>(${p.questions.length})</small></button>`).join('')}</div>`;
+        b+=`<p class="m">المواضيع</p><div class="wrap">${MP.map(p=>`<button class="chip2 ${omp.includes(p.id)?'on':''}" data-p="${esc(p.id)}" onclick="olMpTog(this.dataset.p)">${esc(p.icon)} ${esc(p.title)} <small dir="ltr">(${p.questions.length})</small></button>`).join('')}</div>`;
         b+=`<p class="m">الصعوبة</p><div class="wrap">${[['ladder','📈 متدرج (من السهل للصعب)'],['1','🟢 سهل'],['2','🟡 متوسط'],['3','🔴 صعب']].map(([k,t])=>`<button class="chip2 ${omd===k?'on':''}" onclick="olSend({t:'cfg',md:'${k}'})">${t}</button>`).join('')}</div>`;
         b+=`<p class="m">عدد الأسئلة</p><div class="wrap">${[5,8,10].map(n=>`<button class="chip2 ${v.cfg.mn===n?'on':''}" onclick="olSend({t:'cfg',mn:${n}})">${n}</button>`).join('')}</div>`;
       }
@@ -2208,3 +2208,21 @@ function msnd(kind,x){
   }catch(e){}
 }
 milLoad();
+
+/* ===== إعلان: اخفي المساحة لو مفيش إعلان ===== */
+function adChk(){try{var s=document.getElementById('ad-slot-bottom');if(!s||s.getAttribute('data-hid')==='1')return;var i=s.querySelector('ins.adsbygoogle');if(!i)return;if(i.getAttribute('data-ad-status')==='unfilled'){s.style.display='none';s.setAttribute('data-hid','1')}}catch(e){}}
+setTimeout(adChk,3000);setInterval(adChk,3000);
+/* ===== ترحيب ريكس أول مرة ===== */
+function rexHelloDone(){try{var d=document.getElementById('rexhello');if(d)d.remove()}catch(e){}}
+function rexHello(){
+  try{
+    var en=(typeof LANG!=='undefined'&&LANG==='en');
+    if(localStorage.getItem('isq_rexhello')==='1')return;
+    var txt=en?"Hey! I'm Rex. Pass the phone to the next player, and each one reads their role in private. Down below: Play starts the game, Online plays with friends, and the shop spends your coins.":"يا هلا! أنا ريكس. خد الموبايل وابعته للّي بعدك، وكل واحد يقرا دوره لوحده. تحت عندك: العب تبدأ اللعبة، أونلاين تلعب مع صحابك، والمحل تصرف فيه كوينزك.";
+    var d=document.createElement('div');d.className='rxn';d.id='rexhello';
+    d.innerHTML='<div class="rxnb"><div class="rxnt">'+txt+'</div><button class="b" style="margin-top:10px" onclick="rexHelloDone()">'+(en?'Got it':'تمام')+'</button></div>';
+    document.body.appendChild(d);
+    localStorage.setItem('isq_rexhello','1');
+  }catch(e){}
+}
+setTimeout(rexHello,1500);
