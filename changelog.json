@@ -1,134 +1,26 @@
 {
-  "v": 18,
+  "v": 19,
   "date": "2026-12-03",
   "items": [
     {
-      "ar": "السلايدرز بقت أنعم: موجة بتتحرك مع السحب ورقم جانبها بيوريك المستوى",
-      "en": "Smoother sliders: a wave bar moves as you drag, with the level shown next to it"
+      "ar": "اللعبة بقت تفتح بالإنجليزي أول مرة، وتقدر تغيّر اللغة من زرار اللغة",
+      "en": "The game now opens in English the first time; switch it any time with the language button"
     },
     {
-      "ar": "مفاتيح التشغيل والقفل بقت بشكل سويتش جديد في الإعدادات",
-      "en": "On/off settings now use a new switch look"
+      "ar": "ريكس بيرحب بيك أول ما تفتح اللعبة",
+      "en": "Rex greets you the first time you open the game"
     },
     {
-      "ar": "ثيمات ألوان جديدة في المحل، وكل ثيم بيوريك ألوانه قبل ما تشتريه",
-      "en": "New color themes in the shop, and each one shows its colors before you buy"
+      "ar": "ريكس بقى يسمع رسايلك الصوتية ويرد عليك بصوت طبيعي",
+      "en": "Rex now hears your voice notes and replies in a natural voice"
     },
     {
-      "ar": "ريكس بقى يرد بصوته في الشات، وبيتكلم عربي أو إنجليزي حسب لغة الرسالة",
-      "en": "Rex now speaks his replies in chat, in Arabic or English to match the message"
+      "ar": "بعد ما تسجل دخول تقدر تقيّم اللعبة من ١ لـ ٥ نجوم",
+      "en": "After signing in you can rate the game from 1 to 5 stars"
     },
     {
-      "ar": "المزيكا بتهدى لوحدها وقت الجولات وترجع بعد ما تخلص",
-      "en": "The music quiets down during rounds and comes back when they end"
-    },
-    {
-      "ar": "موسيقى جديدة حقيقية بدل النغمة القديمة",
-      "en": "A real new music track replaces the old one"
-    },
-    {
-      "ar": "إصلاح تاني للمزيكا: لو المتصفح رافض يشغّل الصوت، اللعبة بتشغّل موسيقى بديلة كملف صوتي عادي وبتشتغل برضه",
-      "en": "Music fix 2: if the browser refuses Web Audio, the game now falls back to a plain audio file and still plays"
-    },
-    {
-      "ar": "إصلاح: المزيكا بتشتغل من أول لمسة على الموبايل كمان، ولو المتصفح كان قافل الصوت بترجع لوحدها",
-      "en": "Fix: the music now starts on the first tap on phones too, and if the browser blocked audio it comes back by itself"
-    },
-    {
-      "ar": "المزيكا بقت أعلى بكتير، وفيه تحكم في الصوت من الإعدادات",
-      "en": "The music is much louder now, with a volume control in Settings"
-    },
-    {
-      "ar": "شكل الزراير اللي فوق في الرئيسية بقى أنضف، وخانة الاسم اتشالت من فوق",
-      "en": "The top buttons on the home screen look cleaner, and the name box is gone from the header"
-    },
-    {
-      "ar": "إصلاح: خانة الهدية اليومية بتتشال نضافة بعد ما تستلمها، من غير فراغ ولا زقّة في الصفحة",
-      "en": "Fix: the daily gift slot now clears away cleanly after you claim it, with no leftover gap and no jump in the panel"
-    },
-    {
-      "ar": "جديد: تأثيرات فوز — كونفيتي وبرق ونجوم في المحل، فعّل واحد وهيظهر لما تكسب",
-      "en": "New: win effects - confetti, thunder and stars in the shop. Equip one and it plays when you win"
-    },
-    {
-      "ar": "إصلاح: اسم اللاعب ما يظهرش «undefined» لو مفيش اسم — بيظهر «لاعب»، وترتيب الشريط اللي فوق بقى أحسن",
-      "en": "Fix: a player with no name now shows Player instead of undefined, and the top bar layout is tidier"
-    },
-    {
-      "ar": "اسمك وإطارك بقوا باينين على الرئيسية وجوه الألعاب وغرف الأونلاين — وكمان الضيوف بقى ليهم اسم وإطار",
-      "en": "Your name colour and frame now show on the home screen, inside games and in online rooms, and guests get a name tag too"
-    },
-    {
-      "ar": "ثيمات جديدة في المحل: نيون، البحر، ورأس السنة — وكمان ألوان اسم وإطارات نيون ورأس السنة",
-      "en": "New shop themes: Neon, Sea and New Year, plus Neon and New Year name colours and frames"
-    },
-    {
-      "ar": "موسيقى خلفية هادية في اللعبة، وبتقدر تقفلها من الإعدادات",
-      "en": "Soft background music in the game, and you can turn it off in Settings"
-    },
-    {
-      "ar": "زرار إعلان في الصفحة الرئيسية جنب مكافأة اليوم — اتفرج واكسب 40 كوين",
-      "en": "A watch-an-ad button on the home page next to the daily bonus - watch and earn 40 coins"
-    },
-    {
-      "ar": "محل الكوينز بقى أنضف: زرار رجوع واضح، رصيدك في النص، وعناوين الأقسام بأيقونات",
-      "en": "The coin shop is cleaner: a clear back button, your balance in the middle, and section headers with icons"
-    },
-    {
-      "ar": "لو جوجل مش عايز يسجّل دخول جوه إطار itch، اللعبة بتقولك تفتحها في تاب لوحدها بدل رسالة خطأ",
-      "en": "If Google sign-in fails inside the itch frame, the game now tells you to open it in its own tab instead of showing an error"
-    },
-    {
-      "ar": "ريكس بقى يفتحلك الألعاب، يشرحلك خطوة بخطوة، يقولك تحدياتك ويقترحلك تشتري إيه، ويعمل غرفة ويغيّر اللغة والثيم بأمر منك",
-      "en": "Rex can now open games, walk you through the rules, report your challenges, suggest shop buys, create a room and switch language or theme on command"
-    },
-    {
-      "ar": "محل الكوينز 🛍️: دوس على عداد الكوينز واشتري ثيمات وألوان اسم وإطارات وظهور كروت",
-      "en": "Coin shop 🛍️: tap the coin counter to buy themes, name colors, avatar frames and card backs"
-    },
-    {
-      "ar": "تحديات يومية جديدة 🎯: 3 تحديات كل يوم في الرئيسية، خلّصهم وخد كوينز",
-      "en": "New daily challenges 🎯: 3 challenges every day on the home screen, finish them for coins"
-    },
-    {
-      "ar": "مساعد اللعبة بقى اسمه ريكس 🤖 وبيرد بسرعة على قد السؤال، مع تعليقات لطيفة",
-      "en": "The game helper is now called Rex 🤖 replies at a natural pace, with friendly little comments"
-    },
-    {
-      "ar": "المساعد بقى يعرف بياناتك: اسأله معاك كام كوين، مين أصحابك ومين اونلاين، وواقف في أنهي مرحلة",
-      "en": "The helper now knows your data: ask it how many coins you have, who your friends are and who is online, and which level you are on"
-    },
-    {
-      "ar": "شيلنا لاعب الكمبيوتر من الامبوستر (لسه موجود في خمّن الشخصية وOops)",
-      "en": "Removed the computer player from Imposter (still available in Guess the Character and Oops)"
-    },
-    {
-      "ar": "مساعد اللعبة بقى أشطر: بيجاوب عن كل حاجة في اللعبة، وفيه لينك تحميل نسخة الأندرويد",
-      "en": "The game helper got smarter: answers everything about the game, with an Android download link"
-    },
-    {
-      "ar": "شكل شات المساعدة اتجدد بالكامل بأيقونة جديدة",
-      "en": "The helper chat has a fresh new look with a new icon"
-    },
-    {
-      "ar": "اللعبة بتفتح أسرع دلوقتي",
-      "en": "The game now loads faster"
-    },
-    {
-      "ar": "أسئلة جديدة كتير في المليون (ثقافة عامة، كورة، أفلام، جغرافيا وأعلام) بالعربي والإنجليزي",
-      "en": "Lots of new Millionaire questions (general, football, movies, geography, flags) in Arabic and English"
-    },
-    {
-      "ar": "10 شخصيات جديدة وسؤال جديد عن تسريحة الشعر في خمّن الشخصية",
-      "en": "10 new characters and a new hair style question in Guess the Character"
-    },
-    {
-      "ar": "مساعد اللعبة بيجاوب عن قواعد كل لعبة والنقاط",
-      "en": "Game helper answers about the rules of every game and scoring"
-    },
-    {
-      "ar": "جرس الإشعارات 🔔: بيعرفك لما صاحبك يبقى اونلاين وبيوريك الجديد",
-      "en": "Notification bell 🔔: tells you when a friend comes online and shows what is new"
+      "ar": "اللعبة بقت تتثبت على الموبايل كتطبيق",
+      "en": "The game can now be installed on your phone as an app"
     }
   ]
 }
