@@ -219,15 +219,20 @@ function shopRow(it){
   return `<div class="dchr" style="align-items:center"><span class="dchn">${label}</span>${act}</div>`;
 }
 function shopOpen(){
-  const en=LANG==='en',sec=(k,t)=>`<div class="dchc" style="margin-bottom:8px"><div class="dchh"><span>${t}</span></div>${SHOP_ITEMS.filter(i=>i.k===k).map(shopRow).join('')}</div>`;
-  V(`<div class='mtro' style='font-size:56px'>🛍️</div><h1 id='coinn2'>${COINS} 🪙</h1><h2>${en?'Coin shop':'محل الكوينز'}</h2>
+  const en=LANG==='en',sec=(k,ic,t)=>`<div class="dchc" style="margin-bottom:12px"><div class="dchh" style="margin-bottom:4px"><span>${ic} ${t}</span></div>${SHOP_ITEMS.filter(i=>i.k===k).map(shopRow).join('')}</div>`;
+  V(`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 6px">
+    <button class="chip2" onclick="toHome()" aria-label="${en?'Back':'رجوع'}" style="font-size:18px;padding:8px 14px">←</button>
+    <div style="text-align:center;line-height:1.15"><b id='coinn2' style="font-size:26px">${COINS} 🪙</b><div class="m s" style="margin-top:2px">${en?'your balance':'رصيدك'}</div></div>
+    <span style="width:40px"></span>
+  </div>
+  <h2 style="margin:6px 0 10px">🛍️ ${en?'Coin shop':'محل الكوينز'}</h2>
   <div class="dchc" id="dchbox" style="margin-bottom:10px">${dchInner()}</div>
   <div class="dchc" style="margin-bottom:10px;display:flex;align-items:center;gap:12px;justify-content:center">
     <span style="width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--surf);box-shadow:0 0 0 3px var(--fr,transparent);font-size:20px">👤</span>
     <span class="nc" style="font-weight:800;font-size:17px">${esc(shopPreviewName())}</span>
   </div>
   <p class='m s' style='margin-bottom:10px'>${en?'Spend your coins on themes and cosmetics. Tap again to unequip.':'اصرف كوينزك على ثيمات وحاجات شكلية. اضغط تاني عشان تشيل التفعيل.'}</p>
-  ${sec('theme',en?'Themes':'الثيمات')}${sec('name',en?'Name colors':'ألوان الاسم')}${sec('frame',en?'Avatar frames':'إطارات الصورة')}${sec('card',en?'Card backs (Oops)':'ظهور الكروت (Oops)')}
+  ${sec('theme','🎨',en?'Themes':'الثيمات')}${sec('name','🔤',en?'Name colors':'ألوان الاسم')}${sec('frame','🖼️',en?'Avatar frames':'إطارات الصورة')}${sec('card','🃏',en?'Card backs (Oops)':'ظهور الكروت (Oops)')}
   ${btn(en?'How to earn coins':'إزاي أكسب كوينز؟','coinInfo()')}${back(en?'Back':'رجوع','toHome()')}`);
 }
 
@@ -500,7 +505,7 @@ nwLoad();
 function home(){V.h=1;shopApply();V(`<div class="hm">
 <div class="hm-top"><button class="chip2 hm-ico" onclick="appSet()" aria-label="الإعدادات">⚙️</button><div class="hm-lang" dir="ltr"><button class="chip2 on" onclick="setLang(LANG==='ar'?'en':'ar')" aria-label="Language">🌐 ${LANG==='ar'?'العربية':'English'}</button></div><div class="hm-tools"><button class="chip2 hm-ico" onclick="helpBot()" aria-label="مساعدة">${BOTI}</button><button class="chip2 hm-ico nwbtn" onclick="nwOpen()" aria-label="الجديد">🔔<span class="nwbdg" id="nwbdg" style="display:none"></span></button><button class="chip2 hm-ico" onclick="togTheme()" aria-label="الوضع الداكن">🌓</button>${coinTop()}</div></div>
 <div class="hm-herowrap"><button class="hm-hero" onclick="S.mode='imp';cats()"><div class="hm-art">${DET}</div><h1>Imposter Squad</h1><p>العب مع صحابك من أي مكان</p><span class="hm-cta">العب</span></button>${acctChip()}</div>
-${dailyBar()}<div class="hm-grid"><button class="hm-card c-bomb" onclick="bombOpen()"><div class="em">${BOOMART}</div><h2>القنبلة</h2></button><button class="hm-card c-guess" onclick="guessHome()"><div class="em">${GUESSART}</div><h2>خمّن الشخصية</h2></button><button class="hm-card c-oops" onclick="oopsHome()"><div class="em">${OOPSART}</div><h2 dir="ltr">Oops!</h2></button><button class="hm-card c-mil" onclick="milOpen()"><div class="em">${MILART}</div><h2>المليون</h2></button></div>
+${dailyBar()}<button class="b" onclick="coinAd()" style="width:100%;margin-bottom:10px;font-weight:800;background:#2F6FDE;color:#fff;border-color:#2F6FDE">📺 ${LANG==='en'?'Watch an ad and earn '+COIN_AD+' 🪙':'اتفرج على إعلان واكسب '+COIN_AD+' 🪙'}</button><div class="hm-grid"><button class="hm-card c-bomb" onclick="bombOpen()"><div class="em">${BOOMART}</div><h2>القنبلة</h2></button><button class="hm-card c-guess" onclick="guessHome()"><div class="em">${GUESSART}</div><h2>خمّن الشخصية</h2></button><button class="hm-card c-oops" onclick="oopsHome()"><div class="em">${OOPSART}</div><h2 dir="ltr">Oops!</h2></button><button class="hm-card c-mil" onclick="milOpen()"><div class="em">${MILART}</div><h2>المليون</h2></button></div>
 <p class="m hm-intro">لعبة الجاسوس الجماعية للشلة (Imposter Squad) — العب أونلاين أو على نفس الموبايل مجاناً وبدون تحميل، واستمتع بألعاب القنبلة، خمّن الشخصية، والمليون مع أصحابك.</p>
 </div>`);nwBadge();setTimeout(()=>prizeClaim('open'),900)}
 function cats(){
