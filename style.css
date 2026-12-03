@@ -295,3 +295,5 @@ html{background:var(--bg)}
 .dchh+.dchr{border-top:0}
 .dchn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dchp{font-weight:800;color:#B8860B;white-space:nowrap}
+.nc{color:var(--nc,inherit);font-weight:800}
+.hm-acct.on{box-shadow:0 0 0 3px var(--fr,transparent)}
