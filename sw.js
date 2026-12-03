@@ -1,24 +1,25 @@
 /* Imposter Squad service worker - offline shell with a versioned cache */
-var CACHE = 'isq-2026-12-03a';
+var CACHE = 'isq-2026-12-03b';
 var SHELL = [
   './',
   'index.html',
   'style.css?v=20261204k',
   'anim.css?v=1',
-  'script.js?v=20261204ae',
+  'script.js?v=20261204af',
   'ui2.js?v=6',
   'music2.js?v=2',
   'helpbot.js?v=20',
   'friends.js?v=2',
   'milen.js?v=2',
   'milx.js?v=5',
+  'ui3.js?v=2',
   'changelog.json',
   'packs.json',
   'manifest.json',
   '1-icon-512.png',
   '2-icon-192.png',
   '3-apple-touch-icon.png',
-  '4-icon-maskable-512.png'
+  '5-4-icon-maskable-512.png'
 ];
 
 self.addEventListener('install', function (e) {
