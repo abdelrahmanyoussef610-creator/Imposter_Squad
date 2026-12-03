@@ -1710,10 +1710,12 @@ function olJoin(){
   if(code.length!==5)return olErr('اكتب كود الغرفة (5 حروف)');
   if(typeof Peer==='undefined')return olErr('مش قادر يتصل بالسيرفر — اتأكد من النت');
   olErr('بيتم الاتصال…');
-  const peer=new Peer(undefined,OLI),o=OL={host:false,code,peer,conn:null,v:null};
+  const peer=new Peer('isqj-'+Math.random().toString(36).slice(2,10),OLI),o=OL={host:false,code,peer,conn:null,v:null};
+  const opent=setTimeout(()=>{if(OL===o&&!peer.open)fail('السيرفر بطيء — جرّب تاني')},15000);
   let joined=false,to=0;
   const fail=m=>{if(OL===o){onClose();olErr(m)}};
   peer.on('open',()=>{
+    clearTimeout(opent);
     if(OL!==o)return;
     const c=peer.connect(OLP+code,{reliable:true});o.conn=c;
     to=setTimeout(()=>{if(!joined)fail('الغرفة مش موجودة أو مفيش اتصال')},10000);
