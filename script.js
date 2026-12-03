@@ -204,12 +204,19 @@ function shopApply(){
   if(f)d.style.setProperty('--fr',f.v.c);else d.style.removeProperty('--fr');
   myNameTag();
 }
-function myName(){const u=fbUser();return u&&u.displayName?u.displayName:''}
+function myName(){const u=fbUser();if(u&&u.displayName&&String(u.displayName).trim())return u.displayName;try{const o=olSaved();if(o&&String(o).trim())return String(o)}catch(e){}try{const g=localStorage.getItem('pname');if(g&&String(g).trim())return String(g)}catch(e){}return ''}
+function nameTagChip(){
+  let n='';try{n=myName()||''}catch(e){}
+  if(!n||!String(n).trim())return '';
+  let f=null;try{f=shopEqItem('frame')}catch(e){}
+  const ring=f?'box-shadow:0 0 0 2px '+f.v.c+';':'';
+  return `<span class="chip2 nmchip" style="font-weight:800;${ring}">${esc(String(n).slice(0,12))}</span>`;
+}
 function shopPreviewName(){try{const n=myName();if(n&&n.trim())return n}catch(e){}
  try{if(typeof olSaved==='function'){const o=olSaved();if(o&&String(o).trim())return String(o)}}catch(e){}
  return LANG==='en'?'Your name':'اسمك'}
 function myNameTag(){
-  const n=myName();if(!n||!n.trim())return;
+  const n=myName();if(!n||!n.trim()||n.trim().length<3)return;
   try{
     const root=document.getElementById('app')||document.body;
     if(!root)return;
@@ -218,7 +225,7 @@ function myNameTag(){
     hits.forEach(t=>{
       const parts=t.nodeValue.split(n);if(parts.length<2)return;
       const frag=document.createDocumentFragment();
-      parts.forEach((p,i)=>{if(p)frag.appendChild(document.createTextNode(p));if(i<parts.length-1){const sp=document.createElement('span');sp.className='nc';sp.textContent=n;frag.appendChild(sp)}});
+      parts.forEach((p,i)=>{if(p)frag.appendChild(document.createTextNode(p));if(i<parts.length-1){const sp=document.createElement('span');sp.className='nc';sp.textContent=n;try{if(shopEqItem('frame'))sp.setAttribute('data-fr','1')}catch(e){}frag.appendChild(sp)}});
       t.parentNode.replaceChild(frag,t);
     });
   }catch(e){}
@@ -528,7 +535,7 @@ async function nwPoll(){
 setInterval(()=>{nwPoll()},60000);
 nwLoad();
 function home(){try{musDuck(false)}catch(e){}V.h=1;shopApply();V(`<div class="hm">
-<div class="hm-top"><button class="chip2 hm-ico" onclick="appSet()" aria-label="الإعدادات">⚙️</button><div class="hm-lang" dir="ltr"><button class="chip2 on" onclick="setLang(LANG==='ar'?'en':'ar')" aria-label="Language">🌐 ${LANG==='ar'?'العربية':'English'}</button></div><div class="hm-tools"><button class="chip2 hm-ico" onclick="helpBot()" aria-label="مساعدة">${BOTI}</button><button class="chip2 hm-ico nwbtn" onclick="nwOpen()" aria-label="الجديد">🔔<span class="nwbdg" id="nwbdg" style="display:none"></span></button><button class="chip2 hm-ico" onclick="togTheme()" aria-label="الوضع الداكن">🌓</button>${coinTop()}</div></div>
+<div class="hm-top"><button class="chip2 hm-ico" onclick="appSet()" aria-label="الإعدادات">⚙️</button><div class="hm-lang" dir="ltr"><button class="chip2 on" onclick="setLang(LANG==='ar'?'en':'ar')" aria-label="Language">🌐 ${LANG==='ar'?'العربية':'English'}</button></div><div class="hm-tools"><button class="chip2 hm-ico" onclick="helpBot()" aria-label="مساعدة">${BOTI}</button><button class="chip2 hm-ico nwbtn" onclick="nwOpen()" aria-label="الجديد">🔔<span class="nwbdg" id="nwbdg" style="display:none"></span></button><button class="chip2 hm-ico" onclick="togTheme()" aria-label="الوضع الداكن">🌓</button>${nameTagChip()}${coinTop()}</div></div>
 <div class="hm-herowrap"><button class="hm-hero" onclick="S.mode='imp';cats()"><div class="hm-art">${DET}</div><h1>Imposter Squad</h1><p>العب مع صحابك من أي مكان</p><span class="hm-cta">العب</span></button>${acctChip()}</div>
 ${dailyBar()}<button class="b" onclick="coinAd()" style="width:100%;margin-bottom:10px;font-weight:800;background:#2F6FDE;color:#fff;border-color:#2F6FDE">📺 ${LANG==='en'?'Watch an ad and earn '+COIN_AD+' 🪙':'اتفرج على إعلان واكسب '+COIN_AD+' 🪙'}</button><div class="hm-grid"><button class="hm-card c-bomb" onclick="bombOpen()"><div class="em">${BOOMART}</div><h2>القنبلة</h2></button><button class="hm-card c-guess" onclick="guessHome()"><div class="em">${GUESSART}</div><h2>خمّن الشخصية</h2></button><button class="hm-card c-oops" onclick="oopsHome()"><div class="em">${OOPSART}</div><h2 dir="ltr">Oops!</h2></button><button class="hm-card c-mil" onclick="milOpen()"><div class="em">${MILART}</div><h2>المليون</h2></button></div>
 <p class="m hm-intro">لعبة الجاسوس الجماعية للشلة (Imposter Squad) — العب أونلاين أو على نفس الموبايل مجاناً وبدون تحميل، واستمتع بألعاب القنبلة، خمّن الشخصية، والمليون مع أصحابك.</p>
