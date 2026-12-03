@@ -28,19 +28,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Android SDK packages
-        run: |
-          ls "$ANDROID_SDK_ROOT"
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-
       - name: Install Bubblewrap
         run: npm i -g @bubblewrap/cli@1.24.0
 
       - name: Point Bubblewrap at the JDK and the SDK
         run: |
           mkdir -p "$HOME/.bubblewrap"
-          printf '{"jdkPath":"%s","androidSdkPath":"%s"}\n' "$JAVA_HOME" "$ANDROID_SDK_ROOT" > "$HOME/.bubblewrap/config.json"
+          printf '{"jdkPath":"%s"}\n' "$JAVA_HOME" > "$HOME/.bubblewrap/config.json"
 
       - name: Keep the same signing key between builds
         uses: actions/cache@v4
@@ -63,7 +57,7 @@ jobs:
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: imposterbuildpass
           BUBBLEWRAP_KEY_PASSWORD: imposterbuildpass
-        run: bubblewrap build --skipPwaValidation
+        run: printf 'y\ny\ny\ny\n' | bubblewrap build --skipPwaValidation
 
       - name: Publish to the release
         uses: softprops/action-gh-release@v2
