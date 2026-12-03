@@ -1,7 +1,11 @@
 {
-  "v": 12,
+  "v": 13,
   "date": "2026-12-03",
   "items": [
+    {
+      "ar": "جديد: تأثيرات فوز — كونفيتي وبرق ونجوم في المحل، فعّل واحد وهيظهر لما تكسب",
+      "en": "New: win effects - confetti, thunder and stars in the shop. Equip one and it plays when you win"
+    },
     {
       "ar": "إصلاح: اسم اللاعب ما يظهرش «undefined» لو مفيش اسم — بيظهر «لاعب»، وترتيب الشريط اللي فوق بقى أحسن",
       "en": "Fix: a player with no name now shows \"Player\" instead of undefined, and the top bar layout is tidier"
