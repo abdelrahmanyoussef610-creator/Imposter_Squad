@@ -130,15 +130,24 @@ function personal(q){
  }
  return null;
 }
+function tail(t,ar){
+ if(!t||typeof t!=='string')return t;
+ if(t.length<150)return t;
+ const pool=ar?[' اتفضل! 😊',' تحب تسأل عن حاجة تانية؟ 🙂',' 🎮']:[' There you go! 😊',' Anything else you want to know? 🙂',' 🎮'];
+ return t+pool[Math.floor(Math.random()*pool.length)];
+}
 window.HELPBOT={
- greet(){return AR()?'أهلاً! أنا مساعد اللعبة. اسألني عن أي حاجة في اللعبة: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.':'Hi! I am the game helper. Ask me anything about the game: rules, scoring, coins, friends, online play, settings, where to play or the Android download.'},
+ greet(){return AR()?'أهلاً! أنا زوزو 🤖 مساعد اللعبة. اسألني عن أي حاجة في اللعبة: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.':'Hi! I am Zozo 🤖 the game helper. Ask me anything about the game: rules, scoring, coins, friends, online play, settings, where to play or the Android download.'},
  answer(q){
-  const p=personal(q);
-  if(p)return p;
-  let best=null,bs=0;
-  KB.forEach(e=>{const s=score(q,e);if(s>bs){bs=s;best=e}});
-  if(!best)return AR()?'أنا بجاوب عن اللعبة بس. جرّب تسأل عن: '+TOP.ar:'I only answer questions about the game. Try asking about: '+TOP.en;
-  return AR()?best.ar:best.en;
+  const ar=AR();
+  let r=personal(q);
+  if(!r){
+   let best=null,bs=0;
+   KB.forEach(e=>{const s=score(q,e);if(s>bs){bs=s;best=e}});
+   r=best?(ar?best.ar:best.en):(ar?'أنا بجاوب عن اللعبة بس. جرّب تسأل عن: '+TOP.ar:'I only answer questions about the game. Try asking about: '+TOP.en);
+  }
+  if(r&&typeof r.then==='function')return r.then(t=>tail(t,ar));
+  return tail(r,ar);
  }
 };
 })();
