@@ -1,7 +1,11 @@
 {
-  "v": 8,
+  "v": 9,
   "date": "2026-12-03",
   "items": [
+    {
+      "ar": "موسيقى خلفية هادية في اللعبة، وبتقدر تقفلها من الإعدادات",
+      "en": "Soft background music in the game, and you can turn it off in Settings"
+    },
     {
       "ar": "زرار إعلان في الصفحة الرئيسية جنب مكافأة اليوم — اتفرج واكسب 40 كوين",
       "en": "A watch-an-ad button on the home screen next to the daily bonus - watch and earn 40 coins"
