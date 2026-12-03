@@ -1,7 +1,11 @@
 {
-  "v": 15,
+  "v": 16,
   "date": "2026-12-03",
   "items": [
+    {
+      "ar": "إصلاح: المزيكا بتشتغل من أول لمسة على الموبايل كمان، ولو المتصفح كان قافل الصوت بترجع لوحدها",
+      "en": "Fix: the music now starts on the first tap on phones too, and if the browser blocked audio it comes back by itself"
+    },
     {
       "ar": "شكل الزراير اللي فوق في الرئيسية بقى أنضف، وخانة الاسم اتشالت من فوق",
       "en": "The top buttons on the home screen look cleaner, and the name box is gone from the header"
