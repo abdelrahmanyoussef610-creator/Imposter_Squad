@@ -1,7 +1,11 @@
 {
-  "v": 4,
+  "v": 5,
   "date": "2026-12-03",
   "items": [
+    {
+      "ar": "تحديات يومية جديدة 🎯: 3 تحديات كل يوم في الرئيسية، خلّصهم وخد كوينز",
+      "en": "New daily challenges 🎯: 3 challenges every day on the home screen, finish them for coins"
+    },
     {
       "ar": "مساعد اللعبة بقى اسمه زوزو 🤖 وبيرد بسرعة على قد السؤال، مع تعليقات لطيفة",
       "en": "The game helper is now called Zozo 🤖 replies at a natural pace, with friendly little comments"
