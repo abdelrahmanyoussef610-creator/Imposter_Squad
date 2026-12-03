@@ -310,6 +310,25 @@ function rexCmd(q){
 }
 
 
+function rexCtx(){
+ try{
+  var c={},g="",m="",pl=0,on=false;
+  try{if(typeof S!=="undefined"&&S){pl=(S.players||[]).length;if(S.mode==="imp")g="Imposter";else if(S.mode==="bomb")g="Bomb";else if(S.mode==="mil")g="Millionaire";if(typeof S.cat!=="undefined"&&S.cat!==null)m=(typeof MIX!=="undefined"&&S.cat===MIX)?"random":String(S.cat)}}catch(e){}
+  try{if(!g&&typeof OLG!=="undefined"&&OLG){var mm={imp:"Imposter",bomb:"Bomb",mil:"Millionaire",gw:"Guess Who",oops:"Oops"};g=mm[OLG]||""}}catch(e){}
+  try{if(typeof OL!=="undefined"&&OL){on=true;if(OL.players&&OL.players.length)pl=OL.players.length}}catch(e){}
+  try{if(!g&&typeof GW!=="undefined"&&GW&&(GW.bot||GW.on))g="Guess Who"}catch(e){}
+  try{if(!g&&typeof O!=="undefined"&&O&&O.mode)g="Oops"}catch(e){}
+  if(g)c.game=g;
+  if(m)c.mode=String(m).slice(0,24);
+  if(pl)c.players=pl;
+  c.online=!!on;
+  try{if(typeof COINS!=="undefined")c.coins=COINS}catch(e){}
+  try{if(typeof GWP!=="undefined"&&GWP>1)c.level=GWP}catch(e){}
+  try{if(typeof dchGet==="function"&&typeof dchToday==="function"){var x=dchGet(),ds=0,tt=dchToday();tt.forEach(function(k){if(x.c&&x.c[k.id])ds++});if(tt.length)c.challenges={done:ds,total:tt.length}}}catch(e){}
+  try{c.first=!(c.coins>0)&&!(c.level>1)&&!localStorage.getItem("gwprog")&&!localStorage.getItem("streak")&&!localStorage.getItem("pname")}catch(e){}
+  return c;
+ }catch(e){return {}}
+}
 const REX_API='https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/';
 let REXH=[];
 async function rexAI(q){
@@ -318,7 +337,7 @@ async function rexAI(q){
   const mode=window.HBVOICE?'voice':'text';
   let dev='';try{dev=localStorage.getItem('isq_did')||'';if(!dev){dev='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('isq_did',dev)}}catch(e){}
   const lng=(typeof LANG!=='undefined'?LANG:(document.documentElement.getAttribute('lang')||'en'));
-  const r=await fetch(REX_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:hist,deviceId:dev,lang:lng,mode:mode})});
+  const r=await fetch(REX_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:hist,deviceId:dev,lang:lng,mode:mode,ctx:rexCtx()})});
   if(!r.ok)throw 0;
   const d=await r.json();
   if(d&&d.ok&&d.reply){REXH=hist.concat([{role:'assistant',content:String(d.reply).slice(0,900)}]).slice(-6);return d.reply}
