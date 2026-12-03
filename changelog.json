@@ -1,7 +1,11 @@
 {
-  "v": 11,
+  "v": 12,
   "date": "2026-12-03",
   "items": [
+    {
+      "ar": "إصلاح: اسم اللاعب ما يظهرش «undefined» لو مفيش اسم — بيظهر «لاعب»، وترتيب الشريط اللي فوق بقى أحسن",
+      "en": "Fix: a player with no name now shows \"Player\" instead of undefined, and the top bar layout is tidier"
+    },
     {
       "ar": "اسمك وإطارك بقوا باينين على الرئيسية وجوه الألعاب وغرف الأونلاين — وكمان الضيوف بقى ليهم اسم وإطار",
       "en": "Your name colour and frame now show on the home screen, inside games and in online rooms, and guests get a name tag too"
