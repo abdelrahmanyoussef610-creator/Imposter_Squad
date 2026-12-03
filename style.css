@@ -332,3 +332,16 @@ html{background:var(--bg)}
  .hm-tools{gap:6px}
  .hm-tools #coinb{height:38px;padding:0 10px;font-size:13px}
 }
+
+/* Rex voice bars: idle still, animating while recording or while Rex speaks */
+.hbbars{display:inline-flex;align-items:center;justify-content:center;gap:7%;width:56px;height:34px;padding:6px 8px;border-radius:12px;background:#20294a;border:0;cursor:pointer;color:#EAF0FF;flex:0 0 auto}
+.hbbars i{display:block;width:9%;height:60%;border-radius:100px;background:currentColor;transform-origin:center;transform:scaleY(.35);opacity:.7}
+.hbbars.rec,.hbbars.spk{background:#8b2b3a}
+.hbbars.rec i,.hbbars.spk i{opacity:1;animation:hbbar 2s ease-in-out infinite}
+.hbbars.rec i:nth-child(1),.hbbars.spk i:nth-child(1){animation-delay:-.5s}
+.hbbars.rec i:nth-child(2),.hbbars.spk i:nth-child(2){animation-delay:-.2s}
+.hbbars.rec i:nth-child(3),.hbbars.spk i:nth-child(3){animation-delay:-.7s}
+.hbbars.rec i:nth-child(4),.hbbars.spk i:nth-child(4){animation-delay:-.35s}
+.hbbars.rec i:nth-child(5),.hbbars.spk i:nth-child(5){animation-delay:-.9s}
+@keyframes hbbar{0%{transform:scaleY(.25)}50%{transform:scaleY(1)}100%{transform:scaleY(.5)}}
+@media (prefers-reduced-motion: reduce){.hbbars.rec i,.hbbars.spk i{animation:none;transform:scaleY(.6)}}
