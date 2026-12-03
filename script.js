@@ -1553,7 +1553,7 @@ function olMilNew(){
 function olMilQ(){
   const o=OL,G=o.G,q=G.plan[G.r],R=G.R,t=R<2?0:G.r/(R-1);
   G.q=q;G.opts=shuf(q.a.map((x,k)=>({t:x,ok:k===q.c})));G.ans={};G.res=null;
-  G.sec=22-Math.round(12*t);G.prize=MPRIZE[R<2?14:Math.round(G.r*14/(R-1))];
+  G.sec=25;G.prize=MPRIZE[R<2?14:Math.round(G.r*14/(R-1))];
   G.tot=G.sec*1000;G.end=Date.now()+G.tot;o.ph='mq';
   clearTimeout(o.mt);const rid=o.rid,r=G.r;
   o.mt=setTimeout(()=>{if(OL===o&&o.rid===rid&&o.G&&o.G.r===r&&o.ph==='mq'){olMilReveal();olHostSend()}},G.tot+400);
@@ -1826,7 +1826,7 @@ function milInfo(){
   const N=MQ.P.length,r=Math.floor(MQ.i/N),p=MQ.i%N,R=MQ.R;
   const t=MC.diff==='ladder'?(R<2?0:r/(R-1)):(milLevel(r,R)-1)/2;
   const prize=MPRIZE[R<2?14:Math.round(r*14/(R-1))];
-  return{r,p,name:MQ.P[p],q:MQ.plan[r][p],sec:22-Math.round(12*t),prize,lv:milLevel(r,R)};
+  return{r,p,name:MQ.P[p],q:MQ.plan[r][p],sec:25,prize,lv:milLevel(r,R)};
 }
 function milPass(){
   MQ.scr='pass';const I=milInfo(),lv=['','🟢','🟡','🔴'][I.lv];
