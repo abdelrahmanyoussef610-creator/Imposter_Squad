@@ -306,7 +306,10 @@ let REXH=[];
 async function rexAI(q){
  try{
   const hist=REXH.concat([{role:'user',content:String(q).slice(0,500)}]).slice(-6);
-  const r=await fetch(REX_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:hist})});
+  const mode=window.HBVOICE?'voice':'text';
+  let dev='';try{dev=localStorage.getItem('isq_did')||'';if(!dev){dev='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('isq_did',dev)}}catch(e){}
+  const lng=(typeof LANG!=='undefined'?LANG:(document.documentElement.getAttribute('lang')||'en'));
+  const r=await fetch(REX_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:hist,deviceId:dev,lang:lng,mode:mode})});
   if(!r.ok)throw 0;
   const d=await r.json();
   if(d&&d.ok&&d.reply){REXH=hist.concat([{role:'assistant',content:String(d.reply).slice(0,900)}]).slice(-6);return d.reply}
