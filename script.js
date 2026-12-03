@@ -34,6 +34,28 @@ function coinFloat(){try{
 function coinToast(t){try{const d=document.createElement('div');d.textContent=trT(t);d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);background:#3B2F47;color:#FFD54A;font-weight:800;padding:10px 18px;border-radius:999px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none;font-size:16px;max-width:90vw;text-align:center;transition:opacity .4s';document.body.appendChild(d);setTimeout(()=>{d.style.opacity='0'},1900);setTimeout(()=>d.remove(),2400)}catch(e){}}
 function coinAdd(n){COINS=Math.min(9999999,COINS+n);coinSave();coinRefresh();coinToast('+'+n+' 🪙');fbSave();return n}
 function coinSpend(n){if(COINS<n){coinToast('محتاج '+n+' كوين 🪙 — معاك '+COINS);return false}COINS-=n;coinSave();coinRefresh();fbSave();return true}
+const PZ_OPEN='pz_open',PZ_BUY='pz_buy';
+async function prizeClaim(kind){
+  try{
+    const key=kind==='buy'?PZ_BUY:PZ_OPEN;
+    if(localStorage.getItem(key))return;
+    const path=kind==='buy'?'first-buy-claim':'first-claim';
+    const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+    const to=ctl?setTimeout(()=>{try{ctl.abort()}catch(e){}},4000):null;
+    const r=await fetch('https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:ctl?ctl.signal:undefined});
+    if(to)clearTimeout(to);
+    if(!r||!r.ok)return;
+    let d=null;try{d=await r.json()}catch(e){d=null}
+    localStorage.setItem(key,'1');
+    if(d&&d.claimed){
+      coinAdd(600);
+      const ar=LANG!=='en';
+      coinToast(kind==='buy'
+        ?(ar?'🎉 أنت أول واحد في العالم يشتري من المحل! +600 🪙':'🎉 You are the first person in the world to buy from the shop! +600 🪙')
+        :(ar?'🎉 أنت أول واحد في العالم يفتح اللعبة! +600 🪙':'🎉 You are the first person in the world to open the game! +600 🪙'));
+    }
+  }catch(e){}
+}
 function coinTop(){
   return `<button class="chip2" id="coinb" onclick="shopOpen()" aria-label="الكوينز" style="font-weight:800;background:#F4C542;color:#3B2F47;border-color:#F4C542">🪙 <b id="coinn">${COINS}</b></button>`;
 }
@@ -182,7 +204,7 @@ function shopBuy(id){
   const x=shopGet();
   if(x.o[id]){shopEquip(id);return}
   if(!coinSpend(it.p))return;
-  x.o[id]=1;x.eq[it.k]=id;shopSave(x);shopApply();obeep(880,.25);coinToast('🛍️ '+(LANG==='en'?'Bought: ':'اشتريت: ')+(LANG==='en'?it.en:it.ar));
+  x.o[id]=1;x.eq[it.k]=id;shopSave(x);shopApply();obeep(880,.25);setTimeout(()=>prizeClaim('buy'),400);coinToast('🛍️ '+(LANG==='en'?'Bought: ':'اشتريت: ')+(LANG==='en'?it.en:it.ar));
   shopOpen();
 }
 function shopEquip(id){
@@ -480,8 +502,7 @@ function home(){V.h=1;shopApply();V(`<div class="hm">
 <div class="hm-herowrap"><button class="hm-hero" onclick="S.mode='imp';cats()"><div class="hm-art">${DET}</div><h1>Imposter Squad</h1><p>العب مع صحابك من أي مكان</p><span class="hm-cta">العب</span></button>${acctChip()}</div>
 ${dailyBar()}<div class="hm-grid"><button class="hm-card c-bomb" onclick="bombOpen()"><div class="em">${BOOMART}</div><h2>القنبلة</h2></button><button class="hm-card c-guess" onclick="guessHome()"><div class="em">${GUESSART}</div><h2>خمّن الشخصية</h2></button><button class="hm-card c-oops" onclick="oopsHome()"><div class="em">${OOPSART}</div><h2 dir="ltr">Oops!</h2></button><button class="hm-card c-mil" onclick="milOpen()"><div class="em">${MILART}</div><h2>المليون</h2></button></div>
 <p class="m hm-intro">لعبة الجاسوس الجماعية للشلة (Imposter Squad) — العب أونلاين أو على نفس الموبايل مجاناً وبدون تحميل، واستمتع بألعاب القنبلة، خمّن الشخصية، والمليون مع أصحابك.</p>
-</div>`);nwBadge()}
-
+</div>`);nwBadge();setTimeout(()=>prizeClaim('open'),900)}
 function cats(){
   const c=[MIX,...Object.keys(WORDS)].map(x=>btn(x,`setCat(this.dataset.c)" data-c="${x}`)).join('');
   V(`<h1>اختار الفئة</h1><div class="wrap">${c}</div>${btn('🌐 أونلاين',"onOpen('imp')")}${back('رجوع','home()')}`);
