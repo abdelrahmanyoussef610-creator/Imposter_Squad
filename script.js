@@ -494,7 +494,7 @@ function nwSeen(){try{return +localStorage.getItem('nwseen')||0}catch(e){return 
 function nwUnseen(){const v=NW.cl?(+localStorage.getItem('nwv')||0):99;return NW.ev.filter(e=>e.at>nwSeen()).length+(NW.cl&&NW.cl.v>v?NW.cl.items.length:0)}
 function nwBadge(){const b=$('#nwbdg');if(!b)return;const n=nwUnseen();b.style.display=n?'flex':'none';b.textContent=n>9?'9+':n}
 function nwPush(t,te){NW.ev.push({t,te,at:Date.now()});NW.ev=NW.ev.slice(-20);try{localStorage.setItem('nwev',JSON.stringify(NW.ev))}catch(e){}nwBadge()}
-function nwLoad(){fetch('changelog.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v){NW.cl=j;nwBadge()}}).catch(()=>{})}
+function nwLoad(){fetch('changelog.json?t='+Date.now(),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v){NW.cl=j;nwBadge()}}).catch(()=>{})}
 function nwOpen(){
   V.h=1;
   const v=+localStorage.getItem('nwv')||0;
