@@ -1,0 +1,21 @@
+{
+  "name": "Imposter Squad - لعبة الجاسوس",
+  "short_name": "Imposter Squad",
+  "description": "ألعاب صحاب مجانية في المتصفح: إمبوستر، القنبلة، مين هو، Oops، والمليونير. بالعربي والإنجليزي، أونلاين أو على نفس الموبايل.",
+  "id": "/Imposter_Squad/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#12172B",
+  "theme_color": "#12172B",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "2-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "1-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "4-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
