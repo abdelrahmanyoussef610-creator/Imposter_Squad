@@ -192,7 +192,10 @@
     try{VOICES=window.speechSynthesis?speechSynthesis.getVoices():[]}catch(e){VOICES=[]}
   }
   if(window.speechSynthesis){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}}
-  function isAr(t){return /[؀-ۿ]/.test(t)}
+  function isAr(t){
+    for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);if(c>=0x600&&c<=0x6FF)return true}
+    return false
+  }
   function pickVoice(ar){
     if(!VOICES.length)loadVoices();
     var list=VOICES.slice();
@@ -211,12 +214,15 @@
     return best;
   }
   function clean(t){
-    return String(t||'')
-      .replace(/https?://S+/g,' ')
-      .replace(/[*_`#>|]/g,' ')
-      .replace(/[←-⇿⌀-➿️⬀-⯿]/g,' ')
-      .replace(/[�-�][�-�]/g,' ')
-      .replace(/s+/g,' ').trim();
+    var s=String(t||''),out='',i,c,ch;
+    for(i=0;i<s.length;i++){
+      c=s.charCodeAt(i);ch=s.charAt(i);
+      if(c===0xFE0F||(c>=0x2190&&c<=0x2BFF)||(c>=0x2300&&c<=0x27BF)||(c>=0xD800&&c<=0xDFFF)){out+=' ';continue}
+      if('*_`#>|'.indexOf(ch)>-1){out+=' ';continue}
+      if(c===10||c===13||c===9||c===32){if(out.charAt(out.length-1)!==' ')out+=' ';continue}
+      out+=ch;
+    }
+    return out.replace(/  +/g,' ').trim();
   }
   function stopSpeak(){
     try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
