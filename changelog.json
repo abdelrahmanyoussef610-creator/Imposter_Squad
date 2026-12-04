@@ -1,7 +1,11 @@
 {
-  "v": 28,
+  "v": 29,
   "date": "2026-12-05",
   "items": [
+    {
+      "ar": "الانضمام لغرفة بالكود: لو الشبكة بطيئة بيظهر تنبيه بعد ٧ ثواني بس اللعبة بتفضل بتحاول في الخلفية لحد ما توصل",
+      "en": "Joining a room by code: if the network is slow a note shows after 7 seconds but the game keeps trying in the background until it connects"
+    },
     {
       "ar": "الانضمام لغرفة بالكود بيستنى ٧ ثواني، ولو الشبكة بطيئة تقدر تدوس \"استنى شوية كمان\"",
       "en": "Joining a room by code waits 7 seconds, and on a slow network you can tap \"Wait a bit more\""
