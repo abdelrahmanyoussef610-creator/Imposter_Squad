@@ -1,7 +1,11 @@
 {
-  "v": 22,
+  "v": 23,
   "date": "2026-12-04",
   "items": [
+    {
+      "ar": "مستويات المليون بقت: عادي، صعب، اكستريم",
+      "en": "Millionaire levels are now Normal, Hard and Extreme"
+    },
     {
       "ar": "زرار جديد في الرئيسية: ابعت لصحابك واتساب باللعبة",
       "en": "New button on the home screen: send the game to your friends on WhatsApp"
