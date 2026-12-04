@@ -1657,6 +1657,27 @@ function splash(){
 }
 /* ===== أونلاين: Imposter (P2P بـ PeerJS — الهوست هو السيرفر) ===== */
 const OLP='issq-',OLC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',OLI={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun2.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}],iceCandidatePoolSize:2}};
+const OLR='wss://isq-relay.abdelrahmanyoussef610-d05.workers.dev';
+function olShim(peer,send,close){const h={};const s={peer,open:false,on:(e,f)=>{h[e]=f;return s},emit:(e,a)=>{try{h[e]&&h[e](a)}catch(x){}},send,close};return s}
+function olRelayHost(o,hostConn){
+  let n=0;
+  const go=()=>{
+    if(OL!==o)return;
+    let ws;try{ws=new WebSocket(OLR+'/room/'+o.code+'?role=host')}catch(e){return}
+    o.hws=ws;const ch={};
+    ws.onmessage=ev=>{
+      let m;try{m=JSON.parse(ev.data)}catch(e){return}
+      if(!m||!m.id||OL!==o)return;
+      if(m.t==='open'){const id=m.id;const sh=olShim(id,x=>{if(ws.readyState===1)ws.send(JSON.stringify({t:'m',id,d:x}))},()=>{sh.open=false;if(ws.readyState===1)ws.send(JSON.stringify({t:'close',id}))});sh.open=true;ch[id]=sh;hostConn(sh)}
+      else if(m.t==='m'&&ch[m.id])ch[m.id].emit('data',m.d);
+      else if(m.t==='close'&&ch[m.id]){const sh=ch[m.id];delete ch[m.id];sh.open=false;sh.emit('close')}
+    };
+    ws.onopen=()=>{n=0;clearInterval(o.hk);o.hk=setInterval(()=>{if(ws.readyState===1)ws.send('{"t":"ping"}')},25000)};
+    ws.onclose=()=>{clearInterval(o.hk);Object.keys(ch).forEach(k=>{const sh=ch[k];delete ch[k];sh.open=false;sh.emit('close')});if(OL===o&&n<8){n++;setTimeout(go,Math.min(1000*n,5000))}};
+    ws.onerror=()=>{};
+  };
+  go();
+}
 let OL=null,OLG='imp';
 const OLLIM={imp:[3,10],gw:[2,2],oops:[2,4],mil:[2,10]};
 const OLGM=[['imp','🕵️ الإمبوستر'],['gw','🎭 خمّن الشخصية'],['oops','🃏 Oops!'],['mil','💰 المليون']];
@@ -1665,7 +1686,7 @@ function olPickG(g){const n=((document.getElementById('olname')||{}).value||'').
 const olSaved=()=>{try{return localStorage.getItem('olname')||''}catch(e){return ''}};
 function olErr(m){const e=document.getElementById('olerr');if(e)e.textContent=trT(m)}
 function olNm(){const n=(($('#olname')||{}).value||'').trim().slice(0,14);if(!n){olErr('اكتب اسمك الأول');return ''}try{localStorage.setItem('olname',n)}catch(e){}return n}
-function onClose(){const o=OL;OL=null;if(!o)return;clearTimeout(o.mt);clearInterval(o.mti);try{o.conn&&o.conn.close()}catch(e){}try{o.peer&&o.peer.destroy()}catch(e){}}
+function onClose(){const o=OL;OL=null;if(!o)return;clearTimeout(o.mt);clearInterval(o.mti);clearInterval(o.hk);try{o.conn&&o.conn.close()}catch(e){}try{o.dc&&o.dc.close()}catch(e){}try{o.rws&&o.rws.close()}catch(e){}try{o.hws&&o.hws.close()}catch(e){}try{o.peer&&o.peer.destroy()}catch(e){}}
 function onOpen(g){
   if(g)OLG=g;onClose();V.h=1;
   let rc='';try{rc=(new URLSearchParams(location.search).get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)}catch(e){}
@@ -1693,9 +1714,10 @@ function olCreate(){
     olErr('مش قادر يتصل بالسيرفر — اتأكد من النت');
   });
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
-  peer.on('connection',c=>{
+  const hostConn=c=>{
     c.on('data',m=>{
       if(OL!==o||!m||typeof m!=='object')return;
+      if(o.conns[c.peer]&&o.conns[c.peer]!==c)return;
       if(m.t==='join'){
         if(o.ph!=='lobby'||o.ps.length>=10){try{c.send({t:'err',m:o.ph!=='lobby'?'اللعبة بدأت بالفعل':'الغرفة مليانة'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);return}
         if(o.ps.some(p=>p.id===c.peer))return;
@@ -1704,8 +1726,10 @@ function olCreate(){
       }
       const i=o.ps.findIndex(p=>p.id===c.peer);if(i>0)olAct(i,m);
     });
-    c.on('close',()=>olHostLeft(c.peer));c.on('error',()=>{});
-  });
+    c.on('close',()=>{if(o.conns[c.peer]===c)olHostLeft(c.peer)});c.on('error',()=>{});
+  };
+  peer.on('connection',hostConn);
+  olRelayHost(o,hostConn);
 }
 function olJoin(){
   const n=olNm();if(!n)return;
@@ -1717,19 +1741,40 @@ function olJoin(){
   const opent=setTimeout(()=>{if(OL===o&&!peer.open)fail('السيرفر بطيء — جرّب تاني')},15000);
   let joined=false,to=0;
   const fail=m=>{if(OL===o){onClose();olErr(m)}};
-  peer.on('open',()=>{
-    clearTimeout(opent);
-    if(OL!==o)return;
-    const c=peer.connect(OLP+code,{reliable:true});o.conn=c;
-    to=setTimeout(()=>{if(joined||OL!==o)return;olErr('مش قادر يوصل لصاحب الغرفة. غالبًا الشبكة بتمنع الاتصال المباشر بين الجهازين. جرّبوا نفس الواي فاي أو شبكة تانية (لسه بنحاول…)')},7000);setTimeout(()=>{if(OL===o&&!joined)olErr('لسه بيحاول يتصل بصاحب الغرفة…')},3500);
+  const att=(c,k)=>{
     c.on('open',()=>{try{c.send({t:'join',name:n})}catch(e){}});
     c.on('data',m=>{
       if(OL!==o||!m)return;
-      if(m.t==='v'&&m.v){joined=true;clearTimeout(to);olRender(m.v)}
+      if(o.win&&o.win!==c)return;
+      if(m.t==='v'&&m.v){if(!joined){joined=true;o.win=c;o.conn=c;clearTimeout(to);const l=c===o.dc?o.rc:o.dc;try{l&&l.close()}catch(e){}}olRender(m.v)}
       else if(m.t==='err'){clearTimeout(to);fail(m.m)}
     });
-    c.on('close',()=>{clearTimeout(to);if(OL!==o)return;if(joined)olLost();else fail('الغرفة مش موجودة — اتأكد من الكود وإن صاحب الغرفة لسه فيها')});
+    c.on('close',()=>{
+      if(OL!==o)return;
+      if(joined){if(o.win===c){clearTimeout(to);olLost()}return}
+      if(k==='d'&&!(o.rc&&o.rc.open)){clearTimeout(to);fail('الغرفة مش موجودة — اتأكد من الكود وإن صاحب الغرفة لسه فيها')}
+    });
     c.on('error',()=>{});
+  };
+  const startRelay=()=>{
+    if(joined||OL!==o||o.rws)return;
+    let ws;try{ws=new WebSocket(OLR+'/room/'+code+'?role=join&id='+encodeURIComponent(peer.id))}catch(e){return}
+    o.rws=ws;const h={};
+    const sh=o.rc={open:false,on:(e,f)=>{h[e]=f;return sh},emit:(e,a)=>{try{h[e]&&h[e](a)}catch(x){}},send:x=>{if(ws.readyState===1)ws.send(JSON.stringify(x))},close:()=>{try{ws.close()}catch(e){}}};
+    att(sh,'r');
+    ws.onopen=()=>{sh.open=true;sh.emit('open')};
+    ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}sh.emit('data',m)};
+    ws.onclose=()=>{sh.open=false;sh.emit('close')};
+    ws.onerror=()=>{};
+  };
+  peer.on('open',()=>{
+    clearTimeout(opent);
+    if(OL!==o)return;
+    const c=peer.connect(OLP+code,{reliable:true});o.conn=c;o.dc=c;
+    to=setTimeout(()=>{if(joined||OL!==o)return;olErr('مش قادر يوصل لصاحب الغرفة. غالبًا الشبكة بتمنع الاتصال المباشر بين الجهازين. جرّبوا نفس الواي فاي أو شبكة تانية (لسه بنحاول…)')},7000);
+    setTimeout(()=>{if(OL===o&&!joined)olErr('لسه بيحاول يتصل بصاحب الغرفة…')},3500);
+    setTimeout(startRelay,3000);
+    att(c,'d');
   });
   peer.on('error',e=>{if(joined||OL!==o)return;clearTimeout(to);fail(e&&e.type==='peer-unavailable'?'الغرفة مش موجودة — اتأكد من الكود وإن صاحب الغرفة لسه فيها':'مش قادر يتصل بالسيرفر — اتأكد من النت')});
 }
