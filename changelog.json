@@ -1,7 +1,11 @@
 {
-  "v": 23,
+  "v": 24,
   "date": "2026-12-04",
   "items": [
+    {
+      "ar": "أسئلة المليون اتقسمت تاني على عادي وصعب واكستريم، ونزلت أسئلة اكستريم جديدة",
+      "en": "Millionaire questions re-graded into Normal, Hard and Extreme, with new Extreme questions added"
+    },
     {
       "ar": "مستويات المليون بقت: عادي، صعب، اكستريم",
       "en": "Millionaire levels are now Normal, Hard and Extreme"
