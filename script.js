@@ -1722,7 +1722,7 @@ function olJoin(){
     clearTimeout(opent);
     if(OL!==o)return;
     const c=peer.connect(OLP+code,{reliable:true});o.conn=c;
-    to=setTimeout(()=>{if(joined||OL!==o)return;olMore('مش قادر يوصل لصاحب الغرفة. غالبًا الشبكة بتمنع الاتصال المباشر بين الجهازين. جرّبوا نفس الواي فاي أو شبكة تانية',()=>{to=setTimeout(()=>{if(!joined&&OL===o)fail('مش قادر يوصل لصاحب الغرفة. غالبًا الشبكة بتمنع الاتصال المباشر بين الجهازين. جرّبوا نفس الواي فاي أو شبكة تانية')},15000)})},12000);setTimeout(()=>{if(OL===o&&!joined)olErr('لسه بيحاول يتصل بصاحب الغرفة…')},5000);
+    to=setTimeout(()=>{if(joined||OL!==o)return;olMore('مش قادر يوصل لصاحب الغرفة. غالبًا الشبكة بتمنع الاتصال المباشر بين الجهازين. جرّبوا نفس الواي فاي أو شبكة تانية',()=>{to=setTimeout(()=>{if(!joined&&OL===o)fail('مش قادر يوصل لصاحب الغرفة. غالبًا الشبكة بتمنع الاتصال المباشر بين الجهازين. جرّبوا نفس الواي فاي أو شبكة تانية')},15000)})},7000);setTimeout(()=>{if(OL===o&&!joined)olErr('لسه بيحاول يتصل بصاحب الغرفة…')},3500);
     c.on('open',()=>{try{c.send({t:'join',name:n})}catch(e){}});
     c.on('data',m=>{
       if(OL!==o||!m)return;
