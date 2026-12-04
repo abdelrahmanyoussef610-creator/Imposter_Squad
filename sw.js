@@ -1,11 +1,11 @@
 /* Imposter Squad service worker - offline shell with a versioned cache */
-var CACHE = 'isq-2026-12-04x';
+var CACHE = 'isq-2026-12-04y';
 var SHELL = [
   './',
   'index.html',
   'style.css?v=20261204q',
   'anim.css?v=1',
-  'script.js?v=20261204ba',
+  'script.js?v=20261204bb',
   'ui2.js?v=8',
   'music2.js?v=2',
   'helpbot.js?v=24',
