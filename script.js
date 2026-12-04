@@ -475,6 +475,7 @@ Object.assign(EN,{'دخول':'Sign in','تسجيل الخروج':'Sign out','ا�
 Object.assign(EN,{'المتابعة بجوجل':'Continue with Google','العب كضيف':'Play as guest','الكوينز بتتحفظ على أي جهاز لما تسجل دخول':'Your coins follow you to any device when you sign in'});
 Object.assign(EN,{'تسريحة الشعر':'Hair style','كيرلي':'Curly','كعكة':'Bun','سيف':'Saif','كريم':'Karim','جنى':'Jana','مريم':'Mariam','فريدة':'Farida','زياد':'Ziyad','آدم':'Adam','سلمى':'Salma','ياسين':'Yassin','حبيبة':'Habiba','كمبيوتر':'Computer','مساعدة':'Help','اسأل عن اللعبة…':'Ask about the game…','أرسل':'Send','الجديد':'News','الإشعارات':'Notifications','مفيش إشعارات جديدة 🎉':'No new notifications 🎉','بقى أونلاين 🟢':'is online 🟢','إيه الجديد':'What is new','🔔 الإشعارات':'🔔 Notifications','مساعد اللعبة':'Game helper','يجاوب عن اللعبة بس':'Answers about the game only','رسائل جديدة':'New messages'});
 Object.assign(EN,{'ريكس 🤖':'Rex 🤖','اسألني عن اللعبة أو أي حاجة تانية':'Ask me about the game or anything else','رسالة صوتية':'Voice message','ابعت لصحابك':'Send to your friends'});
+Object.assign(EN,{'مش قادر يوصل لصاحب الغرفة. غالبًا الشبكة بتمنع الاتصال المباشر بين الجهازين. جرّبوا نفس الواي فاي أو شبكة تانية':'Could not reach the host. Your network is probably blocking the direct connection between the devices. Try the same Wi-Fi or another network','لسه بيحاول يتصل بصاحب الغرفة…':'Still trying to reach the host…','الغرفة مش موجودة — اتأكد من الكود وإن صاحب الغرفة لسه فيها':'Room not found. Check the code and make sure the host is still in the room'});
 const trRe=new RegExp('(?<![\\u0621-\\u063A\\u0641-\\u0652\\u0671-\\u06D3])('+Object.keys(EN).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\u0621-\\u063A\\u0641-\\u0652\\u0671-\\u06D3])','g');
 const trT=t=>LANG==='en'?t.replace(trRe,m=>EN[m]).replace(/،/g,',').replace(/؟/g,'?'):t;
 const nmLabel=()=>LANG==='en'?'Player':'لاعب';
@@ -1655,7 +1656,7 @@ function splash(){
   d.onclick=k;setTimeout(k,(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)?300:1900);
 }
 /* ===== أونلاين: Imposter (P2P بـ PeerJS — الهوست هو السيرفر) ===== */
-const OLP='issq-',OLC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',OLI={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}};
+const OLP='issq-',OLC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',OLI={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun2.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}],iceCandidatePoolSize:2}};
 let OL=null,OLG='imp';
 const OLLIM={imp:[3,10],gw:[2,2],oops:[2,4],mil:[2,10]};
 const OLGM=[['imp','🕵️ الإمبوستر'],['gw','🎭 خمّن الشخصية'],['oops','🃏 Oops!'],['mil','💰 المليون']];
@@ -1720,17 +1721,17 @@ function olJoin(){
     clearTimeout(opent);
     if(OL!==o)return;
     const c=peer.connect(OLP+code,{reliable:true});o.conn=c;
-    to=setTimeout(()=>{if(!joined)fail('الغرفة مش موجودة أو مفيش اتصال')},10000);
+    to=setTimeout(()=>{if(!joined)fail('مش قادر يوصل لصاحب الغرفة. غالبًا الشبكة بتمنع الاتصال المباشر بين الجهازين. جرّبوا نفس الواي فاي أو شبكة تانية')},25000);setTimeout(()=>{if(OL===o&&!joined)olErr('لسه بيحاول يتصل بصاحب الغرفة…')},6000);
     c.on('open',()=>{try{c.send({t:'join',name:n})}catch(e){}});
     c.on('data',m=>{
       if(OL!==o||!m)return;
       if(m.t==='v'&&m.v){joined=true;clearTimeout(to);olRender(m.v)}
       else if(m.t==='err'){clearTimeout(to);fail(m.m)}
     });
-    c.on('close',()=>{clearTimeout(to);if(OL!==o)return;if(joined)olLost();else fail('الغرفة مش موجودة')});
+    c.on('close',()=>{clearTimeout(to);if(OL!==o)return;if(joined)olLost();else fail('الغرفة مش موجودة — اتأكد من الكود وإن صاحب الغرفة لسه فيها')});
     c.on('error',()=>{});
   });
-  peer.on('error',e=>{if(joined||OL!==o)return;clearTimeout(to);fail(e&&e.type==='peer-unavailable'?'الغرفة مش موجودة':'مش قادر يتصل بالسيرفر — اتأكد من النت')});
+  peer.on('error',e=>{if(joined||OL!==o)return;clearTimeout(to);fail(e&&e.type==='peer-unavailable'?'الغرفة مش موجودة — اتأكد من الكود وإن صاحب الغرفة لسه فيها':'مش قادر يتصل بالسيرفر — اتأكد من النت')});
 }
 function olLost(){onClose();if(O&&O.online){clearOT();O=null;obgOff()}V.h=1;V(`<h1>انقطع الاتصال</h1>${btn('رجوع','toHome()','bl')}`)}
 function olLeave(){toHome()}

@@ -1,7 +1,11 @@
 {
-  "v": 25,
-  "date": "2026-12-04",
+  "v": 26,
+  "date": "2026-12-05",
   "items": [
+    {
+      "ar": "الانضمام لغرفة بالكود بيستنى أطول ويقولك السبب الحقيقي لو الشبكة بتمنع الاتصال",
+      "en": "Joining a room by code now waits longer and tells you the real reason if your network blocks the connection"
+    },
     {
       "ar": "صور الأعلام بقت جوه اللعبة نفسها وبتظهر دايمًا، وزودنا أعلام صعبة جدًا في اكستريم",
       "en": "Flag images are now built into the game so they always show, and very hard flags were added to Extreme"
