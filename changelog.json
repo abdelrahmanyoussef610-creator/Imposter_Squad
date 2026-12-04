@@ -1,7 +1,11 @@
 {
-  "v": 24,
+  "v": 25,
   "date": "2026-12-04",
   "items": [
+    {
+      "ar": "صور الأعلام بقت جوه اللعبة نفسها وبتظهر دايمًا، وزودنا أعلام صعبة جدًا في اكستريم",
+      "en": "Flag images are now built into the game so they always show, and very hard flags were added to Extreme"
+    },
     {
       "ar": "أسئلة المليون اتقسمت تاني على عادي وصعب واكستريم، ونزلت أسئلة اكستريم جديدة",
       "en": "Millionaire questions re-graded into Normal, Hard and Extreme, with new Extreme questions added"
