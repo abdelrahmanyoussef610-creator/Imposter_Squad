@@ -415,7 +415,7 @@ function adReward(name,onReward){
   }catch(e){end();coinToast('الإعلانات مش متاحة دلوقتي، جرّب بعد شوية')}
 }
 const EN={
-'من سيربح المليون':'Who Wants to Be a Millionaire','المليون':'Millionaire','جاوب صح، اجمع أكتر، واوصل للمليون!':'Answer right, earn more, and reach the million!','المواضيع':'Topics','الصعوبة':'Difficulty','عدد الأسئلة لكل لاعب':'Questions per player','📈 متدرج (من السهل للصعب)':'📈 Ladder (easy to hard)','🟢 سهل':'🟢 Easy','🟡 متوسط':'🟡 Medium','🔴 صعب':'🔴 Hard','ثقافة عامة':'General knowledge','كورة':'Football','أعلام الدول':'Country flags','أضف لاعب واحد على الأقل':'Add at least one player','جاهز':'Ready','التالي':'Next','النتيجة النهائية':'Final results','إجابة صحيحة!':'Correct!','إجابة غلط':'Wrong answer','انتهى الوقت!':"Time's up!",'خمّن الدولة من العلم':'Guess the country from the flag','محدش جاوب صح المرة دي':'Nobody got one right this time','فازوا!':'win!','فاز!':'wins!','تغيير الإعدادات':'Change settings','أعطِ الهاتف إلى':'Hand the phone to',
+'من سيربح المليون':'Who Wants to Be a Millionaire','المليون':'Millionaire','جاوب صح، اجمع أكتر، واوصل للمليون!':'Answer right, earn more, and reach the million!','المواضيع':'Topics','الصعوبة':'Difficulty','عدد الأسئلة لكل لاعب':'Questions per player','📈 متدرج (من عادي لاكستريم)':'📈 Ladder (normal to extreme)','🟢 عادي':'🟢 Normal','🟡 صعب':'🟡 Hard','🔴 اكستريم':'🔴 Extreme','ثقافة عامة':'General knowledge','كورة':'Football','أعلام الدول':'Country flags','أضف لاعب واحد على الأقل':'Add at least one player','جاهز':'Ready','التالي':'Next','النتيجة النهائية':'Final results','إجابة صحيحة!':'Correct!','إجابة غلط':'Wrong answer','انتهى الوقت!':"Time's up!",'خمّن الدولة من العلم':'Guess the country from the flag','محدش جاوب صح المرة دي':'Nobody got one right this time','فازوا!':'win!','فاز!':'wins!','تغيير الإعدادات':'Change settings','أعطِ الهاتف إلى':'Hand the phone to',
 'في دورك اسحب كارت، وبعدين اضغط على البيدق المضيء اللي عايز تحرّكه. لو فيه حركة واحدة بس بتتنفذ لوحدها.':'On your turn draw a card, then tap the glowing pawn you want to move. If only one move is possible it plays by itself.',
 'اختار شخصية، واسأل أسئلة عن شخصية خصمك، وشيل الوجوه اللي مش مطابقة. أول واحد يخمّن شخصية خصمه يكسب!':"Pick a character, ask about your opponent's character, and flip away the faces that don't match. First to guess it wins!",
 'اسحب كروت وحرّك بيادقك حول اللوحة. رجّع بيادق الخصوم للبيت، وأول واحد يوصّل كل بيادقه للقلعة يفوز!':"Draw cards and move your pawns around the board. Send opponents' pawns home. First to get every pawn into the castle wins!",
@@ -2000,14 +2000,14 @@ function olRender(v){
       if(g==='mil'){
         const omp=v.cfg.mp&&v.cfg.mp.length?v.cfg.mp:MP.map(p=>p.id),omd=v.cfg.md||'ladder';
         b+=`<p class="m">المواضيع</p><div class="wrap">${MP.map(p=>`<button class="chip2 ${omp.includes(p.id)?'on':''}" data-p="${esc(p.id)}" onclick="olMpTog(this.dataset.p)">${esc(p.icon)} ${esc(p.title)} <small dir="ltr">(${p.questions.length})</small></button>`).join('')}</div>`;
-        b+=`<p class="m">الصعوبة</p><div class="wrap">${[['ladder','📈 متدرج (من السهل للصعب)'],['1','🟢 سهل'],['2','🟡 متوسط'],['3','🔴 صعب']].map(([k,t])=>`<button class="chip2 ${omd===k?'on':''}" onclick="olSend({t:'cfg',md:'${k}'})">${t}</button>`).join('')}</div>`;
+        b+=`<p class="m">الصعوبة</p><div class="wrap">${[['ladder','📈 متدرج (من عادي لاكستريم)'],['1','🟢 عادي'],['2','🟡 صعب'],['3','🔴 اكستريم']].map(([k,t])=>`<button class="chip2 ${omd===k?'on':''}" onclick="olSend({t:'cfg',md:'${k}'})">${t}</button>`).join('')}</div>`;
         b+=`<p class="m">عدد الأسئلة</p><div class="wrap">${[5,8,10].map(n=>`<button class="chip2 ${v.cfg.mn===n?'on':''}" onclick="olSend({t:'cfg',mn:${n}})">${n}</button>`).join('')}</div>`;
       }
       b+=okn?btn('ابدأ',"olSend({t:'start'})",'bl'):`<p class="m">محتاج ${lim[0]===lim[1]?lim[0]:lim[0]+'–'+lim[1]} لاعبين</p>`;
     }else{
       b+=`<p class="m">اللعبة: ${OLGM.find(x=>x[0]===g)[1]}</p>`;
       if(g==='imp')b+=`<p class="m">الفئة: ${v.cfg.cat}</p>${v.cfg.diff?'<p class="m">الامبوستر ياخد كلمة مختلفة</p>':''}`;
-      if(g==='mil'){const omp=v.cfg.mp&&v.cfg.mp.length?v.cfg.mp:MP.map(p=>p.id);b+=`<p class="m">المواضيع: ${esc(MP.filter(p=>omp.includes(p.id)).map(p=>p.title).join('، '))}</p><p class="m">الصعوبة: ${{ladder:'📈 متدرج','1':'🟢 سهل','2':'🟡 متوسط','3':'🔴 صعب'}[v.cfg.md||'ladder']}</p>`}
+      if(g==='mil'){const omp=v.cfg.mp&&v.cfg.mp.length?v.cfg.mp:MP.map(p=>p.id);b+=`<p class="m">المواضيع: ${esc(MP.filter(p=>omp.includes(p.id)).map(p=>p.title).join('، '))}</p><p class="m">الصعوبة: ${{ladder:'📈 متدرج','1':'🟢 عادي','2':'🟡 صعب','3':'🔴 اكستريم'}[v.cfg.md||'ladder']}</p>`}
       b+=`<p class="m">مستني الهوست</p>`;
     }
   }else if(v.ph==='word'){
@@ -2111,7 +2111,7 @@ function milOpen(){S.mode='mil';try{MP=MIL_BUILTIN.slice()}catch(e){}milSetup()}
 function milSetup(){
   milStop();S.mode='mil';MQ.scr='setup';
   const pc=MP.map(p=>`<button class='chip2 ${MC.sel.has(p.id)?'on':''}' data-p='${esc(p.id)}' onclick='milTogPack(this.dataset.p)'>${esc(p.icon)} ${esc(p.title)} <small>(${p.questions.length})</small></button>`).join('');
-  const dc=[['ladder','📈 متدرج (من السهل للصعب)'],['1','🟢 سهل'],['2','🟡 متوسط'],['3','🔴 صعب']].map(([k,t])=>`<button class='chip2 ${MC.diff===k?'on':''}' onclick="MC.diff='${k}';milSetup()">${t}</button>`).join('');
+  const dc=[['ladder','📈 متدرج (من عادي لاكستريم)'],['1','🟢 عادي'],['2','🟡 صعب'],['3','🔴 اكستريم']].map(([k,t])=>`<button class='chip2 ${MC.diff===k?'on':''}' onclick="MC.diff='${k}';milSetup()">${t}</button>`).join('');
   const nc=[5,8,10].map(n=>`<button class='chip2 ${MC.n===n?'on':''}' onclick='MC.n=${n};milSetup()'>${n}</button>`).join('');
   const rows=S.players.map((p,i)=>`<div class='row'><b>${pn(p)}</b><span><button class='t' onclick='nameForm(${i})'>تعديل</button><button class='t' onclick='del(${i})'>حذف</button></span></div>`).join('');
   V(`<h1>من سيربح المليون</h1><p class='m'>جاوب صح، اجمع أكتر، واوصل للمليون!</p><p class='m'>المواضيع</p><div class='wrap'>${pc}</div><p class='m'>الصعوبة</p><div class='wrap'>${dc}</div><p class='m'>عدد الأسئلة لكل لاعب</p><div class='wrap'>${nc}</div><p class='m'>اللاعبين</p>${rows}${btn('+ لاعب جديد','nameForm(-1)','g')}${S.players.length>=1?btn('ابدأ اللعبة','milStart()','bl'):`<p class='m'>أضف لاعب واحد على الأقل</p>`}${btn('🌐 أونلاين',"onOpen('mil')")}${back('رجوع','toHome()')}`);
