@@ -1,10 +1,10 @@
 {
-  "v": 26,
+  "v": 27,
   "date": "2026-12-05",
   "items": [
     {
-      "ar": "الانضمام لغرفة بالكود بيستنى أطول ويقولك السبب الحقيقي لو الشبكة بتمنع الاتصال",
-      "en": "Joining a room by code now waits longer and tells you the real reason if your network blocks the connection"
+      "ar": "الانضمام لغرفة بالكود بيستنى ١٢ ثانية، ولو الشبكة بطيئة تقدر تدوس \"استنى شوية كمان\"",
+      "en": "Joining a room by code waits 12 seconds, and on a slow network you can tap \"Wait a bit more\""
     },
     {
       "ar": "صور الأعلام بقت جوه اللعبة نفسها وبتظهر دايمًا، وزودنا أعلام صعبة جدًا في اكستريم",
