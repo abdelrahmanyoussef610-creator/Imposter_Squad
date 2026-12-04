@@ -2110,7 +2110,7 @@ function milStop(){clearInterval(MQ.t);MQ.t=0;MQ.lock=true}
 function milOpen(){S.mode='mil';try{MP=MIL_BUILTIN.slice()}catch(e){}milSetup()}
 function milSetup(){
   milStop();S.mode='mil';MQ.scr='setup';
-  const pc=MP.map(p=>`<button class='chip2 ${MC.sel.has(p.id)?'on':''}' data-p='${esc(p.id)}' onclick='milTogPack(this.dataset.p)'>${esc(p.icon)} ${esc(p.title)} <small>(${p.questions.length})</small></button>`).join('');
+  const pc=MP.map(p=>`<button class='chip2 ${MC.sel.has(p.id)?'on':''}' data-p='${esc(p.id)}' onclick='milTogPack(this.dataset.p)'>${esc(p.icon)} ${esc(p.title)} <small dir="ltr">(${p.questions.length})</small></button>`).join('');
   const dc=[['ladder','📈 متدرج (من عادي لاكستريم)'],['1','🟢 عادي'],['2','🟡 صعب'],['3','🔴 اكستريم']].map(([k,t])=>`<button class='chip2 ${MC.diff===k?'on':''}' onclick="MC.diff='${k}';milSetup()">${t}</button>`).join('');
   const nc=[5,8,10].map(n=>`<button class='chip2 ${MC.n===n?'on':''}' onclick='MC.n=${n};milSetup()'>${n}</button>`).join('');
   const rows=S.players.map((p,i)=>`<div class='row'><b>${pn(p)}</b><span><button class='t' onclick='nameForm(${i})'>تعديل</button><button class='t' onclick='del(${i})'>حذف</button></span></div>`).join('');
