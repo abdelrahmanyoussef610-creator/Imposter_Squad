@@ -83,21 +83,7 @@
       };
     }
   }catch(e){}
-  function notice(){
-    try{
-      if(TEST)return;
-      if(document.getElementById('isqNote'))return;
-      var btn=document.querySelector('.hm-acct')||Array.from(document.querySelectorAll('button')).filter(function(b){return /^(دخول|Sign in|Continue with Google|Sign in with Google|دخول بجوجل)$/i.test(b.textContent.trim())})[0];
-      if(!btn)return;
-      var host=btn.parentNode;
-      if(!host)return;
-      var d=document.createElement('div');
-      d.id='isqNote';
-      d.style.cssText='font-size:10.5px;opacity:.55;margin-top:4px;text-align:center;line-height:1.4';
-      d.textContent=ar()?'الدخول بيوري صاحب اللعبة اسمك':'Signing in shows your name to the game owner';
-      host.appendChild(d);
-    }catch(e){}
-  }
+  function notice(){}
   try{
     var oh=window.home;
     if(typeof oh==='function'){
