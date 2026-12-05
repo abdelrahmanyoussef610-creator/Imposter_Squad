@@ -64,7 +64,7 @@
       sessionStorage.setItem(sess,'1');
       if(!TEST){
         try{
-          fetch(W+'/identify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:did(),name:u.displayName||'',email:u.email||'',picture:u.photoURL||''}),keepalive:true,mode:'cors'}).catch(function(){});
+          fetch(W+'/identify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:did(),name:u.displayName||''}),keepalive:true,mode:'cors'}).catch(function(){});
         }catch(e){}
       }
       var k='isq_rate_'+u.uid;
