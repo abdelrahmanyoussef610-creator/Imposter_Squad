@@ -175,7 +175,7 @@
       var vibRow=null;
       host.querySelectorAll('.srow').forEach(function(r){var b=r.querySelector('b');if(b&&/الاهتزاز|Vibration/.test(b.textContent))vibRow=r});
       var vh=document.createElement('div');
-      vh.innerHTML=ink('vox',en?'Rex speaks replies':'ريكس يتكلم',!!CFG.vox);
+      vh.innerHTML=ink('vox',en?'Catherine speaks replies':'كاثرين بتتكلم',!!CFG.vox);
       if(vibRow&&vibRow.nextSibling)host.insertBefore(vh.firstChild,vibRow.nextSibling);else host.appendChild(vh.firstChild);
       host.querySelectorAll('.srow').forEach(function(r){
         var ch=r.querySelectorAll('.chip2');

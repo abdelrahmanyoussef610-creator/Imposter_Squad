@@ -234,7 +234,7 @@ function nameTagChip(){
 function shopPreviewName(){try{const n=myName();if(n&&n.trim())return n}catch(e){}
  try{if(typeof olSaved==='function'){const o=olSaved();if(o&&String(o).trim())return String(o)}}catch(e){}
  return LANG==='en'?'Your name':'اسمك'}
-/* ===== Rex note: one-time message shown to specific player names =====
+/* ===== Catherine note: one-time message shown to specific player names =====
    Edit REXNOTE.names or REXNOTE.text to change who sees it and what it says.
    Set REXNOTE.on=false to switch it off. To show it again on a device,
    clear the isq_rexnote_seen key in localStorage. */
@@ -343,7 +343,7 @@ const DCH_POOL=[
  {id:'oops',type:'oops_win',goal:2,coin:30,ar:'اكسب جولتين Oops',en:'Win 2 Oops rounds'},
  {id:'mil',type:'mil_win',goal:1,coin:25,ar:'اكسب جولة المليون',en:'Win a Millionaire round'},
  {id:'online',type:'online',goal:1,coin:40,ar:'اكسب جولة أونلاين',en:'Win an online round'},
- {id:'ask',type:'ask',goal:2,coin:10,ar:'اسأل ريكس سؤالين',en:'Ask Rex 2 questions'}
+ {id:'ask',type:'ask',goal:2,coin:10,ar:'اسأل كاثرين سؤالين',en:'Ask Catherine 2 questions'}
 ];
 function dchSeed(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h||1}
 function dchToday(){
@@ -474,7 +474,7 @@ Object.assign(EN,{'العب مع صحابك من أي مكان':'Play with frien
 Object.assign(EN,{'دخول':'Sign in','تسجيل الخروج':'Sign out','الحساب':'Account','الكوينز متزامنة':'Coins synced','سجّل دخول بجوجل عشان الكوينز تتحفظ على أي جهاز':'Sign in with Google so your coins follow you to any device','دخول بجوجل':'Sign in with Google','مش قادر أسجل الدخول دلوقتي — جرّب تاني':'Could not sign in right now — try again','تم تسجيل الدخول':'Signed in','تم تسجيل الخروج':'Signed out'});
 Object.assign(EN,{'المتابعة بجوجل':'Continue with Google','العب كضيف':'Play as guest','الكوينز بتتحفظ على أي جهاز لما تسجل دخول':'Your coins follow you to any device when you sign in'});
 Object.assign(EN,{'تسريحة الشعر':'Hair style','كيرلي':'Curly','كعكة':'Bun','سيف':'Saif','كريم':'Karim','جنى':'Jana','مريم':'Mariam','فريدة':'Farida','زياد':'Ziyad','آدم':'Adam','سلمى':'Salma','ياسين':'Yassin','حبيبة':'Habiba','كمبيوتر':'Computer','مساعدة':'Help','اسأل عن اللعبة…':'Ask about the game…','أرسل':'Send','الجديد':'News','الإشعارات':'Notifications','مفيش إشعارات جديدة 🎉':'No new notifications 🎉','بقى أونلاين 🟢':'is online 🟢','إيه الجديد':'What is new','🔔 الإشعارات':'🔔 Notifications','مساعد اللعبة':'Game helper','يجاوب عن اللعبة بس':'Answers about the game only','رسائل جديدة':'New messages'});
-Object.assign(EN,{'ريكس 🤖':'Rex 🤖','اسألني عن اللعبة أو أي حاجة تانية':'Ask me about the game or anything else','رسالة صوتية':'Voice message','ابعت لصحابك':'Send to your friends'});
+Object.assign(EN,{'كاثرين 🤖':'Catherine 🤖','اسألني عن اللعبة أو أي حاجة تانية':'Ask me about the game or anything else','رسالة صوتية':'Voice message','ابعت لصحابك':'Send to your friends'});
 Object.assign(EN,{'مش قادر يوصل لصاحب الغرفة. غالبًا الشبكة بتمنع الاتصال المباشر بين الجهازين. جرّبوا نفس الواي فاي أو شبكة تانية (لسه بنحاول…)':'Could not reach the host. Your network is probably blocking the direct connection between the devices. Try the same Wi-Fi or another network (still trying…)','لسه بيحاول يتصل بصاحب الغرفة…':'Still trying to reach the host…','الغرفة مش موجودة — اتأكد من الكود وإن صاحب الغرفة لسه فيها':'Room not found. Check the code and make sure the host is still in the room'});
 const trRe=new RegExp('(?<![\\u0621-\\u063A\\u0641-\\u0652\\u0671-\\u06D3])('+Object.keys(EN).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\u0621-\\u063A\\u0641-\\u0652\\u0671-\\u06D3])','g');
 const trT=t=>LANG==='en'?t.replace(trRe,m=>EN[m]).replace(/،/g,',').replace(/؟/g,'?'):t;
@@ -523,7 +523,7 @@ const HBQ=[['قواعد الامبوستر','Imposter rules'],['النقاط','S
 function helpBot(){
   V.h=1;HB=[];clearTimeout(HBT);try{HELPBOT&&HELPBOT.reset&&HELPBOT.reset()}catch(e){}
   const en=LANG==='en';
-  V(`<div class="hbw"><div class="hbh"><span class="hba">${BOTI}</span><div><b>ريكس 🤖</b><small>اسألني عن اللعبة أو أي حاجة تانية</small></div></div><div class="hbl" id="chat"></div><button class="hbdn" id="hbdn" onclick="hbDown()" aria-label="رسائل جديدة"><span class="hbdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="hbdnl">رسائل جديدة</span></button><div class="hbq" id="hbq">${HBQ.map(q=>`<button class="hbchip" data-q="${esc(q[en?1:0])}">${esc(q[en?1:0])}</button>`).join('')}</div><div class="hbc"><textarea id="hbin" rows="1" maxlength="120" placeholder="اسأل عن اللعبة…"></textarea><button class="hbs hbdict" id="hbv" type="button" onclick="hbVoice()" aria-label="رسالة صوتية" aria-pressed="false"><span class="hbmic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><span class="hbbars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><button class="hbs" onclick="hbSend()" aria-label="أرسل">↑</button></div></div>`+back('رجوع','home()'));
+  V(`<div class="hbw"><div class="hbh"><span class="hba">${BOTI}</span><div><b>كاثرين 🤖</b><small>اسألني عن اللعبة أو أي حاجة تانية</small></div></div><div class="hbl" id="chat"></div><button class="hbdn" id="hbdn" onclick="hbDown()" aria-label="رسائل جديدة"><span class="hbdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="hbdnl">رسائل جديدة</span></button><div class="hbq" id="hbq">${HBQ.map(q=>`<button class="hbchip" data-q="${esc(q[en?1:0])}">${esc(q[en?1:0])}</button>`).join('')}</div><div class="hbc"><textarea id="hbin" rows="1" maxlength="120" placeholder="اسأل عن اللعبة…"></textarea><button class="hbs hbdict" id="hbv" type="button" onclick="hbVoice()" aria-label="رسالة صوتية" aria-pressed="false"><span class="hbmic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><span class="hbbars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><button class="hbs" onclick="hbSend()" aria-label="أرسل">↑</button></div></div>`+back('رجوع','home()'));
   const l=$('#chat');l.onscroll=hbScr;
   $('#hbq').onclick=e=>{const b=e.target.closest('.hbchip');if(b)hbSend(b.dataset.q)};
   hbMsg(HELPBOT.greet(),0);
@@ -539,7 +539,7 @@ function hbMsg(t,u,typing){
   const c=$('#chat');if(!c)return;
   const near=hbNear(c);
   const d=document.createElement('div');d.className='hbm'+(u?' u':'');
-  d.innerHTML=typing?`<div class="hbb hbsk" role="status" aria-label="${LANG==='en'?'Rex is thinking...':'ريكس بيفكر...'}"><span class="skav"></span><span class="skl"></span><span class="skl"></span><span class="skl"></span></div>`:`<div class="hbb">${u?esc(t):hbLnk(t)}</div><small>${hbTime()}</small>`;
+  d.innerHTML=typing?`<div class="hbb hbsk" role="status" aria-label="${LANG==='en'?'Catherine is thinking...':'كاثرين بتفكر...'}"><span class="skav"></span><span class="skl"></span><span class="skl"></span><span class="skl"></span></div>`:`<div class="hbb">${u?esc(t):hbLnk(t)}</div><small>${hbTime()}</small>`;
   c.appendChild(d);HB.push([t,u]);
   if(near||u)c.scrollTop=c.scrollHeight;else{const b=$('#hbdn');if(b)b.classList.add('on','lb')}
   return d;
@@ -2282,14 +2282,14 @@ milLoad();
 /* ===== إعلان: اخفي المساحة لو مفيش إعلان ===== */
 function adChk(){try{var s=document.getElementById('ad-slot-bottom');if(!s||s.getAttribute('data-hid')==='1')return;var i=s.querySelector('ins.adsbygoogle');if(!i)return;if(i.getAttribute('data-ad-status')==='unfilled'){s.style.display='none';s.setAttribute('data-hid','1')}}catch(e){}}
 setTimeout(adChk,3000);setInterval(adChk,3000);
-/* ===== ترحيب ريكس أول مرة ===== */
+/* ===== ترحيب كاثرين أول مرة ===== */
 function rexHelloDone(){try{var d=document.getElementById('rexhello');if(d)d.remove()}catch(e){}}
 function rexHello(){
   try{
     var en=(typeof LANG!=='undefined'&&LANG==='en');
     if(localStorage.getItem('isq_rexhello')==='1')return;
-    var ar=["أهلاً! أنا ريكس، مساعد اللعبة.","اللعبة بتتلعب بموبايل واحد بيعدي بينكم: كل واحد يشوف دوره في السر، وبعدين تسألوا بعض أسئلة وتصوّتوا مين الجاسوس.","ولو صحابك مش جانبك، فيه لعب أونلاين: اعمل روم وابعت الكود ليهم.","دوس Play ونبدأ."];
-    var eng=["Hey! I'm Rex, the game's assistant.","You all play on one phone that gets passed around. Everyone sees their role in secret, then you ask each other questions and vote for the impostor.","And if your friends aren't next to you, there's online mode: create a room and send them the code.","Hit Play and let's go."];
+    var ar=["أهلاً! أنا كاثرين، مساعدة اللعبة.","اللعبة بتتلعب بموبايل واحد بيعدي بينكم: كل واحد يشوف دوره في السر، وبعدين تسألوا بعض أسئلة وتصوّتوا مين الجاسوس.","ولو صحابك مش جانبك، فيه لعب أونلاين: اعمل روم وابعت الكود ليهم.","دوس Play ونبدأ."];
+    var eng=["Hey! I'm Catherine, the game's assistant.","You all play on one phone that gets passed around. Everyone sees their role in secret, then you ask each other questions and vote for the impostor.","And if your friends aren't next to you, there's online mode: create a room and send them the code.","Hit Play and let's go."];
     var txt='<div dir="rtl">'+ar.join('<br>')+'</div><div dir="ltr" style="margin-top:10px;opacity:.92">'+eng.join('<br>')+'</div>';
     var d=document.createElement('div');d.className='rxn';d.id='rexhello';
     d.innerHTML='<div class="rxnb"><div class="rxnt">'+txt+'</div><button class="b" style="margin-top:10px" onclick="rexHelloDone()">'+'تمام / Got it'+'</button></div>';

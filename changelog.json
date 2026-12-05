@@ -1,7 +1,11 @@
 {
-  "v": 31,
+  "v": 32,
   "date": "2026-12-05",
   "items": [
+    {
+      "ar": "مساعد اللعبة بقى اسمه كاثرين",
+      "en": "The game's helper is now called Catherine"
+    },
     {
       "ar": "ريكس بقى بيتكلم عربي بصوت الجهاز لو صوته الأساسي مش شغال، والردود ما بتتداخلش، والتعرف على الصوت بيعرف اللغة",
       "en": "Rex now speaks Arabic with the device voice when its main voice is unavailable, replies no longer overlap, and voice notes send your language"

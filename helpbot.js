@@ -17,8 +17,8 @@ function nmPlausible(q){const s=String(q||'').trim();if(!s||s.length>20)return f
 let NMWAIT=false;
 const KB=[
 {id:'voice',k:['صوت','صوتية','رسالة صوتية','فويس','voice','mic','مايك','ميكروفون','اسمعك','record','تسجيل','كلام'],
- ar:'اضغط زرار المايك 🎤 جنب زرار الإرسال في شات ريكس، اتكلم وبعدها كلامك يظهر كرسالة وريكس يرد عليك بصوته. الرسايل المكتوبة بيرد عليها كتابة بس.',
- en:'Tap the mic 🎤 next to send in Rex chat, talk, and your words show up as a message with a spoken reply. Typed messages get a written reply only.'},
+ ar:'اضغط زرار المايك 🎤 جنب زرار الإرسال في شات كاثرين، اتكلم وبعدها كلامك يظهر كرسالة وكاثرين ترد عليك بصوتها. الرسايل المكتوبة بيرد عليها كتابة بس.',
+ en:'Tap the mic 🎤 next to send in Catherine chat, talk, and your words show up as a message with a spoken reply. Typed messages get a written reply only.'},
 {id:'rate',k:['تقييم','قيّم','قيم','نجوم','نجمه','نجمة','stars','rate','rating','review','رأيك','راي'],
  ar:'بعد ما تسجل دخول بيظهر كارت تقييم من ١ لـ ٥ نجوم. اختار النجوم وده بيساعدنا نطوّر اللعبة.',
  en:'After you sign in, a rating card asks for 1 to 5 stars. Pick the stars and it helps us improve the game.'},
@@ -364,9 +364,9 @@ window.HELPBOT={
     }
    }
   }catch(e){}
-  if(n)return (AR()?'أهلاً يا '+n+'! ':'Hi '+n+'! ')+(AR()?'أنا ريكس 🤖 مساعد اللعبة. اسألني عن أي حاجة في اللعبة أو أي سؤال تاني: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.':'I am Rex 🤖 the game helper. Ask me anything about the game, or any other question: rules, scoring, coins, friends, online play, settings, where to play or the Android download.')+extra;
+  if(n)return (AR()?'أهلاً يا '+n+'! ':'Hi '+n+'! ')+(AR()?'أنا كاثرين 🤖 مساعدة اللعبة. اسألني عن أي حاجة في اللعبة أو أي سؤال تاني: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.':'I am Catherine 🤖 the game helper. Ask me anything about the game, or any other question: rules, scoring, coins, friends, online play, settings, where to play or the Android download.')+extra;
   NMWAIT=true;
-  return (AR()?'أهلاً! أنا ريكس 🤖 مساعد اللعبة. اسألني عن أي حاجة في اللعبة أو أي سؤال تاني: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.\n\n':'Hi! I am Rex 🤖 the game helper. Ask me anything about the game, or any other question: rules, scoring, coins, friends, online play, settings, where to play or the Android download.\n\n')+nmAsk(AR())+extra;
+  return (AR()?'أهلاً! أنا كاثرين 🤖 مساعدة اللعبة. اسألني عن أي حاجة في اللعبة أو أي سؤال تاني: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.\n\n':'Hi! I am Catherine 🤖 the game helper. Ask me anything about the game, or any other question: rules, scoring, coins, friends, online play, settings, where to play or the Android download.\n\n')+nmAsk(AR())+extra;
  },
  answer(q){
   const c=rexCmd(q);
