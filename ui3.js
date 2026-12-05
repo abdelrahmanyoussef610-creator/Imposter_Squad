@@ -83,7 +83,27 @@
       };
     }
   }catch(e){}
-  function notice(){}
+  function notice(){
+    try{
+      var lg=document.documentElement.getAttribute('lang')||'ar';
+      var TXT={ar:'تسجيل الدخول بيبعت اسمك لسيرفر اللعبة، والكوينز بتتزامن مع حسابك. ',
+               en:'Signing in sends your name to the game server, and your coins sync to your account. ',
+               fr:'La connexion envoie ton nom au serveur du jeu et tes pièces se synchronisent avec ton compte. ',
+               de:'Beim Anmelden wird dein Name an den Server des Spiels gesendet und deine Münzen werden mit deinem Konto synchronisiert. '};
+      var LAB={ar:'سياسة الخصوصية',en:'Privacy policy',fr:'Politique de confidentialité',de:'Datenschutz'};
+      var els=document.querySelectorAll('.hm-welcome p.m.s');
+      for(var i=0;i<els.length;i++){
+        var e=els[i];
+        if(e.getAttribute('data-isqpriv')===lg)continue;
+        e.setAttribute('data-isqpriv',lg);
+        while(e.firstChild)e.removeChild(e.firstChild);
+        e.appendChild(document.createTextNode(TXT[lg]||TXT.ar));
+        var a=document.createElement('a');
+        a.href='privacy.html';a.textContent=LAB[lg]||LAB.ar;a.style.color='inherit';a.style.textDecoration='underline';
+        e.appendChild(a);
+      }
+    }catch(e){}
+  }
   try{
     var oh=window.home;
     if(typeof oh==='function'){
