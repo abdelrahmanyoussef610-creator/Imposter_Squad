@@ -379,6 +379,9 @@ function dchCard(){return `<div class="dchc" id="dchbox">${dchInner()}</div>`}
 /* ===== إعلانات H5 Games Ads (إعلانات المكافأة) =====
    حط الـ Publisher ID بتاعك في ADS.client. ADS.test=true لوضع التجربة (شيله قبل النشر). */
 const ADS={client:'ca-pub-8682422749659743',test:false,busy:false};
+let ADGAME=false;
+function adSlotSync(){try{const s=document.getElementById('ad-slot-bottom');if(!s)return;const show=!ADGAME&&!ADS.hid;s.style.display=show?'':'none';s.setAttribute('data-hid',show?'0':'1')}catch(e){}}
+function adFill(){try{const s=document.getElementById('ad-slot-bottom');if(!s)return;const o=s.querySelector('ins.adsbygoogle');if(o){const n=o.cloneNode(false);n.removeAttribute('data-ad-status');o.parentNode.replaceChild(n,o)};(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}}
 window.adsbygoogle=window.adsbygoogle||[];
 window.adBreak=window.adConfig=function(o){window.adsbygoogle.push(o)};
 ADS.ready=!/X{6,}/.test(ADS.client);
@@ -394,9 +397,10 @@ function adReward(name,onReward){
   if(ADS.busy)return;
   if(!ADS.ready){coinToast('الإعلانات مش متفعّلة');return}
   ADS.busy=true;
-  let shown=false,viewed=false,dismissed=false,done=false,snd=CFG.sound;
-  const end=()=>{done=true;ADS.busy=false;clearTimeout(w)};
-  const w=setTimeout(()=>{if(!shown&&!done){end();coinToast('الإعلانات مش متاحة دلوقتي، جرّب بعد شوية')}},9000);
+  let shown=false,viewed=false,dismissed=false,done=false,paid=false,snd=CFG.sound;
+  const end=()=>{done=true;ADS.busy=false;clearTimeout(w);CFG.sound=snd};
+  /* long safety net only: it releases the button and never pays without adViewed */
+  const w=setTimeout(()=>{if(!done){end();coinToast('الإعلانات مش متاحة دلوقتي، جرّب بعد شوية')}},120000);
   try{
     adBreak({
       type:'reward',name:name,
@@ -404,12 +408,10 @@ function adReward(name,onReward){
       afterAd:()=>{CFG.sound=snd},
       beforeReward:show=>{show()},
       adDismissed:()=>{dismissed=true},
-      adViewed:()=>{viewed=true},
+      adViewed:()=>{viewed=true;if(!paid){paid=true;try{onReward()}catch(e){}}},
       adBreakDone:()=>{
-        if(done)return;end();CFG.sound=snd;
-        if(viewed)onReward();
-        else if(dismissed)coinToast('لازم تكمّل الإعلان للآخر عشان تاخد المكافأة');
-        else coinToast('الإعلانات مش متاحة دلوقتي، جرّب بعد شوية');
+        if(done)return;end();
+        if(!paid){if(dismissed)coinToast('لازم تكمّل الإعلان للآخر عشان تاخد المكافأة');else coinToast('الإعلانات مش متاحة دلوقتي، جرّب بعد شوية')}
       }
     });
   }catch(e){end();coinToast('الإعلانات مش متاحة دلوقتي، جرّب بعد شوية')}
@@ -497,7 +499,7 @@ const toTop=()=>{const sc=document.getElementById('scroll');if(sc)sc.scrollTop=0
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const V=h=>{const up=V.h?'':`<button class='up' onclick='toHome()' aria-label='رجوع للرئيسية'>${LANG==='en'?'←':'→'}</button>`;V.h=0;applyDir();app.innerHTML=TRH(up+h);toTop();coinFloat();myNameTag();try{rexNoteCheck()}catch(e){}};
+const V=h=>{const up=V.h?'':`<button class='up' onclick='toHome()' aria-label='رجوع للرئيسية'>${LANG==='en'?'←':'→'}</button>`;V.h=0;applyDir();app.innerHTML=TRH(up+h);toTop();coinFloat();myNameTag();try{rexNoteCheck()}catch(e){}try{adSlotSync()}catch(e){}};
 const btn=(t,fn,c='')=>`<button class="b ${c}" onclick="${fn}">${t}</button>`;
 const back=(t,fn)=>`<button class="t" onclick="${fn}">${t}</button>`;
 
@@ -668,7 +670,7 @@ async function nwPoll(){
 setInterval(()=>{nwPoll()},60000);
 nwLoad();
 function shareGame(){var u='https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/';var m=LANG==='en'?'Play Imposter Squad with me \u{1F575}\uFE0F Free, no download: ':'العب معايا Imposter Squad \u{1F575}\uFE0F مجاناً وبدون تحميل: ';window.open('https://wa.me/?text='+encodeURIComponent(m+u),'_blank','noopener')}
-function home(){try{musDuck(false)}catch(e){}V.h=1;shopApply();V(`<div class="hm">
+function home(){ADGAME=false;try{musDuck(false)}catch(e){}V.h=1;shopApply();V(`<div class="hm">
 <div class="hm-top"><button class="chip2 hm-ico" onclick="appSet()" aria-label="الإعدادات">⚙️</button><div class="hm-lang" dir="ltr"><button class="chip2 on" onclick="setLang(LANG==='ar'?'en':'ar')" aria-label="${LANG==='ar'?'Switch to English':'التبديل للعربية'}">🌐 ${LANG==='ar'?'English':'العربية'}</button></div><div class="hm-tools"><button class="chip2 hm-ico" onclick="helpBot()" aria-label="مساعدة">${BOTI}</button><button class="chip2 hm-ico nwbtn" onclick="nwOpen()" aria-label="الجديد">🔔<span class="nwbdg" id="nwbdg" style="display:none"></span></button><button class="chip2 hm-ico" onclick="togTheme()" aria-label="الوضع الداكن">🌓</button>${coinTop()}</div></div>
 <div class="hm-herowrap"><button class="hm-hero" onclick="S.mode='imp';cats()"><div class="hm-art">${DET}</div><h1>Imposter Squad</h1><p>العب مع صحابك من أي مكان</p><span class="hm-cta">العب</span></button>${acctChip()}</div>
 ${dailyBar()}<button class="b" onclick="coinAd()" style="width:100%;margin-bottom:10px;font-weight:800;background:#2F6FDE;color:#fff;border-color:#2F6FDE">📺 ${LANG==='en'?'Watch an ad and earn '+COIN_AD+' 🪙':'اتفرج على إعلان واكسب '+COIN_AD+' 🪙'}</button><div class="hm-grid"><button class="hm-card c-bomb" onclick="bombOpen()"><div class="em">${BOOMART}</div><h2>القنبلة</h2></button><button class="hm-card c-guess" onclick="guessHome()"><div class="em">${GUESSART}</div><h2>خمّن الشخصية</h2></button><button class="hm-card c-oops" onclick="oopsHome()"><div class="em">${OOPSART}</div><h2 dir="ltr">Oops!</h2></button><button class="hm-card c-mil" onclick="milOpen()"><div class="em">${MILART}</div><h2>المليون</h2></button></div>
@@ -702,7 +704,7 @@ function saveName(i){
 }
 function del(i){const n=S.players[i];delete S.scores[n];S.players.splice(i,1);goBack()}
 
-function start(){
+function start(){ADGAME=true;
   if(S.players.length<MIN)return players();
   const P=[...S.players],cat=S.cat===MIX?pick(Object.keys(WORDS)):S.cat;
   const pool=shuf(WORDS[cat]),main=pool[0],same=pool.slice(1);
@@ -786,7 +788,7 @@ function togType(t){
   bombTypes();
 }
 function bombPre(){B.pre=true;bombTypes()}
-function bombStart(){
+function bombStart(){ADGAME=true;
   B.pre=false;clearTimeout(BG.t);
   const P=[...S.players];
   BG={P,cur:rnd(P.length),used:new Set(),over:false,end:Date.now()+(40+rnd(81))*1000};
@@ -956,7 +958,7 @@ function gwLvBtns(win){
   const L=GW.L;
   return (win?(L<50?btn('المرحلة التالية',`gwLvIntro(${L+1})`,'g'):''):btn('حاول تاني',`gwLvIntro(${L})`,'bl')+(L===GWP?btn('📺 شاهد إعلان وتخطَّ المرحلة',`gwSkipAd(${L})`):''))+btn('المراحل','gwLevels()');
 }
-function gwStart(bot,lv,L){
+function gwStart(bot,lv,L){ADGAME=true;
   guessClear();
   GW={bot,L:L||0,lv:lv||'normal',hist:[],cat:null,p:[null,null],el:[new Set(),new Set()],asked:[new Set(),new Set()],qa:[null,null],t:0,mode:'pick',pick:null,did:false,conf:null,sheet:false,cand:GWR.map((_,i)=>i),botMsg:null,c:0};
   gwPick(0);
@@ -1355,7 +1357,7 @@ function oopsSet(){
 function oSndSet(){CFG.sound=!CFG.sound;cfgSave();obeep(520);oopsSet()}
 
 /* --- الحالة: DRAW -> SELECT -> ANIM -> NEXT -> OVER --- */
-function oopsStart(bot,n,lv,onl){
+function oopsStart(bot,n,lv,onl){ADGAME=true;
   clearOT();
   const S=ORDER[n];
   O={bot,n,lv:bot?(lv||'normal'):'',S,p:S.map(()=>Array(NPAWN).fill(-1)),t:0,deck:odeck(),card:null,mv:[],sel:null,st:'DRAW',msg:'ابدأ بسحب كارت',last:[],dkey:null,cardNew:false,extra:0,paid:false};if(onl){O.online=true;O.me=0;O.names=onl}
@@ -1721,7 +1723,7 @@ function onOpen(g){
   ${btn('انضم','olJoin()','g')}
   <p class="e" id="olerr"></p>${back('رجوع','toHome()')}`);
 }
-function olCreate(){
+function olCreate(){ADGAME=true;
   const n=olNm();if(!n)return;
   if(typeof Peer==='undefined')return olErr('مش قادر يتصل بالسيرفر — اتأكد من النت');
   olErr('بيتم إنشاء الغرفة…');
@@ -1753,7 +1755,7 @@ function olCreate(){
   peer.on('connection',hostConn);
   olRelayHost(o,hostConn);
 }
-function olJoin(){
+function olJoin(){ADGAME=true;
   const n=olNm();if(!n)return;
   const code=(($('#olcode')||{}).value||'').trim().toUpperCase();
   if(code.length!==5)return olErr('اكتب كود الغرفة (5 حروف)');
@@ -2186,7 +2188,7 @@ function milSetup(){
 }
 function milTogPack(id){if(MC.sel.has(id)){if(MC.sel.size>1)MC.sel.delete(id)}else MC.sel.add(id);milSetup()}
 function milLevel(r,R){if(MC.diff!=='ladder')return +MC.diff;const t=R<2?0:r/(R-1);return t<.34?1:t<.67?2:3}
-function milStart(){try{musDuck(true)}catch(e){}
+function milStart(){ADGAME=true;try{musDuck(true)}catch(e){}
   milStop();
   const P=[...S.players],R=MC.n,pool=MP.filter(p=>MC.sel.has(p.id)).flatMap(p=>p.questions.map(q=>Object.assign({},q,{d:q.d||2})));
   if(!pool.length||!P.length)return milSetup();
@@ -2280,7 +2282,15 @@ function msnd(kind,x){
 milLoad();
 
 /* ===== إعلان: اخفي المساحة لو مفيش إعلان ===== */
-function adChk(){try{var s=document.getElementById('ad-slot-bottom');if(!s||s.getAttribute('data-hid')==='1')return;var i=s.querySelector('ins.adsbygoogle');if(!i)return;if(i.getAttribute('data-ad-status')==='unfilled'){s.style.display='none';s.setAttribute('data-hid','1')}}catch(e){}}
+function adChk(){try{
+  var s=document.getElementById('ad-slot-bottom');if(!s)return;
+  var i=s.querySelector('ins.adsbygoogle');if(!i)return;
+  if(i.getAttribute('data-ad-status')==='unfilled'){
+    ADS.hid=true;
+    if(!ADS.retryT)ADS.retryT=setTimeout(function(){ADS.retryT=null;ADS.hid=false;adFill();adSlotSync()},180000);
+  }else{ADS.hid=false;if(ADS.retryT){clearTimeout(ADS.retryT);ADS.retryT=null}}
+  adSlotSync();
+}catch(e){}}
 setTimeout(adChk,3000);setInterval(adChk,3000);
 /* ===== ترحيب كاثرين أول مرة ===== */
 function rexHelloDone(){try{var d=document.getElementById('rexhello');if(d)d.remove()}catch(e){}}
