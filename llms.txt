@@ -1,0 +1,20 @@
+# Imposter Squad
+
+> Imposter Squad (إمبوستر سكواد, also known as "برا السالفة") is a free browser party game for groups. Everyone passes one phone around, or friends join an online room by code. Everyone gets a secret word except the impostor, then the crew asks each other questions and votes to find the impostor. The same game includes four extra mini-games: Bomb, Guess Who, Oops! and Millionaire. No download, no sign-up, works on any phone, in Arabic and English.
+
+## Play
+
+- Official site: https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/
+- itch.io: https://abdelrahmanyoussef610.itch.io/imposter-squad
+
+## Facts
+
+- Price: free, no account needed
+- Languages: Arabic (ar), English (en)
+- Platform: any modern web browser, desktop or mobile
+- Modes: pass-and-play on one phone; online rooms joined by a code
+- Games: Imposter (social deduction), Bomb, Guess Who, Oops!, Millionaire (trivia)
+
+## Developer
+
+- Abdelrahman Youssef — https://abdelrahmanyoussef610-creator.github.io/
