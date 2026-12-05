@@ -569,7 +569,7 @@ async function hbVoice(){
       if(blob.size<1200){hbMsg(shortMsg,0);return}
       const ty=hbMsg('',0,true);
       try{
-        const r=await fetch(REXW+'/stt',{method:'POST',headers:{'Content-Type':btype},body:blob});
+        const r=await fetch(REXW+'/stt?lang='+(LANG==='en'?'en':'ar'),{method:'POST',headers:{'Content-Type':btype},body:blob});
         let d=null;try{d=await r.json()}catch(e){}
         if(ty)ty.remove();
         if(r.ok&&d&&d.ok&&d.text)hbSend(d.text,1);
@@ -582,18 +582,23 @@ async function hbVoice(){
     setTimeout(()=>{try{if(HBREC&&HBREC.state==='recording')HBREC.stop()}catch(e){}},20000);
   }catch(e){try{st.getTracks().forEach(t=>t.stop())}catch(_){}}
 }
+let REXAU=null,REXSQ=0;
+function rexStop(){try{if(REXAU){REXAU.pause();REXAU.src='';REXAU=null}}catch(e){}try{if(window.speechSynthesis)window.speechSynthesis.cancel()}catch(e){}}
 async function rexSpeak(t){
   const txt=String(t||'').replace(/[*_`#>|]/g,' ').slice(0,320);
   if(!txt)return;
+  rexStop();const my=++REXSQ;
   try{
     const r=await fetch(REXW+'/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:txt,lang:LANG==='en'?'en':'ar'})});
     const ct=(r.headers.get('Content-Type')||'');
     if(r.ok&&ct.indexOf('audio')===0){
-      const url=URL.createObjectURL(await r.blob());
-      const au=new Audio(url);
+      const bl=await r.blob();
+      if(my!==REXSQ)return;
+      const url=URL.createObjectURL(bl);
+      const au=new Audio(url);REXAU=au;
       try{if(typeof musDuck==='function')musDuck(true)}catch(e){}
       const vb=document.getElementById('hbv');if(vb)vb.classList.add('spk');
-      au.onended=au.onerror=()=>{try{if(typeof musDuck==='function')musDuck(false)}catch(e){};try{URL.revokeObjectURL(url)}catch(e){};const v2=document.getElementById('hbv');if(v2)v2.classList.remove('spk')};
+      au.onended=au.onerror=()=>{if(REXAU===au)REXAU=null;try{if(typeof musDuck==='function')musDuck(false)}catch(e){};try{URL.revokeObjectURL(url)}catch(e){};const v2=document.getElementById('hbv');if(v2)v2.classList.remove('spk')};
       try{await au.play();return}catch(e){}
     }
     else if(r.ok&&ct.indexOf('application/json')===0){
@@ -602,8 +607,25 @@ async function rexSpeak(t){
     }
   }catch(e){}
   const vb2=document.getElementById('hbv');if(vb2)vb2.classList.remove('spk');
+  if(my!==REXSQ)return;
   try{if(window.rexSpeakDevice)window.rexSpeakDevice(txt)}catch(e){}
 }
+window.rexSpeakDevice=function(t){
+  try{
+    if(!('speechSynthesis' in window))return;
+    var txt=String(t||'').replace(/[*_`#>|]/g,' ').slice(0,300);
+    if(!txt)return;
+    var ar=/[\u0600-\u06FF]/.test(txt);
+    var u=new SpeechSynthesisUtterance(txt);
+    u.lang=ar?'ar-EG':'en-US';
+    u.rate=1.05;u.pitch=1.15;
+    var vs=window.speechSynthesis.getVoices()||[];
+    var pick=vs.filter(function(v){return (v.lang||'').toLowerCase().indexOf(ar?'ar':'en')===0});
+    if(pick.length)u.voice=pick[0];
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+};
 function hbSend(q,voice){window.HBVOICE=!!voice;dchAdd('ask');
   const f=$('#hbin');q=(q||(f&&f.value)||'').trim();if(!q)return;
   if(f){f.value='';f.style.height='auto'}

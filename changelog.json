@@ -1,7 +1,11 @@
 {
-  "v": 30,
+  "v": 31,
   "date": "2026-12-05",
   "items": [
+    {
+      "ar": "ريكس بقى بيتكلم عربي بصوت الجهاز لو صوته الأساسي مش شغال، والردود ما بتتداخلش، والتعرف على الصوت بيعرف اللغة",
+      "en": "Rex now speaks Arabic with the device voice when its main voice is unavailable, replies no longer overlap, and voice notes send your language"
+    },
     {
       "ar": "لو الشبكة بتمنع الاتصال المباشر، الغرفة بتتوصل تلقائيًا عن طريق سيرفر وسيط مجاني بعد ثواني قليلة",
       "en": "If your network blocks the direct connection, rooms now connect automatically through a free relay server after a few seconds"
