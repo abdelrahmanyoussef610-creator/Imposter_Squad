@@ -381,3 +381,23 @@ html{background:var(--bg)}
 
 /* قائمة الإشعارات: من غير قص */
 .nwlist{max-height:none;overflow:visible;padding-bottom:10px}
+
+/* ===== New Year pack (theme, splash, fireworks) ===== */
+html[data-ny="1"] body{background:radial-gradient(1200px 600px at 50% -10%,#2A1050,#12071F 60%,#0B0512) fixed}
+.ny-sky{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.9;
+ background-image:
+  radial-gradient(2px 2px at 15% 25%,rgba(255,224,130,.95),transparent 60%),
+  radial-gradient(2px 2px at 70% 15%,rgba(255,255,255,.9),transparent 60%),
+  radial-gradient(2px 2px at 40% 60%,rgba(255,214,102,.9),transparent 60%),
+  radial-gradient(2px 2px at 85% 70%,rgba(255,255,255,.85),transparent 60%),
+  radial-gradient(2px 2px at 25% 85%,rgba(255,224,130,.85),transparent 60%),
+  radial-gradient(2px 2px at 60% 45%,rgba(255,255,255,.7),transparent 60%);
+ animation:nyTwinkle 4s ease-in-out infinite alternate}
+@keyframes nyTwinkle{from{opacity:.35;transform:scale(1)}to{opacity:.95;transform:scale(1.02)}}
+.ny-splash{margin:10px 0 12px;border-radius:16px;padding:14px 12px;text-align:center;color:#FFF6DA;font-weight:900;
+ background:linear-gradient(135deg,#3A1D64,#1A0E2E 60%,#3A2A0C);border:1px solid rgba(244,197,66,.55);box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.ny-splash b{display:block;font-size:19px;letter-spacing:.3px}
+.ny-splash small{display:block;margin-top:4px;font-weight:700;opacity:.9;font-size:12px}
+.winfx-fireworks i{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);animation:wfBurst var(--d) ease-out forwards}
+@keyframes wfBurst{0%{transform:translate(0,0) scale(.4);opacity:1}70%{opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ny-sky{animation:none}.winfx-fireworks{display:none}}
