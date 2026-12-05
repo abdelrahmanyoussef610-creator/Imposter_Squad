@@ -1019,12 +1019,13 @@ function gwLevels(){
     return `<button class='lv ${b?'boss':''} ${lk?'lock':dn?'done':'cur'}' ${lk?'disabled':''} onclick='gwLvIntro(${L})' aria-label='المرحلة ${L}'><span>${b?'👑':''}${L}</span><small>${lk?'🔒':dn?'✔':'&nbsp;'}</small></button>`}).join('');
   V(`<h2 onclick='gwSecret()' style='user-select:none;-webkit-tap-highlight-color:transparent'>المراحل</h2><p class='m s'>خلّص المرحلة عشان تفتح اللي بعدها · 👑 زعيم</p><div class='lvg'>${t}</div><button class='t' onclick='gwMode()'>رجوع</button>`);
 }
+function gwPayStart(L){const C=gwCfg(L),cost=C.boss?20:10;if(!coinSpend(cost))return;gwStart(true,'level',L)}
 function gwLvIntro(L){
   guessClear();V.h=1;
   const C=gwCfg(L),b=C.boss,k=Math.ceil(L/10),nm=['مبتدئ','متوسط','محترف','خبير','أسطورة'][k-1];
   const perk=C.head?`<p style='font-weight:800'>${b?'الزعيم بيبدأ بميزة':'الكمبيوتر بيبدأ بميزة'}: ${C.head} شخصيات مستبعدة من البداية</p>`:'';
   const bl=b?`<p class='m'>الزعيم ما بيغلطش وبيخمّن أول ما يتأكد</p>`:'';
-  V(`<div class='og' style='--oc:${b?'#D8432B':'#2F6FDE'};color:#fff;padding:22px 12px'><h1 class='big'>${b?'👑':'🎯'}</h1><h2>${b?'زعيم المرحلة':'المرحلة'} ${L}</h2><p style='font-size:22px;letter-spacing:3px'>${'★'.repeat(k)+'☆'.repeat(5-k)}</p><p>${nm}</p></div>${perk}${bl}<div class='wrap'>${btn('ابدأ',`gwStart(true,'level',${L})`,'g')}${L===GWP?btn('📺 شاهد إعلان وتخطَّ المرحلة',`gwSkipAd(${L})`):''}${btn('رجوع','gwLevels()')}</div>`);
+  V(`<div class='og' style='--oc:${b?'#D8432B':'#2F6FDE'};color:#fff;padding:22px 12px'><h1 class='big'>${b?'👑':'🎯'}</h1><h2>${b?'زعيم المرحلة':'المرحلة'} ${L}</h2><p style='font-size:22px;letter-spacing:3px'>${'★'.repeat(k)+'☆'.repeat(5-k)}</p><p>${nm}</p></div>${perk}${bl}<div class='wrap'>${btn('ابدأ · '+(C.boss?20:10)+' 🪙',`gwPayStart(${L})`,'g')}${L===GWP?btn('📺 شاهد إعلان وتخطَّ المرحلة',`gwSkipAd(${L})`):''}${btn('رجوع','gwLevels()')}</div>`);
 }
 function gwLvDone(win){
   const L=GW.L;let h;
