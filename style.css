@@ -401,3 +401,9 @@ html[data-ny="1"] body{background:radial-gradient(1200px 600px at 50% -10%,#2A10
 .winfx-fireworks i{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);animation:wfBurst var(--d) ease-out forwards}
 @keyframes wfBurst{0%{transform:translate(0,0) scale(.4);opacity:1}70%{opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.ny-sky{animation:none}.winfx-fireworks{display:none}}
+
+/* Millionaire vs-computer ladder */
+.mlgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.mlv{position:relative;aspect-ratio:1/1;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:#1b2340;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center}
+.mlv.boss{border-color:#E8B04A;background:#2a1f10;color:#F4C542}
+.mlv.lk{opacity:.45;color:#8b93a7}
