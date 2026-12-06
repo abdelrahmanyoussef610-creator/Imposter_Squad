@@ -407,3 +407,17 @@ html[data-ny="1"] body{background:radial-gradient(1200px 600px at 50% -10%,#2A10
 .mlv{position:relative;aspect-ratio:1/1;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:#1b2340;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center}
 .mlv.boss{border-color:#E8B04A;background:#2a1f10;color:#F4C542}
 .mlv.lk{opacity:.45;color:#8b93a7}
+
+/* ===== 60-30-10: 60% base (--c60), 30% surfaces (--c30), 10% accent gold (--c10). Gold = the one main action per screen. Blue = selected only. Green/red = right/wrong only. ===== */
+:root{--c60:#12172B;--c30:#1B2240;--c10:#F4C542;--on-c10:#3B2F47;--ln:rgba(255,255,255,.38)}
+.b{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ln);min-height:48px}
+.b:active{background:rgba(255,255,255,.08)}
+.b.bl{background:var(--c10);color:var(--on-c10);box-shadow:none}
+.b.g{background:var(--green);color:#12172B;box-shadow:none}
+.b.dly{background:var(--c30);color:var(--ink);font-weight:800;box-shadow:inset 0 0 0 1.5px var(--ln)}
+.b.dly::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c10);margin-inline-end:8px;vertical-align:middle}
+.chip2{min-height:44px}
+.chip2.on::before{content:"\2713\00a0"}
+.hm-cta{box-shadow:0 0 0 4px rgba(244,197,66,.18)}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.mo.no{background:#C93A24;color:#fff}
