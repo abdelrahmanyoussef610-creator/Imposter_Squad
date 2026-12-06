@@ -440,7 +440,7 @@ function dailyAmt(){return COIN_DAILY}
 function dailyBar(){
   if(!dailyDue())return '';
   const en=LANG==='en',s=dailyNextStreak();
-  return `<button class="b g" id="dlyslot" onclick="dailyClaim()" style="background:#F4C542;color:#3B2F47;border-color:#F4C542;font-weight:800;margin-bottom:10px">🎁 ${en?'Daily gift':'مكافأة يومية'}: ${dailyAmt()} 🪙${s>1?` · 🔥 ${s} ${en?'days':'يوم'}`:''}</button>`;
+  return `<button class="b dly" id="dlyslot" onclick="dailyClaim()" style="margin-bottom:10px">🎁 ${en?'Daily gift':'مكافأة يومية'}: ${dailyAmt()} 🪙${s>1?` · 🔥 ${s} ${en?'days':'يوم'}`:''}</button>`;
 }
 function dailyClaim(){
   if(!dailyDue())return;
@@ -819,7 +819,7 @@ function shareGame(){var u='https://abdelrahmanyoussef610-creator.github.io/Impo
 function home(){ADGAME=false;try{musDuck(false)}catch(e){}V.h=1;shopApply();V(`<div class="hm">
 <div class="hm-top"><button class="chip2 hm-ico" onclick="appSet()" aria-label="الإعدادات">⚙️</button><div class="hm-lang" dir="ltr"><button class="chip2 on" onclick="langMenu()" aria-label="${LANG4==='ar'?'تغيير اللغة':'Change language'}">🌐 ${LANG4==='fr'?'Français':LANG4==='de'?'Deutsch':LANG4==='ar'?'العربية':'English'}</button></div><div class="hm-tools"><button class="chip2 hm-ico" onclick="helpBot()" aria-label="مساعدة">${BOTI}</button><button class="chip2 hm-ico nwbtn" onclick="nwOpen()" aria-label="الجديد">🔔<span class="nwbdg" id="nwbdg" style="display:none"></span></button><button class="chip2 hm-ico" onclick="togTheme()" aria-label="الوضع الداكن">🌓</button>${coinTop()}</div></div>
 <div class="hm-herowrap"><button class="hm-hero" onclick="S.mode='imp';cats()"><div class="hm-art">${DET}</div><h1>Imposter Squad</h1><p>العب مع صحابك من أي مكان</p><span class="hm-cta">العب</span></button>${acctChip()}</div>
-${nySplash()}${dailyBar()}<button class="b" onclick="coinAd()" style="width:100%;margin-bottom:10px;font-weight:800;background:#2F6FDE;color:#fff;border-color:#2F6FDE">📺 ${LANG==='en'?'Watch an ad and earn '+COIN_AD+' 🪙':'اتفرج على إعلان واكسب '+COIN_AD+' 🪙'}</button><div class="hm-grid"><button class="hm-card c-bomb" onclick="bombOpen()"><div class="em">${BOOMART}</div><h2>القنبلة</h2></button><button class="hm-card c-guess" onclick="guessHome()"><div class="em">${GUESSART}</div><h2>خمّن الشخصية</h2></button><button class="hm-card c-oops" onclick="oopsHome()"><div class="em">${OOPSART}</div><h2 dir="ltr">Oops!</h2></button><button class="hm-card c-mil" onclick="milOpen()"><div class="em">${MILART}</div><h2>المليون</h2></button></div>
+${nySplash()}${dailyBar()}<button class="b" onclick="coinAd()" style="width:100%;margin-bottom:10px;font-weight:800">📺 ${LANG==='en'?'Watch an ad and earn '+COIN_AD+' 🪙':'اتفرج على إعلان واكسب '+COIN_AD+' 🪙'}</button><div class="hm-grid"><button class="hm-card c-bomb" onclick="bombOpen()"><div class="em">${BOOMART}</div><h2>القنبلة</h2></button><button class="hm-card c-guess" onclick="guessHome()"><div class="em">${GUESSART}</div><h2>خمّن الشخصية</h2></button><button class="hm-card c-oops" onclick="oopsHome()"><div class="em">${OOPSART}</div><h2 dir="ltr">Oops!</h2></button><button class="hm-card c-mil" onclick="milOpen()"><div class="em">${MILART}</div><h2>المليون</h2></button></div>
 <button class="b g" onclick="shareGame()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px"><span>\u{1F4F2}</span><span>ابعت لصحابك</span></button>
 <p class="m hm-intro">لعبة الجاسوس الجماعية للشلة (Imposter Squad) — العب أونلاين أو على نفس الموبايل مجاناً وبدون تحميل، واستمتع بألعاب القنبلة، خمّن الشخصية، والمليون مع أصحابك.</p>
 </div>`);nwBadge();setTimeout(()=>prizeClaim('open'),900)}
@@ -2215,7 +2215,7 @@ function olRender(v){
   let b='';
   if(v.ph==='lobby'){
     const cats=[MIX,...Object.keys(WORDS)],g=v.cfg.game||'imp',lim=OLLIM[g],okn=v.ps.length>=lim[0]&&v.ps.length<=lim[1];
-    b=`<h1>${esc(OL.code)}</h1><p class="m">شارك الكود مع صحابك</p>${btn('📋 نسخ الرابط','olCopy()')}${v.note?`<p class="e">${v.note}</p>`:''}${olRows(v)}`;
+    b=`<h1>${esc(OL.code)}</h1><p class="m">شارك الكود مع صحابك</p>${btn('📋 نسخ الرابط','olCopy()')}${v.note?`<p class="e">${esc(v.note)}</p>`:''}${olRows(v)}`;
     if(host){
       b+=`<p class="m">اللعبة</p><div class="wrap">${OLGM.map(([k,t])=>`<button class="chip2 ${g===k?'on':''}" data-g="${k}" onclick="olSend({t:'cfg',game:this.dataset.g})">${t}</button>`).join('')}</div>`;
       if(g==='imp')b+=`<div class="wrap">${cats.map(x=>`<button class="chip2 ${v.cfg.cat===x?'on':''}" data-c="${x}" onclick="olSend({t:'cfg',cat:this.dataset.c})">${x}</button>`).join('')}</div>
