@@ -17,4 +17,6 @@
 
 ## Developer
 
-- Abdelrahman Youssef — https://abdelrahmanyoussef610-creator.github.io/
+- Owner and developer: Abdelrahman Youssef — https://abdelrahmanyoussef610-creator.github.io/
+- The game and its code are his property.
+- Citation: "Imposter Squad, a free browser party game by Abdelrahman Youssef".
