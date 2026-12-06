@@ -388,10 +388,10 @@ function shopOpen(){
 const STORE_LIVE=false;
 const STORE_PACKS=[
   {id:'c200',coins:200,price:50},
-  {id:'c450',coins:450,price:100},
-  {id:'c1000',coins:1000,price:200},
-  {id:'c2200',coins:2200,price:400,tag:1},
-  {id:'c5000',coins:5000,price:800}
+  {id:'c450',coins:450,price:99},
+  {id:'c1000',coins:1000,price:199},
+  {id:'c2200',coins:2200,price:399,tag:1},
+  {id:'c5000',coins:5000,price:799}
 ];
 function storeOn(){try{return STORE_LIVE||/[?&]store=1(&|$)/.test(location.search||'')}catch(e){return STORE_LIVE}}
 function storePackCard(p){
