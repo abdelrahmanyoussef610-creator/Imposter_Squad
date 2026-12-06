@@ -831,7 +831,7 @@ function setCat(c){S.cat=c;players()}
 
 function players(err=''){
   const rows=S.players.map((p,i)=>`<div class="row"><b>${pn(p)}</b><span><button class="t" onclick="nameForm(${i})">تعديل</button><button class="t" onclick="del(${i})">حذف</button></span></div>`).join('');
-  V(`<h1>اللاعبين</h1><p class="m">الفئة: ${S.cat}</p>${rows}${btn('+ لاعب جديد','nameForm(-1)','g')}${err?`<p class="e">${err}</p>`:''}
+  V(`<h1>اللاعبين</h1><p class="m">الفئة: ${S.cat}</p>${rows}${btn('+ لاعب جديد','nameForm(-1)')}${err?`<p class="e">${err}</p>`:''}
   <label class="sw"><input type="checkbox" ${S.oddDiff?'checked':''} onchange="S.oddDiff=this.checked"> الامبوستر ياخد كلمة مختلفة</label>
   <p class="m s">لو مقفول: الامبوستر بيشوف «أنت برّه»</p>
   ${S.players.length>=MIN?btn('العب','start()','bl'):`<p class="m">محتاج ${MIN} لاعبين على الأقل</p>`}${back('تغيير الفئة','cats()')}`);
@@ -922,7 +922,7 @@ function bombOpen(){S.mode='bomb';bombSetup()}
 function bombSetup(){
   const rows=S.players.map((p,i)=>`<div class='row'><b>${pn(p)}</b><span><button class='t' onclick='nameForm(${i})'>تعديل</button><button class='t' onclick='del(${i})'>حذف</button></span></div>`).join('');
   const sel=B.types.has('عشوائي')?'عشوائي (كل الأنواع)':[...B.types].join('، ');
-  V(`<button class='b dots' onclick='B.pre=false;bombTypes()'><i>•••</i>اختار أنواع الأسئلة</button><p class='m'>${sel}</p><h1>القنبلة</h1><p class='m'>اللاعبين</p>${rows}${btn('+ لاعب جديد','nameForm(-1)','g')}${S.players.length>=2?btn('ابدأ اللعبة','bombPre()','bl'):`<p class='m'>محتاج لاعبين على الأقل</p>`}${back('رجوع','home()')}`);
+  V(`<button class='b dots' onclick='B.pre=false;bombTypes()'><i>•••</i>اختار أنواع الأسئلة</button><p class='m'>${sel}</p><h1>القنبلة</h1><p class='m'>اللاعبين</p>${rows}${btn('+ لاعب جديد','nameForm(-1)')}${S.players.length>=2?btn('ابدأ اللعبة','bombPre()','bl'):`<p class='m'>محتاج لاعبين على الأقل</p>`}${back('رجوع','home()')}`);
 }
 function bombTypes(){
   const c=BT.map(t=>`<button class='chip2 ${B.types.has(t)?'on':''}' data-t='${t}' onclick='togType(this.dataset.t)'>${t}</button>`).join('');
@@ -1874,7 +1874,7 @@ function onOpen(g){
   ${btn('إنشاء غرفة','olCreate()','bl')}
   <p class="m">أو انضم لغرفة</p>
   <input type="text" id="olcode" maxlength="5" placeholder="كود الغرفة" value="${esc(rc)}" style="text-transform:uppercase;letter-spacing:4px" dir="ltr">
-  ${btn('انضم','olJoin()','g')}
+  ${btn('انضم','olJoin()')}
   <p class="e" id="olerr"></p>${back('رجوع','toHome()')}`);
 }
 function olCreate(){ADGAME=true;
@@ -2346,7 +2346,7 @@ function milSetup(){
   const dc=[['ladder','📈 متدرج (من عادي لاكستريم)'],['1','🟢 عادي'],['2','🟡 صعب'],['3','🔴 اكستريم']].map(([k,t])=>`<button class='chip2 ${MC.diff===k?'on':''}' onclick="MC.diff='${k}';milSetup()">${t}</button>`).join('');
   const nc=[5,8,10].map(n=>`<button class='chip2 ${MC.n===n?'on':''}' onclick='MC.n=${n};milSetup()'>${n}</button>`).join('');
   const rows=S.players.map((p,i)=>`<div class='row'><b>${pn(p)}</b><span><button class='t' onclick='nameForm(${i})'>تعديل</button><button class='t' onclick='del(${i})'>حذف</button></span></div>`).join('');
-  V(`<h1>من سيربح المليون</h1><p class='m'>جاوب صح، اجمع أكتر، واوصل للمليون!</p><p class='m'>المواضيع</p><div class='wrap'>${pc}</div><p class='m'>الصعوبة</p><div class='wrap'>${dc}</div><p class='m'>عدد الأسئلة لكل لاعب</p><div class='wrap'>${nc}</div><p class='m'>اللاعبين</p>${rows}${btn('+ لاعب جديد','nameForm(-1)','g')}${S.players.length>=1?btn('ابدأ اللعبة','milStart()','bl'):`<p class='m'>أضف لاعب واحد على الأقل</p>`}${btn('🌐 أونلاين',"onOpen('mil')")}${back('رجوع','milChooser()')}`);
+  V(`<h1>من سيربح المليون</h1><p class='m'>جاوب صح، اجمع أكتر، واوصل للمليون!</p><p class='m'>المواضيع</p><div class='wrap'>${pc}</div><p class='m'>الصعوبة</p><div class='wrap'>${dc}</div><p class='m'>عدد الأسئلة لكل لاعب</p><div class='wrap'>${nc}</div><p class='m'>اللاعبين</p>${rows}${btn('+ لاعب جديد','nameForm(-1)')}${S.players.length>=1?btn('ابدأ اللعبة','milStart()','bl'):`<p class='m'>أضف لاعب واحد على الأقل</p>`}${btn('🌐 أونلاين',"onOpen('mil')")}${back('رجوع','milChooser()')}`);
 }
 function milTogPack(id){if(MC.sel.has(id)){if(MC.sel.size>1)MC.sel.delete(id)}else MC.sel.add(id);milSetup()}
 function milLevel(r,R){if(MC.diff!=='ladder')return +MC.diff;const t=R<2?0:r/(R-1);return t<.34?1:t<.67?2:3}
