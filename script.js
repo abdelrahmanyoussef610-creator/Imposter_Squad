@@ -533,7 +533,7 @@ function adReward(name,onReward){
   }catch(e){end();coinToast('الإعلانات مش متاحة دلوقتي، جرّب بعد شوية')}
 }
 const EN={
-'من سيربح المليون':'Who Wants to Be a Millionaire','المليون':'Millionaire','جاوب صح، اجمع أكتر، واوصل للمليون!':'Answer right, earn more, and reach the million!','المواضيع':'Topics','الصعوبة':'Difficulty','عدد الأسئلة لكل لاعب':'Questions per player','📈 متدرج (من عادي لاكستريم)':'📈 Ladder (normal to extreme)','🟢 عادي':'🟢 Normal','🟡 صعب':'🟡 Hard','🔴 اكستريم':'🔴 Extreme','ثقافة عامة':'General knowledge','كورة':'Football','أعلام الدول':'Country flags','أضف لاعب واحد على الأقل':'Add at least one player','جاهز':'Ready','التالي':'Next','النتيجة النهائية':'Final results','إجابة صحيحة!':'Correct!','إجابة غلط':'Wrong answer','انتهى الوقت!':"Time's up!",'خمّن الدولة من العلم':'Guess the country from the flag','محدش جاوب صح المرة دي':'Nobody got one right this time','فازوا!':'win!','فاز!':'wins!','تغيير الإعدادات':'Change settings','أعطِ الهاتف إلى':'Hand the phone to',
+'جغرافيا':'Geography','من سيربح المليون':'Who Wants to Be a Millionaire','المليون':'Millionaire','جاوب صح، اجمع أكتر، واوصل للمليون!':'Answer right, earn more, and reach the million!','المواضيع':'Topics','الصعوبة':'Difficulty','عدد الأسئلة لكل لاعب':'Questions per player','📈 متدرج (من عادي لاكستريم)':'📈 Ladder (normal to extreme)','🟢 عادي':'🟢 Normal','🟡 صعب':'🟡 Hard','🔴 اكستريم':'🔴 Extreme','ثقافة عامة':'General knowledge','كورة':'Football','أعلام الدول':'Country flags','أضف لاعب واحد على الأقل':'Add at least one player','جاهز':'Ready','التالي':'Next','النتيجة النهائية':'Final results','إجابة صحيحة!':'Correct!','إجابة غلط':'Wrong answer','انتهى الوقت!':"Time's up!",'خمّن الدولة من العلم':'Guess the country from the flag','محدش جاوب صح المرة دي':'Nobody got one right this time','فازوا!':'win!','فاز!':'wins!','تغيير الإعدادات':'Change settings','أعطِ الهاتف إلى':'Hand the phone to',
 'في دورك اسحب كارت، وبعدين اضغط على البيدق المضيء اللي عايز تحرّكه. لو فيه حركة واحدة بس بتتنفذ لوحدها.':'On your turn draw a card, then tap the glowing pawn you want to move. If only one move is possible it plays by itself.',
 'اختار شخصية، واسأل أسئلة عن شخصية خصمك، وشيل الوجوه اللي مش مطابقة. أول واحد يخمّن شخصية خصمه يكسب!':"Pick a character, ask about your opponent's character, and flip away the faces that don't match. First to guess it wins!",
 'اسحب كروت وحرّك بيادقك حول اللوحة. رجّع بيادق الخصوم للبيت، وأول واحد يوصّل كل بيادقه للقلعة يفوز!':"Draw cards and move your pawns around the board. Send opponents' pawns home. First to get every pawn into the castle wins!",
@@ -624,6 +624,12 @@ const trT=t=>TRON()?t.replace(trRe,m=>(MAPSEL()[m]||EN[m])).replace(/،/g,',').r
 const nmLabel=()=>TRON()?(LANG4==='fr'?'Joueur':LANG4==='de'?'Spieler':'Player'):'لاعب';
 const nmOk=v=>{const t=(v===undefined||v===null)?'':String(v).trim();return (t&&t!=='undefined'&&t!=='null')?t:''};
 const pn=s=>{const v=nmOk(s)||nmLabel();return '\u0001'+esc(v)+'\u0002'};
+const qt=s=>{const k=String(s);const e=EN[k];return '\u0001'+esc(e||k)+'\u0002'};
+const qr=s=>'\u0001'+esc(String(s))+'\u0002';
+const MEN=()=>window.ME||{};
+const mtxt=s=>{const e=MEN()[String(s)];return e?'\u0001'+esc(e)+'\u0002':qt(s)};
+const mall=a=>a.every(function(t){return !!MEN()[t]});
+const mopt=(a,i,t,enA,allEN)=>enA?esc(enA[i]):(mall(a)?esc(MEN()[t]):(allEN?qt(t):qr(t)));
 const trP=t=>t.split(/(\u0001[^\u0002]*\u0002)/).map(x=>x[0]==='\u0001'?x:trT(x)).join('');
 Object.assign(EN,{'تعادل! إعادة التصويت بين المتعادلين بس':'Tie! Re-vote between the tied players only'});
 const TRH=h=>{h=TRH0(h);return h.replace(/[\u0001\u0002]/g,'')};
@@ -2406,9 +2412,9 @@ function milPass(){
 }
 function milQ(){
   const I=milInfo(),q=I.q;MQ.scr='q';MQ.cur=I;
-  MQ.opts=shuf(q.a.map((t,k)=>({t,ok:k===q.c})));MQ.lock=false;MQ.last=99;
+  MQ.opts=shuf(q.a.map((t,k)=>({t,ok:k===q.c,i:k})));MQ.lock=false;MQ.last=99;MQ.eA=q.en&&q.en.a?q.en.a:null;MQ.allEN=q.a.every(t=>!!EN[t]);
   const vis=q.flag?`<div class='mfl'><svg viewBox='0 0 90 60' role='img' aria-label='علم دولة'>${FLAGS[q.flag]}</svg></div>`:q.emoji?`<div class='mem'>${esc(q.emoji)}</div>`:'';
-  V(`<div class='mhd'><span class='mpill'>${pn(I.name)}</span><span class='mpill'>💰 ${mfmt(I.prize)}</span></div><div class='mtm' id='mtm'><div class='mbar'><i id='mbi'></i></div><b id='mtn'>${I.sec}</b></div><div class='mq'>${vis}<p>${esc(q.q)}</p></div><div class='mopts'>${MQ.opts.map((o,i)=>`<button class='mo' id='mo${i}' onclick='milAns(${i})'><b>${'أبجد'[i]}</b><span>${esc(o.t)}</span></button>`).join('')}</div><div id='mnx' class='mnx'></div>`);
+  V(`<div class='mhd'><span class='mpill'>${pn(I.name)}</span><span class='mpill'>💰 ${mfmt(I.prize)}</span></div><div class='mtm' id='mtm'><div class='mbar'><i id='mbi'></i></div><b id='mtn'>${I.sec}</b></div><div class='mq'>${vis}<p>${q.en&&q.en.q?esc(q.en.q):mtxt(q.q)}</p></div><div class='mopts'>${MQ.opts.map((o,i)=>`<button class='mo' id='mo${i}' onclick='milAns(${i})'><b>${'أبجد'[i]}</b><span>${mopt(q.a,o.i,o.t,MQ.eA,MQ.allEN)}</span></button>`).join('')}</div><div id='mnx' class='mnx'></div>`);
   MQ.end=Date.now()+I.sec*1000;MQ.tot=I.sec*1000;
   MQ.t=setInterval(milTick,100);
 }
@@ -2636,11 +2642,11 @@ function mlStart(cat,lv){
 }
 function mlShow(){
   const q=ML.qs[ML.qi],lv=ML.lv,boss=mlBoss(lv),sec=boss?15:20;
-  ML.q=q;ML.opts=shuf(q.a.map(function(t,k){return {t:t,ok:k===q.c}}));
+  ML.q=q;ML.opts=shuf(q.a.map(function(t,k){return {t:t,ok:k===q.c,i:k}}));ML.eA=q.en&&q.en.a?q.en.a:null;ML.allEN=q.a.every(function(t){return !!EN[t]});
   ML.lock=false;
   const vis=q.flag&&FLAGS[q.flag]?`<div class='mfl'><svg viewBox='0 0 90 60' role='img' aria-label='علم دولة'>${FLAGS[q.flag]}</svg></div>`:q.emoji?`<div class='mem'>${esc(q.emoji)}</div>`:'';
   const life=ML.wrong?`<div style='text-align:center;font-weight:800;margin:2px 0 8px;color:#FF8A80'>💔 آخر فرصة</div>`:`<div style='text-align:center;font-weight:800;margin:2px 0 8px;color:#8AE39A'>❤️ غلطة واحدة مسموحة</div>`;
-  V(`<div class='mhd'><span class='mpill'>${boss?'👑 زعيم':'مرحلة'} ${lv}/50 · 📝 ${ML.qi+1}/${ML_N}</span><span class='mpill'>🖥️ الكمبيوتر</span></div><div class='mtm' id='mtm'><div class='mbar'><i id='mbi'></i></div><b id='mtn'>${sec}</b></div>${life}<div class='mq'>${vis}<p>${esc(q.q)}</p></div><div class='mopts'>${ML.opts.map(function(o,i){return `<button class='mo' id='mo${i}' onclick='mlAns(${i})'><b>${'أبجد'[i]}</b><span>${esc(o.t)}</span></button>`}).join('')}</div><div id='msk' style='margin-top:12px;text-align:center'>${lv>mlBeaten(ML.cat)?coinSkipBtn('mlSkip()'):''}</div><div id='mnx' class='mnx'></div>`);
+  V(`<div class='mhd'><span class='mpill'>${boss?'👑 زعيم':'مرحلة'} ${lv}/50 · 📝 ${ML.qi+1}/${ML_N}</span><span class='mpill'>🖥️ الكمبيوتر</span></div><div class='mtm' id='mtm'><div class='mbar'><i id='mbi'></i></div><b id='mtn'>${sec}</b></div>${life}<div class='mq'>${vis}<p>${q.en&&q.en.q?esc(q.en.q):mtxt(q.q)}</p></div><div class='mopts'>${ML.opts.map(function(o,i){return `<button class='mo' id='mo${i}' onclick='mlAns(${i})'><b>${'أبجد'[i]}</b><span>${mopt(q.a,o.i,o.t,ML.eA,ML.allEN)}</span></button>`}).join('')}</div><div id='msk' style='margin-top:12px;text-align:center'>${lv>mlBeaten(ML.cat)?coinSkipBtn('mlSkip()'):''}</div><div id='mnx' class='mnx'></div>`);
   ML.end=Date.now()+sec*1000;ML.tot=sec*1000;
   if(ML.t)clearInterval(ML.t);
   ML.t=setInterval(mlTick,100);
