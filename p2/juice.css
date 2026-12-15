@@ -101,3 +101,18 @@ html.a-off .jz-mute{animation:none!important;transition:none!important}
     animation:none!important;transition:none!important}
   #app .bomb.jz-hot{animation:none!important}
 }
+
+/* room lobby controls: same weight as the game chips, thumb sized on mobile */
+.r2set{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;max-width:360px;margin:0 auto}
+.r2chip{font:inherit;font-weight:800;font-size:15px;line-height:1.2;min-height:50px;padding:10px 16px;border-radius:16px;
+  background:var(--surf);color:var(--ink);border:2px solid var(--line);cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+  text-align:start;transition:transform .12s ease,filter .12s ease,box-shadow .12s ease;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.r2chip:active{transform:scale(.96)}
+.r2chip .ic{font-size:18px;line-height:1}
+.r2chip .tx{flex:1;min-width:0}
+.r2chip .st{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.10);color:var(--mute);white-space:nowrap}
+.r2chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.r2chip.on .st{background:rgba(255,255,255,.22);color:#fff}
+.r2panel{width:100%;max-width:360px;background:var(--surf);border:2px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;margin:0 auto}
+.r2panel .h{font-size:12.5px;color:var(--mute);font-weight:700;text-align:start;line-height:1.5}
+.r2panel .r2chip{min-height:44px;font-size:14px;padding:8px 14px}

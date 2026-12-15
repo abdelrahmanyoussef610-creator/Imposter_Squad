@@ -24,13 +24,13 @@
     role: null, ws: null, open: false, conns: {},
     code: '', me: { id: '', name: '' },
     ps: [], ph: 'idle', word: '', impId: '', order: [], votes: {}, seen: {},
-    round: 0, err: '', mySeen: false, mySecret: null, seenCount: 0, hk: null, closeT: null, game: 'imp', cat: 'ميكس', diff: false, gw: null
+    round: 0, err: '', mySeen: false, mySecret: null, seenCount: 0, hk: null, closeT: null, game: 'imp', cat: 'ميكس', diff: false, gw: null, roles: { joker: false, twin: false }, roleOf: {}, twinOf: {}, roleMenu: false
   };
 
   function reset() {
     try { if (N.hk) clearInterval(N.hk); } catch (e) {}
     try { if (N.ws) N.ws.close(); } catch (e) {}
-    N = { role: null, ws: null, open: false, conns: {}, code: '', me: { id: '', name: '' }, ps: [], ph: 'idle', word: '', impId: '', order: [], votes: {}, seen: {}, round: 0, err: '', mySeen: false, mySecret: null, seenCount: 0, hk: null, closeT: null, game: 'imp', cat: 'ميكس', diff: false, gw: null };
+    N = { role: null, ws: null, open: false, conns: {}, code: '', me: { id: '', name: '' }, ps: [], ph: 'idle', word: '', impId: '', order: [], votes: {}, seen: {}, round: 0, err: '', mySeen: false, mySecret: null, seenCount: 0, hk: null, closeT: null, game: 'imp', cat: 'ميكس', diff: false, gw: null, roles: { joker: false, twin: false }, roleOf: {}, twinOf: {}, roleMenu: false };
     try { window.R2DEBUG = N; } catch (e) {}
   }
 
@@ -153,6 +153,7 @@
   function pub() {
     return {
       ph: N.ph, code: N.code, round: N.round, game: N.game, cat: N.cat, diff: !!N.diff,
+      roles: N.roles, roleOf: (N.ph === 'reveal' ? N.roleOf : {}),
       ps: N.ps.map(function (p) { return { id: p.id, name: p.name, ready: !!p.ready, score: p.score || 0 }; }),
       order: N.order, votes: N.votes,
       seenCount: Object.keys(N.seen).filter(function (k) { return N.seen[k]; }).length,
@@ -177,11 +178,17 @@
     // no re-vote: a tie means nobody is voted out and the imposter survives the round
     var tied = top.length > 1;
     var caught = top.length === 1 && top[0] === N.impId;
+    var outId = top.length === 1 ? top[0] : null;
+    var jokerOut = !!(outId && N.roleOf && N.roleOf[outId] === 'joker');
     N.tied = tied;
+    N.jokerOut = jokerOut;
+    N.outId = outId;
     N.ps.forEach(function (pl) {
-      if (tied) { if (pl.id === N.impId) pl.score = (pl.score || 0) + 3; }
-      else if (caught) { if (pl.id !== N.impId) pl.score = (pl.score || 0) + 1; }
-      else if (pl.id === N.impId) pl.score = (pl.score || 0) + 3;
+      var r = (N.roleOf && N.roleOf[pl.id]) || 'crew';
+      if (tied) { if (r === 'imp') pl.score = (pl.score || 0) + 3; }
+      else if (jokerOut) { if (r === 'joker') pl.score = (pl.score || 0) + 3; }
+      else if (caught) { if (r !== 'imp') pl.score = (pl.score || 0) + 1; }
+      else if (r === 'imp') pl.score = (pl.score || 0) + 3;
     });
     N.caught = caught;
     bcast();
@@ -264,11 +271,19 @@
     try { if (ok) JZ.play('sparkle'); else JZ.play('roundend'); } catch (e) {}
   }
 
+  function secretFor(id) {
+    var w = (id === N.impId && N.oddWord) ? N.oddWord : N.word;
+    var role = (N.roleOf && N.roleOf[id]) || 'crew';
+    var tw = (N.twinOf && N.twinOf[id]) ? nameOf(N.twinOf[id]) : '';
+    return { t: 'secret', word: w, imp: id === N.impId, role: role, twin: tw };
+  }
   function hostStart() {
     if (N.ph !== 'lobby' && N.ph !== 'reveal') return;
     if (N.game === 'gw') { return gwStartRound(); }
     if (N.game !== 'imp') { N.err = L('المود ده لسه مش متوصل في المعاينة — اختار الإمبوستر أو خمّن الشخصية', 'This mode is not wired into the preview yet - pick the imposter or Guess Who'); return bcast(); }
     if (N.ps.length < 3) { N.err = L('محتاج 3 لاعبين على الأقل', 'Needs at least 3 players'); return bcast(); }
+    if (N.roles && N.roles.joker && N.ps.length < 4) { N.err = L('الجوكر محتاج 4 لاعبين على الأقل', 'The Joker needs at least 4 players'); return bcast(); }
+    if (N.roles && N.roles.twin && N.ps.length < 6) { N.err = L('التوأم محتاج 6 لاعبين على الأقل', 'Twins need at least 6 players'); return bcast(); }
     var cat = N.cat, pool;
     try { if (cat === MIX) cat = (typeof pick === 'function') ? pick(Object.keys(WORDS)) : 'حيوانات'; } catch (e) { cat = 'حيوانات'; }
     try { pool = shuf(WORDS[cat]); } catch (e) { pool = ['أسد', 'فيل', 'قطة']; }
@@ -280,9 +295,20 @@
     try { N.order = shuf(ids); } catch (e) { N.order = ids.slice(); }
     N.votes = {}; N.seen = {}; N.caught = null; N.tied = false; N.err = '';
     N.ph = 'deal';
-    N.mySecret = { word: (N.impId === 'h' && N.oddWord) ? N.oddWord : N.word, imp: N.impId === 'h' };
+    N.roleOf = {}; N.twinOf = {};
+    ids.forEach(function (x) { N.roleOf[x] = 'crew'; });
+    N.roleOf[N.impId] = 'imp';
+    var others = ids.filter(function (x) { return x !== N.impId; });
+    try { others = shuf(others); } catch (e) {}
+    var rest = others.slice();
+    if (N.roles && N.roles.joker && rest.length >= 1) { N.roleOf[rest[0]] = 'joker'; rest = rest.slice(1); }
+    if (N.roles && N.roles.twin && rest.length >= 2) {
+      N.roleOf[rest[0]] = 'twin'; N.roleOf[rest[1]] = 'twin';
+      N.twinOf[rest[0]] = rest[1]; N.twinOf[rest[1]] = rest[0];
+    }
+    N.mySecret = secretFor('h');
     N.mySeen = false;
-    for (var id in N.conns) sendTo(id, { t: 'secret', word: (id === N.impId && N.oddWord) ? N.oddWord : N.word, imp: id === N.impId });
+    for (var id in N.conns) sendTo(id, secretFor(id));
     bcast();
   }
 
@@ -321,6 +347,8 @@
     if (!s) return;
     var prev = N.ph;
     N.ph = s.ph; N.code = s.code; N.round = s.round; N.game = s.game || 'imp'; N.cat = s.cat || 'ميكس'; N.diff = !!s.diff;
+    if (s.roles && typeof s.roles === 'object') N.roles = { joker: !!s.roles.joker, twin: !!s.roles.twin };
+    if (s.roleOf) N.roleOf = s.roleOf;
     N.ps = s.ps || []; N.order = s.order || []; N.votes = s.votes || {};
     N.impId = s.impId || ''; N.word = s.word || '';
     N.seenCount = s.seenCount || 0; N.tied = !!s.tied;
@@ -358,6 +386,30 @@
     }).join('');
   }
 
+  function rolesOn() { return !!(N.roles && (N.roles.joker || N.roles.twin)); }
+  function rolesSummary() {
+    var a = [];
+    if (N.roles && N.roles.joker) a.push(L('الجوكر', 'Joker'));
+    if (N.roles && N.roles.twin) a.push(L('التوأم', 'Twin'));
+    return a.length ? a.join(' + ') : L('مفيش', 'none');
+  }
+  function rolesMenu() {
+    var n = N.ps.length;
+    var need = [];
+    if (N.roles && N.roles.joker && n < 4) need.push(L('الجوكر محتاج 4 لاعبين', 'Joker needs 4 players'));
+    if (N.roles && N.roles.twin && n < 6) need.push(L('التوأم محتاج 6 لاعبين', 'Twins need 6 players'));
+    return '<div class="r2panel">' +
+      '<div class="h">' + L('الأدوار اللي هتتوزّع في الجولة', 'Roles dealt this round') + '</div>' +
+      '<div class="wrap r2set">' +
+        '<button class="r2chip ' + (N.roles.joker ? 'on' : '') + '" onclick="r2role(\'joker\')"><span class="ic">🃏</span><span class="tx">' + L('الجوكر', 'Joker') + '</span></button>' +
+        '<button class="r2chip ' + (N.roles.twin ? 'on' : '') + '" onclick="r2role(\'twin\')"><span class="ic">👯</span><span class="tx">' + L('التوأم', 'Twin') + '</span></button>' +
+        '<button class="r2chip ' + ((N.roles.joker && N.roles.twin) ? 'on' : '') + '" onclick="r2rolesAll()"><span class="ic">✨</span><span class="tx">' + L('كلهم', 'All') + '</span></button>' +
+      '</div>' +
+      (need.length ? '<div class="h" style="color:var(--red)">' + need.join(' · ') + ' — ' + L('عندك ' + n, 'you have ' + n) + '</div>' : '') +
+      '<div class="h">' + L('الجوكر بيحب يتصوّت عليه، والتوأم بيكسبوا مع الشلة.', 'The Joker wants to be voted out, the Twins win with the crew.') + '</div>' +
+      '<div class="wrap r2set"><button class="r2chip" onclick="r2rolesOpen()"><span class="ic">✔</span><span class="tx">' + L('تم', 'Done') + '</span></button></div>' +
+      '</div>';
+  }
   function viewLobby() {
     var isHost = N.role === 'host';
     var mine = N.ps.filter(function (p) { return p.id === N.me.id; })[0] || {};
@@ -380,9 +432,20 @@
         ? '<div class="wrap">' + cats().map(function (c) {
             return '<button class="chip2 ' + (N.cat === c ? 'on' : '') + '" onclick="r2cat(\'' + c + '\')">' + c + '</button>';
           }).join('') + '</div>' +
-          '<label class="sw"><input type="checkbox" ' + (N.diff ? 'checked' : '') + ' onchange="r2diff(this.checked)"> ' + L('الامبوستر ياخد كلمة مختلفة', 'Imposter gets a different word') + '</label>' +
-          '<p class="m s">' + L('لو مقفول: الامبوستر بيشوف «أنت برّه»', 'Off: the imposter sees "you are out"') + '</p>'
-        : '<p class="m">' + L('الفئة', 'Category') + ': ' + esc2(N.cat) + '</p>' + (N.diff ? '<p class="m">' + L('الامبوستر ياخد كلمة مختلفة', 'Imposter gets a different word') + '</p>' : '')) +
+          '<div class="wrap r2set">' +
+            '<button class="r2chip ' + (N.diff ? 'on' : '') + '" onclick="r2diff(' + (N.diff ? 'false' : 'true') + ')">' +
+              '<span class="ic">🔀</span><span class="tx">' + L('الامبوستر ياخد كلمة مختلفة', 'Imposter gets a different word') + '</span>' +
+              '<b class="st">' + (N.diff ? L('شغال', 'On') : L('مقفول', 'Off')) + '</b></button>' +
+            '<button class="r2chip ' + (rolesOn() ? 'on' : '') + '" onclick="r2rolesOpen()">' +
+              '<span class="ic">🎭</span><span class="tx">' + L('الأدوار', 'Roles') + '</span>' +
+              '<b class="st">' + rolesSummary() + '</b></button>' +
+          '</div>' +
+          (N.roleMenu ? rolesMenu() : '') +
+          '<p class="m s">' + (N.diff ? L('الامبوستر بيشوف كلمة تانية قريبة', 'The imposter sees a different, close word') : L('الامبوستر بيشوف «أنت برّه»', 'The imposter sees "you are out"')) + '</p>'
+        : '<p class="m">' + L('الفئة', 'Category') + ': ' + esc2(N.cat) + '</p>' +
+          '<p class="m s">' + L('إعدادات الهوست', 'Host settings') + ': ' +
+          (N.diff ? L('كلمة مختلفة للامبوستر', 'different word for the imposter') : L('الامبوستر من غير كلمة', 'no word for the imposter')) +
+          (rolesOn() ? ' · ' + L('الأدوار', 'Roles') + ': ' + rolesSummary() : '') + '</p>') +
       '<p class="m s">' + L('جاهزين', 'Ready') + ': ' + readyCount + ' / ' + N.ps.length + '</p>' +
       playerRows() +
       (N.err ? '<p class="e">' + esc2(N.err) + '</p>' : '') +
@@ -395,12 +458,26 @@
   function viewDeal() {
     var sec = N.mySecret || {};
     var seen = !!N.mySeen;
-    var body = seen
-      ? '<div class="card ' + (sec.imp ? 'r' : '') + '">' + (sec.imp ? L('أنت برّه 🕵️', 'You are the imposter 🕵️') : esc2(sec.word || '')) + '</div>'
+    var role = sec.role || (sec.imp ? 'imp' : 'crew');
+    var cardHtml = '', tip = '';
+    if (role === 'imp') {
+      cardHtml = '<div class="card r">' + L('أنت برّه 🕵️', 'You are the imposter 🕵️') + '</div>';
+      tip = L('مش شايف الكلمة. اسمع الأسئلة واسأل بذكاء.', 'You do not see the word. Listen and bluff.');
+    } else if (role === 'joker') {
+      cardHtml = '<div class="card r">🃏 ' + L('أنت الجوكر', 'You are the Joker') + '<br><span style="font-size:22px">' + esc2(sec.word || '') + '</span></div>';
+      tip = L('هدفك إن الناس تصوّت عليك — لو طلعت في التصويت، انت اللي كسبت.', 'Get yourself voted out and you win.');
+    } else if (role === 'twin') {
+      cardHtml = '<div class="card">👯 ' + L('أنت التوأم', 'You are a Twin') + '<br><span style="font-size:22px">' + esc2(sec.word || '') + '</span></div>';
+      tip = L('شريكك: ' + (sec.twin || '?') + ' — متصوّتش عليه.', 'Your twin: ' + (sec.twin || '?') + ' - never vote for them.');
+    } else {
+      cardHtml = '<div class="card">' + esc2(sec.word || '') + '</div>';
+    }
+    var body = seen ? cardHtml
       : '<div class="card" style="font-size:22px">' + L('دوس عشان تشوف كلمتك — وحدك', 'Tap to see your word, alone') + '</div>';
     V(head() +
       '<p class="m">' + L('الجولة', 'Round') + ' ' + N.round + ' · ' + L('شافوا كلمتهم', 'Seen') + ': ' + (N.seenCount || 0) + ' / ' + N.ps.length + '</p>' +
       body +
+      (seen && tip ? '<p class="m s" style="max-width:340px">' + tip + '</p>' : '') +
       (!seen ? '<button class="b bl" onclick="r2reveal()">' + L('اعرض كلمتي', 'Show my word') + '</button>'
         : '<button class="b" onclick="r2seen()">' + L('شفتها ✔', 'Seen it ✔') + '</button>') +
       '<p class="m s">' + L('متبصش على موبايل حد تاني', 'Do not look at anyone else\'s phone') + '</p>');
@@ -488,14 +565,19 @@
     var counts = {};
     for (var k in N.votes) { var t = N.votes[k]; counts[t] = (counts[t] || 0) + 1; }
     var max = 0; for (var c in counts) if (counts[c] > max) max = counts[c];
+    var ROL = { imp: { ar: 'الجاسوس', en: 'Imposter', ic: '🕵️' }, joker: { ar: 'الجوكر', en: 'Joker', ic: '🃏' }, twin: { ar: 'التوأم', en: 'Twin', ic: '👯' }, crew: { ar: 'من الشلة', en: 'Crew', ic: '🙂' } };
     var rows = N.ps.map(function (p) {
       var v = counts[p.id] || 0;
+      var rk = (N.roleOf && N.roleOf[p.id]) || 'crew';
+      var rl = ROL[rk] ? (ar() ? ROL[rk].ar : ROL[rk].en) : '';
       return '<div class="jzt-r"><span class="jzt-n">' + esc2(p.name) + '</span>' +
         '<span class="jzt-bar"><i style="width:' + (max ? Math.round(v / max * 100) : 0) + '%"></i></span>' +
-        '<b class="jzt-v">' + v + '</b><small style="color:var(--mute);min-width:42px">' + (p.score || 0) + ' ★</small></div>';
+        '<b class="jzt-v">' + v + '</b><small style="color:var(--mute);min-width:42px">' + (p.score || 0) + ' ★</small>' +
+        (rolesOn() ? '<small style="color:var(--mute);min-width:74px">' + (ROL[rk] ? ROL[rk].ic + ' ' + rl : '') + '</small>' : '') + '</div>';
     }).join('');
     V(head() +
       (N.tied ? '<p class="m">' + L('تعادل — محدش خرج، والجاسوس نجا', 'Tie - nobody is out, the imposter survives') + '</p>' : '') +
+      (N.jokerOut ? '<p class="m" style="color:var(--green)">🃏 ' + L('الجوكر كسب!', 'The Joker wins!') + '</p>' : '') +
       '<p class="m">' + L('الجاسوس كان', 'The imposter was') + '</p>' +
       '<h1 class="big" style="color:var(--red)">' + esc2(nameOf(N.impId)) + '</h1>' +
       '<p>' + L('الكلمة', 'Word') + ': <b>' + esc2(N.word) + '</b></p>' +
@@ -566,6 +648,21 @@
   }
   function r2cat(c) { if (N.role !== 'host') return; N.cat = c; beep(500, 0.05); buzz(8); bcast(); }
   function r2diff(v) { if (N.role !== 'host') return; N.diff = !!v; buzz(10); bcast(); }
+  function r2rolesOpen() { if (N.role !== 'host') return; N.roleMenu = !N.roleMenu; beep(500, 0.05); buzz(8); render(); }
+  function r2role(k) {
+    if (N.role !== 'host' || !N.roles) return;
+    if (k !== 'joker' && k !== 'twin') return;
+    N.roles[k] = !N.roles[k];
+    N.err = '';
+    beep(520, 0.05); buzz(8); bcast();
+  }
+  function r2rolesAll() {
+    if (N.role !== 'host' || !N.roles) return;
+    var all = !(N.roles.joker && N.roles.twin);
+    N.roles = { joker: all, twin: all };
+    N.err = '';
+    beep(540, 0.05); buzz(8); bcast();
+  }
   function r2gwAsk(qid) {
     if (N.role === 'host') gwAsk('h', qid); else guestSend({ t: 'gwq', qid: qid });
   }
@@ -594,6 +691,7 @@
   window.r2pick = r2pick; window.r2start = r2start; window.r2vote = r2vote;
   window.r2gwAsk = r2gwAsk; window.r2gwAnswer = r2gwAnswer; window.r2gwGuess = r2gwGuess;
   window.r2game = r2game; window.r2cat = r2cat; window.r2diff = r2diff;
+  window.r2rolesOpen = r2rolesOpen; window.r2role = r2role; window.r2rolesAll = r2rolesAll;
   window.r2copy = r2copy; window.r2share = r2share; window.r2leave = r2leave; window.r2Home = r2Home;
 
   /* ------------------------------------------------------------ home entry */
@@ -614,6 +712,14 @@
     var oh = window.home;
     if (typeof oh === 'function') {
       window.home = function () { var r = oh.apply(this, arguments); setTimeout(inject, 30); return r; };
+    }
+  } catch (e) {}
+
+  /* Online buttons go straight into the private room instead of the old online flow */
+  try {
+    var oon = window.onOpen;
+    if (typeof oon === 'function') {
+      window.onOpen = function () { try { roomsHome(); } catch (e) { return oon.apply(this, arguments); } };
     }
   } catch (e) {}
 
