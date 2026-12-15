@@ -561,6 +561,7 @@
       : '';
     V(window.OOPSROOM.view() + drawBtn +
       '<button class="t" onclick="r2leave()">' + L('خروج من الغرفة', 'Leave room') + '</button>');
+    try { if (window.OOPSROOM.place) window.OOPSROOM.place(); } catch (e) {}
   }
   function r2oDraw() {
     if (N.role === 'host') { try { window.OOPSROOM.draw(); } catch (e) {} bcast(); }

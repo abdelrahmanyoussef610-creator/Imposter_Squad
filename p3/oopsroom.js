@@ -191,9 +191,29 @@
     var idx = B.mv.indexOf(hit);
     try { window.r2oPick(idx); } catch (e) {}
   };
+  /* position the pawns on the board after it is in the page */
+  function place() {
+    try {
+      var svg = document.querySelector('#app svg');
+      if (!svg) return;
+      var prev = O_OFF();
+      O_SET({ S: [0, 1, 2, 3], p: B.ids.map(function (id) { return pawnsOf(id); }), n: B.ids.length, t: B.turn, card: B.card, st: 'DRAW', mv: [], sel: null, last: [], msg: '', online: true, me: B.turn, bot: false });
+      B.ids.forEach(function (id, q) {
+        pawnsOf(id).forEach(function (pp, i) {
+          var el = document.getElementById('pw-' + q + '-' + i);
+          if (!el) return;
+          try {
+            var pt = posOf(q, pp, i);
+            el.setAttribute('transform', 'translate(' + pt[0].toFixed(1) + ',' + pt[1].toFixed(1) + ')');
+          } catch (e) {}
+        });
+      });
+      O_SET(prev);
+    } catch (e) {}
+  }
   window.OOPSROOM = {
     start: function (ids) { newGame(ids); return B; },
-    draw: draw, pick: pick, moves: moves, view: view,
+    draw: draw, pick: pick, moves: moves, view: view, place: place,
     state: function () { return B ? { ids: B.ids, pawns: B.pawns, turn: B.turn, card: B.card, phase: B.phase, msg: B.msg, winner: B.winner, lastBump: B.lastBump } : null; },
     load: function (s) { if (s) B = s; return B; }
   };
