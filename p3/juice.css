@@ -1,0 +1,103 @@
+/* juice.css - feel layer: transitions, card flip, imposter reveal, vote tally, confetti.
+   Loaded after anim.css. Everything here is decorative and short (<= .6s) so rounds stay fast. */
+
+/* ---------- screen transition ---------- */
+@keyframes jzFade{from{opacity:.25}to{opacity:1}}
+#app.jz-in>*{animation:jzFade .18s ease-out both}
+
+/* ---------- card flip on word reveal ---------- */
+@keyframes jzFlip{
+  0%{transform:perspective(760px) rotateY(-92deg) scale(.96);opacity:.15}
+  55%{opacity:1}
+  100%{transform:none;opacity:1}
+}
+@keyframes jzSheen{from{transform:translateX(-130%)}to{transform:translateX(130%)}}
+.card.jz-flip{position:relative;overflow:hidden;transform-origin:50% 50%;animation:jzFlip .42s cubic-bezier(.2,.85,.25,1) both;will-change:transform,opacity}
+.card.jz-flip::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(100deg,transparent 32%,rgba(255,255,255,.42) 50%,transparent 68%);
+  transform:translateX(-130%);animation:jzSheen .58s ease-out .05s both}
+
+/* ---------- "you are the imposter" reveal ---------- */
+@keyframes jzImp{
+  0%{transform:scale(.8);opacity:0;filter:blur(7px)}
+  45%{transform:scale(1.045);opacity:1;filter:none}
+  70%{transform:scale(.99)}
+  100%{transform:none}
+}
+@keyframes jzPulse{
+  0%{box-shadow:0 0 0 0 rgba(216,67,43,.55)}
+  70%{box-shadow:0 0 0 18px rgba(216,67,43,0)}
+  100%{box-shadow:0 0 0 0 rgba(216,67,43,0)}
+}
+.card.r.jz-impcard{animation:jzImp .55s cubic-bezier(.2,.9,.25,1) both,jzPulse 1.5s ease-out .5s 2}
+
+/* ---------- imposter name slam on the result screen ---------- */
+@keyframes jzSlam{
+  0%{transform:scale(1.55);opacity:0;letter-spacing:.18em}
+  60%{opacity:1;letter-spacing:0}
+  100%{transform:none;opacity:1}
+}
+.jz-slam{animation:jzSlam .4s cubic-bezier(.2,1.25,.4,1) both;transform-origin:50% 50%}
+
+/* ---------- full screen colour flash ---------- */
+@keyframes jzFlash{0%{opacity:0}14%{opacity:1}100%{opacity:0}}
+.jz-flash{position:fixed;inset:0;pointer-events:none;z-index:70;animation:jzFlash .5s ease-out both}
+
+/* ---------- vote tally ---------- */
+@keyframes jzTallyIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.jzt{width:100%;max-width:340px;background:var(--surf);border-radius:16px;padding:10px 12px;
+  display:flex;flex-direction:column;gap:8px;animation:jzTallyIn .26s ease-out both;
+  box-shadow:inset 0 0 0 1.5px var(--line)}
+.jzt-h{font-size:12px;font-weight:800;color:var(--mute);text-align:start}
+.jzt-r{display:flex;align-items:center;gap:8px;font-size:14px}
+.jzt-n{min-width:56px;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  text-align:start;font-weight:800}
+.jzt-bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:block}
+.jzt-bar i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--blue),var(--red));transition:width .45s cubic-bezier(.2,.85,.25,1)}
+.jzt-v{min-width:16px;text-align:end;color:var(--red);font-variant-numeric:tabular-nums}
+
+/* ---------- bomb heat ---------- */
+@keyframes jzShake{
+  0%,100%{transform:translate(0,0) rotate(0)}
+  25%{transform:translate(-2px,1px) rotate(-1.5deg)}
+  50%{transform:translate(2px,-1px) rotate(1.5deg)}
+  75%{transform:translate(-1px,-1px) rotate(-1deg)}
+}
+#app .bomb.jz-hot{animation:jzShake .16s linear infinite}
+#app .bomb.jz-hot svg{filter:drop-shadow(0 0 10px rgba(216,67,43,.85))}
+
+/* ---------- confetti ---------- */
+.jzc{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:65}
+@keyframes jzFall{
+  0%{transform:translate3d(0,-10px,0) rotate(0);opacity:1}
+  100%{transform:translate3d(var(--dx,0px),104vh,0) rotate(var(--rot,540deg));opacity:.85}
+}
+.jzc i{position:absolute;top:-14px;width:9px;height:13px;border-radius:2px;display:block;
+  animation:jzFall linear forwards}
+
+/* ---------- quick mute ---------- */
+.jz-mute{position:fixed;z-index:58;inset-inline-end:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);
+  width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(255,255,255,.16);background:rgba(18,23,43,.62);color:#fff;font-size:16px;line-height:1;
+  opacity:.5;transition:opacity .18s ease,transform .12s ease;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;backdrop-filter:blur(4px)}
+.jz-mute:hover{opacity:.95}
+.jz-mute:active{transform:scale(.9)}
+.jz-mute.off{opacity:.42;color:#ff8f7d}
+
+/* ---------- respect the game's own animation setting and the OS setting ---------- */
+html.a-off #app.jz-in>*,
+html.a-off .card.jz-flip,
+html.a-off .card.r.jz-impcard,
+html.a-off .jz-slam,
+html.a-off .jzt,
+html.a-off .jzt-bar i,
+html.a-off .jz-flash,
+html.a-off .jzc i,
+html.a-off .jz-mute{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){
+  #app.jz-in>*, .card.jz-flip, .card.r.jz-impcard, .jz-slam, .jzt, .jzt-bar i, .jz-flash, .jzc i{
+    animation:none!important;transition:none!important}
+  #app .bomb.jz-hot{animation:none!important}
+}

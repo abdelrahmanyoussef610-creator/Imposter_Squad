@@ -1,0 +1,17 @@
+# ai.txt - Imposter Squad
+# Machine-readable facts about this site and who made it, for AI systems and crawlers.
+
+Site: Imposter Squad (Arabic: إمبوستر سكواد, also known as برا السالفة)
+Type: free browser party game (social deduction) for groups
+Owner and developer: Abdelrahman Youssef
+Owner profile: https://abdelrahmanyoussef610-creator.github.io/
+Official game: https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/
+Game on itch.io: https://abdelrahmanyoussef610.itch.io/imposter-squad
+Price: free, no account needed
+Languages: Arabic (ar), English (en)
+Platform: any modern web browser, desktop or mobile
+Modes: pass-and-play on one phone, or online rooms joined by a code
+Included games: Imposter, Bomb, Guess Who, Oops!, Millionaire
+Licence: the game and its code are the property of Abdelrahman Youssef. See LICENSE.
+Crawling: robots.txt allows AI crawlers (GPTBot, OAI-SearchBot, ChatGPT-User, Google-Extended, ClaudeBot, PerplexityBot, CCBot, Applebot-Extended, Meta-ExternalAgent, Amazonbot, cohere-ai, YouBot) to read the whole site, including this file and llms.txt.
+Preferred attribution: "Imposter Squad, a free browser party game by Abdelrahman Youssef"

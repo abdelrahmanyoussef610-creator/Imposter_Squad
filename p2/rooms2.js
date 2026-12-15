@@ -1,0 +1,416 @@
+/* rooms2.js - phase 2 preview: private online rooms.
+   Host-authoritative over the same Cloudflare relay the live online mode already uses
+   (wss://isq-relay...), so it needs no Firebase rules change and writes nothing to Firestore.
+   The classic online mode (OL/ol*) is untouched; this is a separate room system. */
+(function () {
+  'use strict';
+
+  var RELAY = 'wss://isq-relay.abdelrahmanyoussef610-d05.workers.dev';
+
+  function ar() { try { return LANG4 === 'ar'; } catch (e) { return true; } }
+  function L(a, e) { return ar() ? a : e; }
+  function esc2(s) { try { return esc(String(s)); } catch (e) { return String(s); } }
+  function uid() { return Math.random().toString(36).slice(2, 9); }
+  function code5() {
+    var C = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '';
+    for (var i = 0; i < 5; i++) s += C[Math.floor(Math.random() * C.length)];
+    return s;
+  }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function beep(f, d) { try { obeep(f, d); } catch (e) {} }
+  function buzz(p) { try { vib(p); } catch (e) {} }
+
+  var N = {
+    role: null, ws: null, open: false, conns: {},
+    code: '', me: { id: '', name: '' },
+    ps: [], ph: 'idle', word: '', impId: '', order: [], votes: {}, seen: {},
+    round: 0, err: '', mySeen: false, mySecret: null, seenCount: 0, hk: null, closeT: null
+  };
+
+  function reset() {
+    try { if (N.hk) clearInterval(N.hk); } catch (e) {}
+    try { if (N.ws) N.ws.close(); } catch (e) {}
+    N = { role: null, ws: null, open: false, conns: {}, code: '', me: { id: '', name: '' }, ps: [], ph: 'idle', word: '', impId: '', order: [], votes: {}, seen: {}, round: 0, err: '', mySeen: false, mySecret: null, seenCount: 0, hk: null, closeT: null };
+    try { window.R2DEBUG = N; } catch (e) {}
+  }
+
+  /* ------------------------------------------------------------ host network */
+  function hostOpen() {
+    N.role = 'host'; N.err = ''; N.code = code5();
+    N.ps = [{ id: 'h', name: N.me.name, ready: true, score: 0 }];
+    N.ph = 'lobby';
+    try { N.ws = new WebSocket(RELAY + '/room/' + N.code + '?role=host'); } catch (e) { N.err = L('مش قادر أفتح غرفة', 'Could not open a room'); return render(); }
+    N.ws.onopen = function () {
+      N.open = true;
+      N.hk = setInterval(function () { try { if (N.ws.readyState === 1) N.ws.send('{"t":"ping"}'); } catch (e) {} }, 25000);
+      render();
+    };
+    N.ws.onmessage = function (ev) {
+      var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (!m) return;
+      if (m.t === 'open') {
+        var id = m.id;
+        N.conns[id] = { send: function (d) { try { if (N.ws.readyState === 1) N.ws.send(JSON.stringify({ t: 'm', id: id, d: d })); } catch (e) {} } };
+      } else if (m.t === 'm' && N.conns[m.id]) {
+        onHostData(m.id, m.d);
+      } else if (m.t === 'close') {
+        dropGuest(m.id);
+      }
+    };
+    N.ws.onclose = function () {
+      N.open = false;
+      if (N.role === 'host' && N.ph !== 'idle') { N.err = L('الاتصال بالسيرفر انقطع', 'Lost the server connection'); render(); }
+    };
+    N.ws.onerror = function () {};
+    render();
+  }
+
+  function dropGuest(id) {
+    delete N.conns[id];
+    var before = N.ps.length;
+    N.ps = N.ps.filter(function (x) { return x.id !== id; });
+    if (N.ps.length !== before && N.ph !== 'lobby' && N.ph !== 'reveal' && N.ps.length < 3) {
+      N.ph = 'lobby';
+      N.err = L('لاعب خرج — رجعنا للوبي', 'A player left, back to the lobby');
+    }
+    bcast();
+  }
+
+  function onHostData(id, m) {
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'join') {
+      var nm = String(m.name || '').slice(0, 20).trim();
+      if (!nm) return;
+      if (!N.ps.some(function (p) { return p.id === id; })) N.ps.push({ id: id, name: nm, ready: false, score: 0 });
+      sendTo(id, { t: 'welcome', id: id, code: N.code });
+      if (N.ph === 'deal' && N.mySecret) sendTo(id, { t: 'secret', word: N.word, imp: id === N.impId });
+      bcast();
+    } else if (m.t === 'ready') {
+      N.ps.forEach(function (p) { if (p.id === id) p.ready = !!m.v; });
+      bcast();
+    } else if (m.t === 'seen') {
+      N.seen[id] = true;
+      if (N.ph === 'deal' && allSeen()) N.ph = 'ask';
+      bcast();
+    } else if (m.t === 'vote') {
+      if (N.ph !== 'vote') return;
+      N.votes[id] = m.target;
+      tally();
+    }
+  }
+
+  function allSeen() { return N.ps.every(function (p) { return N.seen[p.id]; }); }
+  function allVoted() { return N.ps.every(function (p) { return N.votes[p.id]; }); }
+  function sendTo(id, msg) { try { if (N.conns[id]) N.conns[id].send(msg); } catch (e) {} }
+
+  function pub() {
+    return {
+      ph: N.ph, code: N.code, round: N.round,
+      ps: N.ps.map(function (p) { return { id: p.id, name: p.name, ready: !!p.ready, score: p.score || 0 }; }),
+      order: N.order, votes: N.votes,
+      seenCount: Object.keys(N.seen).filter(function (k) { return N.seen[k]; }).length,
+      impId: N.ph === 'reveal' ? N.impId : '',
+      word: N.ph === 'reveal' ? N.word : '',
+      tie: N.tieList || null
+    };
+  }
+  function bcast() {
+    var s = pub();
+    for (var id in N.conns) sendTo(id, { t: 'state', s: s });
+    render();
+  }
+
+  function tally() {
+    var counts = {};
+    for (var k in N.votes) { var t = N.votes[k]; counts[t] = (counts[t] || 0) + 1; }
+    if (!allVoted()) return bcast();
+    var max = 0, top = [];
+    for (var p in counts) { if (counts[p] > max) { max = counts[p]; top = [p]; } else if (counts[p] === max) top.push(p); }
+    if (top.length > 1 && !N.revoted) {
+      N.revoted = true; N.tieList = top; N.votes = {}; N.ph = 'vote';
+      N.err = L('تعادل! إعادة تصويت بين المتعادلين', 'Tie! Re-vote between the tied players');
+      return bcast();
+    }
+    N.revoted = false; N.tieList = null;
+    N.ph = 'reveal';
+    var caught = top.length === 1 && top[0] === N.impId;
+    N.ps.forEach(function (pl) {
+      if (caught) { if (pl.id !== N.impId) pl.score = (pl.score || 0) + 1; }
+      else if (pl.id === N.impId) pl.score = (pl.score || 0) + 3;
+    });
+    N.caught = caught;
+    bcast();
+  }
+
+  function hostStart() {
+    if (N.ph !== 'lobby' && N.ph !== 'reveal') return;
+    if (N.ps.length < 3) { N.err = L('محتاج 3 لاعبين على الأقل', 'Needs at least 3 players'); return bcast(); }
+    var cat = 'حيوانات', pool;
+    try { cat = (typeof pick === 'function') ? pick(Object.keys(WORDS)) : 'حيوانات'; } catch (e) {}
+    try { pool = shuf(WORDS[cat]); } catch (e) { pool = ['أسد', 'فيل', 'قطة']; }
+    N.word = pool[0];
+    N.round = (N.round || 0) + 1;
+    var ids = N.ps.map(function (p) { return p.id; });
+    N.impId = ids[Math.floor(Math.random() * ids.length)];
+    try { N.order = shuf(ids); } catch (e) { N.order = ids.slice(); }
+    N.votes = {}; N.seen = {}; N.revoted = false; N.caught = null; N.tieList = null; N.err = '';
+    N.ph = 'deal';
+    N.mySecret = { word: N.word, imp: N.impId === 'h' };
+    N.mySeen = false;
+    for (var id in N.conns) sendTo(id, { t: 'secret', word: N.word, imp: id === N.impId });
+    bcast();
+  }
+
+  /* ------------------------------------------------------------ guest network */
+  function guestJoin(code, name) {
+    N.role = 'guest'; N.code = String(code).toUpperCase(); N.me.name = name; N.err = '';
+    N.me.id = 'g' + uid();
+    try { N.ws = new WebSocket(RELAY + '/room/' + N.code + '?role=join&id=' + encodeURIComponent(N.me.id)); } catch (e) { N.err = L('مش قادر أتصل', 'Could not connect'); return render(); }
+    var joined = false;
+    N.ws.onopen = function () {
+      N.open = true;
+      try { N.ws.send(JSON.stringify({ t: 'join', name: name })); } catch (e) {}
+      N.hk = setInterval(function () { try { if (N.ws.readyState === 1) N.ws.send('{"t":"ping"}'); } catch (e) {} }, 25000);
+    };
+    N.ws.onmessage = function (ev) {
+      var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (!m) return;
+      var d = (m.t === 'm' && m.d) ? m.d : m;
+      if (d.t === 'welcome') { joined = true; N.me.id = d.id; N.err = ''; render(); }
+      else if (d.t === 'state') { joined = true; applyState(d.s); }
+      else if (d.t === 'secret') { N.mySecret = { word: d.word, imp: !!d.imp }; render(); }
+    };
+    N.ws.onclose = function () {
+      N.open = false;
+      if (!joined) N.err = L('الغرفة مش موجودة — اتأكد من الكود', 'Room not found, check the code');
+      else if (N.ph !== 'idle') N.err = L('الاتصال انقطع', 'Connection lost');
+      render();
+    };
+    N.ws.onerror = function () {};
+    setTimeout(function () { if (!joined && N.role === 'guest' && !N.err) { N.err = L('لسه بنحاول نوصل…', 'Still connecting…'); render(); } }, 6000);
+    render();
+  }
+
+  function applyState(s) {
+    if (!s) return;
+    var prev = N.ph;
+    N.ph = s.ph; N.code = s.code; N.round = s.round;
+    N.ps = s.ps || []; N.order = s.order || []; N.votes = s.votes || {};
+    N.impId = s.impId || ''; N.word = s.word || '';
+    N.seenCount = s.seenCount || 0; N.tieList = s.tie || null;
+    if (prev !== 'deal' && N.ph === 'deal') N.mySeen = false;
+    if (N.ph !== 'deal') N.mySecret = N.mySecret;
+    render();
+  }
+
+  function guestSend(msg) { try { if (N.ws && N.ws.readyState === 1) N.ws.send(JSON.stringify(msg)); } catch (e) {} }
+
+  /* ------------------------------------------------------------ rendering */
+  function render() {
+    try {
+      if (N.role === 'guest' && (!N.ps.length || (N.err && N.ph === 'idle'))) return viewWait();
+      if (N.ph === 'lobby') return viewLobby();
+      if (N.ph === 'deal') return viewDeal();
+      if (N.ph === 'ask') return viewAsk();
+      if (N.ph === 'vote') return viewVote();
+      if (N.ph === 'reveal') return viewReveal();
+      if (N.role === 'host') return viewLobby();
+    } catch (e) {}
+  }
+
+  function head() {
+    return '<div class="mpill" style="margin-bottom:2px">🔒 ' + L('غرفة خاصة', 'Private room') + ' · <b dir="ltr">' + esc2(N.code || '·····') + '</b></div>';
+  }
+  function nameOf(id) { var p = N.ps.filter(function (x) { return x.id === id; })[0]; return p ? p.name : '?'; }
+
+  function playerRows() {
+    return N.ps.map(function (p) {
+      var me = p.id === N.me.id;
+      return '<div class="row" style="font-size:15px"><b>' + (p.ready ? '🟢' : '⚪') + ' ' + esc2(p.name) + (me ? ' (' + L('أنت', 'you') + ')' : '') + '</b>' +
+        '<span style="color:var(--mute)">' + (p.score || 0) + ' ★</span></div>';
+    }).join('');
+  }
+
+  function viewLobby() {
+    var isHost = N.role === 'host';
+    var mine = N.ps.filter(function (p) { return p.id === N.me.id; })[0] || {};
+    var readyCount = N.ps.filter(function (p) { return p.ready; }).length;
+    V(head() +
+      '<p class="m">' + L('ابعت الكود لصحابك', 'Send the code to your friends') + '</p>' +
+      '<h1 class="big" dir="ltr" style="letter-spacing:6px">' + esc2(N.code || '·····') + '</h1>' +
+      '<div class="wrap">' +
+      '<button class="b g" onclick="r2share()">📲 ' + L('ابعت اللينك', 'Share link') + '</button>' +
+      '<button class="b" onclick="r2copy()">📋 ' + L('نسخ الكود', 'Copy code') + '</button>' +
+      (isHost ? '' : '<button class="b ' + (mine.ready ? '' : 'bl') + '" onclick="r2ready()">' + (mine.ready ? L('جاهز ✔', 'Ready ✔') : L('أنا جاهز', 'I am ready')) + '</button>') +
+      '</div>' +
+      '<p class="m s">' + L('جاهزين', 'Ready') + ': ' + readyCount + ' / ' + N.ps.length + '</p>' +
+      playerRows() +
+      (N.err ? '<p class="e">' + esc2(N.err) + '</p>' : '') +
+      (isHost ? (typeof btn === 'function' ? btn(L('ابدأ الجولة', 'Start round'), 'r2start()', 'bl') : '') +
+        '<p class="m s">' + L('محتاج 3 لاعبين على الأقل', 'Needs at least 3 players') + '</p>'
+        : '<p class="m s">' + L('مستني الهوست يبدأ', 'Waiting for the host to start') + '</p>') +
+      '<button class="t" onclick="r2leave()">' + L('خروج من الغرفة', 'Leave room') + '</button>');
+  }
+
+  function viewDeal() {
+    var sec = N.mySecret || {};
+    var seen = !!N.mySeen;
+    var body = seen
+      ? '<div class="card ' + (sec.imp ? 'r' : '') + '">' + (sec.imp ? L('أنت برّه 🕵️', 'You are the imposter 🕵️') : esc2(sec.word || '')) + '</div>'
+      : '<div class="card" style="font-size:22px">' + L('دوس عشان تشوف كلمتك — وحدك', 'Tap to see your word, alone') + '</div>';
+    V(head() +
+      '<p class="m">' + L('الجولة', 'Round') + ' ' + N.round + ' · ' + L('شافوا كلمتهم', 'Seen') + ': ' + (N.seenCount || 0) + ' / ' + N.ps.length + '</p>' +
+      body +
+      (!seen ? '<button class="b bl" onclick="r2reveal()">' + L('اعرض كلمتي', 'Show my word') + '</button>'
+        : '<button class="b" onclick="r2seen()">' + L('شفتها ✔', 'Seen it ✔') + '</button>') +
+      '<p class="m s">' + L('متبصش على موبايل حد تاني', 'Do not look at anyone else\'s phone') + '</p>');
+  }
+
+  function viewAsk() {
+    var o = N.order || [];
+    var lines = o.map(function (id, i) {
+      return '<div class="row" style="font-size:15px"><b>' + esc2(nameOf(id)) + '</b><span style="color:var(--mute)">→ ' + esc2(nameOf(o[(i + 1) % o.length])) + '</span></div>';
+    }).join('');
+    V(head() + '<h2>' + L('اسألوا بالترتيب', 'Ask in this order') + '</h2>' + lines +
+      (N.role === 'host'
+        ? (typeof btn === 'function' ? btn(L('نبدأ التصويت', 'Start voting'), 'r2vote()', 'bl') : '')
+        : '<p class="m s">' + L('مستني الهوست يبدأ التصويت', 'Waiting for the host') + '</p>'));
+  }
+
+  function viewVote() {
+    var mine = N.votes[N.me.id];
+    var rows = N.ps.filter(function (p) { return p.id !== N.me.id; }).map(function (p) {
+      var n = 0; for (var k in N.votes) if (N.votes[k] === p.id) n++;
+      return '<div class="row" style="font-size:15px"><b>' + esc2(p.name) + '</b><span style="color:var(--mute)">' + (n ? n + ' ' + L('صوت', 'votes') : '') + '</span></div>';
+    }).join('');
+    var picks = N.ps.filter(function (p) { return p.id !== N.me.id; }).map(function (p) {
+      return '<button class="b ' + (mine === p.id ? 'bl' : '') + '" onclick="r2pick(\'' + p.id + '\')">' + esc2(p.name) + '</button>';
+    }).join('');
+    V(head() +
+      '<p class="m">' + L('صوّت', 'Vote') + ' · ' + Object.keys(N.votes).length + ' / ' + N.ps.length + '</p>' +
+      (N.err ? '<p class="e">' + esc2(N.err) + '</p>' : '') +
+      '<h2 style="color:var(--red)">' + L('شاكك في مين؟', 'Who do you suspect?') + '</h2>' +
+      '<div class="wrap">' + picks + '</div>' +
+      (mine ? '<p class="m s">' + L('صوتك اتسجل ✔', 'Your vote is in ✔') + '</p>' : '') + rows);
+  }
+
+  function viewReveal() {
+    var counts = {};
+    for (var k in N.votes) { var t = N.votes[k]; counts[t] = (counts[t] || 0) + 1; }
+    var max = 0; for (var c in counts) if (counts[c] > max) max = counts[c];
+    var rows = N.ps.map(function (p) {
+      var v = counts[p.id] || 0;
+      return '<div class="jzt-r"><span class="jzt-n">' + esc2(p.name) + '</span>' +
+        '<span class="jzt-bar"><i style="width:' + (max ? Math.round(v / max * 100) : 0) + '%"></i></span>' +
+        '<b class="jzt-v">' + v + '</b><small style="color:var(--mute);min-width:42px">' + (p.score || 0) + ' ★</small></div>';
+    }).join('');
+    V(head() +
+      '<p class="m">' + L('الجاسوس كان', 'The imposter was') + '</p>' +
+      '<h1 class="big" style="color:var(--red)">' + esc2(nameOf(N.impId)) + '</h1>' +
+      '<p>' + L('الكلمة', 'Word') + ': <b>' + esc2(N.word) + '</b></p>' +
+      '<div class="jzt"><div class="jzt-h">' + L('التصويت', 'Votes') + '</div>' + rows + '</div>' +
+      (N.role === 'host' ? (typeof btn === 'function' ? btn(L('جولة جديدة', 'New round'), 'r2start()', 'bl') : '') : '<p class="m s">' + L('مستني الهوست', 'Waiting for the host') + '</p>'));
+    try { JZ.play('roundend'); } catch (e) {}
+  }
+
+  function viewWait() {
+    V(head() + '<p class="m">' + L('بنحاول نوصل للغرفة…', 'Connecting to the room…') + '</p>' +
+      (N.err ? '<p class="e">' + esc2(N.err) + '</p>' : '') +
+      '<button class="b" onclick="r2Home()">' + L('رجوع', 'Back') + '</button>');
+  }
+
+  /* ------------------------------------------------------------ screens */
+  function roomsHome(err) {
+    var saved = store('r2name') || '';
+    var pre = '';
+    try { pre = (new URLSearchParams(location.search).get('room') || '').toUpperCase(); } catch (e) {}
+    V('<h1>🔒 ' + L('غرفة خاصة', 'Private room') + '</h1>' +
+      '<p class="m">' + L('غرفة بكود، كل واحد بيشوف كلمته على موبايله هو.', 'A room with a code. Everyone sees their word on their own phone.') + '</p>' +
+      '<input type="text" id="r2nm" maxlength="20" placeholder="' + L('اسمك', 'Your name') + '" value="' + esc2(saved) + '">' +
+      (err ? '<p class="e">' + esc2(err) + '</p>' : '') +
+      '<button class="b g" style="width:100%;max-width:320px" onclick="r2create()">' + L('اعمل غرفة', 'Create a room') + '</button>' +
+      '<input type="text" id="r2cd" maxlength="5" dir="ltr" style="text-transform:uppercase;letter-spacing:4px" placeholder="' + L('كود الغرفة', 'Room code') + '" value="' + esc2(pre) + '">' +
+      '<button class="b bl" style="width:100%;max-width:320px" onclick="r2join()">' + L('انضم بالكود', 'Join with code') + '</button>' +
+      (typeof back === 'function' ? back(L('رجوع', 'Back'), 'home()') : ''));
+    var f = document.getElementById('r2nm'); if (f && !pre) f.focus();
+  }
+
+  function pickName() {
+    var f = document.getElementById('r2nm');
+    var n = f ? f.value.trim() : '';
+    if (!n) { roomsHome(L('اكتب اسمك', 'Type your name')); return ''; }
+    store('r2name', n);
+    return n;
+  }
+
+  function r2create() { var n = pickName(); if (!n) return; reset(); N.me = { id: 'h', name: n }; hostOpen(); }
+  function r2join() {
+    var n = pickName(); if (!n) return;
+    var c = document.getElementById('r2cd');
+    var code = c ? c.value.trim().toUpperCase() : '';
+    if (code.length < 5) return roomsHome(L('الكود 5 حروف', 'The code is 5 characters'));
+    reset(); N.me = { id: '', name: n };
+    guestJoin(code, n);
+  }
+  function r2ready() {
+    var me = N.ps.filter(function (p) { return p.id === N.me.id; })[0];
+    guestSend({ t: 'ready', v: !(me && me.ready) });
+  }
+  function r2reveal() { N.mySeen = true; beep(660, 0.06); buzz(12); render(); }
+  function r2seen() {
+    N.mySeen = true;
+    if (N.role === 'host') { N.seen['h'] = true; if (N.ph === 'deal' && allSeen()) N.ph = 'ask'; bcast(); }
+    else { guestSend({ t: 'seen' }); render(); }
+  }
+  function r2pick(id) {
+    beep(560, 0.05); buzz(14);
+    if (N.role === 'host') { N.votes['h'] = id; tally(); }
+    else { guestSend({ t: 'vote', target: id }); N.votes[N.me.id] = id; render(); }
+  }
+  function r2start() { if (N.role === 'host') hostStart(); }
+  function r2vote() { if (N.role === 'host') { N.ph = 'vote'; N.votes = {}; N.err = ''; bcast(); } }
+  function r2copy() { try { navigator.clipboard.writeText(N.code); } catch (e) {} beep(520); buzz(10); }
+  function r2share() {
+    var u = location.origin + location.pathname + '?room=' + N.code;
+    var msg = L('تعالى نلعب Imposter Squad — كود الغرفة: ', 'Come play Imposter Squad — room code: ') + N.code + '\n' + u;
+    try { window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener'); } catch (e) {}
+  }
+  function r2leave() { r2Home(); }
+  function r2Home() {
+    reset();
+    if (typeof home === 'function') home();
+  }
+
+  window.roomsHome = roomsHome; window.r2create = r2create; window.r2join = r2join;
+  window.r2ready = r2ready; window.r2reveal = r2reveal; window.r2seen = r2seen;
+  window.r2pick = r2pick; window.r2start = r2start; window.r2vote = r2vote;
+  window.r2copy = r2copy; window.r2share = r2share; window.r2leave = r2leave; window.r2Home = r2Home;
+
+  /* ------------------------------------------------------------ home entry */
+  function inject() {
+    try {
+      var grid = document.querySelector('#app .hm-grid');
+      if (!grid || document.getElementById('hmrooms')) return;
+      var b = document.createElement('button');
+      b.id = 'hmrooms';
+      b.className = 'hm-card c-rooms';
+      b.style.cssText = 'background:linear-gradient(160deg,#1F8A70,#0E4B3C);color:#fff';
+      b.innerHTML = '<div class="em" style="font-size:44px;line-height:1">🔒</div><h2>' + L('غرفة خاصة', 'Private room') + '</h2>';
+      b.onclick = function () { roomsHome(); };
+      grid.appendChild(b);
+    } catch (e) {}
+  }
+  try {
+    var oh = window.home;
+    if (typeof oh === 'function') {
+      window.home = function () { var r = oh.apply(this, arguments); setTimeout(inject, 30); return r; };
+    }
+  } catch (e) {}
+
+  try {
+    var q = new URLSearchParams(location.search).get('room');
+    if (q) setTimeout(function () { roomsHome(); }, 700);
+  } catch (e) {}
+
+  try { window.R2DEBUG = N; } catch (e) {}
+})();
