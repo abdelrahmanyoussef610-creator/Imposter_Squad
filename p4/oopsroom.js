@@ -55,7 +55,7 @@
           var g = gOf(B.turn, np), u = g % OFF;
           if ((u === 1 || u === 7) && g !== (B.turn * OFF) % TR) np = Math.min(LAST, np + 3);
         }
-        if (own(i, np)) return;
+        if (own(i, np) && np !== CAST) return;
         out.push({ k: 'mv', i: i, np: np });
       });
     } else if (c === 's') {
