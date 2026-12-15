@@ -96,6 +96,16 @@
       gwAsk(id, m.qid);
     } else if (m.t === 'gwa') {
       gwAnswer(id, m.v);
+    } else if (m.t === 'odraw') {
+      try {
+        var st0 = window.OOPSROOM.state();
+        if (st0 && st0.ids[st0.turn] === id) { window.OOPSROOM.draw(); bcast(); }
+      } catch (e) {}
+    } else if (m.t === 'opick') {
+      try {
+        var st1 = window.OOPSROOM.state();
+        if (st1 && st1.ids[st1.turn] === id) { window.OOPSROOM.pick(m.i); bcast(); }
+      } catch (e) {}
     } else if (m.t === 'gwguess') {
       gwGuess(id, m.idx);
     } else if (m.t === 'vote') {
@@ -154,6 +164,7 @@
     return {
       ph: N.ph, code: N.code, round: N.round, game: N.game, cat: N.cat, diff: !!N.diff,
       roles: N.roles, roleOf: (N.ph === 'reveal' ? N.roleOf : {}),
+      op: (N.ph === 'oopsplay' && window.OOPSROOM) ? window.OOPSROOM.state() : null,
       ps: N.ps.map(function (p) { return { id: p.id, name: p.name, ready: !!p.ready, score: p.score || 0 }; }),
       order: N.order, votes: N.votes,
       seenCount: Object.keys(N.seen).filter(function (k) { return N.seen[k]; }).length,
@@ -280,7 +291,13 @@
   function hostStart() {
     if (N.ph !== 'lobby' && N.ph !== 'reveal') return;
     if (N.game === 'gw') { return gwStartRound(); }
-    if (N.game !== 'imp') { N.err = L('المود ده لسه مش متوصل في المعاينة — اختار الإمبوستر أو خمّن الشخصية', 'This mode is not wired into the preview yet - pick the imposter or Guess Who'); return bcast(); }
+    if (N.game === 'oops') {
+      if (N.ps.length < 2) { N.err = L('Oops! محتاج لاعبين على الأقل', 'Oops! needs at least 2 players'); return bcast(); }
+      try { window.OOPSROOM.start(N.ps.map(function (p) { return p.id; })); } catch (e) { N.err = L('مش قادر أبدأ Oops!', 'Could not start Oops!'); return bcast(); }
+      N.ph = 'oopsplay'; N.err = '';
+      return bcast();
+    }
+    if (N.game !== 'imp') { N.err = L('المود ده لسه مش متوصل في المعاينة — اختار الإمبوستر، خمّن الشخصية أو Oops!', 'This mode is not wired into the preview yet - pick the imposter, Guess Who or Oops!'); return bcast(); }
     if (N.ps.length < 3) { N.err = L('محتاج 3 لاعبين على الأقل', 'Needs at least 3 players'); return bcast(); }
     if (N.roles && N.roles.joker && N.ps.length < 4) { N.err = L('الجوكر محتاج 4 لاعبين على الأقل', 'The Joker needs at least 4 players'); return bcast(); }
     if (N.roles && N.roles.twin && N.ps.length < 6) { N.err = L('التوأم محتاج 6 لاعبين على الأقل', 'Twins need at least 6 players'); return bcast(); }
@@ -349,6 +366,7 @@
     N.ph = s.ph; N.code = s.code; N.round = s.round; N.game = s.game || 'imp'; N.cat = s.cat || 'ميكس'; N.diff = !!s.diff;
     if (s.roles && typeof s.roles === 'object') N.roles = { joker: !!s.roles.joker, twin: !!s.roles.twin };
     if (s.roleOf) N.roleOf = s.roleOf;
+    if (s.op && window.OOPSROOM) { try { window.OOPSROOM.load(s.op); } catch (e) {} }
     N.ps = s.ps || []; N.order = s.order || []; N.votes = s.votes || {};
     N.impId = s.impId || ''; N.word = s.word || '';
     N.seenCount = s.seenCount || 0; N.tied = !!s.tied;
@@ -388,6 +406,7 @@
       if (N.ph === 'vote') return viewVote();
       if (N.ph === 'reveal') return viewReveal();
       if (N.ph === 'gwplay') return viewGw();
+      if (N.ph === 'oopsplay') return viewOops();
       if (N.role === 'host') return viewLobby();
     } catch (e) {}
   }
@@ -530,6 +549,27 @@
   }
 
 
+  function viewOops() {
+    var st = null;
+    try { st = window.OOPSROOM.state(); } catch (e) {}
+    if (!st) return viewLobby();
+    var curId = st.ids[st.turn];
+    var meId = N.role === 'host' ? 'h' : N.me.id;
+    var myTurn = curId === meId;
+    var drawBtn = (st.phase === 'draw' && myTurn && !st.winner)
+      ? '<div class="wrap r2set"><button class="r2chip on" onclick="r2oDraw()"><span class="ic">\uD83C\uDCA0</span><span class="tx">' + L('اسحب كارت', 'Draw a card') + '</span></button></div>'
+      : '';
+    V(window.OOPSROOM.view() + drawBtn +
+      '<button class="t" onclick="r2leave()">' + L('خروج من الغرفة', 'Leave room') + '</button>');
+  }
+  function r2oDraw() {
+    if (N.role === 'host') { try { window.OOPSROOM.draw(); } catch (e) {} bcast(); }
+    else guestSend({ t: 'odraw' });
+  }
+  function r2oPick(i) {
+    if (N.role === 'host') { try { window.OOPSROOM.pick(i); } catch (e) {} bcast(); }
+    else guestSend({ t: 'opick', i: i });
+  }
   function viewGw() {
     var v = N.gwv;
     if (!v) return;
@@ -708,6 +748,7 @@
   window.roomsHome = roomsHome; window.r2create = r2create; window.r2join = r2join;
   window.r2ready = r2ready; window.r2reveal = r2reveal; window.r2seen = r2seen;
   window.r2pick = r2pick; window.r2start = r2start; window.r2vote = r2vote;
+  window.r2oDraw = r2oDraw; window.r2oPick = r2oPick;
   window.r2gwAsk = r2gwAsk; window.r2gwAnswer = r2gwAnswer; window.r2gwGuess = r2gwGuess;
   window.r2game = r2game; window.r2cat = r2cat; window.r2diff = r2diff;
   window.r2rolesOpen = r2rolesOpen; window.r2role = r2role; window.r2rolesAll = r2rolesAll;
