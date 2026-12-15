@@ -14,7 +14,6 @@
   var ROLES = {
     imp: { ar: 'الجاسوس', en: 'Imposter', ic: '🕵️' },
     joker: { ar: 'الجوكر', en: 'Joker', ic: '🃏' },
-    det: { ar: 'المحقق', en: 'Detective', ic: '🔍' },
     twin: { ar: 'التوأم', en: 'Twin', ic: '👯' },
     crew: { ar: 'من الشلة', en: 'Crew', ic: '🙂' }
   };
@@ -47,20 +46,19 @@
   /* ---------------------------------------------------------------- screens */
   function rolesHome() {
     say();
-    var list = ['imp', 'joker', 'det', 'twin'].map(function (k) {
+    var list = ['imp', 'joker', 'twin'].map(function (k) {
       return '<div class="row" style="font-size:15px"><b>' + ROLES[k].ic + ' ' + ROLES[k].ar + ' / ' + ROLES[k].en + '</b></div>';
     }).join('');
     var how = {
       imp: L('مش شايف الكلمة. لو ما اتكشفش في التصويت، هو اللي كسب.', 'No word. Wins if the vote does not catch them.'),
       joker: L('شايف الكلمة، بس هدفه إن الناس تصوّت عليه — لو طلع، هو اللي كسب.', 'Sees the word, but wants to be voted out.'),
-      det: L('شايف الكلمة، ولو الجاسوس اتكشف بياخد نقطة زيادة.', 'Sees the word and scores extra when the imposter is caught.'),
       twin: L('اتنين، كل واحد شايف شريكه، وبيكسبوا مع الشلة.', 'Two players who know each other and win with the crew.')
     };
     V('<h1>🎭 ' + L('الأدوار', 'Roles') + '</h1>' +
       '<p class="m">' + L('نفس اللعبة، بس كل لاعب عنده دور مختلف. من 4 لاعبين (التوأم من 6).', 'Same game, but every player has a different role. From 4 players (twins from 6).') + '</p>' +
       list +
       '<div style="text-align:start;width:100%;max-width:340px;font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px;margin-top:4px">' +
-      ['imp', 'joker', 'det', 'twin'].map(function (k) { return '<div>' + ROLES[k].ic + ' <b>' + ROLES[k].ar + '</b> — ' + how[k] + '</div>'; }).join('') +
+      ['imp', 'joker', 'twin'].map(function (k) { return '<div>' + ROLES[k].ic + ' <b>' + ROLES[k].ar + '</b> — ' + how[k] + '</div>'; }).join('') +
       '</div>' +
       (typeof btn === 'function' ? btn(L('ابدأ', 'Start'), 'rolesSetup()', 'bl') : '') +
       (typeof back === 'function' ? back(L('رجوع', 'Back'), 'home()') : ''));
@@ -114,7 +112,6 @@
     R.roles = R.ps.map(function () { return 'crew'; });
     R.roles[mix[0]] = 'imp';
     if (n >= 4) R.roles[mix[1]] = 'joker';
-    if (n >= 4) R.roles[mix[2]] = 'det';
     if (n >= 6) { R.roles[mix[3]] = 'twin'; R.roles[mix[4]] = 'twin'; }
     R.phase = 'deal';
     R.votes = R.ps.map(function () { return 0; });
@@ -142,9 +139,6 @@
       cls = 'r';
       body = '🃏 ' + L('أنت الجوكر', 'You are the Joker') + '<br><span style="font-size:22px">' + w + '</span>';
       tip = L('هدفك إن الناس تصوّت عليك. لو طلعت في التصويت، انت اللي كسبت.', 'Get yourself voted out and you win.');
-    } else if (role === 'det') {
-      body = '🔍 ' + L('أنت المحقق', 'You are the Detective') + '<br><span style="font-size:22px">' + w + '</span>';
-      tip = L('لو الجاسوس اتكشف في التصويت بتاخد نقطة زيادة.', 'You score extra when the imposter is caught.');
     } else if (role === 'twin') {
       body = '👯 ' + L('أنت التوأم', 'You are a Twin') + '<br><span style="font-size:22px">' + w + '</span>';
       tip = L('شريكك: ' + twinOf + ' — متصوّتش عليه، وكسبوا مع بعض.', 'Your twin: ' + twinOf + ' — never vote for them.');
@@ -215,7 +209,6 @@
       if (jokerOut && r === 'joker') p.s += 3;
       else if (impCaught) {
         if (r === 'imp') p.s += 0;
-        else if (r === 'det') p.s += 2;
         else p.s += 1;
       } else if (r === 'imp') p.s += 3;
     });
