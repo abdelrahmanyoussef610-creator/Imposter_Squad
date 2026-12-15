@@ -360,7 +360,26 @@
   function guestSend(msg) { try { if (N.ws && N.ws.readyState === 1) N.ws.send(JSON.stringify(msg)); } catch (e) {} }
 
   /* ------------------------------------------------------------ rendering */
+  function r2box() {
+    try {
+      var p = document.getElementById('app');
+      while (p && p !== document.body) {
+        var st = getComputedStyle(p).overflowY;
+        if ((st === 'auto' || st === 'scroll') && p.scrollHeight > p.clientHeight) return p;
+        p = p.parentElement;
+      }
+    } catch (e) {}
+    return document.scrollingElement || document.documentElement;
+  }
   function render() {
+    var bx = null, keepY = 0, keepW = 0;
+    try { bx = r2box(); keepY = bx ? bx.scrollTop : 0; keepW = window.scrollY || 0; } catch (e) {}
+    try { renderBody(); } finally {
+      try { if (bx && keepY) bx.scrollTop = keepY; } catch (e) {}
+      try { if (keepW) window.scrollTo(0, keepW); } catch (e) {}
+    }
+  }
+  function renderBody() {
     try {
       if (N.role === 'guest' && (!N.ps.length || (N.err && N.ph === 'idle'))) return viewWait();
       if (N.ph === 'lobby') return viewLobby();
