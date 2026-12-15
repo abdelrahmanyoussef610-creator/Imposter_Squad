@@ -134,17 +134,16 @@
     var prev = null;
     try {
       prev = O_OFF();
-      var colours = [0, 1, 2, 3];
+      O_SET({
+        S: [0, 1, 2, 3], p: O.ids.map(function (id) { return pawnsOf(id); }), n: O.ids.length,
+        t: O.turn, card: O.card, st: O.phase === 'pick' ? 'SELECT' : 'DRAW',
+        mv: O.mv || [], sel: null, last: [], msg: O.msg, online: true, me: O.turn, bot: false
+      });
       var pawns = O.ids.map(function (id, q) {
         return pawnsOf(id).map(function (pp, i) {
           try { return pawnEl(q, i); } catch (e) { return ''; }
         }).join('');
       }).join('').replace(/oTap\(/g, 'r2oTap(');
-      O_SET({
-        S: colours, p: O.ids.map(function (id) { return pawnsOf(id); }), n: O.ids.length,
-        t: O.turn, card: O.card, st: O.phase === 'pick' ? 'SELECT' : 'DRAW',
-        mv: O.mv || [], sel: null, last: [], msg: O.msg, online: true, me: O.turn, bot: false
-      });
       var deck = '';
       try { deck = deckSvg(false); } catch (e) { deck = ''; }
       var st = oStatic();
