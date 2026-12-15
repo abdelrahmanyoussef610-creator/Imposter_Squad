@@ -185,8 +185,7 @@
     var b = cand.map(function (j) {
       return j === v ? '' : (typeof btn === 'function' ? btn(P(j), 'rolesCast(' + v + ',' + j + ')') : '');
     }).join('');
-    V((R.tie ? '<p class="m">' + L('تعادل! إعادة تصويت بين المتعادلين', 'Tie! Re-vote between the tied players') + '</p>' : '') +
-      '<p class="m">' + L('التصويت', 'Voting') + ' · ' + (v + 1) + ' / ' + R.ps.length + '</p>' +
+    V(      '<p class="m">' + L('التصويت', 'Voting') + ' · ' + (v + 1) + ' / ' + R.ps.length + '</p>' +
       '<p>' + L('أعطِ الهاتف إلى', 'Hand the phone to') + '</p><h1>' + P(v) + '</h1>' +
       '<h2 style="color:var(--red)">' + L('شاكك في مين؟', 'Who do you suspect?') + '</h2>' +
       '<div class="wrap">' + b + '</div>');
@@ -201,32 +200,29 @@
   function rolesReveal() {
     var max = Math.max.apply(null, R.votes);
     var tied = R.votes.map(function (c, i) { return c === max ? i : -1; }).filter(function (i) { return i >= 0; });
-    if (tied.length > 1 && !R.tie) {
-      R.tie = tied; R.votes = R.ps.map(function () { return 0; });
-      try { obeep(300, 0.12); } catch (e) {}
-      return rolesVote(0);
-    }
+    // no re-vote: a tie means nobody is voted out and the imposter survives the round
+    var tieRound = tied.length > 1;
     R.tie = null;
-    var out = tied[0];
+    var out = tieRound ? -1 : tied[0];
     var impIdx = R.roles.indexOf('imp');
-    var outRole = R.roles[out];
-    var impCaught = out === impIdx;
-    var jokerOut = outRole === 'joker';
+    var outRole = tieRound ? null : R.roles[out];
+    var impCaught = !tieRound && out === impIdx;
+    var jokerOut = !tieRound && outRole === 'joker';
 
     R.ps.forEach(function (p, i) {
       var r = R.roles[i];
+      if (tieRound) { if (r === 'imp') p.s += 3; return; }
       if (jokerOut && r === 'joker') p.s += 3;
       else if (impCaught) {
         if (r === 'imp') p.s += 0;
         else if (r === 'det') p.s += 2;
         else p.s += 1;
       } else if (r === 'imp') p.s += 3;
-      else if (r === 'joker') p.s += 0;
-      else p.s += 0;
     });
 
     var head, col;
-    if (jokerOut) { head = '🃏 ' + L('الجوكر كسب!', 'The Joker wins!'); col = 'red'; }
+    if (tieRound) { head = L('تعادل — محدش خرج، والجاسوس نجا', 'Tie - nobody is out, the imposter survives'); col = 'red'; }
+    else if (jokerOut) { head = '🃏 ' + L('الجوكر كسب!', 'The Joker wins!'); col = 'red'; }
     else if (impCaught) { head = L('الشلة كشفت الجاسوس ✔', 'The crew caught the imposter ✔'); col = 'green'; }
     else { head = L('الجاسوس نجا 😈', 'The imposter survived 😈'); col = 'red'; }
 
@@ -239,7 +235,7 @@
     }).join('');
 
     V('<h1 style="color:var(--' + col + ')">' + head + '</h1>' +
-      '<p>' + L('اللي خرج', 'Voted out') + ': <b>' + P(out) + '</b></p>' +
+      (tieRound ? '' : '<p>' + L('اللي خرج', 'Voted out') + ': <b>' + P(out) + '</b></p>') +
       '<p class="m">' + L('الجاسوس كان', 'The imposter was') + ': <b>' + P(impIdx) + '</b> · ' + L('الكلمة', 'Word') + ': <b>' + (typeof esc === 'function' ? esc(R.word) : R.word) + '</b></p>' +
       '<div class="jzt"><div class="jzt-h">' + L('التصويت', 'Votes') + '</div>' + rows + '</div>' +
       '<div class="wrap">' + (typeof btn === 'function' ? btn(L('دور جديد', 'New round'), 'rolesStart()', 'bl') + btn(L('النقاط', 'Scores'), 'rolesScores()') : '') + '</div>');

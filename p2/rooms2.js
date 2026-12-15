@@ -111,7 +111,7 @@
       seenCount: Object.keys(N.seen).filter(function (k) { return N.seen[k]; }).length,
       impId: N.ph === 'reveal' ? N.impId : '',
       word: N.ph === 'reveal' ? N.word : '',
-      tie: N.tieList || null
+      tied: !!N.tied
     };
   }
   function bcast() {
@@ -126,16 +126,14 @@
     if (!allVoted()) return bcast();
     var max = 0, top = [];
     for (var p in counts) { if (counts[p] > max) { max = counts[p]; top = [p]; } else if (counts[p] === max) top.push(p); }
-    if (top.length > 1 && !N.revoted) {
-      N.revoted = true; N.tieList = top; N.votes = {}; N.ph = 'vote';
-      N.err = L('تعادل! إعادة تصويت بين المتعادلين', 'Tie! Re-vote between the tied players');
-      return bcast();
-    }
-    N.revoted = false; N.tieList = null;
     N.ph = 'reveal';
+    // no re-vote: a tie means nobody is voted out and the imposter survives the round
+    var tied = top.length > 1;
     var caught = top.length === 1 && top[0] === N.impId;
+    N.tied = tied;
     N.ps.forEach(function (pl) {
-      if (caught) { if (pl.id !== N.impId) pl.score = (pl.score || 0) + 1; }
+      if (tied) { if (pl.id === N.impId) pl.score = (pl.score || 0) + 3; }
+      else if (caught) { if (pl.id !== N.impId) pl.score = (pl.score || 0) + 1; }
       else if (pl.id === N.impId) pl.score = (pl.score || 0) + 3;
     });
     N.caught = caught;
@@ -153,7 +151,7 @@
     var ids = N.ps.map(function (p) { return p.id; });
     N.impId = ids[Math.floor(Math.random() * ids.length)];
     try { N.order = shuf(ids); } catch (e) { N.order = ids.slice(); }
-    N.votes = {}; N.seen = {}; N.revoted = false; N.caught = null; N.tieList = null; N.err = '';
+    N.votes = {}; N.seen = {}; N.caught = null; N.tied = false; N.err = '';
     N.ph = 'deal';
     N.mySecret = { word: N.word, imp: N.impId === 'h' };
     N.mySeen = false;
@@ -197,7 +195,7 @@
     N.ph = s.ph; N.code = s.code; N.round = s.round;
     N.ps = s.ps || []; N.order = s.order || []; N.votes = s.votes || {};
     N.impId = s.impId || ''; N.word = s.word || '';
-    N.seenCount = s.seenCount || 0; N.tieList = s.tie || null;
+    N.seenCount = s.seenCount || 0; N.tied = !!s.tied;
     if (prev !== 'deal' && N.ph === 'deal') N.mySeen = false;
     if (N.ph !== 'deal') N.mySecret = N.mySecret;
     render();
@@ -288,7 +286,6 @@
     }).join('');
     V(head() +
       '<p class="m">' + L('صوّت', 'Vote') + ' · ' + Object.keys(N.votes).length + ' / ' + N.ps.length + '</p>' +
-      (N.err ? '<p class="e">' + esc2(N.err) + '</p>' : '') +
       '<h2 style="color:var(--red)">' + L('شاكك في مين؟', 'Who do you suspect?') + '</h2>' +
       '<div class="wrap">' + picks + '</div>' +
       (mine ? '<p class="m s">' + L('صوتك اتسجل ✔', 'Your vote is in ✔') + '</p>' : '') + rows);
@@ -305,6 +302,7 @@
         '<b class="jzt-v">' + v + '</b><small style="color:var(--mute);min-width:42px">' + (p.score || 0) + ' ★</small></div>';
     }).join('');
     V(head() +
+      (N.tied ? '<p class="m">' + L('تعادل — محدش خرج، والجاسوس نجا', 'Tie - nobody is out, the imposter survives') + '</p>' : '') +
       '<p class="m">' + L('الجاسوس كان', 'The imposter was') + '</p>' +
       '<h1 class="big" style="color:var(--red)">' + esc2(nameOf(N.impId)) + '</h1>' +
       '<p>' + L('الكلمة', 'Word') + ': <b>' + esc2(N.word) + '</b></p>' +
