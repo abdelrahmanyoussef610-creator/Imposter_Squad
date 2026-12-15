@@ -19,23 +19,8 @@
   };
 
   /* ---------------------------------------------------------------- home card */
-  function injectCard() {
-    try {
-      var grid = document.querySelector('#app .hm-grid');
-      if (!grid || document.getElementById('hmroles')) return;
-      var wrap = document.createElement('div');
-      wrap.className = 'hm-mini';
-      wrap.style.cssText = 'display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px auto 2px;width:100%';
-      var b = document.createElement('button');
-      b.id = 'hmroles';
-      b.className = 'chip2';
-      b.style.cssText = 'font-size:14px;padding:9px 16px;border-radius:999px';
-      b.innerHTML = '\ud83c\udfad ' + L('الأدوار', 'Roles');
-      b.onclick = function () { rolesHome(); };
-      wrap.appendChild(b);
-      if (grid.parentNode) grid.parentNode.insertBefore(wrap, grid.nextSibling);
-    } catch (e) {}
-  }
+  /* no home card: roles are picked in the offline settings and in the room */
+  function injectCard() {}
 
   try {
     var ohome = window.home;
