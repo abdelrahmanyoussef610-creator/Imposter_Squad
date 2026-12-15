@@ -31,7 +31,8 @@
   }
   function pawnsOf(id) { return O.pawns[id] || [-1, -1, -1]; }
   function cur() { return O.ids[O.turn]; }
-  function nameOf(id) { try { return N.ps.filter(function (p) { return p.id === id; })[0].name; } catch (e) { return '?'; } }
+  function RN() { try { return window.R2DEBUG || {}; } catch (e) { return {}; } }
+  function nameOf(id) { try { return (RN().ps || []).filter(function (p) { return p.id === id; })[0].name; } catch (e) { return '?'; } }
 
   /* every legal move for the current card */
   function moves(id, c) {
@@ -148,11 +149,11 @@
         return '<button class="r2chip" onclick="r2oPick(' + i + ')"><span class="tx">' + label + '</span></button>';
       }).join('') + '</div>';
     }
-    return '<div class="mpill" style="margin-bottom:6px">🃏 Oops! · <b dir="ltr">' + esc2(N.code) + '</b></div>' +
+    return '<div class="mpill" style="margin-bottom:6px">🃏 Oops! · <b dir="ltr">' + esc2(RN().code) + '</b></div>' +
       '<div class="ocard">' + card + '</div>' +
       '<p class="m">' + O.msg + '</p>' + pick + rows +
       (O.lastBump ? '<p class="m s">' + O.lastBump + '</p>' : '') +
-      (O.phase === 'over' ? (N.role === 'host' ? (typeof btn === 'function' ? btn(L('جولة جديدة', 'New round'), 'r2start()', 'bl') : '') : '<p class="m s">' + L('مستني الهوست', 'Waiting for the host') + '</p>') : '');
+      (O.phase === 'over' ? (RN().role === 'host' ? (typeof btn === 'function' ? btn(L('جولة جديدة', 'New round'), 'r2start()', 'bl') : '') : '<p class="m s">' + L('مستني الهوست', 'Waiting for the host') + '</p>') : '');
   }
 
   window.OOPSROOM = {
