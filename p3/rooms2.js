@@ -24,13 +24,13 @@
     role: null, ws: null, open: false, conns: {},
     code: '', me: { id: '', name: '' },
     ps: [], ph: 'idle', word: '', impId: '', order: [], votes: {}, seen: {},
-    round: 0, err: '', mySeen: false, mySecret: null, seenCount: 0, hk: null, closeT: null, game: 'imp', cat: 'ميكس', diff: false
+    round: 0, err: '', mySeen: false, mySecret: null, seenCount: 0, hk: null, closeT: null, game: 'imp', cat: 'ميكس', diff: false, gw: null
   };
 
   function reset() {
     try { if (N.hk) clearInterval(N.hk); } catch (e) {}
     try { if (N.ws) N.ws.close(); } catch (e) {}
-    N = { role: null, ws: null, open: false, conns: {}, code: '', me: { id: '', name: '' }, ps: [], ph: 'idle', word: '', impId: '', order: [], votes: {}, seen: {}, round: 0, err: '', mySeen: false, mySecret: null, seenCount: 0, hk: null, closeT: null, game: 'imp', cat: 'ميكس', diff: false };
+    N = { role: null, ws: null, open: false, conns: {}, code: '', me: { id: '', name: '' }, ps: [], ph: 'idle', word: '', impId: '', order: [], votes: {}, seen: {}, round: 0, err: '', mySeen: false, mySecret: null, seenCount: 0, hk: null, closeT: null, game: 'imp', cat: 'ميكس', diff: false, gw: null };
     try { window.R2DEBUG = N; } catch (e) {}
   }
 
@@ -92,6 +92,12 @@
       N.seen[id] = true;
       if (N.ph === 'deal' && allSeen()) N.ph = 'ask';
       bcast();
+    } else if (m.t === 'gwq') {
+      gwAsk(id, m.qid);
+    } else if (m.t === 'gwa') {
+      gwAnswer(id, m.v);
+    } else if (m.t === 'gwguess') {
+      gwGuess(id, m.idx);
     } else if (m.t === 'vote') {
       if (N.ph !== 'vote') return;
       N.votes[id] = m.target;
@@ -112,6 +118,37 @@
     try { if (typeof WORDS === 'object' && WORDS) return [MIX].concat(Object.keys(WORDS)); } catch (e) {}
     return ['\u0645\u064a\u0643\u0633'];
   }
+
+
+  // coloured mode icons drawn inline so they never fall back to a flat glyph
+  function modeIcon(k) {
+    var S = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-4px;margin-inline-end:6px">';
+    if (k === 'imp') {
+      return S + '<path d="M4 9c0-3.3 3.6-6 8-6s8 2.7 8 6v3H4z" fill="#1F2A5A"/>' +
+        '<rect x="4" y="11" width="16" height="3" rx="1.2" fill="#D8432B"/>' +
+        '<circle cx="12" cy="17" r="5" fill="#F1C9A0"/>' +
+        '<circle cx="10" cy="16.5" r="1" fill="#1F2A5A"/><circle cx="14" cy="16.5" r="1" fill="#1F2A5A"/>' +
+        '<path d="M10.4 19.2c1 .7 2.2.7 3.2 0" stroke="#9B5B43" stroke-width="1" fill="none" stroke-linecap="round"/></svg>';
+    }
+    if (k === 'gw') {
+      return S + '<circle cx="10" cy="9" r="4.6" fill="#F1C9A0"/>' +
+        '<path d="M5.6 9.4c0-2.6 2-4.4 4.4-4.4s4.4 1.8 4.4 4.4" fill="none" stroke="#5A3720" stroke-width="1.6"/>' +
+        '<path d="M3 20c0-3.4 3.1-5.4 7-5.4s7 2 7 5.4z" fill="#2F6FDE"/>' +
+        '<circle cx="17.4" cy="10.4" r="3.4" fill="none" stroke="#F4C542" stroke-width="2"/>' +
+        '<path d="M19.8 12.8l2.4 2.4" stroke="#F4C542" stroke-width="2" stroke-linecap="round"/></svg>';
+    }
+    if (k === 'oops') {
+      return S + '<rect x="6" y="4" width="11" height="16" rx="2" fill="#fff" stroke="#2D3562" stroke-width="1.2" transform="rotate(-10 11.5 12)"/>' +
+        '<rect x="8" y="3.4" width="11" height="16" rx="2" fill="#2F6FDE" stroke="#1A4E9B" stroke-width="1.2"/>' +
+        '<path d="M13.5 8.4l1.4 2.6 2.6.4-1.9 1.9.5 2.7-2.6-1.4-2.6 1.4.5-2.7-1.9-1.9 2.6-.4z" fill="#F4C542"/></svg>';
+    }
+    // millionaire: coloured money bag
+    return S + '<path d="M9.4 5.6h5.2l1.1 2.2H8.3z" fill="#8A5A18"/>' +
+      '<path d="M8.6 7.6h6.8c3 2 5 5 5 8.2 0 2.8-2.6 4.6-8.4 4.6S3.6 18.6 3.6 15.8c0-3.2 2-6.2 5-8.2z" fill="#F4C542"/>' +
+      '<path d="M8.6 7.6h6.8c3 2 5 5 5 8.2 0 2.8-2.6 4.6-8.4 4.6" fill="none" stroke="#C99A1B" stroke-width="1"/>' +
+      '<path d="M12 10.6v8.2M13.9 12.4c-.6-.6-1.3-.9-2-.9-1.1 0-1.9.6-1.9 1.5 0 2 4 1 4 3 0 .9-.9 1.6-2.1 1.6-.8 0-1.6-.3-2.2-.9" stroke="#7A4A18" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>';
+  }
+  function modeLabelClean(k) { return String(modeLabel(k)).replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, ''); }
 
   function pub() {
     return {
@@ -150,9 +187,87 @@
     bcast();
   }
 
+
+  /* ---------------- Guess Who over the room ---------------- */
+  function gwChars() { try { return GWR; } catch (e) { return []; } }
+  function gwQs() { try { return GWQ; } catch (e) { return []; } }
+  function gwStartRound() {
+    var ps = N.ps.map(function (p) { return p.id; });
+    if (ps.length !== 2) { N.err = L('خمّن الشخصية محتاجة لاعبين بس', 'Guess Who needs exactly 2 players'); return bcast(); }
+    var pool = gwChars().map(function (_, i) { return i; });
+    try { pool = shuf(pool); } catch (e) {}
+    var g = { turn: ps[0], secrets: {}, boards: {}, asked: {}, pending: null, winner: null, over: false, revealed: null };
+    ps.forEach(function (id) { g.boards[id] = []; g.asked[id] = []; });
+    g.secrets[ps[0]] = pool[0];
+    g.secrets[ps[1]] = pool[1];
+    N.gw = g;
+    N.ph = 'gwplay';
+    N.err = '';
+    gwPush();
+  }
+  function gwOther(id) { var ids = N.ps.map(function (p) { return p.id; }); return ids[0] === id ? ids[1] : ids[0]; }
+  function gwPush() {
+    if (!N.gw) return;
+    N.ps.forEach(function (p) {
+      var view = {
+        you: p.id,
+        turn: N.gw.turn,
+        secret: N.gw.secrets[p.id],
+        board: N.gw.boards[p.id] || [],
+        asked: N.gw.asked[p.id] || [],
+        pending: N.gw.pending,
+        over: !!N.gw.over,
+        winner: N.gw.winner || null,
+        oppSecret: N.gw.over ? N.gw.secrets[gwOther(p.id)] : null,
+        names: N.ps.map(function (x) { return { id: x.id, name: x.name }; })
+      };
+      if (p.id === 'h') { N.gwv = view; render(); }
+      else sendTo(p.id, { t: 'gwstate', s: view });
+    });
+    render();
+  }
+  function gwAsk(asker, qid) {
+    if (!N.gw || N.gw.over || N.gw.turn !== asker) return;
+    if ((N.gw.asked[asker] || []).indexOf(qid) >= 0) return;
+    N.gw.pending = { qid: qid, asker: asker };
+    gwPush();
+  }
+  function gwAnswer(answerer, v) {
+    var g = N.gw;
+    if (!g || !g.pending || g.over) return;
+    var qid = g.pending.qid, asker = g.pending.asker;
+    if (gwOther(asker) !== answerer) return;
+    var q = gwQs()[qid];
+    var chars = gwChars();
+    var board = g.boards[asker] || [];
+    for (var i = 0; i < chars.length; i++) {
+      if (board.indexOf(i) >= 0) continue;
+      var matches = false;
+      try { matches = !!q[2](chars[i]); } catch (e) { matches = false; }
+      if (matches !== !!v) board.push(i);
+    }
+    g.boards[asker] = board;
+    g.asked[asker].push(qid);
+    g.pending = null;
+    g.turn = gwOther(asker);
+    gwPush();
+  }
+  function gwGuess(guesser, idx) {
+    var g = N.gw;
+    if (!g || g.over || g.turn !== guesser) return;
+    var opp = gwOther(guesser);
+    var ok = g.secrets[opp] === idx;
+    g.over = true;
+    g.winner = ok ? guesser : opp;
+    g.revealed = { guess: idx, correct: ok };
+    gwPush();
+    try { if (ok) JZ.play('sparkle'); else JZ.play('roundend'); } catch (e) {}
+  }
+
   function hostStart() {
     if (N.ph !== 'lobby' && N.ph !== 'reveal') return;
-    if (N.game !== 'imp') { N.err = L('المود ده لسه مش متوصل في المعاينة — اختار الإمبوستر', 'This mode is not wired into the preview yet - pick the imposter'); return bcast(); }
+    if (N.game === 'gw') { return gwStartRound(); }
+    if (N.game !== 'imp') { N.err = L('المود ده لسه مش متوصل في المعاينة — اختار الإمبوستر أو خمّن الشخصية', 'This mode is not wired into the preview yet - pick the imposter or Guess Who'); return bcast(); }
     if (N.ps.length < 3) { N.err = L('محتاج 3 لاعبين على الأقل', 'Needs at least 3 players'); return bcast(); }
     var cat = N.cat, pool;
     try { if (cat === MIX) cat = (typeof pick === 'function') ? pick(Object.keys(WORDS)) : 'حيوانات'; } catch (e) { cat = 'حيوانات'; }
@@ -189,6 +304,7 @@
       if (d.t === 'welcome') { joined = true; N.me.id = d.id; N.err = ''; render(); }
       else if (d.t === 'state') { joined = true; applyState(d.s); }
       else if (d.t === 'secret') { N.mySecret = { word: d.word, imp: !!d.imp }; render(); }
+      else if (d.t === 'gwstate') { N.gwv = d.s; N.ph = 'gwplay'; render(); }
     };
     N.ws.onclose = function () {
       N.open = false;
@@ -224,6 +340,7 @@
       if (N.ph === 'ask') return viewAsk();
       if (N.ph === 'vote') return viewVote();
       if (N.ph === 'reveal') return viewReveal();
+      if (N.ph === 'gwplay') return viewGw();
       if (N.role === 'host') return viewLobby();
     } catch (e) {}
   }
@@ -256,9 +373,9 @@
       '<p class="m">' + L('اللعبة', 'Game') + '</p>' +
       (isHost
         ? '<div class="wrap">' + modes().map(function (m) {
-            return '<button class="chip2 ' + (N.game === m[0] ? 'on' : '') + '" onclick="r2game(\'' + m[0] + '\')">' + m[1] + '</button>';
+            return '<button class="chip2 ' + (N.game === m[0] ? 'on' : '') + '" onclick="r2game(\'' + m[0] + '\')">' + modeIcon(m[0]) + modeLabelClean(m[0]) + '</button>';
           }).join('') + '</div>'
-        : '<p style="font-weight:800">' + modeLabel(N.game) + '</p>') +
+        : '<p style="font-weight:800">' + modeIcon(N.game) + modeLabelClean(N.game) + '</p>') +
       (isHost
         ? '<div class="wrap">' + cats().map(function (c) {
             return '<button class="chip2 ' + (N.cat === c ? 'on' : '') + '" onclick="r2cat(\'' + c + '\')">' + c + '</button>';
@@ -314,6 +431,57 @@
       '<h2 style="color:var(--red)">' + L('شاكك في مين؟', 'Who do you suspect?') + '</h2>' +
       '<div class="wrap">' + picks + '</div>' +
       (mine ? '<p class="m s">' + L('صوتك اتسجل ✔', 'Your vote is in ✔') + '</p>' : '') + rows);
+  }
+
+
+  function viewGw() {
+    var v = N.gwv;
+    if (!v) return;
+    var chars = gwChars(), qs = gwQs();
+    var me = v.you, myTurn = v.turn === me && !v.over;
+    var oppName = '';
+    (v.names || []).forEach(function (n) { if (n.id !== me) oppName = n.name; });
+    var mine = chars[v.secret] ? chars[v.secret].n : '';
+    var head = '<div class="mpill" style="margin-bottom:2px">🎭 ' + L('خمّن الشخصية', 'Guess Who') + ' · <b dir="ltr">' + esc2(N.code) + '</b></div>';
+    var who = '<p class="m">' + L('شخصيتك', 'Your character') + ': <b>' + esc2(mine) + '</b></p>';
+
+    if (v.over) {
+      var won = v.winner === me;
+      var oppChar = v.oppSecret !== null && chars[v.oppSecret] ? chars[v.oppSecret].n : '';
+      V(head + '<h1 style="color:var(--' + (won ? 'green' : 'red') + ')">' + (won ? L('كسبت! 🏆', 'You win! 🏆') : L('خسرت', 'You lost')) + '</h1>' +
+        '<p class="m">' + L('شخصية الخصم كانت', 'The other character was') + ': <b>' + esc2(oppChar) + '</b></p>' +
+        (N.role === 'host' ? (typeof btn === 'function' ? btn(L('جولة جديدة', 'New round'), 'r2start()', 'bl') : '') : '<p class="m s">' + L('مستني الهوست', 'Waiting for the host') + '</p>'));
+      return;
+    }
+
+    var body = '';
+    if (v.pending && v.pending.asker !== me) {
+      var q = qs[v.pending.qid];
+      body = '<h2>' + esc2(oppName) + ' ' + L('بيسأل', 'asks') + '</h2>' +
+        '<div class="qcard" style="font-size:20px">' + esc2(q ? q[1] : '') + '</div>' +
+        '<div class="wrap">' +
+        '<button class="b g" onclick="r2gwAnswer(true)">' + L('نعم', 'Yes') + '</button>' +
+        '<button class="b" onclick="r2gwAnswer(false)">' + L('لا', 'No') + '</button></div>';
+    } else if (v.pending && v.pending.asker === me) {
+      body = '<p class="m">' + L('مستني رد', 'Waiting for the answer to') + ': <b>' + esc2(qs[v.pending.qid] ? qs[v.pending.qid][1] : '') + '</b></p>';
+    } else if (myTurn) {
+      var asked = v.asked || [];
+      var chips = qs.map(function (q, i) {
+        if (asked.indexOf(i) >= 0) return '';
+        return '<button class="chip2" style="font-size:14px" onclick="r2gwAsk(' + i + ')">' + esc2(q[1]) + '</button>';
+      }).join('');
+      body = '<h2>' + L('دورك — اسأل سؤال', 'Your turn - ask a question') + '</h2>' +
+        '<div class="wrap" style="max-height:38vh;overflow:auto">' + chips + '</div>';
+    } else {
+      body = '<p class="m">' + L('دور', 'Turn') + ': ' + esc2(oppName) + ' — ' + L('مستني', 'waiting') + '</p>';
+    }
+
+    var board = v.board || [];
+    var left = chars.map(function (c, i) { return board.indexOf(i) >= 0 ? '' : '<button class="chip2" style="font-size:13px;padding:6px 10px" onclick="r2gwGuess(' + i + ')">' + esc2(c.n) + '</button>'; }).join('');
+    V(head + who + body +
+      '<p class="m s">' + L('الوجوه اللي فاضلة عندك', 'Faces you still have') + ': ' + (chars.length - board.length) + '</p>' +
+      '<div class="wrap" style="max-height:26vh;overflow:auto">' + left + '</div>' +
+      '<p class="m s">' + L('دوس على شخصية لما تكون متأكد — الغلط بيخسّرك', 'Tap a character when you are sure - a wrong guess loses') + '</p>');
   }
 
   function viewReveal() {
@@ -393,11 +561,20 @@
   function r2game(k) {
     if (N.role !== 'host') return;
     N.game = k;
-    N.err = (k === 'imp') ? '' : L('المود ده لسه مش متوصل في المعاينة — اختار الإمبوستر', 'This mode is not wired into the preview yet - pick the imposter');
+    N.err = (k === 'imp' || k === 'gw') ? '' : L('المود ده لسه مش متوصل في المعاينة — اختار الإمبوستر أو خمّن الشخصية', 'This mode is not wired into the preview yet - pick the imposter or Guess Who');
     beep(520, 0.05); buzz(8); bcast();
   }
   function r2cat(c) { if (N.role !== 'host') return; N.cat = c; beep(500, 0.05); buzz(8); bcast(); }
   function r2diff(v) { if (N.role !== 'host') return; N.diff = !!v; buzz(10); bcast(); }
+  function r2gwAsk(qid) {
+    if (N.role === 'host') gwAsk('h', qid); else guestSend({ t: 'gwq', qid: qid });
+  }
+  function r2gwAnswer(v) {
+    if (N.role === 'host') gwAnswer('h', v); else guestSend({ t: 'gwa', v: !!v });
+  }
+  function r2gwGuess(idx) {
+    if (N.role === 'host') gwGuess('h', idx); else guestSend({ t: 'gwguess', idx: idx });
+  }
   function r2start() { if (N.role === 'host') hostStart(); }
   function r2vote() { if (N.role === 'host') { N.ph = 'vote'; N.votes = {}; N.err = ''; bcast(); } }
   function r2copy() { try { navigator.clipboard.writeText(N.code); } catch (e) {} beep(520); buzz(10); }
@@ -415,6 +592,7 @@
   window.roomsHome = roomsHome; window.r2create = r2create; window.r2join = r2join;
   window.r2ready = r2ready; window.r2reveal = r2reveal; window.r2seen = r2seen;
   window.r2pick = r2pick; window.r2start = r2start; window.r2vote = r2vote;
+  window.r2gwAsk = r2gwAsk; window.r2gwAnswer = r2gwAnswer; window.r2gwGuess = r2gwGuess;
   window.r2game = r2game; window.r2cat = r2cat; window.r2diff = r2diff;
   window.r2copy = r2copy; window.r2share = r2share; window.r2leave = r2leave; window.r2Home = r2Home;
 
