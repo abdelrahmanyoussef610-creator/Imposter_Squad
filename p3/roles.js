@@ -23,15 +23,20 @@
     try {
       var grid = document.querySelector('#app .hm-grid');
       if (!grid || document.getElementById('hmroles')) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'hm-mini';
+      wrap.style.cssText = 'display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px auto 2px;width:100%';
       var b = document.createElement('button');
       b.id = 'hmroles';
-      b.className = 'hm-card c-roles';
-      b.style.cssText = 'background:linear-gradient(160deg,#6C3BD1,#3B1E7A);color:#fff';
-      b.innerHTML = '<div class="em" style="font-size:44px;line-height:1">🎭</div><h2>' + L('الأدوار', 'Roles') + '</h2>';
+      b.className = 'chip2';
+      b.style.cssText = 'font-size:14px;padding:9px 16px;border-radius:999px';
+      b.innerHTML = '\ud83c\udfad ' + L('الأدوار', 'Roles');
       b.onclick = function () { rolesHome(); };
-      grid.appendChild(b);
+      wrap.appendChild(b);
+      if (grid.parentNode) grid.parentNode.insertBefore(wrap, grid.nextSibling);
     } catch (e) {}
   }
+
   try {
     var ohome = window.home;
     if (typeof ohome === 'function') {

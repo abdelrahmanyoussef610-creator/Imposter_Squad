@@ -714,19 +714,9 @@
   window.r2copy = r2copy; window.r2share = r2share; window.r2leave = r2leave; window.r2Home = r2Home;
 
   /* ------------------------------------------------------------ home entry */
-  function inject() {
-    try {
-      var grid = document.querySelector('#app .hm-grid');
-      if (!grid || document.getElementById('hmrooms')) return;
-      var b = document.createElement('button');
-      b.id = 'hmrooms';
-      b.className = 'hm-card c-rooms';
-      b.style.cssText = 'background:linear-gradient(160deg,#1F8A70,#0E4B3C);color:#fff';
-      b.innerHTML = '<div class="em" style="font-size:44px;line-height:1">🔒</div><h2>' + L('غرفة خاصة', 'Private room') + '</h2>';
-      b.onclick = function () { roomsHome(); };
-      grid.appendChild(b);
-    } catch (e) {}
-  }
+  /* the private room is reached through the Online buttons, so no home card */
+  function inject() {}
+
   try {
     var oh = window.home;
     if (typeof oh === 'function') {
