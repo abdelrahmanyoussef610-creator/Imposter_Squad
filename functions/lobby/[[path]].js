@@ -47,7 +47,7 @@ export async function onRequest(context) {
       const r = await get('room-' + code);
       if (!r) continue;
       if (Date.now() - r.at > TTL * 1000) continue;
-      out.push({ code: r.code, name: r.name, count: r.count | 0 });
+      out.push({ code: r.code, name: r.name, count: r.count | 0, game: r.game || 'mil' });
     }
     out.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
     return json({ rooms: out });
@@ -66,7 +66,8 @@ export async function onRequest(context) {
       await put('op-' + ip, { n: seen.n + 1 }, 60);
       const name = clean(b.name, NAME_MAX) || 'غرفة';
       const count = Math.max(1, Math.min(16, b.count | 0));
-      await put('room-' + code, { code, name, count, at: Date.now() }, 120);
+      const game = clean(b.game, 8) || 'mil';
+      await put('room-' + code, { code, name, count, game, at: Date.now() }, 120);
       const idx = (await get('idx')) || [];
       if (idx.indexOf(code) < 0) {
         idx.unshift(code);

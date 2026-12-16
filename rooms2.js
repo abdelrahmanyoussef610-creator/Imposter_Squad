@@ -875,8 +875,8 @@
   window.R2PUB = { set: pubSet, say: pubSay, block: pubBlock, report: pubReport, list: lobbyList, presets: PRESETS, isPublic: function () { return !!N.pub.on; } };
 
   /* ------------------------------------------------------------ public rooms */
-  function lobbyOpen(code, name, count) {
-    try { fetch(LOBBY + '/lobby/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code, name: name, count: count }) }).catch(function () {}); } catch (e) {}
+  function lobbyOpen(code, name, count, game) {
+    try { fetch(LOBBY + '/lobby/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code, name: name, count: count, game: game || 'mil' }) }).catch(function () {}); } catch (e) {}
   }
   function lobbyBeat(code, count) {
     try { fetch(LOBBY + '/lobby/beat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code, name: '', count: count }) }).catch(function () {}); } catch (e) {}
@@ -922,7 +922,7 @@
     if (N.role !== 'host') return;
     if (!N.pub) N.pub = { on: false, name: '', until: 0 };
     N.pub = { on: !!on, name: on ? (name || N.pub.name || 'غرفة') : '', until: on ? (Date.now() + PUB_MAX) : 0 };
-    if (on) lobbyOpen(N.code, N.pub.name, N.ps.length); else lobbyClose(N.code);
+    if (on) lobbyOpen(N.code, N.pub.name, N.ps.length, N.game); else lobbyClose(N.code);
     pubTick();
     bcast();
   }
