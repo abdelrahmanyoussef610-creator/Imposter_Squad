@@ -334,36 +334,28 @@
     if (app) app.classList.add('jz2-on');
   } catch (e) {}
 
-  /* the page footer is static HTML, so it stayed Arabic in English mode. Translate it
-     with the same pass the app uses, and re-run it whenever the language changes. */
-  try {
-    Object.assign(EN, {
-      'سياسة الخصوصية': 'Privacy Policy',
-      'الشروط والأحكام': 'Terms of Use',
-      'جميع الحقوق محفوظة': 'All rights reserved',
-      'اللعبة وكودها ملك': 'The game and its code belong to',
-      'عبد الرحمن يوسف': 'Abdelrahman Youssef'
-    });
-  } catch (e) {}
+  /* the page footer is static HTML, so it stayed Arabic in English mode. Build it
+     from the same links in the chosen language instead of regex-translating it. */
   function syncFooter() {
     try {
       var f = document.querySelector('footer');
       if (!f) return;
-      if (!f.__src) f.__src = f.innerHTML;
-      var out = (typeof TRH === 'function') ? TRH(f.__src) : f.__src;
-      if (f.innerHTML !== out) f.innerHTML = out;
+      var en = true;
+      try { en = (typeof LANG4 !== 'undefined') ? (LANG4 !== 'ar') : true; } catch (e) { en = true; }
+      var html = en
+        ? '<a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a> · ' +
+          '<a href="https://abdelrahmanyoussef610-creator.github.io/" rel="me">Abdelrahman Youssef</a> · ' +
+          '<a href="https://www.tiktok.com/@imposter_squad" rel="me">TikTok</a>' +
+          '<p style="font-size:12px;line-height:1.6;opacity:.7;margin:10px 0 0">© 2026 Abdelrahman Youssef — All rights reserved. ' +
+          'The game and its code are the property of Abdelrahman Youssef.</p>'
+        : '<a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">الشروط والأحكام</a> · ' +
+          '<a href="https://abdelrahmanyoussef610-creator.github.io/" rel="me">عبد الرحمن يوسف</a> · ' +
+          '<a href="https://www.tiktok.com/@imposter_squad" rel="me">TikTok</a>' +
+          '<p style="font-size:12px;line-height:1.6;opacity:.7;margin:10px 0 0">© 2026 عبد الرحمن يوسف — جميع الحقوق محفوظة. ' +
+          'اللعبة وكودها ملك عبد الرحمن يوسف.</p>';
+      if (f.innerHTML !== html) f.innerHTML = html;
     } catch (e) {}
   }
-  try {
-    var _setL = window.setLangW;
-    if (typeof _setL === 'function') {
-      window.setLangW = function () {
-        var r = _setL.apply(this, arguments);
-        setTimeout(syncFooter, 30);
-        return r;
-      };
-    }
-  } catch (e) {}
   try {
     syncFooter();
     setTimeout(syncFooter, 400);

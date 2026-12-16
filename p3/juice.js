@@ -354,15 +354,7 @@
     try {
       var b = document.querySelector('.jz-mute');
       if (!b) return;
-      var hm = document.querySelector('#app .hm');
-      var hdr = null;
-      if (hm) {
-        var cands = [].slice.call(hm.querySelectorAll('*')).filter(function (e) {
-          return e.querySelector && e.querySelector('button') && e.children.length > 1 &&
-            /⚙|🔔|👥|🪙/.test(e.textContent || '');
-        });
-        hdr = cands.length ? cands[cands.length - 1] : null;
-      }
+      var hdr = document.querySelector('#app .hm .hm-top') || null;
       if (hdr) {
         if (b.parentElement !== hdr) { b.classList.add('inhead'); hdr.appendChild(b); }
       } else if (b.classList.contains('inhead')) {
