@@ -25,11 +25,11 @@
 
   function marks() {
     return '<div class="s2-marks">' +
-      '<span class="s2-mk visa">VISA</span>' +
-      '<span class="s2-mk mc"><i></i><i></i></span>' +
       '<span class="s2-mk meeza">meeza</span>' +
+      '<span class="s2-mk visa">VISA</span>' +
+      '<span class="s2-mk et">etisalat\ncash</span>' +
       '<span class="s2-mk vf">vodafone\ncash</span>' +
-      '<span class="s2-more">' + T('وأكتر', 'and more') + '</span></div>';
+      '</div>';
   }
 
   function view() {
@@ -58,13 +58,13 @@
       '<h2 class="s2-h2">' + T('اختار طريقة الدفع', 'Choose how to pay') + '</h2>' +
       '<p class="s2-help">' + T('تقدر تدفع بالكارت أو بالمحفظة على الموبايل، والاتنين عن طريق Paymob.', 'You can pay by card or with your mobile wallet, both through Paymob.') + '</p>' +
       '<div class="s2-seg" role="tablist">' +
-        '<button class="s2-segbtn' + (PAY === 'card' ? ' on' : '') + '" onclick="s2pay(\'card\')" role="tab">💳 ' + T('بطاقة', 'Card') + '</button>' +
-        '<button class="s2-segbtn' + (PAY === 'wallet' ? ' on' : '') + '" onclick="s2pay(\'wallet\')" role="tab">📱 ' + T('محفظة موبايل', 'Mobile wallet') + '</button>' +
+        '<button class="s2-segbtn' + (PAY === 'card' ? ' on' : '') + '" onclick="s2pay(\'card\')" role="tab">💳 ' + T('ميزة / فيزا', 'Meeza / Visa') + '</button>' +
+        '<button class="s2-segbtn' + (PAY === 'wallet' ? ' on' : '') + '" onclick="s2pay(\'wallet\')" role="tab">📱 ' + T('اتصالات / فودافون كاش', 'Etisalat / Vodafone Cash') + '</button>' +
       '</div>' +
       '<div class="s2-box">' +
         '<p class="s2-boxline">' + (PAY === 'card'
-          ? T('ادفع بكارت Visa أو Mastercard أو Meeza.', 'Pay with Visa, Mastercard or Meeza.')
-          : T('ادفع من Vodafone Cash أو أي محفظة موبايل.', 'Pay from Vodafone Cash or any mobile wallet.')) + '</p>' +
+          ? T('ادفع بكارت ميزة أو فيزا.', 'Pay with Meeza or Visa.')
+          : T('ادفع باتصالات كاش أو فودافون كاش.', 'Pay with Etisalat Cash or Vodafone Cash.')) + '</p>' +
         marks() +
         '<button class="s2-go' + (live() ? '' : ' soon') + '" onclick="s2go()">' +
           (live() ? T('المتابعة بالدفع عبر Paymob', 'Continue with Paymob') : T('الدفع قريبًا', 'Paying opens soon')) +
