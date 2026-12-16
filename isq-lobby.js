@@ -60,6 +60,12 @@ export default {
 
         if (path === '/lobby/open') {
           if (!codeOk(code)) return json({ ok: false, err: 'bad code' }, 400);
+          // crude per-IP cap so one device cannot fill the list: 4 opens a minute
+          const ip = clean(req.headers.get('CF-Connecting-IP') || 'x', 40) || 'x';
+          const ok = 'op:' + ip;
+          const seen = parseInt((await env.LOBBY.get(ok)) || '0', 10);
+          if (seen >= 4) return json({ ok: false, err: 'slow down' }, 429);
+          await env.LOBBY.put(ok, String(seen + 1), { expirationTtl: 60 });
           const name = clean(b.name, NAME_MAX) || 'غرفة';
           const count = Math.max(1, Math.min(16, b.count | 0));
           await env.LOBBY.put('room:' + code, JSON.stringify({ code, name, count, at: Date.now() }), { expirationTtl: 120 });

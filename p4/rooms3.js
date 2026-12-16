@@ -52,7 +52,14 @@
       '<button class="t" onclick="r3world()">' + L('حدّث القائمة', 'Refresh') + '</button>');
   }
 
+  var WORLD_GAMES = ['mil', 'gw', 'oops'];
+
+  function worldAllowed() {
+    try { return WORLD_GAMES.indexOf(R2DEBUG && R2DEBUG.game) >= 0; } catch (e) { return false; }
+  }
+
   function world() {
+    if (!worldAllowed()) { try { roomsHome(); } catch (e) {} return; }
     var head = '<button class="up" onclick="r3back()" aria-label="' + L('رجوع', 'Back') + '">' + (ar() ? '→' : '←') + '</button>' +
       '<h1 class="big">🌍 ' + L('عالمي', 'World') + '</h1>';
     V(head + '<p class="m">' + L('بندور على حد يلعب معاك…', 'Looking for someone to play with…') + '</p>');
@@ -90,6 +97,7 @@
       var app = document.getElementById('app');
       if (!app || app.querySelector('.r3world')) return;
       if (!/private room|غرفة خاصة|🔒/i.test(app.innerText || '')) return;
+      if (!worldAllowed()) return;   // the imposter game has no World door
       var b = document.createElement('button');
       b.className = 'b r3world';
       b.textContent = '🌍 ' + L('عالمي — العب مع حد', 'World - play with someone');

@@ -6,7 +6,7 @@
   'use strict';
 
   var RELAY = 'wss://isq-relay.abdelrahmanyoussef610-d05.workers.dev';
-  var LOBBY = 'https://isq-lobby.abdelrahmanyoussef610-d05.workers.dev';
+  var LOBBY = '';   // same-origin Pages Function at /lobby
   var PUB_MAX = 20 * 60 * 1000;   // a public room cannot sit open longer than this
 
   /* preset phrases only: a public room has no free text anywhere */
