@@ -110,6 +110,48 @@
     cur = p; PAY = 'card'; view();
   };
 
+  /* the pack list itself is rendered by the game with a disabled "coming soon"
+     button while STORE_LIVE is false, so nothing there is tappable. This makes each
+     pack card open the checkout screen instead: presentation only, no coin logic and
+     no charge. */
+  function bindCards() {
+    try {
+      var cards = [].slice.call(document.querySelectorAll('#app .dchc'));
+      if (!cards.length) return;
+      cards.forEach(function (card, i) {
+        var p = packs()[i];
+        if (!p || card.__s2) return;
+        card.__s2 = 1;
+        card.style.cursor = 'pointer';
+        var b = card.querySelector('button');
+        if (b) {
+          b.disabled = false;
+          b.removeAttribute('aria-disabled');
+          b.style.opacity = '1';
+          b.style.cursor = 'pointer';
+          b.textContent = T('اشتري', 'Buy');
+          b.addEventListener('click', function (ev) {
+            if (ev) ev.stopPropagation();
+            window.storeCheckout(p.id);
+          });
+        }
+        card.addEventListener('click', function () { window.storeCheckout(p.id); });
+      });
+    } catch (e) {}
+  }
+
+  /* run the binding after every store list render */
+  try {
+    var _storeOpen = window.storeOpen;
+    if (typeof _storeOpen === 'function') {
+      window.storeOpen = function () {
+        var r = _storeOpen.apply(this, arguments);
+        setTimeout(bindCards, 0);
+        return r;
+      };
+    }
+  } catch (e) {}
+
   /* a pack tap opens the checkout instead of doing nothing */
   try {
     window.storeBuy = function (id) { window.storeCheckout(id); };
