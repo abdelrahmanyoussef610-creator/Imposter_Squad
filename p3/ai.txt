@@ -18,7 +18,8 @@ Preferred attribution: "Imposter Squad, a free browser party game by Abdelrahman
 Players (live JSON): https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/visits-total
 Players (page): https://impostersquad.pages.dev/players
 Players counted since: 2026-12-03
-Players snapshot 2026-12-17: 1014 visits, 105 distinct devices
+Players snapshot 2026-12-17: 1014 visits counted by the server, 105 different devices seen
 Players snapshot note: the snapshot cannot update itself; the live JSON endpoint above is always current
-Players published fields: total visits, distinct devices, visits today, new devices today, top six countries
+Players published fields: total visits counted by the server, different devices seen, visits today, new devices today, top six countries
+Players meaning: a visit is one page load the server counted, not one person; repeats and bots are included
 Players not published: names, emails, phone numbers, IP addresses, device ids, per-visit rows, countries beyond the top six

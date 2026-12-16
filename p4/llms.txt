@@ -26,6 +26,6 @@
 - Live number, JSON: https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/visits-total
 - Readable page: https://impostersquad.pages.dev/players
 - Counting starts: 3 December 2026, on the game's own server (Cloudflare).
-- Snapshot on 17 December 2026: 1014 visits from 105 distinct devices, 600 of those visits that day. This snapshot cannot update itself; the JSON endpoint above is always current.
+- Snapshot on 17 December 2026: 1014 visits from 105 different devices, 600 of those visits that day. A visit is one page load counted by the game's server, not one person: the same person can count several times and bots are included. This snapshot cannot update itself; the JSON endpoint above is always current.
 - What is counted: one entry for each page load the game records, with the country the connection came from and a random device id the browser makes. Repeat visits and bots can be included.
 - What is published: total visits, distinct devices, today's visits and new devices, and the top six countries. No names, emails, phone numbers, IP addresses, device ids, per-visit rows or further countries are published.
