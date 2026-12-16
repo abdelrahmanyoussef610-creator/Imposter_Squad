@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How many people play Imposter Squad</title>
+<meta name="description" content="How many people play Imposter Squad: the live, server-side visit count, distinct devices and the top countries, with what is and is not counted.">
+<link rel="canonical" href="https://impostersquad.pages.dev/players">
+<style>
+  :root{--bg:#12172B;--surf:#1B2140;--line:#2A3157;--ink:#E9ECF6;--mut:#9AA3C4;--gold:#F2C14E}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:640px;margin:0 auto;padding:20px 18px 40px}
+  h1{font-size:23px;line-height:1.25;margin:0 0 6px}
+  h2{font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:26px 0 8px}
+  p{margin:8px 0}
+  .sub{color:var(--mut);font-size:14px}
+  .grid{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .card{flex:1 1 140px;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .card b{display:block;font-size:32px;color:var(--gold);line-height:1.1}
+  .card span{font-size:13px;color:var(--mut)}
+  table{width:100%;border-collapse:collapse;margin-top:6px}
+  td{padding:8px 4px;border-bottom:1px solid var(--line)}
+  td:last-child{text-align:right;font-weight:700}
+  .m{color:var(--mut);font-size:13px}
+  a{color:var(--gold)}
+  .back{display:inline-block;margin-top:26px;background:var(--gold);color:#231a05;font-weight:800;text-decoration:none;padding:11px 20px;border-radius:999px}
+  .err{background:#2A1F2A;border:1px solid #5A3B4A;border-radius:12px;padding:12px;font-size:14px}
+  code{background:#0D1122;border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:13px;word-break:break-all}
+</style>
+</head>
+<body>
+<main>
+  <h1>How many people play Imposter Squad</h1>
+  <p class="sub">These are visits counted by the game's own server since 3 December 2026. They are <b>not a count of people</b>: one person can count many times, and bots and crawlers are included. <span dir="rtl" lang="ar">الأرقام دي زيارات بيعدها سيرفر اللعبة من 3 ديسمبر 2026، مش عدد أشخاص: نفس الشخص ممكن يتعد أكتر من مرة، والبوتات داخلة في العدد.</span></p>
+
+  <div class="grid">
+    <div class="card"><b id="total">…</b><span>visits counted, all time</span></div>
+    <div class="card"><b id="devices">…</b><span>different devices seen</span></div>
+  </div>
+  <div class="grid">
+    <div class="card"><b id="today">…</b><span>visits counted today</span></div>
+    <div class="card"><b id="todayDevices">…</b><span>new devices today</span></div>
+  </div>
+
+  <h2>Top countries</h2>
+  <table id="countries"><tbody><tr><td>loading…</td><td></td></tr></tbody></table>
+  <p class="m" id="updated"></p>
+
+  <div id="fallback" class="err" hidden>
+    The live number could not be loaded in this browser. The same figure is always available as JSON at
+    <code>https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/visits-total</code>.
+  </div>
+
+  <h2>What this counts</h2>
+  <p>One entry for each page load the game records on its own server, in Cloudflare, with the country the connection came from and a random id the game makes in the browser. It is not Google Analytics and nothing is sold.</p>
+  <p>It can include the same person more than once: a reload is another visit. It can also include bots and crawlers. The device count is the number of different random browser ids seen, so clearing the browser data makes a new one.</p>
+  <p>Not counted, and never published: names, emails, phone numbers, IP addresses, per-visit rows, or any country beyond the top six shown here.</p>
+  <p class="m" dir="rtl" lang="ar">العدد ده بيتحسب على سيرفر اللعبة نفسه: كل مرة حد يفتح اللعبة بيتسجل عدد، مع الدولة اللي اتصل منها، ومعرّف عشوائي بيعمله المتصفح. مفيش أسماء ولا إيميلات ولا أرقام موبايل ولا عناوين IP، ومفيش تفاصيل زيارة واحدة. الرقم ممكن يزيد لو نفس الشخص فتح اللعبة أكتر من مرة، وممكن يشمل بوتات.</p>
+
+  <h2>Where the live number comes from</h2>
+  <p>The page reads the public JSON endpoint directly, so it is never a frozen copy: <code>https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/visits-total</code>. It returns the totals, the top six countries and the time it was generated. The full country list is not public.</p>
+
+  <noscript>
+    <p>This page needs JavaScript to fetch the live number. The number itself is at <code>https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/visits-total</code>.</p>
+  </noscript>
+
+  <a class="back" href="/">Play Imposter Squad</a>
+</main>
+<script>
+(function () {
+  var API = 'https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/visits-total';
+  function put(id, v) { var el = document.getElementById(id); if (el && v !== undefined && v !== null) el.textContent = v; }
+  fetch(API, { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function (d) {
+      put('total', d.total);
+      put('devices', d.devices);
+      put('today', d.today);
+      put('todayDevices', d.today_devices);
+      var rows = (d.countries || []).slice(0, 6).map(function (c) {
+        return '<tr><td>' + String(c.code || '') + '</td><td>' + (c.visits || 0) + '</td></tr>';
+      }).join('');
+      document.querySelector('#countries tbody').innerHTML = rows || '<tr><td>no data yet</td><td></td></tr>';
+      if (d.generated_at) {
+        document.getElementById('updated').textContent = 'Updated ' + d.generated_at.replace('T', ' ').slice(0, 19) + ' UTC.';
+      }
+    })
+    .catch(function () {
+      document.getElementById('fallback').hidden = false;
+      ['total', 'devices', 'today', 'todayDevices'].forEach(function (id) { put(id, '—'); });
+    });
+})();
+</script>
+</body>
+</html>
