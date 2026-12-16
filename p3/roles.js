@@ -106,7 +106,7 @@
     R.phase = 'deal';
     R.votes = R.ps.map(function () { return 0; });
     R.order = shuf(ids);
-    R.tie = null;
+    R.tie = null; R.revoted = 0;
     R.deal = 0;
     rolesDeal(0, false);
   }
@@ -184,7 +184,19 @@
   function rolesReveal() {
     var max = Math.max.apply(null, R.votes);
     var tied = R.votes.map(function (c, i) { return c === max ? i : -1; }).filter(function (i) { return i >= 0; });
-    // no re-vote: a tie means nobody is voted out and the imposter survives the round
+    /* a tied vote sends the tied players to one re-vote; if that re-vote ties too,
+       nobody is voted out and the imposter survives (his call, Dec 2) */
+    if (tied.length > 1 && !R.revoted) {
+      R.revoted = 1;
+      R.tie = tied;
+      R.votes = R.ps.map(function () { return 0; });
+      V('<h1 style="color:var(--red)">' + L('تعادل!', 'A tie!') + '</h1>' +
+        '<p class="m">' + L('أصوات متساوية على:', 'Equal votes for:') + '</p>' +
+        '<div class="wrap">' + tied.map(function (i) { return '<span class="chip">' + P(i) + '</span>'; }).join('') + '</div>' +
+        '<p class="m s">' + L('تصويت تاني بينهم بس.', 'One more vote, between them only.') + '</p>' +
+        (typeof btn === 'function' ? btn(L('إعادة التصويت', 'Re-vote'), 'rolesVote(0)', 'bl') : ''));
+      return;
+    }
     var tieRound = tied.length > 1;
     R.tie = null;
     var out = tieRound ? -1 : tied[0];
