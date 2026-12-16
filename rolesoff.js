@@ -74,6 +74,7 @@
     var r = oStart.apply(this, arguments);
     try {
       if (!G) return r;
+      G.revoted = 0; G.tie = null;
       if (!on()) { G.roles = null; return r; }
       var sel = R();
       G.roles = G.P.map(function () { return 'crew'; });
@@ -103,6 +104,44 @@
     else { body = esc(w); }
     V(h + '<h2>' + pn(G.P[c]) + '</h2><div class="card ' + cls + '">' + body + '</div>' + (tip ? '<p class="m s" style="max-width:340px">' + tip + '</p>' : '') + btn(L('إخفاء والتالي', 'Hide and next'), c + 1 < n ? 'deal(' + (c + 1) + ',false)' : 'ask(0)', 'bl'));
   };
+
+  /* a tied vote goes to one re-vote between the tied players, and a second tie
+     leaves nobody out (his call, Dec 2). The vote screen already knew how to run a
+     re-vote off G.tie; the result screen just never set it. */
+  /* the tie line in the vote screen is Arabic-only in the base file; keep it in the
+     chosen language */
+  var oVote = window.vote;
+  if (typeof oVote === 'function') {
+    window.vote = function () {
+      var r = oVote.apply(this, arguments);
+      try {
+        if (G && G.tie && !ar()) {
+          var ps = document.querySelectorAll('#app p.m');
+          for (var i = 0; i < ps.length; i++) {
+            if (ps[i].textContent.indexOf('تعادل') >= 0) { ps[i].textContent = 'A tie! Re-vote between the tied players only.'; break; }
+          }
+        }
+      } catch (e) {}
+      return r;
+    };
+  }
+
+  var oImp = window.imp;
+  if (typeof oImp === 'function') {
+    window.imp = function () {
+      try {
+        var m = Math.max.apply(null, G.votes);
+        var t = G.votes.map(function (c, i) { return c === m ? i : -1; }).filter(function (i) { return i >= 0; });
+        if (t.length > 1 && !G.revoted) {
+          G.revoted = 1;
+          G.tie = t;
+          G.votes = G.P.map(function () { return 0; });
+          try { if (typeof vote === 'function') { vote(0); return; } } catch (e) {}
+        }
+      } catch (e) {}
+      return oImp.apply(this, arguments);
+    };
+  }
 
   window.fin = function (r) {
     try { if (!G || !G.roles) return oFin.apply(this, arguments); } catch (e) { return oFin.apply(this, arguments); }
