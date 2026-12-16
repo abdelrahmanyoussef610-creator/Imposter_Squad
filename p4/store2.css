@@ -8,7 +8,7 @@
 .s2-ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(244,197,66,.16);font-size:20px;flex:0 0 auto}
 .s2-main{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
 .s2-name{font-weight:800;font-size:17px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.s2-sub{font-size:12px;opacity:.68}
+.s2-sub{font-size:13px;opacity:.78}
 .s2-price{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto}
 .s2-price b{font-size:16px;font-weight:800}
 .s2-price small{font-size:11px;opacity:.62}
@@ -39,4 +39,23 @@
   .s2-box{padding:18px}
   .s2-go{max-width:420px;display:block;margin:0 auto}
   .s2-terms{max-width:460px;margin-inline:auto}
+}
+
+@media (max-width:759px){
+  .s2-head{margin:0 0 6px}
+  .s2-head h1{font-size:20px}
+  .s2-back{width:36px;height:36px}
+  .s2-strip{padding:7px 10px;font-size:12.5px;margin-bottom:9px}
+  .s2-item{padding:10px 11px}
+  .s2-ico{width:36px;height:36px;font-size:17px}
+  .s2-name{font-size:16px}
+  .s2-bullets{margin:8px 2px 12px;gap:4px;font-size:12.5px}
+  .s2-h2{font-size:19px;margin:2px 0 4px}
+  .s2-help{font-size:12.5px;margin:0 0 9px;line-height:1.5}
+  .s2-segbtn{padding:12px 6px}
+  .s2-box{padding:12px 10px 10px}
+  .s2-boxline{margin:0 0 9px;font-size:12.5px}
+  .s2-marks{gap:6px;margin-bottom:11px}
+  .s2-go{padding:14px 10px;font-size:15px}
+  .s2-terms{font-size:11px;line-height:1.55;margin:8px 2px 74px}
 }
