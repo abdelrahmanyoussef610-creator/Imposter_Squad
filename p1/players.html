@@ -32,7 +32,8 @@
 <body>
 <main>
   <h1>How many people play Imposter Squad</h1>
-  <p class="sub">These are visits counted by the game's own server since 3 December 2026. They are <b>not a count of people</b>: one person can count many times, and bots and crawlers are included. <span dir="rtl" lang="ar">الأرقام دي زيارات بيعدها سيرفر اللعبة من 3 ديسمبر 2026، مش عدد أشخاص: نفس الشخص ممكن يتعد أكتر من مرة، والبوتات داخلة في العدد.</span></p>
+  <p class="sub">These are visits counted by the game's own server since 3 December 2026. They are <b>not a count of people</b>: one person can count many times, and bots and crawlers are included.</p>
+  <p class="sub" dir="rtl" lang="ar">الأرقام دي زيارات بيعدها سيرفر اللعبة من 3 ديسمبر 2026، مش عدد أشخاص: نفس الشخص ممكن يتعد أكتر من مرة، والبوتات داخلة في العدد.</p>
 
   <div class="grid">
     <div class="card"><b id="total">…</b><span>visits counted, all time</span></div>
@@ -43,7 +44,7 @@
     <div class="card"><b id="todayDevices">…</b><span>new devices today</span></div>
   </div>
 
-  <h2>Top countries</h2>
+  <h2>Countries</h2>
   <table id="countries"><tbody><tr><td>loading…</td><td></td></tr></tbody></table>
   <p class="m" id="updated"></p>
 
@@ -55,11 +56,11 @@
   <h2>What this counts</h2>
   <p>One entry for each page load the game records on its own server, in Cloudflare, with the country the connection came from and a random id the game makes in the browser. It is not Google Analytics and nothing is sold.</p>
   <p>It can include the same person more than once: a reload is another visit. It can also include bots and crawlers. The device count is the number of different random browser ids seen, so clearing the browser data makes a new one.</p>
-  <p>Not counted, and never published: names, emails, phone numbers, IP addresses, per-visit rows, or any country beyond the top six shown here.</p>
+  <p>Not counted, and never published: names, emails, phone numbers, IP addresses, per-visit rows, or the time of an individual visit. The country list here is the complete list, with the number of visits from each country.</p>
   <p class="m" dir="rtl" lang="ar">العدد ده بيتحسب على سيرفر اللعبة نفسه: كل مرة حد يفتح اللعبة بيتسجل عدد، مع الدولة اللي اتصل منها، ومعرّف عشوائي بيعمله المتصفح. مفيش أسماء ولا إيميلات ولا أرقام موبايل ولا عناوين IP، ومفيش تفاصيل زيارة واحدة. الرقم ممكن يزيد لو نفس الشخص فتح اللعبة أكتر من مرة، وممكن يشمل بوتات.</p>
 
   <h2>Where the live number comes from</h2>
-  <p>The page reads the public JSON endpoint directly, so it is never a frozen copy: <code>https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/visits-total</code>. It returns the totals, the top six countries and the time it was generated. The full country list is not public.</p>
+  <p>The page reads the public JSON endpoint directly, so it is never a frozen copy: <code>https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/visits-total</code>. It returns the totals, the complete country list and the time it was generated.</p>
 
   <noscript>
     <p>This page needs JavaScript to fetch the live number. The number itself is at <code>https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/visits-total</code>.</p>
@@ -78,7 +79,7 @@
       put('devices', d.devices);
       put('today', d.today);
       put('todayDevices', d.today_devices);
-      var rows = (d.countries || []).slice(0, 6).map(function (c) {
+      var rows = (d.countries || []).map(function (c) {
         return '<tr><td>' + String(c.code || '') + '</td><td>' + (c.visits || 0) + '</td></tr>';
       }).join('');
       document.querySelector('#countries tbody').innerHTML = rows || '<tr><td>no data yet</td><td></td></tr>';
