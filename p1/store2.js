@@ -3,8 +3,10 @@
    Structure follows the checkout page he sent: the chosen item row with its price on
    the right, a "choose how to pay" section with a two-segment switch, the accepted
    payment marks, one large green button and a short terms line.
-   Paymob (card / mobile wallet) is the provider. The account is not ready, so the
-   final step is inert: no charge, no fake success, an honest "coming soon" state. */
+   XPay is the provider: its hosted checkout is reached by one payment link per pack
+   (https://checkout.xpay.app/p/plink_...). The account does not exist yet, so every
+   link below is empty and the final step stays inert: no charge, no fake success,
+   an honest "coming soon" state. */
 (function () {
   'use strict';
   if (window.__STORE2) return;
@@ -17,6 +19,19 @@
   function live() { try { return !!STORE_LIVE; } catch (e) { return false; } }
   function coins() { try { return COINS; } catch (e) { return 0; } }
   function nf(n) { try { return Number(n).toLocaleString('en-US'); } catch (e) { return String(n); } }
+
+  /* XPay payment links, one per coin pack.
+     Where a real link comes from: the XPay dashboard, Products, the pack, "Payment
+     link" - it looks like https://checkout.xpay.app/p/plink_XXXXXXXX. Paste it into
+     the matching id below and nothing else has to change. An empty string keeps that
+     pack's button inert with an honest message instead of a dead link. */
+  var XPAY_LINKS = {
+    c200: '',
+    c450: '',
+    c1000: '',
+    c2200: '',
+    c5000: ''
+  };
 
   var PAY = 'card';
   var cur = null;
@@ -56,7 +71,7 @@
       '</div>';
     var pay =
       '<h2 class="s2-h2">' + T('اختار طريقة الدفع', 'Choose how to pay') + '</h2>' +
-      '<p class="s2-help">' + T('تقدر تدفع بالكارت أو بالمحفظة على الموبايل، والاتنين عن طريق Paymob.', 'You can pay by card or with your mobile wallet, both through Paymob.') + '</p>' +
+      '<p class="s2-help">' + T('تقدر تدفع بالكارت أو بالمحفظة على الموبايل، والاتنين عن طريق XPay.', 'You can pay by card or with your mobile wallet, both through XPay.') + '</p>' +
       '<div class="s2-seg" role="tablist">' +
         '<button class="s2-segbtn' + (PAY === 'card' ? ' on' : '') + '" onclick="s2pay(\'card\')" role="tab">💳 ' + T('ميزة / فيزا', 'Meeza / Visa') + '</button>' +
         '<button class="s2-segbtn' + (PAY === 'wallet' ? ' on' : '') + '" onclick="s2pay(\'wallet\')" role="tab">📱 ' + T('اتصالات / فودافون كاش', 'Etisalat / Vodafone Cash') + '</button>' +
@@ -66,17 +81,27 @@
           ? T('ادفع بكارت ميزة أو فيزا.', 'Pay with Meeza or Visa.')
           : T('ادفع باتصالات كاش أو فودافون كاش.', 'Pay with Etisalat Cash or Vodafone Cash.')) + '</p>' +
         marks() +
-        '<button class="s2-go' + (live() ? '' : ' soon') + '" onclick="s2go()">' +
-          (live() ? T('المتابعة بالدفع عبر Paymob', 'Continue with Paymob') : T('الدفع قريبًا', 'Paying opens soon')) +
+        '<button class="s2-go' + (link() ? '' : ' soon') + '" onclick="s2go()">' +
+          (link() ? T('المتابعة للدفع عبر XPay', 'Continue to pay with XPay') : T('الدفع قريبًا', 'Paying opens soon')) +
         '</button>' +
-        '<p class="s2-terms">' + T('الدفع لسه مش متاح. أول ما يفتح هتكمل على صفحة Paymob الآمنة وترجع للعبة على طول.',
-                                     'Paying is not open yet. Once it opens you will finish on Paymob\'s secure page and come straight back to the game.') + '</p>' +
+        '<p class="s2-terms">' + (link()
+          ? T('هتكمل على صفحة XPay الآمنة وترجع للعبة على طول. الدفع لسه بيتجرب.',
+              'You will finish on XPay\'s secure page and come straight back to the game. Payment is still being tested.')
+          : T('الدفع لسه مش متاح. أول ما يفتح هتكمل على صفحة XPay الآمنة وترجع للعبة على طول.',
+              'Paying is not open yet. Once it opens you will finish on XPay\'s secure page and come straight back to the game.')) + '</p>' +
       '</div>';
     try { V(head + strip + item + pay); } catch (e) {}
   }
 
+  function link() {
+    if (!cur) return '';
+    try { return (live() && XPAY_LINKS[cur.id]) ? String(XPAY_LINKS[cur.id]) : ''; } catch (e) { return ''; }
+  }
+
   window.s2pay = function (k) { PAY = (k === 'wallet') ? 'wallet' : 'card'; view(); };
   window.s2go = function () {
+    var u = link();
+    if (u) { try { location.href = u; return; } catch (e) {} }
     try { coinToast(T('الدفع لسه مش متاح — قريبًا', 'Paying is not open yet - coming soon')); } catch (e) {}
   };
   window.storeCheckout = function (id) {
