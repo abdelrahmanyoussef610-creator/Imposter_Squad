@@ -59,3 +59,7 @@
   .s2-go{padding:14px 10px;font-size:15px}
   .s2-terms{font-size:11px;line-height:1.55;margin:8px 2px 74px}
 }
+
+/* one back arrow per screen: the shell's arrow is hidden while the store list or
+   the checkout is open, because both of those screens carry their own back */
+#app:has(.s2grid) .up,#app:has(.s2-item) .up{display:none}

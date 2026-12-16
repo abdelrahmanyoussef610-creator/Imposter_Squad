@@ -36,7 +36,7 @@
   var PAY = 'card';
   var cur = null;
 
-  function price(p) { return ar() ? (p.price + ' جنيه') : ('EGP ' + p.price + '.00'); }
+  function price(p) { return ar() ? (p.price + ' جنيه') : ('EGP ' + p.price); }
 
   function marks() {
     return '<div class="s2-marks">' +
@@ -109,6 +109,76 @@
     if (!p) { try { storeOpen(); } catch (e) {} return; }
     cur = p; PAY = 'card'; view();
   };
+
+  /* the pack list itself is rendered by the game with a disabled "coming soon"
+     button while STORE_LIVE is false, so nothing there is tappable. This makes each
+     pack card open the checkout screen instead: presentation only, no coin logic and
+     no charge. */
+  function bindCards() {
+    try {
+      var all = [].slice.call(document.querySelectorAll('#app .dchc'));
+      if (!all.length) return;
+      /* .dchc is also the class the in-game shop uses, so only take the group of
+         cards that sits together and carries the pack coin counts - that is the
+         coin store grid, not a shop section */
+      var byParent = {}, best = null;
+      all.forEach(function (c) {
+        var k = c.parentElement;
+        if (!k) return;
+        var key = all.indexOf(k) + ':' + (k.className || '');
+        byParent[key] = byParent[key] || { parent: k, cards: [] };
+        byParent[key].cards.push(c);
+      });
+      Object.keys(byParent).forEach(function (k) {
+        var g = byParent[k];
+        var hits = g.cards.filter(function (c) {
+          var m = (c.innerText || '').match(/([0-9][0-9,]{1,})/);
+          var n = m ? parseInt(m[1].replace(/,/g, ''), 10) : 0;
+          return packs().some(function (x) { return Number(x.coins) === n; });
+        }).length;
+        if (hits >= 3 && (!best || hits > best.hits)) best = { cards: g.cards, hits: hits };
+      });
+      var cards = best ? best.cards : [];
+      if (!cards.length) return;
+      try { best.parent.classList.add('s2grid'); } catch (e) {}
+      cards.forEach(function (card) {
+        if (card.__s2) return;
+        /* match the card to its pack by the coin count printed on it, never by
+           position: the list can hold other cards (a toast, an extra tile) */
+        var m = (card.innerText || '').match(/([0-9][0-9,]{1,})/);
+        var coins = m ? parseInt(m[1].replace(/,/g, ''), 10) : 0;
+        var p = packs().filter(function (x) { return Number(x.coins) === coins; })[0];
+        if (!p) return;
+        card.__s2 = 1;
+        card.style.cursor = 'pointer';
+        var b = card.querySelector('button');
+        if (b) {
+          b.disabled = false;
+          b.removeAttribute('aria-disabled');
+          b.style.opacity = '1';
+          b.style.cursor = 'pointer';
+          b.textContent = T('شوف الباكيت', 'View pack');
+          b.addEventListener('click', function (ev) {
+            if (ev) ev.stopPropagation();
+            window.storeCheckout(p.id);
+          });
+        }
+        card.addEventListener('click', function () { window.storeCheckout(p.id); });
+      });
+    } catch (e) {}
+  }
+
+  /* run the binding after every store list render */
+  try {
+    var _storeOpen = window.storeOpen;
+    if (typeof _storeOpen === 'function') {
+      window.storeOpen = function () {
+        var r = _storeOpen.apply(this, arguments);
+        setTimeout(bindCards, 0);
+        return r;
+      };
+    }
+  } catch (e) {}
 
   /* a pack tap opens the checkout instead of doing nothing */
   try {

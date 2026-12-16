@@ -1,5 +1,5 @@
 /* Imposter Squad service worker - offline shell with a versioned cache */
-var CACHE = 'isq-p4-content-20261217i';
+var CACHE = 'isq-p4-content-20261217j';
 var SHELL = [
   './',
   'index.html',
@@ -14,6 +14,8 @@ var SHELL = [
   'flags.js?v=1',
   'milx.js?v=9',
   'ui3.js?v=7',
+  'store2.js?v=1',
+  'store2.css?v=1',
   'changelog.json',
   'packs.json',
   'manifest.json',

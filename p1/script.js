@@ -2455,7 +2455,10 @@ function milReveal(i,frac){
   else{msg=`<p class='mfb bad'>${i<0?'انتهى الوقت! ⏰':'إجابة غلط ❌'}</p>`;msnd(i<0?'time':'bad');vib([120,60,120])}
   const last=MQ.i+1>=MQ.P.length*MQ.R;
   const nx=document.getElementById('mnx');
-  if(nx)nx.innerHTML=msg+btn(last?'النتيجة النهائية':'التالي',last?'milEnd()':'milNext()','bl');
+  /* the reveal is written straight into the box, so it has to go through the same
+     translation pass the rest of the screen uses, or English/French/German players
+     get Arabic feedback and an Arabic Next button. */
+  if(nx)nx.innerHTML=TRH(msg+btn(last?'النتيجة النهائية':'التالي',last?'milEnd()':'milNext()','bl'));
 }
 function milNext(){MQ.i++;milPass()}
 function milEnd(){try{musDuck(false)}catch(e){}
