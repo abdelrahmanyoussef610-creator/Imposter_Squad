@@ -136,7 +136,7 @@
           var n = m ? parseInt(m[1].replace(/,/g, ''), 10) : 0;
           return packs().some(function (x) { return Number(x.coins) === n; });
         }).length;
-        if (hits >= 3 && (!best || hits > best.hits)) best = { cards: g.cards, hits: hits };
+        if (hits >= 3 && (!best || hits > best.hits)) best = { cards: g.cards, hits: hits, parent: g.parent };
       });
       var cards = best ? best.cards : [];
       if (!cards.length) return;
