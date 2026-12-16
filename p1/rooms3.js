@@ -51,11 +51,13 @@
       var botBtn = (game === 'gw')
         ? '<button class="b g" style="width:100%;max-width:320px" onclick="r3bot(\'' + game + '\')">' + L('العب مع الكمبيوتر', 'Play with the computer') + '</button>'
         : '';
+      V.h = 1; /* the shell arrow would double up with the World screen's own back arrow */
       V(head + '<p class="m">' + L('مفيش حد متاح دلوقتي.', 'Nobody available right now.') + '</p>' + botBtn +
         '<button class="t" onclick="r3world(\'' + game + '\')">' + L('حدّث القائمة', 'Refresh') + '</button>' +
         '<button class="t" onclick="r3back()">' + L('رجوع', 'Back') + '</button>');
       return;
     }
+    V.h = 1;
     V(head + '<div class="wrap">' + rooms.slice(0, 12).map(row).join('') + '</div>' +
       '<p class="m s">' + L('كل غرفة عامة ليها وقت، وبتقفل لما الهوست يطلع. الكلام جمل جاهزة بس.', 'Every public room has a time limit and closes when the host leaves. Talking is preset phrases only.') + '</p>' +
       '<button class="t" onclick="r3world()">' + L('حدّث القائمة', 'Refresh') + '</button>');
@@ -81,9 +83,11 @@
     game = (WORLD_GAMES.indexOf(game) >= 0) ? game : 'mil';
     var head = '<button class="up" onclick="r3back()" aria-label="' + L('رجوع', 'Back') + '">' + (ar() ? '→' : '←') + '</button>' +
       '<h1 class="big">🌍 ' + L('عالمي', 'World') + '</h1>';
+    V.h = 1;
     V(head + '<p class="m">' + L('بندور على حد يلعب معاك…', 'Looking for someone to play with…') + '</p>');
     var a = api();
     if (!a) {
+      V.h = 1;
       V(head + '<p class="m">' + L('الوورلد مش متاح دلوقتي.', 'World is not available right now.') + '</p>' +
         '<button class="t" onclick="r3back()">' + L('رجوع', 'Back') + '</button>');
       return;
@@ -110,7 +114,26 @@
     } catch (e) {}
   }
 
-  function back() { try { roomsHome(); } catch (e) { try { home(); } catch (e2) {} } }
+  /* Back goes to the screen the door was opened from. On a game home that is the
+     game's own home screen; everywhere else it stays the rooms screen. */
+  var fromDoor = null;
+  function here(game) {
+    try {
+      var app = document.getElementById('app');
+      if (!app) return null;
+      if (app.querySelector('.ohd') || app.querySelector('.og')) {
+        var fn = window[MODE_FN[game]];
+        if (typeof fn === 'function') return fn;
+      }
+    } catch (e) {}
+    return null;
+  }
+  function back() {
+    var f = fromDoor;
+    fromDoor = null;
+    if (f) { try { f(); return; } catch (e) {} }
+    try { roomsHome(); } catch (e) { try { home(); } catch (e2) {} }
+  }
 
   function bot(game) { seatBot(game); }
   window.r3world = world; window.r3join = join; window.r3back = back; window.r3bot = bot;
@@ -128,7 +151,7 @@
       var b = document.createElement('button');
       b.className = 'b r3world';
       b.textContent = '🌍 ' + L('عالمي — العب مع حد', 'World - play with someone');
-      b.addEventListener('click', function () { world(game); });
+      b.addEventListener('click', function () { fromDoor = here(game); world(game); });
       app.appendChild(b);
     } catch (e) {}
   }
