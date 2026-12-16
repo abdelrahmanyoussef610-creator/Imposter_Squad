@@ -4,6 +4,20 @@ let LANG4='en';try{const sl=localStorage.getItem('lang');LANG4=(sl==='ar'||sl===
 let LANG=(LANG4==='ar')?'ar':'en';
 /* ===== الإعدادات ===== */
 const CFG={sound:true,vib:true,q:'high',anim:'full'};
+function T4(a,e,f,d){return LANG4==='ar'?a:(LANG4==='fr'?(f||e):(LANG4==='de'?(d||e):e))}
+const WORD4={'مكتبة':['Library','Bibliothèque','Bibliothek'],'مصور':['Photographer','Photographe','Fotograf'],'برج':['Tower','Tour','Turm'],'جمل':['Camel','Chameau','Kamel'],'الأرجنتين':['Argentina','Argentine','Argentinien'],'اليابان':['Japan','Japon','Japan'],'البرازيل':['Brazil','Brésil','Brasilien'],'تركيا':['Turkey','Turquie','Türkei'],'المغرب':['Morocco','Maroc','Marokko'],'كندا':['Canada','Canada','Kanada'],'ألمانيا':['Germany','Allemagne','Deutschland'],'شاورما':['Shawarma','Chawarma','Schawarma'],'ملوخية':['Molokhia','Molokhia','Molochia'],'كبسة':['Kabsa','Kabsa','Kabsa'],'فطير':['Feteer','Feteer','Feteer'],'حمص':['Hummus','Houmous','Hummus'],'فلافل':['Falafel','Falafel','Falafel'],'كنافة':['Kunafa','Kunafa','Kunafa'],'بطاطس مقلية':['French fries','Frites','Pommes'],'صيدلي':['Pharmacist','Pharmacien','Apotheker'],'نجار':['Carpenter','Menuisier','Tischler'],'سواق':['Driver','Chauffeur','Fahrer'],'ممرض':['Nurse','Infirmier','Krankenpfleger'],'صحفي':['Journalist','Journaliste','Journalist'],'حلاق':['Barber','Coiffeur','Friseur'],'مهندس معماري':['Architect','Architecte','Architekt'],'تمساح':['Crocodile','Crocodile','Krokodil'],'بومة':['Owl','Hibou','Eule'],'غوريلا':['Gorilla','Gorille','Gorilla'],'بطريق':['Penguin','Pingouin','Pinguin'],'ثعبان':['Snake','Serpent','Schlange'],'خفاش':['Bat','Chauve-souris','Fledermaus'],'ذئب':['Wolf','Loup','Wolf'],'متحف':['Museum','Musée','Museum'],'محطة قطار':['Train station','Gare','Bahnhof'],'حديقة حيوان':['Zoo','Zoo','Zoo'],'صحراء':['Desert','Désert','Wüste'],'جزيرة':['Island','Île','Insel'],'ملعب':['Stadium','Stade','Stadion']};
+function wtr(w){
+  try{
+    const k=String(w==null?'':w).trim();
+    if(!k||LANG4==='ar')return w;
+    const m=rmap();
+    if(m&&m[k]!==undefined)return m[k];
+    if(LANG4==='en'&&typeof EN!=='undefined'&&EN[k]!==undefined)return EN[k];
+    const t=WORD4[k];
+    if(t)return LANG4==='fr'?t[1]:(LANG4==='de'?t[2]:t[0]);
+    return w;
+  }catch(e){return w}
+}
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
 try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')==='light'?'light':'dark')}catch(e){document.documentElement.setAttribute('data-theme','dark')}
 const STK={oops:{c:0,b:0},gw:{c:0,b:0}};
@@ -873,7 +887,7 @@ function deal(c,rev){
   if(rev)obeep(700,.06);
   if(!rev)return V(h+`<p>أعطِ الهاتف إلى</p><h1 class="big">${pn(G.P[c])}</h1>`+btn('اعرض كلمتي',`deal(${c},true)`,'bl'));
   const odd=c===G.odd,w=odd?G.oddWord:G.main,imp=odd&&!w;
-  V(h+`<h2>${pn(G.P[c])}</h2><div class="card ${imp?'r':''}">${imp?'أنت برّه 🕵️':esc(w)}</div>`+btn('إخفاء والتالي',c+1<n?`deal(${c+1},false)`:'ask(0)','bl'));
+  V(h+`<h2>${pn(G.P[c])}</h2><div class="card ${imp?'r':''}">${imp?'أنت برّه 🕵️':esc(wtr(w))}</div>`+btn('إخفاء والتالي',c+1<n?`deal(${c+1},false)`:'ask(0)','bl'));
 }
 function ask(s){
   const o=G.order,n=o.length;
@@ -888,14 +902,13 @@ function cast(v,j){obeep(560,.05);G.votes[j]++;v+1<G.P.length?vote(v+1):imp()}
 const caught=()=>{const m=Math.max(...G.votes),t=G.votes.map((c,i)=>c===m?i:-1).filter(i=>i>=0);return t.length===1&&t[0]===G.odd};
 function imp(){
   const m=Math.max(...G.votes),t=G.votes.map((c,i)=>c===m?i:-1).filter(i=>i>=0);
-  if(t.length>1&&!G.revoted){obeep(300,.12);G.revoted=1;G.tie=t;G.votes=G.P.map(()=>0);vote(0);return}
   G.tie=null;
   const c=caught();
   if(c)obeep(880,.3);else obeep(200,.25);
   V(`<p class="m">الامبوستر هو</p><h1 class="big" style="color:var(--red)">${pn(G.P[G.odd])}</h1><b>${c?'اتكشف بالتصويت':'نجا من التصويت'}</b>`+btn('التالي',c?'guess()':'fin(null)','bl'));
 }
 function guess(){
-  V(`<h2>الامبوستر يختار الكلمة</h2><div class="wrap">${G.options.map((w,i)=>btn(esc(w),`fin(G.options[${i}]===G.main)`)).join('')}</div>`);
+  V(`<h2>الامبوستر يختار الكلمة</h2><div class="wrap">${G.options.map((w,i)=>btn(esc(wtr(w)),`fin(G.options[${i}]===G.main)`)).join('')}</div>`);
 }
 function fin(r){
   dchAdd('imp');
@@ -1264,7 +1277,7 @@ function gwOver(w,g,gt){
   if(!GW.paid){GW.paid=1;if(!GW.bot||w===0)winReward()}
   obeep(880,.3);guessClear();V.h=1;GW.mode='over';const sr=GW.bot&&!GW.L?stkRec('gw',w===0):null,lvr=GW.L?gwLvDone(w===0):'';
   const real=GW.p[1-gt],ok=g===real;
-  V(`<div class='og' style='--oc:#8B5CF6;color:#fff;padding:22px 12px'><h1 class='big bn'>🏆</h1><h2>${esc(gwNm(w))} ${GW.bot&&w===0?'كسبت':'كسب'}!</h2><p style='font-size:14px'>${esc(gwNm(gt))} خمّن ${esc(GWR[g].n)} — ${ok?'تخمين صح ✔':'تخمين غلط ✘'}</p>${sr?`<p style='font-weight:800;margin-top:6px'>${stkMsg(sr)}</p>`:''}${lvr}</div><div class='gwgs'><div><small>اللي اتخمّن</small><div class='gwt big'><div class='f'>${gwAv(g)}<span>${esc(GWR[g].n)}</span></div></div></div><div><small>شخصية ${esc(gwNm(1-gt))}</small><div class='gwt big'><div class='f'>${gwAv(real)}<span>${esc(GWR[real].n)}</span></div></div></div></div><div class='wrap'>${GW.L?gwLvBtns(w===0):btn('العب تاني',`gwStart(${GW.bot},'${GW.lv}')`,'bl')+btn('القائمة','toHome()')}</div>`);
+  V(`<div class='og' style='--oc:#8B5CF6;color:#fff;padding:22px 12px'><h1 class='big bn'>🏆</h1><h2>${esc(gwNm(w))} ${T4(GW.bot&&w===0?'كسبت':'كسب','won',GW.bot&&w===0?'a gagné':'gagne',GW.bot&&w===0?'hat gewonnen':'gewinnt')}!</h2><p style='font-size:14px'>${T4(esc(gwNm(gt))+' خمّن '+esc(GWR[g].n)+' — '+(ok?'تخمين صح ✔':'تخمين غلط ✘'), esc(gwNm(gt))+' guessed '+esc(GWR[g].n)+' — '+(ok?'correct guess ✔':'wrong guess ✘'), esc(gwNm(gt))+' a deviné '+esc(GWR[g].n)+' — '+(ok?'bonne réponse ✔':'mauvaise réponse ✘'), esc(gwNm(gt))+' hat '+esc(GWR[g].n)+' geraten — '+(ok?'richtig ✔':'falsch ✘'))}</p>${sr?`<p style='font-weight:800;margin-top:6px'>${stkMsg(sr)}</p>`:''}${lvr}</div><div class='gwgs'><div><small>${T4('اللي اتخمّن','Guessed','Devinné','Geraten')}</small><div class='gwt big'><div class='f'>${gwAv(g)}<span>${esc(GWR[g].n)}</span></div></div></div><div><small>${T4('شخصية ','Character: ','Personnage : ','Figur: ')}${esc(gwNm(1-gt))}</small><div class='gwt big'><div class='f'>${gwAv(real)}<span>${esc(GWR[real].n)}</span></div></div></div></div><div class='wrap'>${GW.L?gwLvBtns(w===0):btn('العب تاني',`gwStart(${GW.bot},'${GW.lv}')`,'bl')+btn('القائمة','toHome()')}</div>`);
 }
 /* ===== Oops! ===== */
 const MILART=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 180'><defs><linearGradient id='ml1' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#4A38B8'/><stop offset='1' stop-color='#1B1250'/></linearGradient></defs><polygon points='50,90 85,34 215,34 250,90 215,146 85,146' fill='url(#ml1)' stroke='#F4C542' stroke-width='7' stroke-linejoin='round'/><text x='150' y='116' font-size='84' font-weight='800' fill='#F4C542' text-anchor='middle' style='font-family:Arial,sans-serif'>$</text></svg>`;
@@ -2278,7 +2291,7 @@ function olRender(v){
     b+=cancel;
   }else if(v.ph==='guess'){
     b=`<p class="m">الامبوستر هو</p><h1 class="big" style="color:var(--red)">${pn(v.ps[v.odd].n)}</h1><b>اتكشف بالتصويت</b>`;
-    b+=v.opts?`<h2>الامبوستر يختار الكلمة</h2><div class="wrap">${v.opts.map((w,k)=>btn(esc(w),`olSend({t:'guess',w:${k}})`)).join('')}</div>`:`<p class="m">مستني ${pn(v.ps[v.odd].n)} يختار الكلمة</p>`;
+    b+=v.opts?`<h2>الامبوستر يختار الكلمة</h2><div class="wrap">${v.opts.map((w,k)=>btn(esc(wtr(w)),`olSend({t:'guess',w:${k}})`)).join('')}</div>`:`<p class="m">مستني ${pn(v.ps[v.odd].n)} يختار الكلمة</p>`;
     b+=cancel;
   }else if(v.ph==='final'){
     if(OL.paid!==v.rid){OL.paid=v.rid;if((v.me===v.odd)===v.win){dchAdd('online');winReward()}}
