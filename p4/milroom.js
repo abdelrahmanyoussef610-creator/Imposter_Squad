@@ -87,7 +87,7 @@
 
   function view() {
     if (!M) return '';
-    var q = M.qs[M.i] || {};
+    var q = (M.qs || [])[M.i] || {};
     var meId = RN().role === 'host' ? 'h' : (RN().me || {}).id;
     var answered = M.answers[meId] != null;
     var head = '<div class="mpill" style="margin-bottom:6px">💰 ' + L('المليون', 'Millionaire') + ' · <b dir="ltr">' + String(RN().code || '') + '</b></div>';
@@ -123,7 +123,7 @@
       if (allAnswered() || Date.now() >= M.deadline) { reveal(); return true; }
       return false;
     },
-    state: function () { return M ? { ids: M.ids, i: M.i, phase: M.phase, answers: M.answers, scores: M.scores, ok: M.ok, deadline: M.deadline, msg: M.msg, opts: M.opts, winner: M.winner } : null; },
+    state: function () { return M ? { ids: M.ids, qs: M.qs, i: M.i, phase: M.phase, answers: M.answers, scores: M.scores, ok: M.ok, deadline: M.deadline, msg: M.msg, opts: M.opts, winner: M.winner } : null; },
     load: function (s) { if (s) M = s; return M; }
   };
 })();
