@@ -140,8 +140,9 @@ html.a-off .jz-mute{animation:none!important;transition:none!important}
   #app .hm-top .jz-mute{width:26px;height:26px;flex:0 0 auto}
 }
 @media (max-width:380px){
-  #app .hm-top{gap:3px}
-  #app .hm-top .hm-lang .chip2{padding:4px 6px;font-size:12px}
+  #app .hm-top{gap:2px}
+  #app .hm-top .hm-lang .chip2{font-size:0;padding:4px 7px}
+  #app .hm-top .hm-lang .chip2::before{content:'🌐';font-size:15px}
   #app .hm-top .hm-tools{gap:2px}
   #app .hm-top .jz-mute{width:26px;height:26px}
 }
