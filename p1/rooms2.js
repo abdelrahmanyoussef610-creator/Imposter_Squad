@@ -224,7 +224,7 @@
       seenCount: Object.keys(N.seen).filter(function (k) { return N.seen[k]; }).length,
       impId: N.ph === 'reveal' ? N.impId : '',
       word: N.ph === 'reveal' ? N.word : '',
-      tied: !!N.tied,
+      tied: !!N.tied, tieIds: N.tieIds || null, revoted: !!N.revoted,
       pb: N.pub.on ? { name: N.pub.name, until: N.pub.until } : null,
       says: N.says.slice(-5)
     };
@@ -241,8 +241,18 @@
     if (!allVoted()) return bcast();
     var max = 0, top = [];
     for (var p in counts) { if (counts[p] > max) { max = counts[p]; top = [p]; } else if (counts[p] === max) top.push(p); }
+    /* a tied vote sends the tied players to one re-vote; a second tie leaves nobody
+       out and the imposter survives (his call, Dec 2) */
+    if (top.length > 1 && !N.revoted) {
+      N.revoted = true;
+      N.tied = true;
+      N.tieIds = top.slice();
+      N.votes = {};
+      N.ph = 'vote';
+      bcast();
+      return;
+    }
     N.ph = 'reveal';
-    // no re-vote: a tie means nobody is voted out and the imposter survives the round
     var tied = top.length > 1;
     var caught = top.length === 1 && top[0] === N.impId;
     var outId = top.length === 1 ? top[0] : null;
@@ -374,6 +384,7 @@
     N.impId = ids[Math.floor(Math.random() * ids.length)];
     try { N.order = shuf(ids); } catch (e) { N.order = ids.slice(); }
     N.votes = {}; N.seen = {}; N.caught = null; N.tied = false; N.err = '';
+    N.tieIds = null; N.revoted = false;
     N.ph = 'deal';
     N.roleOf = {}; N.twinOf = {};
     ids.forEach(function (x) { N.roleOf[x] = 'crew'; });
@@ -436,6 +447,7 @@
     N.ps = s.ps || []; N.order = s.order || []; N.votes = s.votes || {};
     N.impId = s.impId || ''; N.word = s.word || '';
     N.seenCount = s.seenCount || 0; N.tied = !!s.tied;
+    N.tieIds = s.tieIds || null; N.revoted = !!s.revoted;
     N.pub = s.pb ? { on: true, name: s.pb.name || '', until: s.pb.until || 0 } : { on: false, name: '', until: 0 };
     N.says = s.says || [];
     if (prev !== 'deal' && N.ph === 'deal') N.mySeen = false;
@@ -644,10 +656,12 @@
       var n = 0; for (var k in N.votes) if (N.votes[k] === p.id) n++;
       return '<div class="row" style="font-size:15px"><b>' + esc2(p.name) + '</b><span style="color:var(--mute)">' + (n ? n + ' ' + L('صوت', 'votes') : '') + '</span></div>';
     }).join('');
-    var picks = N.ps.filter(function (p) { return p.id !== N.me.id; }).map(function (p) {
+    var cands = N.ps.filter(function (p) { return p.id !== N.me.id && (!N.tieIds || N.tieIds.indexOf(p.id) >= 0); });
+    var picks = cands.map(function (p) {
       return '<button class="b ' + (mine === p.id ? 'bl' : '') + '" onclick="r2pick(\'' + p.id + '\')">' + esc2(p.name) + '</button>';
     }).join('');
     V(head() +
+      (N.tieIds ? '<p class="m">' + L('تعادل! إعادة تصويت بين المتعادلين بس', 'A tie! Re-vote between the tied players only.') + '</p>' : '') +
       '<p class="m">' + L('صوّت', 'Vote') + ' · ' + Object.keys(N.votes).length + ' / ' + N.ps.length + '</p>' +
       '<h2 style="color:var(--red)">' + L('شاكك في مين؟', 'Who do you suspect?') + '</h2>' +
       '<div class="wrap">' + picks + '</div>' +
@@ -823,6 +837,13 @@
     var c = document.getElementById('r2cd');
     var code = c ? c.value.trim().toUpperCase() : '';
     if (code.length < 5) return roomsHome(L('الكود 5 حروف', 'The code is 5 characters'));
+    /* keep the code in the address bar: a refresh then puts the player back in the
+       same room instead of dropping them on the home page as a ghost in the host's list */
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set('room', code);
+      history.replaceState(null, '', u.toString());
+    } catch (e) {}
     reset(); N.me = { id: '', name: n };
     guestJoin(code, n);
   }

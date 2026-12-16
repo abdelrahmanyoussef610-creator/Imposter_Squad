@@ -1,5 +1,5 @@
 /* Imposter Squad service worker - offline shell with a versioned cache */
-var CACHE = 'isq-p1-juice-20261218g';
+var CACHE = 'isq-p1-juice-20261218i';
 var SHELL = [
   './',
   'index.html',
