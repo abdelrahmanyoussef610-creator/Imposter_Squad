@@ -132,11 +132,12 @@ html.a-off .jz-mute{animation:none!important;transition:none!important}
    group stops wrapping, the gaps tighten, and below 380px the language chip shrinks
    too, so the row still fits at 320px */
 @media (max-width:520px){
-  #app .hm-top{flex-wrap:nowrap;gap:4px}
+  #app .hm-top{flex-wrap:nowrap;gap:3px}
   #app .hm-top>*{min-width:0}
-  #app .hm-top .chip2.hm-ico{padding:4px 6px}
+  #app .hm-top .chip2.hm-ico{padding:4px 5px}
+  #app .hm-top .hm-lang .chip2{padding:4px 6px}
   #app .hm-top .hm-tools{flex:0 0 auto;flex-wrap:nowrap;gap:4px;justify-content:flex-end}
-  #app .hm-top .jz-mute{width:28px;height:28px;flex:0 0 auto}
+  #app .hm-top .jz-mute{width:26px;height:26px;flex:0 0 auto}
 }
 @media (max-width:380px){
   #app .hm-top{gap:3px}
