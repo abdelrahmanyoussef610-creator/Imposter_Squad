@@ -14,7 +14,36 @@
                  'Hi 👋', 'Your turn', 'One sec', 'Nice one 😂', 'I am innocent', 'Let us start'];
 
   function ar() { try { return LANG4 === 'ar'; } catch (e) { return true; } }
-  function L(a, e) { return ar() ? a : e; }
+  var RFR = {
+    "Private room": "Salon privé", "A room with a code. Everyone sees their word on their own phone.": "Un salon avec un code. Chacun voit son mot sur son propre téléphone.",
+    "Create a room": "Créer un salon", "Join with code": "Rejoindre avec un code", "Players": "Joueurs",
+    "Public room": "Salon public", "closes in": "ferme dans", "min": "min", "Leave room": "Quitter le salon",
+    "Send the code to your friends": "Envoie le code à tes amis", "Share link": "Partager le lien", "Copy code": "Copier le code",
+    "Waiting for the host": "En attente de l hôte", "Ready": "Prêt", "Start": "Commencer", "Game": "Jeu",
+    "Category": "Catégorie", "Roles": "Rôles", "Needs at least 3 players": "Il faut au moins 3 joueurs",
+    "World - play with someone": "Monde - joue avec quelqu un", "Open rooms right now - a room name and a player count only.": "Salons ouverts maintenant - un nom de salon et un nombre de joueurs, rien de plus.",
+    "Nobody available right now.": "Personne de disponible pour le moment.", "Refresh": "Actualiser", "Back": "Retour",
+    "Every public room has a time limit and closes when the host leaves. Talking is preset phrases only.": "Chaque salon public a une durée limitée et ferme quand l hôte part. On parle uniquement avec des phrases prêtes."
+  };
+  var RDE = {
+    "Private room": "Privater Raum", "A room with a code. Everyone sees their word on their own phone.": "Ein Raum mit Code. Jeder sieht sein Wort auf dem eigenen Handy.",
+    "Create a room": "Raum erstellen", "Join with code": "Mit Code beitreten", "Players": "Spieler",
+    "Public room": "Öffentlicher Raum", "closes in": "schließt in", "min": "Min", "Leave room": "Raum verlassen",
+    "Send the code to your friends": "Schick den Code deinen Freunden", "Share link": "Link teilen", "Copy code": "Code kopieren",
+    "Waiting for the host": "Warte auf den Host", "Ready": "Bereit", "Start": "Starten", "Game": "Spiel",
+    "Category": "Kategorie", "Roles": "Rollen", "Needs at least 3 players": "Mindestens 3 Spieler nötig",
+    "World - play with someone": "Welt - spiele mit jemandem", "Open rooms right now - a room name and a player count only.": "Offene Räume gerade - ein Raumname und eine Spielerzahl, mehr nicht.",
+    "Nobody available right now.": "Gerade ist niemand da.", "Refresh": "Aktualisieren", "Back": "Zurück",
+    "Every public room has a time limit and closes when the host leaves. Talking is preset phrases only.": "Jeder öffentliche Raum hat ein Zeitlimit und schließt, wenn der Host geht. Geredet wird nur mit fertigen Sätzen."
+  };
+  function L(a, e) {
+    try {
+      if (LANG4 === 'ar') return a;
+      if (LANG4 === 'fr') return RFR[e] || e;
+      if (LANG4 === 'de') return RDE[e] || e;
+      return e;
+    } catch (x) { return e; }
+  }
   function esc2(s) { try { return esc(String(s)); } catch (e) { return String(s); } }
   function uid() { return Math.random().toString(36).slice(2, 9); }
   function code5() {
@@ -452,7 +481,10 @@
   }
 
   function head() {
-    return '<div class="mpill" style="margin-bottom:2px">🔒 ' + L('غرفة خاصة', 'Private room') + ' · <b dir="ltr">' + esc2(N.code || '·····') + '</b></div>';
+    var pub = !!(N.pub && N.pub.on);
+    var icon = pub ? '🌍 ' : '🔒 ';
+    var label = pub ? L('غرفة عامة', 'Public room') : L('غرفة خاصة', 'Private room');
+    return '<div class="mpill" style="margin-bottom:2px">' + icon + label + ' · <b dir="ltr">' + esc2(N.code || '·····') + '</b></div>';
   }
   function nameOf(id) { var p = N.ps.filter(function (x) { return x.id === id; })[0]; return p ? p.name : '?'; }
 

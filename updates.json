@@ -18,6 +18,16 @@
   "entries": [
     {
       "date": "2026-12-16",
+      "ar": "العالمي: من المليون وخمّن الشخصية وOops بقى تقدر تلعب مع حد متعرفوش. الغرف العامة بتظهر باسم الغرفة وعدد اللاعبين بس، والكلام جوه الغرفة جمل جاهزة وإيموجي من غير أي كتابة، وفيه زرار بلّغ وحجب، والغرفة بتقفل لما الهوست يطلع وبعد وقت محدد. ولو مفيش حد متاح بتلعب لوحدك على طول.",
+      "en": "World: Millionaire, Guess Who and Oops can now match you with someone you do not know. Public rooms list a room name and a player count only, talking inside a room is preset phrases and emoji with no typing, there is a report button and a block, and a room closes when the host leaves and after a time limit. If nobody is available you play on your own right away."
+    },
+    {
+      "date": "2026-12-16",
+      "ar": "إحساس اللعب بقى أعمق: انتقالات بين الشاشات، ورد فعل لكل ضغطة، وكارت بيتقلب، وأصوات ونغمات أكتر، واهتزاز. واللعبة بقت بتفتح بلغة الزائر من أول لحظة. والكلمات والأسئلة والشاشات كلها بلغة اللاعب في الأربع لغات، والتعادل في الأوفلاين بقى زي الأونلاين: محدش بيطلع والامبوستر بيكسب الجولة.",
+      "en": "The game feels deeper: transitions between screens, a reaction on every tap, a card that flips, more sounds and haptics. The game now opens in the visitor's own language from the first paint. Words, questions and screens follow the player's language in all four languages, and an offline tie now works like the online room: nobody is out and the imposter survives the round."
+    },
+    {
+      "date": "2026-12-16",
       "ar": "تحديث كبير نزل على اللعبة: إحساس اللعب بقى أنعم (أصوات للضغطات وكشف الكلمة والعد التنازلي، وقلب كارت الكلمة، وصندوق تصويت بيعد، ولحظة فوز، وزرار كتم الصوت بيفضل مقفول)، والغرف الخاصة بقت أونلاين مباشرة، والأدوار بقت أعمق (الجوكر والتوأم)، والفئات بقى فيها كلمات أكتر.",
       "en": "A big update went live: the game feels smoother (sounds for taps, word reveals and the last five seconds, a card flip, a vote tally that counts up, a winner moment, and a mute button that stays off), Online now opens a private room directly, roles go deeper (Joker and Twins), and the categories carry more words."
     },
