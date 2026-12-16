@@ -114,7 +114,26 @@
     } catch (e) {}
   }
 
-  function back() { try { roomsHome(); } catch (e) { try { home(); } catch (e2) {} } }
+  /* Back goes to the screen the door was opened from. On a game home that is the
+     game's own home screen; everywhere else it stays the rooms screen. */
+  var fromDoor = null;
+  function here(game) {
+    try {
+      var app = document.getElementById('app');
+      if (!app) return null;
+      if (app.querySelector('.ohd') || app.querySelector('.og')) {
+        var fn = window[MODE_FN[game]];
+        if (typeof fn === 'function') return fn;
+      }
+    } catch (e) {}
+    return null;
+  }
+  function back() {
+    var f = fromDoor;
+    fromDoor = null;
+    if (f) { try { f(); return; } catch (e) {} }
+    try { roomsHome(); } catch (e) { try { home(); } catch (e2) {} }
+  }
 
   function bot(game) { seatBot(game); }
   window.r3world = world; window.r3join = join; window.r3back = back; window.r3bot = bot;
@@ -132,7 +151,7 @@
       var b = document.createElement('button');
       b.className = 'b r3world';
       b.textContent = '🌍 ' + L('عالمي — العب مع حد', 'World - play with someone');
-      b.addEventListener('click', function () { world(game); });
+      b.addEventListener('click', function () { fromDoor = here(game); world(game); });
       app.appendChild(b);
     } catch (e) {}
   }
