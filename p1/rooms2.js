@@ -84,6 +84,7 @@
     N.ws.onmessage = function (ev) {
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (!m) return;
+      try { N.lastMsgAt = Date.now(); } catch (e) {}
       if (m.t === 'open') {
         var id = m.id;
         N.conns[id] = { send: function (d) { try { if (N.ws.readyState === 1) N.ws.send(JSON.stringify({ t: 'm', id: id, d: d })); } catch (e) {} } };
@@ -95,7 +96,18 @@
     };
     N.ws.onclose = function () {
       N.open = false;
-      if (N.role === 'host' && N.ph !== 'idle') { N.err = L('الاتصال بالسيرفر انقطع', 'Lost the server connection'); render(); }
+      /* the socket sometimes closes and reopens while the room keeps working, so do
+         not shout about it: wait a moment and only warn if we are really offline */
+      try { N.wsClosedAt = Date.now(); } catch (e) {}
+      setTimeout(function () {
+        try {
+          if (N.role !== 'host' || N.ph === 'idle') return;
+          if (N.ws && N.ws.readyState === 1) return;
+          if (N.lastMsgAt && N.lastMsgAt > (N.wsClosedAt || 0)) return;
+          N.err = L('الاتصال بالسيرفر انقطع', 'Lost the server connection');
+          render();
+        } catch (e) {}
+      }, 3000);
     };
     N.ws.onerror = function () {};
     render();
