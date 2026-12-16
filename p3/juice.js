@@ -350,8 +350,10 @@
 
   /* on the home screen the floating mute button sat on top of the Millionaire card's
      corner, so there it moves into the header row with the other icons instead */
+  try { window.__jzMountMute = mountMute; } catch (e) {}
   function placeMute() {
     try {
+      if (!document.querySelector('.jz-mute')) { try { if (window.__jzMountMute) window.__jzMountMute(); } catch (e) {} }
       var b = document.querySelector('.jz-mute');
       if (!b) return;
       var hdr = document.querySelector('#app .hm .hm-top') || null;
