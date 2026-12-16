@@ -110,7 +110,7 @@ function signInHelp(kind){
   V(`<h2>${en?'Sign in with Google':'تسجيل الدخول بجوجل'}</h2>
   <p class="m">${why}</p>
   ${btn(en?'Open the game in its own tab':'افتح اللعبة في تاب لوحدها','openStandalone()','bl')}
-  ${back(en?'Back':'رجوع','toHome()')}`);
+  ${btn(en?'Guest':'ضيف','try{pickGuest()}catch(e){toHome()}','t')}`);
 }
 async function fbSignIn(){
   if(FBBUSY)return;FBBUSY=true;FBERR='';
