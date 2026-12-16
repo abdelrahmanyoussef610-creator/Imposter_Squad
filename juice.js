@@ -341,10 +341,14 @@
   wrap('cfgSet', function () { paintMute(); });
 
   /* ------------------------------------------------------------------ boot */
+  /* the speaker button was removed on his call: it covered the Millionaire card in the
+     header and he would rather not have it at all. Sound stays in the settings screen. */
   try {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountMute);
-    else mountMute();
+    var oldMute = document.getElementById('jzmute');
+    if (oldMute) oldMute.remove();
   } catch (e) {}
   window.JZ.confetti = confetti;
   window.JZ.ready = true;
+
+
 })();
