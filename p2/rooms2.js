@@ -96,6 +96,12 @@
       gwAsk(id, m.qid);
     } else if (m.t === 'gwa') {
       gwAnswer(id, m.v);
+    } else if (m.t === 'milans') {
+      try {
+        window.MILROOM.answer(id, m.i);
+        window.MILROOM.tick();
+        bcast();
+      } catch (e) {}
     } else if (m.t === 'odraw') {
       try {
         var st0 = window.OOPSROOM.state();
@@ -165,6 +171,7 @@
       ph: N.ph, code: N.code, round: N.round, game: N.game, cat: N.cat, diff: !!N.diff,
       roles: N.roles, roleOf: (N.ph === 'reveal' ? N.roleOf : {}),
       op: (N.ph === 'oopsplay' && window.OOPSROOM) ? window.OOPSROOM.state() : null,
+      mil: (N.ph === 'milplay' && window.MILROOM) ? window.MILROOM.state() : null,
       ps: N.ps.map(function (p) { return { id: p.id, name: p.name, ready: !!p.ready, score: p.score || 0 }; }),
       order: N.order, votes: N.votes,
       seenCount: Object.keys(N.seen).filter(function (k) { return N.seen[k]; }).length,
@@ -291,6 +298,13 @@
   function hostStart() {
     if (N.ph !== 'lobby' && N.ph !== 'reveal') return;
     if (N.game === 'gw') { return gwStartRound(); }
+    if (N.game === 'mil') {
+      if (N.ps.length < 1) { N.err = L('محتاج لاعب على الأقل', 'Needs at least one player'); return bcast(); }
+      try { window.MILROOM.start(N.ps.map(function (p) { return p.id; }), 5); } catch (e) { N.err = L('مش قادر أبدأ المليون', 'Could not start Millionaire'); return bcast(); }
+      N.ph = 'milplay'; N.err = '';
+      startMilTick();
+      return bcast();
+    }
     if (N.game === 'oops') {
       if (N.ps.length < 2) { N.err = L('Oops! محتاج لاعبين على الأقل', 'Oops! needs at least 2 players'); return bcast(); }
       try { window.OOPSROOM.start(N.ps.map(function (p) { return p.id; })); } catch (e) { N.err = L('مش قادر أبدأ Oops!', 'Could not start Oops!'); return bcast(); }
@@ -367,6 +381,7 @@
     if (s.roles && typeof s.roles === 'object') N.roles = { joker: !!s.roles.joker, twin: !!s.roles.twin };
     if (s.roleOf) N.roleOf = s.roleOf;
     if (s.op && window.OOPSROOM) { try { window.OOPSROOM.load(s.op); } catch (e) {} }
+    if (s.mil && window.MILROOM) { try { window.MILROOM.load(s.mil); } catch (e) {} }
     N.ps = s.ps || []; N.order = s.order || []; N.votes = s.votes || {};
     N.impId = s.impId || ''; N.word = s.word || '';
     N.seenCount = s.seenCount || 0; N.tied = !!s.tied;
@@ -407,6 +422,7 @@
       if (N.ph === 'reveal') return viewReveal();
       if (N.ph === 'gwplay') return viewGw();
       if (N.ph === 'oopsplay') return viewOops();
+      if (N.ph === 'milplay') return viewMil();
       if (N.role === 'host') return viewLobby();
     } catch (e) {}
   }
@@ -549,13 +565,41 @@
   }
 
 
+  var milT = null;
+  function startMilTick() {
+    try { if (milT) clearInterval(milT); } catch (e) {}
+    milT = setInterval(function () {
+      try {
+        if (N.role !== 'host' || N.ph !== 'milplay') { clearInterval(milT); milT = null; return; }
+        if (window.MILROOM.tick()) bcast();
+        else render();
+      } catch (e) {}
+    }, 700);
+  }
+  function viewMil() {
+    var st = null;
+    try { st = window.MILROOM.state(); } catch (e) {}
+    if (!st) return viewLobby();
+    V(window.MILROOM.view() + '<button class="t" onclick="r2leave()">' + L('خروج من الغرفة', 'Leave room') + '</button>');
+  }
+  function r2mAns(i) {
+    if (N.role === 'host') {
+      try { window.MILROOM.answer('h', i); if (window.MILROOM.tick()) { } } catch (e) {}
+      bcast();
+    } else guestSend({ t: 'milans', i: i });
+  }
+  function r2mNext() {
+    if (N.role !== 'host') return;
+    try { window.MILROOM.next(); } catch (e) {}
+    bcast();
+  }
   function viewOops() {
     var st = null;
     try { st = window.OOPSROOM.state(); } catch (e) {}
     if (!st) return viewLobby();
     var curId = st.ids[st.turn];
     var meId = N.role === 'host' ? 'h' : N.me.id;
-    var myTurn = curId === meId;
+    var myTurn = !!meId && curId === meId;
     var drawBtn = (st.phase === 'draw' && myTurn && !st.winner)
       ? '<div class="wrap r2set"><button class="r2chip on" onclick="r2oDraw()"><span class="ic">\uD83C\uDCA0</span><span class="tx">' + L('اسحب كارت', 'Draw a card') + '</span></button></div>'
       : '';
@@ -750,6 +794,7 @@
   window.r2ready = r2ready; window.r2reveal = r2reveal; window.r2seen = r2seen;
   window.r2pick = r2pick; window.r2start = r2start; window.r2vote = r2vote;
   window.r2oDraw = r2oDraw; window.r2oPick = r2oPick;
+  window.r2mAns = r2mAns; window.r2mNext = r2mNext;
   window.r2gwAsk = r2gwAsk; window.r2gwAnswer = r2gwAnswer; window.r2gwGuess = r2gwGuess;
   window.r2game = r2game; window.r2cat = r2cat; window.r2diff = r2diff;
   window.r2rolesOpen = r2rolesOpen; window.r2role = r2role; window.r2rolesAll = r2rolesAll;
