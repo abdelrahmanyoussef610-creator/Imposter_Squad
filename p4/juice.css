@@ -149,6 +149,7 @@ html.a-off .jz-mute{animation:none!important;transition:none!important}
 }
 @media (max-width:380px){
   #app .hm-top{gap:2px}
+  #app .hm-top #coinb{padding:4px 5px;font-size:12px}
   #app .hm-top .hm-lang .chip2{font-size:0;padding:4px 7px}
   #app .hm-top .hm-lang .chip2::before{content:'🌐';font-size:15px}
   #app .hm-top .hm-tools{gap:2px}
