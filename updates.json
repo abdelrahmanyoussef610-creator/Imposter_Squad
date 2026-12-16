@@ -1,0 +1,105 @@
+{
+  "site": "Imposter Squad",
+  "home": "https://impostersquad.pages.dev/",
+  "canonical": "https://impostersquad.pages.dev/updates",
+  "prefix": "",
+  "title": "سجل التحديثات - Imposter Squad",
+  "description": "كل تحديث نزل في Imposter Squad، بالتاريخ وبكلام بسيط: إيه اللي اتغير وإمتى. Every update that shipped in Imposter Squad, with its date and what changed, in plain words.",
+  "h1": "سجل التحديثات",
+  "lead_ar": "كل اللي نزل في اللعبة، من أول يوم لحد النهارده، الأحدث فوق.",
+  "lead_en": "Everything that has shipped in the game, newest first.",
+  "theme": {
+    "bg": "#12172B",
+    "txt": "#EEF1FB",
+    "dim": "#A9B2D0",
+    "gold": "#FFD54A",
+    "line": "rgba(160,175,230,.16)"
+  },
+  "entries": [
+    {
+      "date": "2026-12-16",
+      "ar": "تحديث كبير نزل على اللعبة: إحساس اللعب بقى أنعم (أصوات للضغطات وكشف الكلمة والعد التنازلي، وقلب كارت الكلمة، وصندوق تصويت بيعد، ولحظة فوز، وزرار كتم الصوت بيفضل مقفول)، والغرف الخاصة بقت أونلاين مباشرة، والأدوار بقت أعمق (الجوكر والتوأم)، والفئات بقى فيها كلمات أكتر.",
+      "en": "A big update went live: the game feels smoother (sounds for taps, word reveals and the last five seconds, a card flip, a vote tally that counts up, a winner moment, and a mute button that stays off), Online now opens a private room directly, roles go deeper (Joker and Twins), and the categories carry more words."
+    },
+    {
+      "date": "2026-12-16",
+      "ar": "الغرفة الخاصة: كل زرار أونلاين بيفتح غرفة بكود، والهوست بيختار اللعبة (إمبوستر، خمّن الشخصية، Oops!، المليون) والفئة وإعدادات الجولة، واللاعبين بيشوفوا اختياراته. الأربع ألعاب بتتلعب جوه الغرفة.",
+      "en": "Private rooms: every Online button opens a room with a code. The host picks the game (Imposter, Guess Who, Oops!, Millionaire), the category and the round settings, and the players see the host's picks. All four games play inside the room."
+    },
+    {
+      "date": "2026-12-16",
+      "ar": "أدوار جديدة في اللعب العادي وفي الغرف: الجوكر (بيكسب لو الناس صوّتت عليه) والتوأم (من ٦ لاعبين)، وكل دور ليه كارته وحسابه. ولو التصويت اتعادل، محدش بيخرج والجاسوس بينجو الجولة دي.",
+      "en": "New roles in the normal game and in rooms: the Joker (wins if the crew votes him out) and Twins (from 6 players), each with its own card and scoring. A tied vote now means nobody is voted out and the imposter survives the round."
+    },
+    {
+      "date": "2026-12-16",
+      "ar": "كلمات أكتر: الست فئات (ميكس، وظائف، حيوانات، أماكن، دول، أكل) بقى في كل واحدة ١٦ كلمة بدل ٥–٩.",
+      "en": "More words: all six categories (Mix, Jobs, Animals, Places, Countries, Food) now hold 16 words each instead of 5 to 9."
+    },
+    {
+      "date": "2026-12-16",
+      "ar": "تقييم اللعبة بالنجوم بقى بيتسجل فعلاً. قبل كده كل تقييم كان بيتبعت للسيرفر ومحدش بيحفظه.",
+      "en": "The star rating is actually stored now. Before this, every rating was sent to the server and nothing kept it."
+    },
+    {
+      "date": "2026-12-15",
+      "ar": "كاثرين رجعت تجاوب على أسئلة حقيقية. المشكلة مكانتش في الموديل: الموقع الجديد مكانش مسموح له يكلمها، والسيرفر كان شغال بوضع بيرد بإجابات محفوظة بس.",
+      "en": "Catherine answers real questions again. The model was fine: the new site was not allowed to call her at all, and the server was running in a mode that only returned saved answers."
+    },
+    {
+      "date": "2026-12-12",
+      "ar": "المليون: اتشالت الأسئلة المكررة، وجغرافيا بقت مكان أفلام في مسار الليفلز، وكل ليفل بقى يفتكر الأسئلة اللي سألها، والكلمات الإنجليزية بقت متتخلطش في الأسئلة العربية.",
+      "en": "Millionaire: duplicate questions were removed, geography replaced movies in the level path, each level remembers what it already asked, and English words no longer get mixed into Arabic questions."
+    },
+    {
+      "date": "2026-12-10",
+      "ar": "صوت كاثرين بقى من أصوات Cloudflare، والردود العربية بتتقرا بصوت الموبايل نفسه. والكلام اللي بيتحول لنص مبقاش بيطلع كلام فاضي لما حصة الصوت تخلص.",
+      "en": "Catherine's voice now comes from Cloudflare voices, and Arabic replies are read by the phone's own voice. The speech-to-text fallback no longer produces gibberish when the voice quota runs out."
+    },
+    {
+      "date": "2026-12-08",
+      "ar": "كاثرين بقى ليها صفحة شات لوحدها على /ai بنفس شخصيتها ومعرفتها باللعبة، واتصلح الدخول لغرفة بالكود وزرار اللعب.",
+      "en": "Catherine got her own chat page at /ai with the same persona and game knowledge, and joining a room by code plus the Play button were fixed."
+    },
+    {
+      "date": "2026-12-07",
+      "ar": "اللعبة انتقلت لعنوانها الجديد impostersquad.pages.dev، وبقت بترسل هيدرز حماية حقيقية.",
+      "en": "The game moved to its own address, impostersquad.pages.dev, and started sending real security headers."
+    },
+    {
+      "date": "2026-12-06",
+      "ar": "المليون: ٨ أسئلة في الليفل وغلطة واحدة مسموحة، وتبويب أعلام الدول، وتخطي الليفل بـ٤٠ كوين. الهدية اليومية بقت ٣٠ كوين ثابتة، وصفحات الشروط والاسترجاع نزلت.",
+      "en": "Millionaire: 8 questions per level with one mistake allowed, a flags tab, and a level skip for 40 coins. The daily gift became a flat 30 coins, and the terms and refund pages went live."
+    },
+    {
+      "date": "2026-12-05",
+      "ar": "الدخول لغرفة بالكود بقى يستنى ٧ ثواني ويفضل يحاول في الخلفية، ولو الشبكة مانعة الاتصال المباشر الغرفة بتوصل عن طريق سيرفر وسيط مجاني. وكاثرين بقت تجاوب على أي سؤال مش أسئلة اللعبة بس.",
+      "en": "Joining a room by code now waits 7 seconds and keeps retrying in the background, and if the network blocks a direct connection the room connects through a free relay. Catherine now answers any question, not only game ones."
+    },
+    {
+      "date": "2026-12-04",
+      "ar": "المليون: المستويات بقت عادي/صعب/اكستريم، و١٠١ سؤال اكستريم جديد، وكل الأعلام بقت جوه اللعبة فبتظهر من غير إنترنت.",
+      "en": "Millionaire: difficulties became Normal, Hard and Extreme, with 101 new Extreme questions, and every flag is bundled inside the game so it loads without internet."
+    },
+    {
+      "date": "2026-12-03",
+      "ar": "اللعبة نزلت على itch.io، وأول ٥ لاعبين فتحوا اللعبة خدوا ٢٠٠ كوين. كاثرين بقت ترحب باللاعب الجديد، وتفتكره، وتتكلم وتاخد كلام بالصوت.",
+      "en": "The game was published on itch.io, and the first 5 players to open it got 200 coins. Catherine started greeting new players, remembering them, and speaking and taking voice notes."
+    },
+    {
+      "date": "2026-12-02",
+      "ar": "اللعبة بقت تفتح بالإنجليزي افتراضيًا، ونظام الأصدقاء اتبنى، والمليون اتترجم واتزود بـ١٥٦ سؤال، والزراير بقى ليها أنيميشن وأصوات، والهدية اليومية اشتغلت، وأول ١٠ لاعبين خدوا ١٠٠ كوين.",
+      "en": "The game opened in English by default, the friends system was built, Millionaire was translated and given 156 more questions, buttons got animations and sounds, the daily reward went live, and the first 10 players got 100 coins."
+    },
+    {
+      "date": "2026-11-30",
+      "ar": "الصفحة الرئيسية اتجددت، والدخول بقى بحساب جوجل أو كضيف.",
+      "en": "The home screen was redesigned, and you can now continue with Google or play as a guest."
+    },
+    {
+      "date": "2026-11-23",
+      "ar": "اللعبة نزلت: لعبة جاسوس جماعية في المتصفح، موبايل واحد بيعدّي بينكم أو أونلاين.",
+      "en": "The game launched: a party imposter game in the browser, played by passing one phone around or online."
+    }
+  ]
+}
