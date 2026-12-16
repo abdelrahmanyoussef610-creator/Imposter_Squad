@@ -1,226 +1,57 @@
 <!doctype html>
-<html data-theme="dark" lang="en" dir="ltr" translate="no" class="notranslate">
+<html lang="ar" dir="rtl">
 <head>
-  <script data-langpick>(function(){try{var st=localStorage.getItem('lang');if(st==='ar'||st==='en'||st==='fr'||st==='de'){document.documentElement.lang=st;document.documentElement.dir=st==='ar'?'rtl':'ltr';return;}var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}var byTz={ar:['Africa/Cairo','Africa/Alexandria','Asia/Riyadh','Asia/Dubai','Asia/Amman','Asia/Beirut','Asia/Baghdad','Asia/Kuwait','Asia/Qatar','Africa/Casablanca','Africa/Tunis','Africa/Algiers','Africa/Khartoum','Asia/Muscat','Asia/Bahrain','Asia/Gaza','Asia/Hebron'],fr:['Europe/Paris','Europe/Monaco','Africa/Abidjan','Africa/Dakar','Africa/Bamako','Africa/Ouagadougou','Africa/Libreville','Africa/Brazzaville','Indian/Reunion','America/Martinique','America/Guadeloupe'],de:['Europe/Berlin','Europe/Vienna','Europe/Zurich','Europe/Luxembourg']};var pick='';for(var k in byTz){if(byTz[k].indexOf(tz)>=0){pick=k;break}}if(!pick){var ls=navigator.languages||[navigator.language||''];for(var i=0;i<ls.length;i++){var v=String(ls[i]||'').toLowerCase().slice(0,2);if(v==='ar'||v==='fr'||v==='de'||v==='en'){pick=v;break}}}if(!pick)pick='en';localStorage.setItem('lang',pick);document.documentElement.lang=pick;document.documentElement.dir=pick==='ar'?'rtl':'ltr';}catch(e){}})();</script>
-  <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.googletagservices.com https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com https://*.adtrafficquality.google https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://flagcdn.com https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.gstatic.com https://*.googleapis.com https://*.googleusercontent.com https://*.adtrafficquality.google; media-src 'self' data: blob: https://rex-ai.abdelrahmanyoussef610-d05.workers.dev; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.gstatic.com https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.googletagservices.com https://*.adtrafficquality.google https://rex-ai.abdelrahmanyoussef610-d05.workers.dev wss://isq-relay.abdelrahmanyoussef610-d05.workers.dev; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google; worker-src 'self' blob:; manifest-src 'self'">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="google" content="notranslate">
-  <title>Imposter Squad - لعبة الجاسوس أونلاين مجاناً</title>
-  <meta name="description" content="العب Imposter Squad لعبة الجاسوس (برا السالفة) مجاناً من المتصفح مع أصحابك بدون تحميل. اكتشف الجاسوس وسط الشلة: لعبة جماعية أونلاين أو على نفس الموبايل!">
-  <meta name="author" content="Abdelrahman Youssef">
-  <meta name="creator" content="Abdelrahman Youssef">
-  <meta name="publisher" content="Abdelrahman Youssef">
-  <link rel="author" href="https://abdelrahmanyoussef610-creator.github.io/">
-  <!-- Imposter Squad is designed, built and run by Abdelrahman Youssef (https://abdelrahmanyoussef610-creator.github.io/). The game and its code are his. -->
-  <meta name="theme-color" content="#12172B">
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Imposter Squad">
-  <meta property="og:site_name" content="Imposter Squad">
-  <meta property="og:url" content="https://impostersquad.pages.dev/">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://impostersquad.pages.dev/og-image.png">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Imposter Squad: the game's detective with a magnifying glass, the title, and its four mini-games">
-  <meta property="og:locale" content="en_US">
-  <meta property="og:locale:alternate" content="ar_EG">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Imposter Squad - the free spy game you play with friends">
-  <meta name="twitter:description" content="One phone or a room code: everyone gets a secret word except the impostor. Ask, accuse, vote. Plus Bomb, Guess Who, Oops! and Millionaire. Free in the browser, no download.">
-  <meta name="twitter:image" content="https://impostersquad.pages.dev/og-image.png">
-  <meta name="twitter:image:alt" content="Imposter Squad: the game's detective with a magnifying glass, the title, and its four mini-games">
-  <meta property="og:title" content="Imposter Squad - the free spy game you play with friends">
-  <meta property="og:description" content="One phone or a room code: everyone gets a secret word except the impostor. Ask, accuse, vote. Plus Bomb, Guess Who, Oops! and Millionaire. Free in the browser, no download.">
-  <meta property="og:site_name" content="Imposter Squad">
-  <meta property="og:url" content="https://preview-juice.impostersquad.pages.dev/p1/">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://preview-juice.impostersquad.pages.dev/p1/og-image.png">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Imposter Squad: the game's detective with a magnifying glass, the title, and its four mini-games">
-  <meta property="og:locale" content="en_US">
-  <meta property="og:locale:alternate" content="ar_EG">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Imposter Squad - the free spy game you play with friends">
-  <meta name="twitter:description" content="One phone or a room code: everyone gets a secret word except the impostor. Ask, accuse, vote. Plus Bomb, Guess Who, Oops! and Millionaire. Free in the browser, no download.">
-  <meta name="twitter:image" content="https://preview-juice.impostersquad.pages.dev/p1/og-image.png">
-  <meta name="twitter:image:alt" content="Imposter Squad: the game's detective with a magnifying glass, the title, and its four mini-games">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="claude:viewport-fit-sides" content="cover">
-  <script>try{var _l=localStorage.getItem('lang');if(_l!=='ar'&&_l!=='en')_l=(navigator.language||'').indexOf('ar')===0?'ar':'en';document.documentElement.setAttribute('lang',_l);document.documentElement.setAttribute('dir',_l==='ar'?'rtl':'ltr')}catch(e){}</script>
-  <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://unpkg.com">
-  <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com">
-  <link rel="dns-prefetch" href="https://www.gstatic.com">
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "VideoGame",
-  "name": "Imposter Squad",
-  "alternateName": "إمبوستر سكواد",
-  "url": "https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/",
-  "description": "Imposter Squad is a free online party game for groups: pass one phone around or open an online room, everyone gets a secret word except the impostor, then the crew asks questions and votes to catch them. It also includes four extra mini-games: Bomb, Guess Who, Oops! and Millionaire. لعبة إمبوستر سكواد (برا السالفة) لعبة جماعية مجانية في المتصفح: عدّوا موبايل واحد بينكم أو اعملوا روم أونلاين، كل واحد يشوف كلمته السرية إلا الجاسوس، وبعدين تسألوا وتصوّتوا مين الجاسوس. ومعاها أربع ألعاب تانية: القنبلة، خمّن الشخصية، Oops!، والمليون.",
-  "inLanguage": [
-    "ar",
-    "en"
-  ],
-  "applicationCategory": "GameApplication",
-  "operatingSystem": "Web browser",
-  "genre": [
-    "Party game",
-    "Social deduction game"
-  ],
-  "playMode": "MultiPlayer",
-  "numberOfPlayers": {
-    "@type": "QuantitativeValue",
-    "minValue": 2,
-    "maxValue": 20
-  },
-  "image": "https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/1-icon-512.png",
-  "author": {
-    "@type": "Person",
-    "name": "Abdelrahman Youssef",
-    "url": "https://abdelrahmanyoussef610-creator.github.io/"
-  },
-  "creator": {
-    "@type": "Person",
-    "name": "Abdelrahman Youssef",
-    "url": "https://abdelrahmanyoussef610-creator.github.io/"
-  },
-  "publisher": {
-    "@type": "Person",
-    "name": "Abdelrahman Youssef",
-    "url": "https://abdelrahmanyoussef610-creator.github.io/"
-  },
-  "sameAs": [
-    "https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/",
-    "https://abdelrahmanyoussef610.itch.io/imposter-squad"
-  ],
-  "isAccessibleForFree": true,
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD",
-    "availability": "https://schema.org/InStock"
-  }
-}
-  </script>
-  <link rel="stylesheet" href="style.css?v=20261218o">
-  <link rel="stylesheet" href="anim.css?v=20261218o">
-  <link rel="stylesheet" href="juice.css?v=20261218o">
-  <link rel="stylesheet" href="juice2.css?v=20261218o">
-  <link rel="stylesheet" href="store2.css?v=20261218o">
-  <link rel="stylesheet" href="store2.css?v=20261218o">
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&display=swap" rel="stylesheet">
-  <!-- H5 Games Ads -->
-  <script async data-ad-client="ca-pub-8682422749659743"
-       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Imposter Squad — معاينات المراحل</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;padding:22px 16px 40px;background:#12172B;color:#E8EAF6;
+    font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;line-height:1.6}
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 4px}
+  p.lead{color:#98A0C4;font-size:14px;margin:0 0 18px}
+  a.card{display:block;text-decoration:none;color:inherit;background:#1B2240;border-radius:16px;
+    padding:14px 16px;margin-bottom:12px;box-shadow:inset 0 0 0 1.5px #2D3562}
+  a.card:active{transform:scale(.99)}
+  .k{font-size:12px;font-weight:800;color:#F4C542;letter-spacing:.06em}
+  .t{font-size:18px;font-weight:800;margin:2px 0 4px}
+  .d{font-size:13px;color:#98A0C4}
+  .note{font-size:12px;color:#98A0C4;margin-top:18px;border-top:1px solid #2D3562;padding-top:12px}
+  b{color:#fff}
+</style>
 </head>
 <body>
-  <div id="scroll">
-  <main id="app"></main>
+<div class="wrap">
+  <h1>Imposter Squad — معاينات</h1>
+  <p class="lead">نسخة تجريبية للمراجعة فقط. اللعبة الحقيقية على impostersquad.pages.dev مش اتغيرت فيها أي حاجة.</p>
 
-  <noscript>
-    <section style="max-width:728px;margin:0 auto;padding:12px 18px;text-align:center;font-size:14px;line-height:1.75">
-      <h1 style="font-size:18px;margin:0 0 6px">Imposter Squad — إمبوستر سكواد</h1>
-      <p style="margin:6px 0">Imposter Squad is a free online party game for groups: pass one phone around or open an online room, everyone gets a secret word except the impostor, then the crew asks questions and votes to catch them. It also includes four extra games: Bomb, Guess Who, Oops! and Millionaire. It runs right in the browser in Arabic and English, with no download and no sign-up.</p>
-      <p dir="rtl" lang="ar" style="margin:6px 0">إمبوستر سكواد (برا السالفة) لعبة جماعية مجانية في المتصفح: عدّوا موبايل واحد بينكم أو اعملوا روم أونلاين، كل واحد يشوف كلمته السرية إلا الجاسوس، وبعدين تسألوا وتصوّتوا مين الجاسوس. ومعاها أربع ألعاب تانية: القنبلة، وخمّن الشخصية، وOops!، والمليون. بالعربي والإنجليزي، من غير تحميل ولا تسجيل.</p>
-      <p style="margin:6px 0">Play: <a href="https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/">abdelrahmanyoussef610-creator.github.io/Imposter_Squad</a> · Also on itch.io: <a href="https://abdelrahmanyoussef610.itch.io/imposter-squad">abdelrahmanyoussef610.itch.io/imposter-squad</a></p>
-      <p style="margin:6px 0">Made by <a href="https://abdelrahmanyoussef610-creator.github.io/" rel="me">Abdelrahman Youssef</a>.</p>
-    </section>
-  </noscript>
+  <a class="card" href="p1/">
+    <div class="k">PHASE 1</div>
+    <div class="t">الحس والحركة</div>
+    <div class="d">أصوات للكروت والتصويت وآخر ٥ ثواني، قلب الكارت، ظهور الجاسوس، عدّاد التصويت، كونفيتي، اهتزاز، وزرار كتم الصوت.</div>
+  </a>
 
+  <a class="card" href="p2/">
+    <div class="k">PHASE 2</div>
+    <div class="t">غرف أونلاين خاصة</div>
+    <div class="d">غرفة بكود، لوبي باللاعبين، كلمة سرية على موبايل كل واحد، ترتيب الأسئلة، تصويت مباشر، وكشف الجاسوس. فوق كل حاجة في المرحلة ١.</div>
+  </a>
 
-  <section id="ad-slot-bottom" aria-label="إعلان" style="max-width:728px;min-height:90px;margin:16px auto 8px;padding:8px;text-align:center;">
-    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8682422749659743"
-         data-ad-slot="5641703204" data-ad-format="auto" data-full-width-responsive="true"></ins>
-    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-  </section>
+  <a class="card" href="p3/">
+    <div class="k">PHASE 3</div>
+    <div class="t">أدوار أعمق</div>
+    <div class="d">الجاسوس، الجوكر، المحقق، والتوأم — كل دور له هدف ونقاط مختلفة. فوق المرحلتين ١ و٢.</div>
+  </a>
 
-  <footer style="text-align:center;padding:16px;font-size:14px;">
-    <a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">الشروط والأحكام</a> · <a href="https://abdelrahmanyoussef610-creator.github.io/" rel="me">عبد الرحمن يوسف</a> · <a href="https://www.tiktok.com/@imposter_squad" rel="me">TikTok</a>
-    <p style="font-size:12px;line-height:1.6;opacity:.7;margin:10px 0 0">© 2026 عبد الرحمن يوسف — جميع الحقوق محفوظة. اللعبة وكودها ملك عبد الرحمن يوسف.<br>    © 2026 Abdelrahman Youssef — All rights reserved. The game and its code are the property of Abdelrahman Youssef.</p>
-  </footer>
-  </div>
+  <a class="card" href="p4/">
+    <div class="k">PHASE 4</div>
+    <div class="t">محتوى أكبر</div>
+    <div class="d">١٢ فئة و١٥٦ كلمة في اللعبة الأساسية، و٧٢ سؤال للقنبلة. فوق كل المراحل اللي قبلها.</div>
+  </a>
 
-  <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="script.js?v=20261218o"></script>  <script src="music2.js?v=20261218o"></script>
-  <script src="ui2.js?v=20261218o"></script>
-  <script src="helpbot.js?v=20261218o"></script>
-  <script src="friends.js?v=20261218o"></script>
-  <script src="milen.js?v=20261218o"></script>
-  <script src="flags.js?v=20261218o"></script>
-  <script src="milx.js?v=20261218o"></script>
-  <script>try{var _tl=localStorage.getItem('lang');if(_tl!=='ar'&&_tl!=='en')_tl=(navigator.language||'').indexOf('ar')===0?'ar':'en';if(_tl!=='ar'){document.title='Imposter Squad - Free Online Spy Game';document.querySelector('meta[name=description]').setAttribute('content','Play Imposter Squad, the spy party game, free in your browser with friends. No download: catch the spy among your crew online or on one phone!')}}catch(e){}</script>
-  <script>
-  (function(){
-    try{
-      var W='https://rex-ai.abdelrahmanyoussef610-d05.workers.dev';
-      var q=new URLSearchParams(location.search);
-      if(q.get('t')==='1')return;
-      function did(){var k='isq_did',v=null;try{v=localStorage.getItem(k)}catch(e){}if(!v){v='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);try{localStorage.setItem(k,v)}catch(e){}}return v}
-      var d=did();
-      try{
-        fetch(W+'/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:d,referrer:document.referrer||'',lang:(navigator.language||'ar').slice(0,5)}),keepalive:true,mode:'cors'}).catch(function(){});
-      }catch(e){}
-      try{
-        if(!localStorage.getItem('isq_five')){
-          localStorage.setItem('isq_five','pending');
-          fetch(W+'/five-claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:d}),keepalive:true,mode:'cors'}).then(function(r){return r.json()}).then(function(j){
-            var got=!!(j&&j.granted===true);
-            if(got){
-              try{localStorage.setItem('isq_five','granted')}catch(e){}
-              try{if(window.coinAdd)window.coinAdd(200)}catch(e){}
-              fiveParty(j&&j.slot);
-            }else{
-              try{localStorage.setItem('isq_five','no')}catch(e){}
-            }
-          }).catch(function(){try{localStorage.removeItem('isq_five')}catch(e){}});
-        }
-      }catch(e){}
-      function fiveParty(slot){
-        try{
-          var ar=(document.documentElement.getAttribute('lang')||'ar')==='ar';
-          var box=document.createElement('div');
-          box.setAttribute('dir',ar?'rtl':'ltr');
-          box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.85);z-index:99999;width:min(86vw,330px);padding:22px 18px 18px;border-radius:22px;text-align:center;font-family:Cairo,system-ui,sans-serif;color:#2a1c00;background:linear-gradient(160deg,#ffe07a,#f7b733 60%,#e39b16);box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.55);opacity:0;transition:opacity .35s ease,transform .35s cubic-bezier(.2,1.3,.4,1)';
-          box.innerHTML='<div style="font-size:34px;line-height:1">&#127881;</div>'+
-            '<div style="font-weight:800;font-size:19px;margin:8px 0 4px">'+(ar?'أنت من أول ٥ لاعبين!':'You are one of the first 5 players!')+'</div>'+
-            '<div style="font-weight:800;font-size:30px;margin:6px 0 2px">+200 &#129689;</div>'+
-            '<div style="font-size:13px;opacity:.85">'+(ar?'كوينز اتحطوا في حسابك':'coins added to your balance')+(slot?(' · #'+slot):'')+'</div>'+
-            '<div style="font-size:12px;opacity:.7;margin-top:10px">'+(ar?'دوس عشان تقفل':'Tap to dismiss')+'</div>';
-          document.body.appendChild(box);
-          requestAnimationFrame(function(){box.style.opacity='1';box.style.transform='translate(-50%,-50%) scale(1)'});
-          try{if(typeof milConfetti==='function')milConfetti()}catch(e){}
-          var done=false;
-          function close(){if(done)return;done=true;box.style.opacity='0';box.style.transform='translate(-50%,-50%) scale(.9)';setTimeout(function(){try{box.remove()}catch(e){}},400)}
-          box.addEventListener('click',close);
-          setTimeout(close,5200);
-        }catch(e){}
-      }
-    }catch(e){}
-  })();
-  </script>
-  <script src="ui3.js?v=20261218o"></script>
-  <script src="rolesoff.js?v=20261218o"></script>
-  <script src="store2.js?v=20261218o"></script>
-  <script src="juice.js?v=20261218o"></script>
-  <script src="juice2.js?v=20261218o"></script>
-  <!-- preview-phase -->
-  <script src="store2.js?v=20261218o"></script>
-  <script src="rooms3.js?v=20261218o"></script>
-  <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
-<style>.pvtag{display:block;width:fit-content;max-width:90%;margin:6px auto 2px;background:rgba(216,67,43,.92);color:#fff;font:800 10px/1 Cairo,system-ui,sans-serif;padding:5px 10px;border-radius:999px;letter-spacing:.06em;pointer-events:none;text-align:center}</style><script>(function(){var TAG="PREVIEW \u00b7 phase 1 · feel";function box(){try{var el=document.getElementById("app"),p=el;while(p&&p!==document.body){var st=getComputedStyle(p).overflowY;if((st==="auto"||st==="scroll")&&p.scrollHeight>p.clientHeight)return p;p=p.parentElement;}return document.scrollingElement||document.documentElement;}catch(e){return null;}}function add(){try{var app=document.getElementById("app");if(!app||app.querySelector(".pvtag"))return;var b=box(),keep=b?b.scrollTop:0;var d=document.createElement("div");d.className="pvtag";d.textContent=TAG;app.insertBefore(d,app.firstChild);if(b)b.scrollTop=keep;}catch(e){}}function wrapV(){try{var o=window.V;if(typeof o!=="function"||o.__pv)return;var w=function(){var b=box(),keep=b?b.scrollTop:0;var r=o.apply(this,arguments);try{if(b)b.scrollTop=keep;}catch(e){}return r;};w.__pv=1;window.V=w;}catch(e){}}function hook(){try{var app=document.getElementById("app");if(!app)return setTimeout(hook,300);wrapV();new MutationObserver(add).observe(app,{childList:true});add();}catch(e){}}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",hook);}else{hook();}})();</script>
+  <p class="note">كل مرحلة بتحتوي اللي قبلها، فتقدر تجرب آخر واحدة وتشوف كل حاجة مع بعض. الأصوات والاهتزاز محتاجين تفتح من الموبايل. الكوينز وحساب جوجل زي ما هما — مفيش أي تغيير هناك.</p>
+</div>
 </body>
 </html>
