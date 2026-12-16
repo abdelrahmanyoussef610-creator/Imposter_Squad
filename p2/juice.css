@@ -128,6 +128,14 @@ html.a-off .jz-mute{animation:none!important;transition:none!important}
 /* inside the home header row, not floating over a card */
 .jz-mute.inhead{position:static;inset:auto;width:34px;height:34px;box-shadow:none;margin:0;transform:none}
 
+/* the header row never wraps at any width: the game column is about 410px wide even
+   on a desktop screen, so the same tightening applies above the mobile breakpoints */
+#app .hm-top{flex-wrap:nowrap;gap:3px}
+#app .hm-top .hm-tools{flex:0 0 auto;flex-wrap:nowrap;gap:3px;justify-content:flex-end}
+#app .hm-top .chip2.hm-ico{padding:6px 5px}
+#app .hm-top .hm-lang .chip2{padding:5px 7px;font-size:12px}
+#app .hm-top .jz-mute{width:26px;height:26px;flex:0 0 auto}
+
 /* keep the home header on one line now that the mute button lives in it: the tools
    group stops wrapping, the gaps tighten, and below 380px the language chip shrinks
    too, so the row still fits at 320px */
