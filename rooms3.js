@@ -51,11 +51,13 @@
       var botBtn = (game === 'gw')
         ? '<button class="b g" style="width:100%;max-width:320px" onclick="r3bot(\'' + game + '\')">' + L('العب مع الكمبيوتر', 'Play with the computer') + '</button>'
         : '';
+      V.h = 1; /* the shell arrow would double up with the World screen's own back arrow */
       V(head + '<p class="m">' + L('مفيش حد متاح دلوقتي.', 'Nobody available right now.') + '</p>' + botBtn +
         '<button class="t" onclick="r3world(\'' + game + '\')">' + L('حدّث القائمة', 'Refresh') + '</button>' +
         '<button class="t" onclick="r3back()">' + L('رجوع', 'Back') + '</button>');
       return;
     }
+    V.h = 1;
     V(head + '<div class="wrap">' + rooms.slice(0, 12).map(row).join('') + '</div>' +
       '<p class="m s">' + L('كل غرفة عامة ليها وقت، وبتقفل لما الهوست يطلع. الكلام جمل جاهزة بس.', 'Every public room has a time limit and closes when the host leaves. Talking is preset phrases only.') + '</p>' +
       '<button class="t" onclick="r3world()">' + L('حدّث القائمة', 'Refresh') + '</button>');
@@ -81,9 +83,11 @@
     game = (WORLD_GAMES.indexOf(game) >= 0) ? game : 'mil';
     var head = '<button class="up" onclick="r3back()" aria-label="' + L('رجوع', 'Back') + '">' + (ar() ? '→' : '←') + '</button>' +
       '<h1 class="big">🌍 ' + L('عالمي', 'World') + '</h1>';
+    V.h = 1;
     V(head + '<p class="m">' + L('بندور على حد يلعب معاك…', 'Looking for someone to play with…') + '</p>');
     var a = api();
     if (!a) {
+      V.h = 1;
       V(head + '<p class="m">' + L('الوورلد مش متاح دلوقتي.', 'World is not available right now.') + '</p>' +
         '<button class="t" onclick="r3back()">' + L('رجوع', 'Back') + '</button>');
       return;

@@ -133,44 +133,6 @@
     } catch (e) {}
   }
 
-  /* ------------------------------------------------------------------ quick mute */
-  function paintMute() {
-    try {
-      var b = document.getElementById('jzmute');
-      if (!b) return;
-      var on = soundOn();
-      b.textContent = on ? '🔊' : '🔇';
-      b.classList.toggle('off', !on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.setAttribute('aria-label', on ? t('mute') : t('unmute'));
-      b.title = on ? t('mute') : t('unmute');
-    } catch (e) {}
-  }
-  function mountMute() {
-    try {
-      if (document.getElementById('jzmute')) return;
-      var b = document.createElement('button');
-      b.id = 'jzmute';
-      b.className = 'jz-mute';
-      b.type = 'button';
-      b.addEventListener('click', function (ev) {
-        ev.stopPropagation();
-        try {
-          CFG.sound = !CFG.sound;
-          if (typeof cfgSave === 'function') cfgSave();
-          if (typeof applyCfg === 'function') applyCfg();
-          try { musSync(); } catch (e) {}
-          try { adConfig({ sound: CFG.sound ? 'on' : 'off' }); } catch (e) {}
-          try { if (typeof appSet === 'function' && document.querySelector('.srow')) appSet(); } catch (e) {}
-        } catch (e) {}
-        paintMute();
-        if (soundOn()) { play('tick'); buzz(8); }
-      });
-      document.body.appendChild(b);
-      paintMute();
-    } catch (e) {}
-  }
-
   /* ------------------------------------------------------------------ screen hook */
   var app = document.getElementById('app');
   var seenCard = null;
@@ -337,9 +299,6 @@
   wrap('oWin', function (t2) { if (!(typeof O !== 'undefined' && O && O.bot && t2 !== 0)) confetti(40); });
   wrap('gwOver', function () { confetti(40); });
 
-  // keep the mute icon in sync when the setting is changed from the settings screen
-  wrap('cfgSet', function () { paintMute(); });
-
   /* ------------------------------------------------------------------ boot */
   /* the speaker button was removed on his call: it covered the Millionaire card in the
      header and he would rather not have it at all. Sound stays in the settings screen. */
@@ -347,6 +306,7 @@
     var oldMute = document.getElementById('jzmute');
     if (oldMute) oldMute.remove();
   } catch (e) {}
+  /* no mute button is ever mounted now; the code that built it is gone */
   window.JZ.confetti = confetti;
   window.JZ.ready = true;
 
