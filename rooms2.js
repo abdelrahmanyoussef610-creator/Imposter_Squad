@@ -1004,7 +1004,13 @@
 
   try {
     var q = new URLSearchParams(location.search).get('room');
-    if (q) setTimeout(function () { roomsHome(); }, 700);
+    if (q) setTimeout(function () {
+      // a link with a code joins straight away instead of pre-filling and waiting for a tap
+      var nm = '';
+      try { nm = JSON.parse(localStorage.getItem('isq_name') || '""') || ''; } catch (e) {}
+      if (!nm) nm = ar() ? 'لاعب' : 'Player';
+      try { guestJoin(q, nm); } catch (e) { roomsHome(); }
+    }, 700);
   } catch (e) {}
 
   try { window.R2DEBUG = N; } catch (e) {}

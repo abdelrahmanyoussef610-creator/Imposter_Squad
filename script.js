@@ -967,7 +967,7 @@ function bombStart(){ADGAME=true;
 function bombShow(){
   V(`<p class='m'>الدور على</p><h1 class='big'>${pn(BG.P[BG.cur])}</h1><div class='qcard'>${esc(BG.q)}</div><div class='bomb' role='button' tabindex='0' onclick='bombNext()' style='cursor:pointer'>${BOMBIC}</div><p class='m s'>اضغط على القنبلة لتمريرها للي بعدك</p>${btn('صعبة، غيّر السؤال','bombChange()')}`);
 }
-function bombNext(){if(Date.now()>=BG.end)return boom();BG.cur=(BG.cur+1)%BG.P.length;BG.q=newQ();obeep(600,.05);vib(15);bombShow()}
+function bombNext(){if(Date.now()>=BG.end)return boom();if(Date.now()-(BG.lastTap||0)<450)return;BG.lastTap=Date.now();BG.cur=(BG.cur+1)%BG.P.length;BG.q=newQ();obeep(600,.05);vib(15);bombShow()}
 function bombChange(){if(Date.now()>=BG.end)return boom();BG.q=newQ();bombShow()}
 function boom(){
   if(BG.over)return;BG.over=true;dchAdd('bomb');winReward();clearTimeout(BG.t);obeep(120,.5);vib([250,80,250]);
