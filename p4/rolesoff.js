@@ -108,6 +108,24 @@
   /* a tied vote goes to one re-vote between the tied players, and a second tie
      leaves nobody out (his call, Dec 2). The vote screen already knew how to run a
      re-vote off G.tie; the result screen just never set it. */
+  /* the tie line in the vote screen is Arabic-only in the base file; keep it in the
+     chosen language */
+  var oVote = window.vote;
+  if (typeof oVote === 'function') {
+    window.vote = function () {
+      var r = oVote.apply(this, arguments);
+      try {
+        if (G && G.tie && !ar()) {
+          var ps = document.querySelectorAll('#app p.m');
+          for (var i = 0; i < ps.length; i++) {
+            if (ps[i].textContent.indexOf('تعادل') >= 0) { ps[i].textContent = 'A tie! Re-vote between the tied players only.'; break; }
+          }
+        }
+      } catch (e) {}
+      return r;
+    };
+  }
+
   var oImp = window.imp;
   if (typeof oImp === 'function') {
     window.imp = function () {
