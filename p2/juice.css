@@ -125,3 +125,13 @@ html.a-off .jz-mute{animation:none!important;transition:none!important}
 .op.cast{background:#1F8A70;border-color:#1F8A70}
 .op.lane{background:#5B3FA8;border-color:#5B3FA8}
 
+/* without the speaker the row fits on one line from 390px up with the game's own
+   spacing; below that the gaps and the language chip tighten just enough to keep it
+   on one row at 320px and 360px */
+@media (max-width:380px){
+  #app .hm-top{flex-wrap:nowrap;gap:3px}
+  #app .hm-top>*{min-width:0}
+  #app .hm-top .chip2.hm-ico{padding:4px 5px}
+  #app .hm-top .hm-lang .chip2{padding:4px 6px;font-size:12px}
+  #app .hm-top .hm-tools{flex:0 0 auto;flex-wrap:nowrap;gap:3px;justify-content:flex-end}
+}
