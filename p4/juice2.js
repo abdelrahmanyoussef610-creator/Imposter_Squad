@@ -130,17 +130,24 @@
   function line() {
     try {
       if (animOff() || !app) return;
-      var old = app.querySelector('.jz2-line');
+      var old = document.querySelector('.jz2-line');
       if (old) old.remove();
       var d = document.createElement('div');
       d.className = 'jz2-line';
-      app.insertBefore(d, app.firstChild);
+      document.body.appendChild(d);   // never inside #app: that would re-trigger the observer
       setTimeout(function () { try { d.remove(); } catch (e) {} }, 460);
     } catch (e) {}
   }
 
+  var lastFirst = null;
   function screenIn() {
     if (!app) return;
+    // a child inserted into the same screen (a tally, a toast row) is not a new screen
+    try {
+      var f = app.firstElementChild;
+      if (f && f === lastFirst) return;
+      lastFirst = f;
+    } catch (e) {}
     try { app.classList.remove('jz-in'); } catch (e) {}
     if (animOff()) return;
     try {
