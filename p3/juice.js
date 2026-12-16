@@ -341,40 +341,14 @@
   wrap('cfgSet', function () { paintMute(); });
 
   /* ------------------------------------------------------------------ boot */
+  /* the speaker button was removed on his call: it covered the Millionaire card in the
+     header and he would rather not have it at all. Sound stays in the settings screen. */
   try {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountMute);
-    else mountMute();
+    var oldMute = document.getElementById('jzmute');
+    if (oldMute) oldMute.remove();
   } catch (e) {}
   window.JZ.confetti = confetti;
   window.JZ.ready = true;
 
-  /* on the home screen the floating mute button sat on top of the Millionaire card's
-     corner, so there it moves into the header row with the other icons instead */
-  try { window.__jzMountMute = mountMute; } catch (e) {}
-  function placeMute() {
-    try {
-      if (!document.querySelector('.jz-mute')) { try { if (window.__jzMountMute) window.__jzMountMute(); } catch (e) {} }
-      var b = document.querySelector('.jz-mute');
-      if (!b) return;
-      var hdr = document.querySelector('#app .hm .hm-top') || null;
-      if (hdr) {
-        if (b.parentElement !== hdr) { b.classList.add('inhead'); hdr.appendChild(b); }
-      } else if (b.classList.contains('inhead')) {
-        b.classList.remove('inhead');
-        document.body.appendChild(b);
-      }
-    } catch (e) {}
-  }
-  try {
-    var _app = document.getElementById('app');
-    if (_app) {
-      var _t = null;
-      new MutationObserver(function () {
-        if (_t) return;
-        _t = setTimeout(function () { _t = null; placeMute(); }, 60);
-      }).observe(_app, { childList: true, subtree: true });
-    }
-  } catch (e) {}
-  try { setTimeout(placeMute, 500); setTimeout(placeMute, 1500); } catch (e) {}
 
 })();
