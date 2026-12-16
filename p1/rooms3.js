@@ -125,7 +125,13 @@
     try {
       var app = document.getElementById('app');
       if (!app) return false;
-      return !!app.querySelector('.pnl') && (!!app.querySelector('.ohd') || !!app.querySelector('.og'));
+      /* the game home screen (Guess Who, Oops, Millionaire) */
+      if (app.querySelector('.ohd') || app.querySelector('.og')) return true;
+      /* the private room screen, where a player picks how to play online */
+      if (app.querySelector('#r2nm')) return true;
+      /* "Play with a friend": a heading, a panel and the two-way chooser */
+      if (app.querySelector('.pnl') && app.querySelector('h2') && app.querySelector('.ob')) return true;
+      return false;
     } catch (e) { return false; }
   }
 

@@ -45,8 +45,15 @@
       '<p class="m s">' + (MODE_LBL[game] || '') + '</p>' +
       '<p class="m s">' + L('غرف مفتوحة دلوقتي — اسم الغرفة وعدد اللاعبين بس.', 'Open rooms right now - a room name and a player count only.') + '</p>';
     if (!rooms || !rooms.length) {
-      V(head + '<p class="m">' + L('مفيش حد متاح دلوقتي.', 'Nobody available right now.') + '</p>');
-      setTimeout(function () { fallback(game); }, 700);
+      /* an empty World used to bounce straight back to the same screen, so the door
+         looked dead. Stay on the World screen, say nobody is there, and offer the
+         computer for the games that have one. */
+      var botBtn = (game === 'gw')
+        ? '<button class="b g" style="width:100%;max-width:320px" onclick="r3bot(\'' + game + '\')">' + L('العب مع الكمبيوتر', 'Play with the computer') + '</button>'
+        : '';
+      V(head + '<p class="m">' + L('مفيش حد متاح دلوقتي.', 'Nobody available right now.') + '</p>' + botBtn +
+        '<button class="t" onclick="r3world(\'' + game + '\')">' + L('حدّث القائمة', 'Refresh') + '</button>' +
+        '<button class="t" onclick="r3back()">' + L('رجوع', 'Back') + '</button>');
       return;
     }
     V(head + '<div class="wrap">' + rooms.slice(0, 12).map(row).join('') + '</div>' +
@@ -76,7 +83,11 @@
       '<h1 class="big">🌍 ' + L('عالمي', 'World') + '</h1>';
     V(head + '<p class="m">' + L('بندور على حد يلعب معاك…', 'Looking for someone to play with…') + '</p>');
     var a = api();
-    if (!a) { setTimeout(function () { fallback(game); }, 500); return; }
+    if (!a) {
+      V(head + '<p class="m">' + L('الوورلد مش متاح دلوقتي.', 'World is not available right now.') + '</p>' +
+        '<button class="t" onclick="r3back()">' + L('رجوع', 'Back') + '</button>');
+      return;
+    }
     var done = false;
     try {
       a.list(function (rooms) { if (done) return; done = true; draw(rooms, game); });
@@ -101,7 +112,8 @@
 
   function back() { try { roomsHome(); } catch (e) { try { home(); } catch (e2) {} } }
 
-  window.r3world = world; window.r3join = join; window.r3back = back;
+  function bot(game) { seatBot(game); }
+  window.r3world = world; window.r3join = join; window.r3back = back; window.r3bot = bot;
 
   /* the World door on the rooms home */
   function door(game) { addDoor(game); }
