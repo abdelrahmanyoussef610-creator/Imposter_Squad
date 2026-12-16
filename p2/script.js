@@ -98,10 +98,17 @@ function fbMaybe(){try{if(localStorage.getItem('fbw')==='1')fbWire()}catch(e){}}
 function inFrame(){try{return window.top!==window.self}catch(e){return true}}
 function openStandalone(){try{window.open(SITE_STANDALONE,'_blank','noopener')}catch(e){try{location.href=SITE_STANDALONE}catch(_){}}}
 const SITE_STANDALONE='https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/';
-function signInHelp(){
+function signInHelp(kind){
   const en=LANG==='en';
+  /* kind 'failed': the popup never opened (blocked, in-app browser, network). The player
+     gets a plain reason and the one route that works: the game in its own tab. */
+  const why = (kind==='failed')
+    ? (en?'Google sign-in did not open. Open the game in its own tab and sign in there — your coins will still be there when you come back.'
+        :'تسجيل الدخول بجوجل مفتحش. افتح اللعبة في تاب لوحدها وسجّل الدخول هناك — كوينزك هتفضل زي ما هي لما ترجع.')
+    : (en?'Google sign-in does not work inside the game frame. Open the game in its own tab and sign in there — your coins will still be there when you come back.'
+        :'تسجيل الدخول بجوجل مش شغال جوه إطار اللعبة. افتح اللعبة في تاب لوحدها وسجّل الدخول هناك — كوينزك هتفضل زي ما هي لما ترجع.');
   V(`<h2>${en?'Sign in with Google':'تسجيل الدخول بجوجل'}</h2>
-  <p class="m">${en?'Google sign-in does not work inside the game frame. Open the game in its own tab and sign in there — your coins will still be there when you come back.':'تسجيل الدخول بجوجل مش شغال جوه إطار اللعبة. افتح اللعبة في تاب لوحدها وسجّل الدخول هناك — كوينزك هتفضل زي ما هي لما ترجع.'}</p>
+  <p class="m">${why}</p>
   ${btn(en?'Open the game in its own tab':'افتح اللعبة في تاب لوحدها','openStandalone()','bl')}
   ${back(en?'Back':'رجوع','toHome()')}`);
 }
@@ -121,7 +128,7 @@ async function fbSignIn(){
     const msg=String((e&&e.message)||'');
     if(FBERR==='auth/popup-closed-by-user'||FBERR==='auth/cancelled-popup-request')return;
     if(/initial state|sessionStorage|storage-partition|redirect/i.test(msg+FBERR)){signInHelp();return}
-    coinToast(LANG==='en'?'Could not sign in right now — try again':'مش قادر أسجل الدخول دلوقتي — جرّب تاني');
+    signInHelp('failed');
   }
   finally{FBBUSY=false}
 }
