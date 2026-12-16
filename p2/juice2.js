@@ -361,5 +361,17 @@
     setTimeout(syncFooter, 400);
     setTimeout(syncFooter, 1500);
   } catch (e) {}
+  /* switching language re-renders the game but not the static footer, so rebuild it
+     whenever the language changes */
+  try {
+    var oSetLang = window.setLangW;
+    if (typeof oSetLang === 'function') {
+      window.setLangW = function () {
+        var r = oSetLang.apply(this, arguments);
+        try { syncFooter(); setTimeout(syncFooter, 60); setTimeout(syncFooter, 400); } catch (e) {}
+        return r;
+      };
+    }
+  } catch (e) {}
 
 })();
