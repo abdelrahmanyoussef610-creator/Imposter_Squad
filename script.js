@@ -1016,7 +1016,7 @@ const GUESSART=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 180'><d
 
 let GW={c:0};
 function guessClear(){clearTimeout(GW.c)}
-const gwNm=p=>GW.bot?(p===0?'أنت':'الكمبيوتر'):'لاعب '+(p+1);
+const gwNm=p=>GW.bot?(p===0?'أنت':'لاعب 2'):'لاعب '+(p+1);
 const gwTile=(i,mini)=>`<button class='gwt' id='gw${mini?'m':''}${i}' ${mini?'':`onclick='gwTap(${i})'`} aria-label='${esc(GWR[i].n)}'><div class='in'><div class='f'>${gwAv(i)}<span>${esc(GWR[i].n)}</span></div><div class='b'>?</div></div></button>`;
 const gwGrid=(id,cls)=>`<div class='gwg ${cls||''}' id='${id}'>${GWR.map((_,i)=>gwTile(i,cls==='mini')).join('')}</div>`;
 
