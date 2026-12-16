@@ -37,7 +37,7 @@
   function reset() {
     try { if (N.hk) clearInterval(N.hk); } catch (e) {}
     try { if (N.ws) N.ws.close(); } catch (e) {}
-    N = { role: null, ws: null, open: false, conns: {}, code: '', me: { id: '', name: '' }, ps: [], ph: 'idle', word: '', impId: '', order: [], votes: {}, seen: {}, round: 0, err: '', mySeen: false, mySecret: null, seenCount: 0, hk: null, closeT: null, game: 'imp', cat: 'ميكس', diff: false, gw: null, roles: { joker: false, twin: false }, roleOf: {}, twinOf: {}, roleMenu: false };
+    N = { role: null, ws: null, open: false, conns: {}, code: '', me: { id: '', name: '' }, ps: [], ph: 'idle', word: '', impId: '', order: [], votes: {}, seen: {}, round: 0, err: '', mySeen: false, mySecret: null, seenCount: 0, hk: null, closeT: null, game: 'imp', cat: 'ميكس', diff: false, gw: null, roles: { joker: false, twin: false }, roleOf: {}, twinOf: {}, roleMenu: false, pub: { on: false, name: '', until: 0 }, says: [], blk: {}, pubT: null, myBlk: [] };
     try { window.R2DEBUG = N; } catch (e) {}
   }
 
@@ -920,6 +920,7 @@
   /* the host makes the room public, or takes it back to private */
   function pubSet(on, name) {
     if (N.role !== 'host') return;
+    if (!N.pub) N.pub = { on: false, name: '', until: 0 };
     N.pub = { on: !!on, name: on ? (name || N.pub.name || 'غرفة') : '', until: on ? (Date.now() + PUB_MAX) : 0 };
     if (on) lobbyOpen(N.code, N.pub.name, N.ps.length); else lobbyClose(N.code);
     pubTick();
