@@ -106,10 +106,14 @@ function signInHelp(){
   ${back(en?'Back':'رجوع','toHome()')}`);
 }
 async function fbSignIn(){
-  if(FBBUSY)return;FBBUSY=true;FBERR='';
+  /* never fail silently: if a previous attempt is still hanging, say so, and if the
+     Firebase SDK never loads, say that too instead of doing nothing at all */
+  if(FBBUSY){coinToast(LANG==='en'?'Sign-in is still opening - give it a second':'تسجيل الدخول لسه بيفتح — استنى ثانية');return}
+  FBBUSY=true;FBERR='';
+  const sGuard=setTimeout(function(){try{coinToast(LANG==='en'?'Sign-in is not responding - check your connection and try again':'تسجيل الدخول مش بيرد — اتأكد من النت وجرّب تاني')}catch(e){}},9000);
   try{
     if(inFrame()){signInHelp();return}
-    await fbReady();
+    await Promise.race([fbReady(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('fb-timeout')),7000))]);
     const p=new firebase.auth.GoogleAuthProvider();
     p.setCustomParameters({prompt:'select_account'});
     await FBAUTH.signInWithPopup(p);
@@ -121,9 +125,10 @@ async function fbSignIn(){
     const msg=String((e&&e.message)||'');
     if(FBERR==='auth/popup-closed-by-user'||FBERR==='auth/cancelled-popup-request')return;
     if(/initial state|sessionStorage|storage-partition|redirect/i.test(msg+FBERR)){signInHelp();return}
+    if(/fb-timeout/.test(msg)){signInHelp();return}
     coinToast(LANG==='en'?'Could not sign in right now — try again':'مش قادر أسجل الدخول دلوقتي — جرّب تاني');
   }
-  finally{FBBUSY=false}
+  finally{clearTimeout(sGuard);FBBUSY=false}
 }
 async function fbSignOut(){try{await fbReady();await FBAUTH.signOut()}catch(e){}try{localStorage.removeItem('fbw')}catch(e){}if(document.querySelector('.hm'))home();coinToast('تم تسجيل الخروج')}
 async function fbSync(u){
@@ -529,9 +534,11 @@ function adReward(name,onReward){
   if(!ADS.ready){coinToast('الإعلانات مش متفعّلة');return}
   ADS.busy=true;
   let shown=false,viewed=false,dismissed=false,done=false,paid=false,snd=CFG.sound;
-  const end=()=>{done=true;ADS.busy=false;clearTimeout(w);CFG.sound=snd};
+  const end=()=>{done=true;ADS.busy=false;clearTimeout(w);try{clearTimeout(wStart)}catch(e){}CFG.sound=snd};
   /* long safety net only: it releases the button and never pays without adViewed */
   const w=setTimeout(()=>{if(!done){end();coinToast('الإعلانات مش متاحة دلوقتي، جرّب بعد شوية')}},120000);
+  /* if the ad never even starts, say so quickly instead of leaving the tap silent */
+  const wStart=setTimeout(()=>{if(!done&&!shown){end();coinToast(LANG==='en'?'No ad is available right now - try again later':'مفيش إعلان متاح دلوقتي — جرّب بعد شوية')}},7000);
   try{
     adBreak({
       type:'reward',name:name,

@@ -333,4 +333,41 @@
   try {
     if (app) app.classList.add('jz2-on');
   } catch (e) {}
+
+  /* the page footer is static HTML, so it stayed Arabic in English mode. Translate it
+     with the same pass the app uses, and re-run it whenever the language changes. */
+  try {
+    Object.assign(EN, {
+      'سياسة الخصوصية': 'Privacy Policy',
+      'الشروط والأحكام': 'Terms of Use',
+      'جميع الحقوق محفوظة': 'All rights reserved',
+      'اللعبة وكودها ملك': 'The game and its code belong to',
+      'عبد الرحمن يوسف': 'Abdelrahman Youssef'
+    });
+  } catch (e) {}
+  function syncFooter() {
+    try {
+      var f = document.querySelector('footer');
+      if (!f) return;
+      if (!f.__src) f.__src = f.innerHTML;
+      var out = (typeof TRH === 'function') ? TRH(f.__src) : f.__src;
+      if (f.innerHTML !== out) f.innerHTML = out;
+    } catch (e) {}
+  }
+  try {
+    var _setL = window.setLangW;
+    if (typeof _setL === 'function') {
+      window.setLangW = function () {
+        var r = _setL.apply(this, arguments);
+        setTimeout(syncFooter, 30);
+        return r;
+      };
+    }
+  } catch (e) {}
+  try {
+    syncFooter();
+    setTimeout(syncFooter, 400);
+    setTimeout(syncFooter, 1500);
+  } catch (e) {}
+
 })();

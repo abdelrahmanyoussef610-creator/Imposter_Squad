@@ -347,4 +347,40 @@
   } catch (e) {}
   window.JZ.confetti = confetti;
   window.JZ.ready = true;
+
+  /* on the home screen the floating mute button sat on top of the Millionaire card's
+     corner, so there it moves into the header row with the other icons instead */
+  function placeMute() {
+    try {
+      var b = document.querySelector('.jz-mute');
+      if (!b) return;
+      var hm = document.querySelector('#app .hm');
+      var hdr = null;
+      if (hm) {
+        var cands = [].slice.call(hm.querySelectorAll('*')).filter(function (e) {
+          return e.querySelector && e.querySelector('button') && e.children.length > 1 &&
+            /⚙|🔔|👥|🪙/.test(e.textContent || '');
+        });
+        hdr = cands.length ? cands[cands.length - 1] : null;
+      }
+      if (hdr) {
+        if (b.parentElement !== hdr) { b.classList.add('inhead'); hdr.appendChild(b); }
+      } else if (b.classList.contains('inhead')) {
+        b.classList.remove('inhead');
+        document.body.appendChild(b);
+      }
+    } catch (e) {}
+  }
+  try {
+    var _app = document.getElementById('app');
+    if (_app) {
+      var _t = null;
+      new MutationObserver(function () {
+        if (_t) return;
+        _t = setTimeout(function () { _t = null; placeMute(); }, 60);
+      }).observe(_app, { childList: true, subtree: true });
+    }
+  } catch (e) {}
+  try { setTimeout(placeMute, 500); setTimeout(placeMute, 1500); } catch (e) {}
+
 })();
