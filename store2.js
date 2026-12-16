@@ -118,9 +118,14 @@
     try {
       var cards = [].slice.call(document.querySelectorAll('#app .dchc'));
       if (!cards.length) return;
-      cards.forEach(function (card, i) {
-        var p = packs()[i];
-        if (!p || card.__s2) return;
+      cards.forEach(function (card) {
+        if (card.__s2) return;
+        /* match the card to its pack by the coin count printed on it, never by
+           position: the list can hold other cards (a toast, an extra tile) */
+        var m = (card.innerText || '').match(/([0-9][0-9,]{1,})/);
+        var coins = m ? parseInt(m[1].replace(/,/g, ''), 10) : 0;
+        var p = packs().filter(function (x) { return Number(x.coins) === coins; })[0];
+        if (!p) return;
         card.__s2 = 1;
         card.style.cursor = 'pointer';
         var b = card.querySelector('button');
