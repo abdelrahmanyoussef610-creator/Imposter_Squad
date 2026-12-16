@@ -127,3 +127,15 @@ html.a-off .jz-mute{animation:none!important;transition:none!important}
 
 /* inside the home header row, not floating over a card */
 .jz-mute.inhead{position:static;inset:auto;width:34px;height:34px;box-shadow:none;margin:0;transform:none}
+
+/* keep the home header on one line now that the mute button lives in it: tighter
+   gaps and padding instead of a second row, down to 320px */
+@media (max-width:520px){
+  #app .hm-top{flex-wrap:nowrap;gap:4px}
+  #app .hm-top>*{min-width:0}
+  #app .hm-top .chip2.hm-ico{padding:4px 6px}
+  #app .hm-top .hm-lang .chip2{padding:4px 7px;font-size:13px}
+  #app .hm-top .hm-tools{flex:1 1 auto;min-width:0;gap:4px;justify-content:flex-end}
+  #app .hm-top .hm-tools>*{min-width:0}
+  #app .hm-top .jz-mute{width:30px;height:30px;flex:0 0 auto}
+}
