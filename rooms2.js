@@ -837,6 +837,13 @@
     var c = document.getElementById('r2cd');
     var code = c ? c.value.trim().toUpperCase() : '';
     if (code.length < 5) return roomsHome(L('الكود 5 حروف', 'The code is 5 characters'));
+    /* keep the code in the address bar: a refresh then puts the player back in the
+       same room instead of dropping them on the home page as a ghost in the host's list */
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set('room', code);
+      history.replaceState(null, '', u.toString());
+    } catch (e) {}
     reset(); N.me = { id: '', name: n };
     guestJoin(code, n);
   }
