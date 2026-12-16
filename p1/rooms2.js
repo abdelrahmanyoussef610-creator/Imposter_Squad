@@ -6,9 +6,44 @@
   'use strict';
 
   var RELAY = 'wss://isq-relay.abdelrahmanyoussef610-d05.workers.dev';
+  var LOBBY = '';   // same-origin Pages Function at /lobby
+  var PUB_MAX = 20 * 60 * 1000;   // a public room cannot sit open longer than this
+
+  /* preset phrases only: a public room has no free text anywhere */
+  var PRESETS = ['أهلاً 👋', 'دورك', 'استنى شوية', 'جت في دماغي 😂', 'أنا بريء', 'يلا نبدأ',
+                 'Hi 👋', 'Your turn', 'One sec', 'Nice one 😂', 'I am innocent', 'Let us start'];
 
   function ar() { try { return LANG4 === 'ar'; } catch (e) { return true; } }
-  function L(a, e) { return ar() ? a : e; }
+  var RFR = {
+    "Private room": "Salon privé", "A room with a code. Everyone sees their word on their own phone.": "Un salon avec un code. Chacun voit son mot sur son propre téléphone.",
+    "Create a room": "Créer un salon", "Join with code": "Rejoindre avec un code", "Players": "Joueurs",
+    "Public room": "Salon public", "closes in": "ferme dans", "min": "min", "Leave room": "Quitter le salon",
+    "Send the code to your friends": "Envoie le code à tes amis", "Share link": "Partager le lien", "Copy code": "Copier le code",
+    "Waiting for the host": "En attente de l hôte", "Ready": "Prêt", "Start": "Commencer", "Game": "Jeu",
+    "Category": "Catégorie", "Roles": "Rôles", "Needs at least 3 players": "Il faut au moins 3 joueurs",
+    "World - play with someone": "Monde - joue avec quelqu un", "Open rooms right now - a room name and a player count only.": "Salons ouverts maintenant - un nom de salon et un nombre de joueurs, rien de plus.",
+    "Nobody available right now.": "Personne de disponible pour le moment.", "Refresh": "Actualiser", "Back": "Retour",
+    "Every public room has a time limit and closes when the host leaves. Talking is preset phrases only.": "Chaque salon public a une durée limitée et ferme quand l hôte part. On parle uniquement avec des phrases prêtes."
+  };
+  var RDE = {
+    "Private room": "Privater Raum", "A room with a code. Everyone sees their word on their own phone.": "Ein Raum mit Code. Jeder sieht sein Wort auf dem eigenen Handy.",
+    "Create a room": "Raum erstellen", "Join with code": "Mit Code beitreten", "Players": "Spieler",
+    "Public room": "Öffentlicher Raum", "closes in": "schließt in", "min": "Min", "Leave room": "Raum verlassen",
+    "Send the code to your friends": "Schick den Code deinen Freunden", "Share link": "Link teilen", "Copy code": "Code kopieren",
+    "Waiting for the host": "Warte auf den Host", "Ready": "Bereit", "Start": "Starten", "Game": "Spiel",
+    "Category": "Kategorie", "Roles": "Rollen", "Needs at least 3 players": "Mindestens 3 Spieler nötig",
+    "World - play with someone": "Welt - spiele mit jemandem", "Open rooms right now - a room name and a player count only.": "Offene Räume gerade - ein Raumname und eine Spielerzahl, mehr nicht.",
+    "Nobody available right now.": "Gerade ist niemand da.", "Refresh": "Aktualisieren", "Back": "Zurück",
+    "Every public room has a time limit and closes when the host leaves. Talking is preset phrases only.": "Jeder öffentliche Raum hat ein Zeitlimit und schließt, wenn der Host geht. Geredet wird nur mit fertigen Sätzen."
+  };
+  function L(a, e) {
+    try {
+      if (LANG4 === 'ar') return a;
+      if (LANG4 === 'fr') return RFR[e] || e;
+      if (LANG4 === 'de') return RDE[e] || e;
+      return e;
+    } catch (x) { return e; }
+  }
   function esc2(s) { try { return esc(String(s)); } catch (e) { return String(s); } }
   function uid() { return Math.random().toString(36).slice(2, 9); }
   function code5() {
@@ -24,13 +59,14 @@
     role: null, ws: null, open: false, conns: {},
     code: '', me: { id: '', name: '' },
     ps: [], ph: 'idle', word: '', impId: '', order: [], votes: {}, seen: {},
-    round: 0, err: '', mySeen: false, mySecret: null, seenCount: 0, hk: null, closeT: null, game: 'imp', cat: 'ميكس', diff: false, gw: null, roles: { joker: false, twin: false }, roleOf: {}, twinOf: {}, roleMenu: false
+    round: 0, err: '', mySeen: false, mySecret: null, seenCount: 0, hk: null, closeT: null, game: 'imp', cat: 'ميكس', diff: false, gw: null, roles: { joker: false, twin: false }, roleOf: {}, twinOf: {}, roleMenu: false,
+    pub: { on: false, name: '', until: 0 }, says: [], blk: {}, pubT: null, myBlk: []
   };
 
   function reset() {
     try { if (N.hk) clearInterval(N.hk); } catch (e) {}
     try { if (N.ws) N.ws.close(); } catch (e) {}
-    N = { role: null, ws: null, open: false, conns: {}, code: '', me: { id: '', name: '' }, ps: [], ph: 'idle', word: '', impId: '', order: [], votes: {}, seen: {}, round: 0, err: '', mySeen: false, mySecret: null, seenCount: 0, hk: null, closeT: null, game: 'imp', cat: 'ميكس', diff: false, gw: null, roles: { joker: false, twin: false }, roleOf: {}, twinOf: {}, roleMenu: false };
+    N = { role: null, ws: null, open: false, conns: {}, code: '', me: { id: '', name: '' }, ps: [], ph: 'idle', word: '', impId: '', order: [], votes: {}, seen: {}, round: 0, err: '', mySeen: false, mySecret: null, seenCount: 0, hk: null, closeT: null, game: 'imp', cat: 'ميكس', diff: false, gw: null, roles: { joker: false, twin: false }, roleOf: {}, twinOf: {}, roleMenu: false, pub: { on: false, name: '', until: 0 }, says: [], blk: {}, pubT: null, myBlk: [] };
     try { window.R2DEBUG = N; } catch (e) {}
   }
 
@@ -81,6 +117,7 @@
     if (m.t === 'join') {
       var nm = String(m.name || '').slice(0, 20).trim();
       if (!nm) return;
+      if (blockedHere(id)) { sendTo(id, { t: 'deny' }); try { delete N.conns[id]; } catch (e) {} return; }
       if (!N.ps.some(function (p) { return p.id === id; })) N.ps.push({ id: id, name: nm, ready: false, score: 0 });
       sendTo(id, { t: 'welcome', id: id, code: N.code });
       if (N.ph === 'deal' && N.mySecret) sendTo(id, { t: 'secret', word: N.word, imp: id === N.impId });
@@ -96,6 +133,16 @@
       gwAsk(id, m.qid);
     } else if (m.t === 'gwa') {
       gwAnswer(id, m.v);
+    } else if (m.t === 'say') {
+      var txt = String(m.text || '').slice(0, 40);
+      if (PRESETS.indexOf(txt) < 0) return;
+      N.says.push({ from: id, text: txt });
+      if (N.says.length > 5) N.says.shift();
+      bcast();
+    } else if (m.t === 'blk') {
+      N.blk[id] = (m.ids || []).map(String).slice(0, 60);
+    } else if (m.t === 'rep') {
+      lobbyReport(N.code, String(m.reason || 'other').slice(0, 24));
     } else if (m.t === 'milans') {
       try {
         window.MILROOM.answer(id, m.i);
@@ -177,7 +224,9 @@
       seenCount: Object.keys(N.seen).filter(function (k) { return N.seen[k]; }).length,
       impId: N.ph === 'reveal' ? N.impId : '',
       word: N.ph === 'reveal' ? N.word : '',
-      tied: !!N.tied
+      tied: !!N.tied,
+      pb: N.pub.on ? { name: N.pub.name, until: N.pub.until } : null,
+      says: N.says.slice(-5)
     };
   }
   function bcast() {
@@ -362,6 +411,8 @@
       else if (d.t === 'state') { joined = true; applyState(d.s); }
       else if (d.t === 'secret') { N.mySecret = { word: d.word, imp: !!d.imp }; render(); }
       else if (d.t === 'gwstate') { N.gwv = d.s; N.ph = 'gwplay'; render(); }
+      else if (d.t === 'said') { N.says.push({ from: d.from, text: d.text }); if (N.says.length > 5) N.says.shift(); render(); }
+      else if (d.t === 'deny') { N.err = L('مش مسموح تدخل الغرفة دي', 'You cannot join this room'); try { N.ws.close(); } catch (e) {} render(); }
     };
     N.ws.onclose = function () {
       N.open = false;
@@ -385,6 +436,8 @@
     N.ps = s.ps || []; N.order = s.order || []; N.votes = s.votes || {};
     N.impId = s.impId || ''; N.word = s.word || '';
     N.seenCount = s.seenCount || 0; N.tied = !!s.tied;
+    N.pub = s.pb ? { on: true, name: s.pb.name || '', until: s.pb.until || 0 } : { on: false, name: '', until: 0 };
+    N.says = s.says || [];
     if (prev !== 'deal' && N.ph === 'deal') N.mySeen = false;
     if (N.ph !== 'deal') N.mySecret = N.mySecret;
     render();
@@ -428,7 +481,10 @@
   }
 
   function head() {
-    return '<div class="mpill" style="margin-bottom:2px">🔒 ' + L('غرفة خاصة', 'Private room') + ' · <b dir="ltr">' + esc2(N.code || '·····') + '</b></div>';
+    var pub = !!(N.pub && N.pub.on);
+    var icon = pub ? '🌍 ' : '🔒 ';
+    var label = pub ? L('غرفة عامة', 'Public room') : L('غرفة خاصة', 'Private room');
+    return '<div class="mpill" style="margin-bottom:2px">' + icon + label + ' · <b dir="ltr">' + esc2(N.code || '·····') + '</b></div>';
   }
   function nameOf(id) { var p = N.ps.filter(function (x) { return x.id === id; })[0]; return p ? p.name : '?'; }
 
@@ -464,6 +520,39 @@
       '<div class="wrap r2set"><button class="r2chip" onclick="r2rolesOpen()"><span class="ic">✔</span><span class="tx">' + L('تم', 'Done') + '</span></button></div>' +
       '</div>';
   }
+  function pubBox() {
+    var isHost = N.role === 'host';
+    var on = !!N.pub.on;
+    var out = '<div class="wrap r2set">' +
+      (isHost ? '<button class="r2chip ' + (on ? 'on' : '') + '" onclick="r2pubToggle()">' +
+        '<span class="ic">🌍</span><span class="tx">' + L('غرفة عامة', 'Public room') + '</span>' +
+        '<b class="st">' + (on ? L('مفتوحة', 'Open') : L('مقفولة', 'Private')) + '</b></button>' : '') + '</div>';
+    if (!on) return out;
+    var mins = Math.max(0, Math.round((N.pub.until - Date.now()) / 60000));
+    out += '<p class="m s">' + L('غرفة عامة', 'Public room') + ': ' + esc2(N.pub.name) + ' · ' +
+      L('بتقفل بعد', 'closes in') + ' ' + mins + ' ' + L('دقيقة', 'min') + '</p>';
+    out += '<div class="wrap">' + PRESETS.slice(0, 6).map(function (p2) {
+      return '<button class="chip2" onclick="r2pubSay(\'' + p2 + '\')">' + p2 + '</button>';
+    }).join('') + '</div>';
+    if (N.says && N.says.length) {
+      out += '<div class="wrap">' + N.says.map(function (m) {
+        var who = (m.from === 'h') ? L('الهوست', 'Host') : (nameOf(m.from) || '');
+        return '<span class="chip2">' + esc2(who) + ': ' + esc2(m.text) + '</span>';
+      }).join('') + '</div>';
+    }
+    out += '<div class="wrap">' +
+      [['bad', '🚩 لغة وحشة'], ['bully', '🚩 تنمر'], ['cheat', '🚩 غش'], ['other', '🚩 تاني']].map(function (r) {
+        return '<button class="chip2" onclick="r2pubRep(\'' + r[0] + '\')">' + r[1] + '</button>';
+      }).join('') + '</div>';
+    var others = N.ps.filter(function (p3) { return p3.id !== N.me.id; });
+    if (others.length) {
+      out += '<div class="wrap">' + others.map(function (p4) {
+        return '<button class="chip2" onclick="r2pubBlock(\'' + p4.id + '\')">🚫 ' + esc2(p4.name) + '</button>';
+      }).join('') + '</div>';
+    }
+    return out;
+  }
+
   function viewLobby() {
     var isHost = N.role === 'host';
     var mine = N.ps.filter(function (p) { return p.id === N.me.id; })[0] || {};
@@ -501,6 +590,7 @@
           (N.diff ? L('كلمة مختلفة للامبوستر', 'different word for the imposter') : L('الامبوستر من غير كلمة', 'no word for the imposter')) +
           (rolesOn() ? ' · ' + L('الأدوار', 'Roles') + ': ' + rolesSummary() : '') + '</p>') +
       '<p class="m s">' + L('جاهزين', 'Ready') + ': ' + readyCount + ' / ' + N.ps.length + '</p>' +
+      pubBox() +
       playerRows() +
       (N.err ? '<p class="e">' + esc2(N.err) + '</p>' : '') +
       (isHost ? (typeof btn === 'function' ? btn(L('ابدأ', 'Start'), 'r2start()', 'bl') : '') +
@@ -791,7 +881,11 @@
     var msg = L('تعالى نلعب Imposter Squad — كود الغرفة: ', 'Come play Imposter Squad — room code: ') + N.code + '\n' + u;
     try { window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener'); } catch (e) {}
   }
-  function r2leave() { r2Home(); }
+  function r2leave() {
+    try { if (N.pub.on) { lobbyClose(N.code); N.pub = { on: false, name: '', until: 0 }; } } catch (e) {}
+    try { if (N.pubT) { clearInterval(N.pubT); N.pubT = null; } } catch (e) {}
+    r2Home();
+  }
   function r2Home() {
     reset();
     if (typeof home === 'function') home();
@@ -806,6 +900,88 @@
   window.r2game = r2game; window.r2cat = r2cat; window.r2diff = r2diff;
   window.r2rolesOpen = r2rolesOpen; window.r2role = r2role; window.r2rolesAll = r2rolesAll;
   window.r2copy = r2copy; window.r2share = r2share; window.r2leave = r2leave; window.r2Home = r2Home;
+  window.r2pubToggle = function () { if (N.role !== 'host') return; var names = ['غرفة الشلة', 'غرفة سريعة', 'غرفة الضحك', 'غرفة التحدي', 'غرفة الأصحاب', 'غرفة الليل']; pubSet(!N.pub.on, N.pub.name || names[Math.floor(Math.random() * names.length)]); };
+  window.r2pubSay = function (t2) { pubSay(t2); };
+  window.r2pubRep = function (r) { pubReport(r); try { if (window.JZ2) JZ2.cue('coin'); } catch (e) {} };
+  window.r2pubBlock = function (id) { pubBlock(id); };
+  window.R2PUB = { set: pubSet, say: pubSay, block: pubBlock, report: pubReport, list: lobbyList, presets: PRESETS, isPublic: function () { return !!N.pub.on; } };
+
+  /* ------------------------------------------------------------ public rooms */
+  function lobbyOpen(code, name, count, game) {
+    try { fetch(LOBBY + '/lobby/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code, name: name, count: count, game: game || 'mil' }) }).catch(function () {}); } catch (e) {}
+  }
+  function lobbyBeat(code, count) {
+    try { fetch(LOBBY + '/lobby/beat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code, name: '', count: count }) }).catch(function () {}); } catch (e) {}
+  }
+  function lobbyClose(code) {
+    try { fetch(LOBBY + '/lobby/close', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code }) }).catch(function () {}); } catch (e) {}
+  }
+  function lobbyReport(code, reason) {
+    try { fetch(LOBBY + '/lobby/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code, reason: reason }) }).catch(function () {}); } catch (e) {}
+  }
+  function lobbyList(cb) {
+    try {
+      fetch(LOBBY + '/lobby', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { cb(j && j.rooms ? j.rooms : []); }).catch(function () { cb([]); });
+    } catch (e) { cb([]); }
+  }
+
+  function blockedHere(id) {
+    try {
+      if (N.blk['h'] && N.blk['h'].indexOf(id) >= 0) return true;
+      for (var i = 0; i < N.ps.length; i++) {
+        var p = N.ps[i];
+        if (N.blk[p.id] && N.blk[p.id].indexOf(id) >= 0) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function pubTick() {
+    try { if (N.pubT) clearInterval(N.pubT); } catch (e) {}
+    N.pubT = null;
+    if (!N.pub.on || N.role !== 'host') return;
+    N.pubT = setInterval(function () {
+      try {
+        if (!N.pub.on) return;
+        if (Date.now() > N.pub.until) { N.pub.on = false; try { lobbyClose(N.code); } catch (e) {} try { r2leave(); } catch (e) {} return; }
+        lobbyBeat(N.code, N.ps.length);
+      } catch (e) {}
+    }, 20000);
+  }
+
+  /* the host makes the room public, or takes it back to private */
+  function pubSet(on, name) {
+    if (N.role !== 'host') return;
+    if (!N.pub) N.pub = { on: false, name: '', until: 0 };
+    N.pub = { on: !!on, name: on ? (name || N.pub.name || 'غرفة') : '', until: on ? (Date.now() + PUB_MAX) : 0 };
+    if (on) lobbyOpen(N.code, N.pub.name, N.ps.length, N.game); else lobbyClose(N.code);
+    pubTick();
+    bcast();
+  }
+
+  /* preset phrase, host relays it to everyone */
+  function pubSay(txt) {
+    if (PRESETS.indexOf(txt) < 0) return;
+    if (N.role === 'host') {
+      N.says.push({ from: 'h', text: txt });
+      if (N.says.length > 5) N.says.shift();
+      bcast();
+    } else guestSend({ t: 'say', text: txt });
+  }
+
+  function pubBlock(id) {
+    if (!id || id === N.me.id) return;
+    if (N.myBlk.indexOf(id) < 0) N.myBlk.push(id);
+    try { localStorage.setItem('isq_blk', JSON.stringify(N.myBlk)); } catch (e) {}
+    if (N.role === 'host') N.blk['h'] = N.myBlk.slice(); else guestSend({ t: 'blk', ids: N.myBlk });
+    render();
+  }
+  function loadBlocks() { try { var a = JSON.parse(localStorage.getItem('isq_blk') || '[]'); if (a && a.length) N.myBlk = a; } catch (e) {} }
+
+  function pubReport(reason) {
+    var r = String(reason || 'other').slice(0, 24);
+    if (N.role === 'host') lobbyReport(N.code, r); else guestSend({ t: 'rep', reason: r });
+  }
 
   /* ------------------------------------------------------------ home entry */
   /* the private room is reached through the Online buttons, so no home card */
@@ -828,8 +1004,15 @@
 
   try {
     var q = new URLSearchParams(location.search).get('room');
-    if (q) setTimeout(function () { roomsHome(); }, 700);
+    if (q) setTimeout(function () {
+      // a link with a code joins straight away instead of pre-filling and waiting for a tap
+      var nm = '';
+      try { nm = JSON.parse(localStorage.getItem('isq_name') || '""') || ''; } catch (e) {}
+      if (!nm) nm = ar() ? 'لاعب' : 'Player';
+      try { guestJoin(q, nm); } catch (e) { roomsHome(); }
+    }, 700);
   } catch (e) {}
 
   try { window.R2DEBUG = N; } catch (e) {}
+  try { loadBlocks(); } catch (e) {}
 })();

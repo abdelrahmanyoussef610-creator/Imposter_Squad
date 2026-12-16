@@ -38,13 +38,15 @@
       '<span class="m s" style="margin:0">' + n + ' ' + L('لاعب', 'players') + '</span></button>';
   }
 
-  function draw(rooms) {
+  function draw(rooms, game) {
+    rooms = (rooms || []).filter(function (r) { return !r.game || r.game === game; });
     var head = '<button class="up" onclick="r3back()" aria-label="' + L('رجوع', 'Back') + '">' + (ar() ? '→' : '←') + '</button>' +
       '<h1 class="big">🌍 ' + L('عالمي', 'World') + '</h1>' +
+      '<p class="m s">' + (MODE_LBL[game] || '') + '</p>' +
       '<p class="m s">' + L('غرف مفتوحة دلوقتي — اسم الغرفة وعدد اللاعبين بس.', 'Open rooms right now - a room name and a player count only.') + '</p>';
     if (!rooms || !rooms.length) {
-      V(head + '<p class="m">' + L('مفيش حد متاح دلوقتي — البوت قاعد مكانه.', 'Nobody available right now - a bot takes the seat.') + '</p>');
-      setTimeout(seatBot, 700);
+      V(head + '<p class="m">' + L('مفيش حد متاح دلوقتي.', 'Nobody available right now.') + '</p>');
+      setTimeout(function () { fallback(game); }, 700);
       return;
     }
     V(head + '<div class="wrap">' + rooms.slice(0, 12).map(row).join('') + '</div>' +
@@ -53,23 +55,33 @@
   }
 
   var WORLD_GAMES = ['mil', 'gw', 'oops'];
+  var MODE_FN = { mil: 'milOpen', gw: 'guessHome', oops: 'oopsHome' };
+  var MODE_LBL = { mil: '💰 Millionaire', gw: '? Guess Who', oops: '🃏 Oops!' };
 
   function worldAllowed() {
     try { return WORLD_GAMES.indexOf(R2DEBUG && R2DEBUG.game) >= 0; } catch (e) { return false; }
   }
 
-  function world() {
-    if (!worldAllowed()) { try { roomsHome(); } catch (e) {} return; }
+  function fallback(game) {
+    try {
+      var fn = window[MODE_FN[game]];
+      if (typeof fn === 'function') { fn(); return; }
+    } catch (e) {}
+    try { if (typeof home === 'function') home(); } catch (e) {}
+  }
+
+  function world(game) {
+    game = (WORLD_GAMES.indexOf(game) >= 0) ? game : 'mil';
     var head = '<button class="up" onclick="r3back()" aria-label="' + L('رجوع', 'Back') + '">' + (ar() ? '→' : '←') + '</button>' +
       '<h1 class="big">🌍 ' + L('عالمي', 'World') + '</h1>';
     V(head + '<p class="m">' + L('بندور على حد يلعب معاك…', 'Looking for someone to play with…') + '</p>');
     var a = api();
-    if (!a) { setTimeout(seatBot, 500); return; }
+    if (!a) { setTimeout(function () { fallback(game); }, 500); return; }
     var done = false;
     try {
-      a.list(function (rooms) { if (done) return; done = true; draw(rooms); });
-    } catch (e) { done = true; seatBot(); }
-    setTimeout(function () { if (!done) { done = true; seatBot(); } }, 4000);
+      a.list(function (rooms) { if (done) return; done = true; draw(rooms, game); });
+    } catch (e) { done = true; fallback(game); }
+    setTimeout(function () { if (!done) { done = true; fallback(game); } }, 4000);
   }
 
   function join(code) {
@@ -92,20 +104,25 @@
   window.r3world = world; window.r3join = join; window.r3back = back;
 
   /* the World door on the rooms home */
-  function inject() {
+  function door(game) {
     try {
       var app = document.getElementById('app');
       if (!app || app.querySelector('.r3world')) return;
-      if (!/private room|غرفة خاصة|🔒/i.test(app.innerText || '')) return;
-      if (!worldAllowed()) return;   // the imposter game has no World door
       var b = document.createElement('button');
       b.className = 'b r3world';
       b.textContent = '🌍 ' + L('عالمي — العب مع حد', 'World - play with someone');
-      b.addEventListener('click', world);
-      var leave = app.querySelector('button.t');
-      if (leave && leave.parentNode === app) app.insertBefore(b, leave); else app.appendChild(b);
+      b.addEventListener('click', function () { world(game); });
+      app.appendChild(b);
     } catch (e) {}
   }
+  ['milOpen', 'guessHome', 'oopsHome'].forEach(function (n) {
+    try {
+      var o = window[n];
+      if (typeof o !== 'function') return;
+      var g = (n === 'milOpen') ? 'mil' : (n === 'guessHome' ? 'gw' : 'oops');
+      window[n] = function () { var r = o.apply(this, arguments); setTimeout(function () { door(g); }, 60); return r; };
+    } catch (e) {}
+  });
   try {
     var app = document.getElementById('app');
     if (app) new MutationObserver(inject).observe(app, { childList: true });

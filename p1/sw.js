@@ -56,6 +56,11 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   if (isAd(req.url)) return;
+  // API paths are never cached: always network, never a stored or stale copy
+  try {
+    var _u = new URL(req.url);
+    if (_u.origin === self.location.origin && (/^\/lobby(\/|$)/.test(_u.pathname) || /^\/api\//.test(_u.pathname))) return;
+  } catch (e2) {}
 
   var url = new URL(req.url);
   var sameOrigin = url.origin === self.location.origin;
