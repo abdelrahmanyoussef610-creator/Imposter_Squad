@@ -104,7 +104,12 @@
   window.r3world = world; window.r3join = join; window.r3back = back;
 
   /* the World door on the rooms home */
-  function door(game) {
+  function door(game) { addDoor(game); }
+  /* which lobby was opened last, so the door can be put back after any re-render
+     of that same screen (a language switch, a redraw, the shell rendering again) */
+  var lastGame = null;
+
+  function addDoor(game) {
     try {
       var app = document.getElementById('app');
       if (!app || app.querySelector('.r3world')) return;
@@ -115,17 +120,52 @@
       app.appendChild(b);
     } catch (e) {}
   }
+
+  function onLobby() {
+    try {
+      var app = document.getElementById('app');
+      if (!app) return false;
+      return !!app.querySelector('.pnl') && (!!app.querySelector('.ohd') || !!app.querySelector('.og'));
+    } catch (e) { return false; }
+  }
+
+  /* the missing piece that took the door away: this function is what the observer
+     and the timer below call, and it was never defined, so the door only survived
+     until the next re-render */
+  function inject() {
+    try {
+      if (!lastGame) return;
+      var app = document.getElementById('app');
+      if (!app) return;
+      if (app.querySelector('.r3world')) return;
+      if (!onLobby()) { lastGame = null; return; }
+      addDoor(lastGame);
+    } catch (e) {}
+  }
+
   ['milOpen', 'guessHome', 'oopsHome'].forEach(function (n) {
     try {
       var o = window[n];
       if (typeof o !== 'function') return;
       var g = (n === 'milOpen') ? 'mil' : (n === 'guessHome' ? 'gw' : 'oops');
-      window[n] = function () { var r = o.apply(this, arguments); setTimeout(function () { door(g); }, 60); return r; };
+      window[n] = function () {
+        var r = o.apply(this, arguments);
+        lastGame = g;
+        setTimeout(function () { inject(); }, 60);
+        return r;
+      };
     } catch (e) {}
   });
+
   try {
     var app = document.getElementById('app');
-    if (app) new MutationObserver(inject).observe(app, { childList: true });
+    if (app) {
+      var t = null;
+      new MutationObserver(function () {
+        if (t) return;
+        t = setTimeout(function () { t = null; inject(); }, 40);
+      }).observe(app, { childList: true, subtree: true });
+    }
   } catch (e) {}
   try { setTimeout(inject, 800); } catch (e) {}
 })();
