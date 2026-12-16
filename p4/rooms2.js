@@ -580,6 +580,13 @@
     var st = null;
     try { st = window.MILROOM.state(); } catch (e) {}
     if (!st) return viewLobby();
+    var me = (N.role === 'host') ? 'h' : N.id;
+    if (st.phase !== 'over' && st.ids && st.ids.indexOf(me) < 0) {
+      V('<div class="h">💰 ' + L('المليون بدأت من غيرك', 'Millionaire already started') + '</div>' +
+        '<p class="m s">' + L('استنى الجولة الجاية، أو اطلع وارجع تاني.', 'Wait for the next round, or leave and come back.') + '</p>' +
+        '<button class="t" onclick="r2leave()">' + L('خروج من الغرفة', 'Leave room') + '</button>');
+      return;
+    }
     V(window.MILROOM.view() + '<button class="t" onclick="r2leave()">' + L('خروج من الغرفة', 'Leave room') + '</button>');
   }
   function r2mAns(i) {
