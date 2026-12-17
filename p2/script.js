@@ -2432,11 +2432,12 @@ function milPass(){
   MQ.scr='pass';const I=milInfo(),lv=['','🟢','🟡','🔴'][I.lv];
   V(`<p class='m'>${lv} ${I.r+1}/${MQ.R} · 💰 ${mfmt(I.prize)} · ⏱ ${I.sec}s</p><p>أعطِ الهاتف إلى</p><h1 class='big'>${pn(I.name)}</h1>${btn('جاهز','milQ()','bl')}`);
 }
+function mq_tr(q){try{var l=(typeof LANG4!=='undefined')?LANG4:'ar';if(!q||l==='ar')return null;var t=q[l];if(t&&t.q&&t.a&&t.a.length===q.a.length)return t;if(l==='en'&&q.en&&q.en.q)return q.en;return null;}catch(e){return null;}}
 function milQ(){
   const I=milInfo(),q=I.q;MQ.scr='q';MQ.cur=I;
-  MQ.opts=shuf(q.a.map((t,k)=>({t,ok:k===q.c,i:k})));MQ.lock=false;MQ.last=99;MQ.eA=q.en&&q.en.a?q.en.a:null;MQ.allEN=q.a.every(t=>!!EN[t]);
+  MQ.opts=shuf(q.a.map((t,k)=>({t,ok:k===q.c,i:k})));MQ.lock=false;MQ.last=99;MQ.eA=q.en&&q.en.a?q.en.a:null;MQ.allEN=q.a.every(t=>!!EN[t]);const TR=mq_tr(q);
   const vis=q.flag?`<div class='mfl'><svg viewBox='0 0 90 60' role='img' aria-label='علم دولة'>${FLAGS[q.flag]}</svg></div>`:q.emoji?`<div class='mem'>${esc(q.emoji)}</div>`:'';
-  V(`<div class='mhd'><span class='mpill'>${pn(I.name)}</span><span class='mpill'>💰 ${mfmt(I.prize)}</span></div><div class='mtm' id='mtm'><div class='mbar'><i id='mbi'></i></div><b id='mtn'>${I.sec}</b></div><div class='mq'>${vis}<p>${q.en&&q.en.q?esc(q.en.q):mtxt(q.q)}</p></div><div class='mopts'>${MQ.opts.map((o,i)=>`<button class='mo' id='mo${i}' onclick='milAns(${i})'><b>${'أبجد'[i]}</b><span>${mopt(q.a,o.i,o.t,MQ.eA,MQ.allEN)}</span></button>`).join('')}</div><div id='mnx' class='mnx'></div>`);
+  V(`<div class='mhd'><span class='mpill'>${pn(I.name)}</span><span class='mpill'>💰 ${mfmt(I.prize)}</span></div><div class='mtm' id='mtm'><div class='mbar'><i id='mbi'></i></div><b id='mtn'>${I.sec}</b></div><div class='mq'>${vis}<p>${TR?esc(TR.q):(q.en&&q.en.q?esc(q.en.q):mtxt(q.q))}</p></div><div class='mopts'>${MQ.opts.map((o,i)=>`<button class='mo' id='mo${i}' onclick='milAns(${i})'><b>${(LANG4==='ar'?'أبجد':'ABCD')[i]}</b><span>${TR&&TR!==q.en&&q.a.indexOf(o.t)>=0?esc(TR.a[q.a.indexOf(o.t)]):mopt(q.a,o.i,o.t,MQ.eA,MQ.allEN)}</span></button>`).join('')}</div><div id='mnx' class='mnx'></div>`);
   MQ.end=Date.now()+I.sec*1000;MQ.tot=I.sec*1000;
   MQ.t=setInterval(milTick,100);
 }
