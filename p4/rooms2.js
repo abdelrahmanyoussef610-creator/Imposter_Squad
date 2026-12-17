@@ -14,7 +14,36 @@
                  'Hi 👋', 'Your turn', 'One sec', 'Nice one 😂', 'I am innocent', 'Let us start'];
 
   function ar() { try { return LANG4 === 'ar'; } catch (e) { return true; } }
-  function L(a, e) { return ar() ? a : e; }
+  var RFR = {
+    "Private room": "Salon privé", "A room with a code. Everyone sees their word on their own phone.": "Un salon avec un code. Chacun voit son mot sur son propre téléphone.",
+    "Create a room": "Créer un salon", "Join with code": "Rejoindre avec un code", "Players": "Joueurs",
+    "Public room": "Salon public", "closes in": "ferme dans", "min": "min", "Leave room": "Quitter le salon",
+    "Send the code to your friends": "Envoie le code à tes amis", "Share link": "Partager le lien", "Copy code": "Copier le code",
+    "Waiting for the host": "En attente de l hôte", "Ready": "Prêt", "Start": "Commencer", "Game": "Jeu",
+    "Category": "Catégorie", "Roles": "Rôles", "Needs at least 3 players": "Il faut au moins 3 joueurs",
+    "World - play with someone": "Monde - joue avec quelqu un", "Open rooms right now - a room name and a player count only.": "Salons ouverts maintenant - un nom de salon et un nombre de joueurs, rien de plus.",
+    "Nobody available right now.": "Personne de disponible pour le moment.", "Refresh": "Actualiser", "Back": "Retour",
+    "Every public room has a time limit and closes when the host leaves. Talking is preset phrases only.": "Chaque salon public a une durée limitée et ferme quand l hôte part. On parle uniquement avec des phrases prêtes."
+  };
+  var RDE = {
+    "Private room": "Privater Raum", "A room with a code. Everyone sees their word on their own phone.": "Ein Raum mit Code. Jeder sieht sein Wort auf dem eigenen Handy.",
+    "Create a room": "Raum erstellen", "Join with code": "Mit Code beitreten", "Players": "Spieler",
+    "Public room": "Öffentlicher Raum", "closes in": "schließt in", "min": "Min", "Leave room": "Raum verlassen",
+    "Send the code to your friends": "Schick den Code deinen Freunden", "Share link": "Link teilen", "Copy code": "Code kopieren",
+    "Waiting for the host": "Warte auf den Host", "Ready": "Bereit", "Start": "Starten", "Game": "Spiel",
+    "Category": "Kategorie", "Roles": "Rollen", "Needs at least 3 players": "Mindestens 3 Spieler nötig",
+    "World - play with someone": "Welt - spiele mit jemandem", "Open rooms right now - a room name and a player count only.": "Offene Räume gerade - ein Raumname und eine Spielerzahl, mehr nicht.",
+    "Nobody available right now.": "Gerade ist niemand da.", "Refresh": "Aktualisieren", "Back": "Zurück",
+    "Every public room has a time limit and closes when the host leaves. Talking is preset phrases only.": "Jeder öffentliche Raum hat ein Zeitlimit und schließt, wenn der Host geht. Geredet wird nur mit fertigen Sätzen."
+  };
+  function L(a, e) {
+    try {
+      if (LANG4 === 'ar') return a;
+      if (LANG4 === 'fr') return RFR[e] || e;
+      if (LANG4 === 'de') return RDE[e] || e;
+      return e;
+    } catch (x) { return e; }
+  }
   function esc2(s) { try { return esc(String(s)); } catch (e) { return String(s); } }
   function uid() { return Math.random().toString(36).slice(2, 9); }
   function code5() {
@@ -84,15 +113,91 @@
     render();
   }
 
+  /* a note that clears itself, so nothing sits on the screen until the next round */
+  function setErr(msg) {
+    N.err = msg;
+    var mine = msg;
+    setTimeout(function () {
+      try { if (N.err === mine) { N.err = ''; render(); } } catch (e) {}
+    }, 6000);
+  }
+  function activePs() {
+    return N.ps.filter(function (x) { return !x.gone; });
+  }
+
+  /* a player's device keeps one id, so a refresh is recognised as the same person even
+     when the new connection arrives before the old one is reported closed */
+  function guestPid() {
+    var p = '';
+    try { p = store('r2pid') || ''; } catch (e) {}
+    if (!p) { p = 'p' + uid() + uid(); try { store('r2pid', p); } catch (e) {} }
+    return p;
+  }
+
+  /* the seat changes id on a reconnect, so carry the old id over everywhere the round
+     remembers a player: their role, the vote, whose turn it is, their character */
+  function rekey(oldId, newId) {
+    if (!oldId || !newId || oldId === newId) return;
+    function mv(o) {
+      try {
+        if (!o || typeof o !== 'object') return;
+        if (Object.prototype.hasOwnProperty.call(o, oldId)) { o[newId] = o[oldId]; try { delete o[oldId]; } catch (e) {} }
+      } catch (e) {}
+    }
+    function sw(x) { return x === oldId ? newId : x; }
+    mv(N.roleOf); mv(N.twinOf); mv(N.votes); mv(N.seen);
+    if (N.impId === oldId) N.impId = newId;
+    if (N.outId === oldId) N.outId = newId;
+    N.order = (N.order || []).map(sw);
+    if (N.tieIds) N.tieIds = N.tieIds.map(sw);
+    var g = N.gw;
+    if (g) {
+      if (g.turn === oldId) g.turn = newId;
+      if (g.winner === oldId) g.winner = newId;
+      if (g.revealed === oldId) g.revealed = newId;
+      if (g.pending && g.pending.asker === oldId) g.pending.asker = newId;
+      mv(g.secrets); mv(g.boards); mv(g.asked);
+    }
+    try {
+      var op = window.OOPSROOM && window.OOPSROOM.state();
+      if (op && op.ids) {
+        op.ids = op.ids.map(sw);
+        if (op.pawns && typeof op.pawns === 'object' && !Array.isArray(op.pawns)) {
+          if (Object.prototype.hasOwnProperty.call(op.pawns, oldId)) { op.pawns[newId] = op.pawns[oldId]; try { delete op.pawns[oldId]; } catch (e) {} }
+        }
+        window.OOPSROOM.load(op);
+      }
+    } catch (e) {}
+    try {
+      var mi = window.MILROOM && window.MILROOM.state();
+      if (mi && mi.ids) {
+        mi.ids = mi.ids.map(sw);
+        ['scores', 'ok', 'answers'].forEach(function (k) { mv(mi[k]); });
+        window.MILROOM.load(mi);
+      }
+    } catch (e) {}
+  }
+
   function dropGuest(id) {
     delete N.conns[id];
-    var before = N.ps.length;
-    N.ps = N.ps.filter(function (x) { return x.id !== id; });
-    if (N.ps.length !== before && N.ph !== 'lobby' && N.ph !== 'reveal' && N.ps.length < 3) {
-      N.ph = 'lobby';
-      N.err = L('لاعب خرج — رجعنا للوبي', 'A player left, back to the lobby');
-    }
+    var seat = null;
+    for (var i = 0; i < N.ps.length; i++) { if (N.ps[i].id === id) seat = N.ps[i]; }
+    if (!seat) { bcast(); return; }
+    /* a refresh closes the socket and reopens it a moment later with a new id, so the
+       seat stays for a few seconds and the round keeps going; only a player who does
+       not come back is removed, and only then does the room fall back to the lobby */
+    seat.gone = Date.now();
     bcast();
+    setTimeout(function () {
+      var still = N.ps.indexOf(seat) >= 0;
+      if (!still || !seat.gone) return;
+      N.ps = N.ps.filter(function (x) { return x !== seat; });
+      if (N.ph !== 'lobby' && N.ph !== 'reveal' && activePs().length < 3) {
+        N.ph = 'lobby';
+        setErr(L('لاعب خرج — رجعنا للوبي', 'A player left, back to the lobby'));
+      }
+      bcast();
+    }, 12000);
   }
 
   function onHostData(id, m) {
@@ -101,10 +206,30 @@
       var nm = String(m.name || '').slice(0, 20).trim();
       if (!nm) return;
       if (blockedHere(id)) { sendTo(id, { t: 'deny' }); try { delete N.conns[id]; } catch (e) {} return; }
-      if (!N.ps.some(function (p) { return p.id === id; })) N.ps.push({ id: id, name: nm, ready: false, score: 0 });
+      var pid = String(m.pid || '').slice(0, 24);
+      var back = null, qi;
+      /* 1) the same device: a refresh reconnects with the id it kept in the browser */
+      if (pid) for (qi = 0; qi < N.ps.length; qi++) { if (N.ps[qi].pid && N.ps[qi].pid === pid) back = N.ps[qi]; }
+      /* 2) an older client with no stored id: same name on a seat whose connection is dead */
+      if (!back) for (qi = 0; qi < N.ps.length; qi++) {
+        var cand = N.ps[qi];
+        if (cand.id === 'h' || cand.name !== nm) continue;
+        if (cand.gone || !N.conns[cand.id]) back = cand;
+      }
+      if (back) {
+        var oldId = back.id;
+        rekey(oldId, id);
+        back.id = id; back.gone = 0; back.ready = back.ready || false; if (pid) back.pid = pid;
+        /* the same device must not keep two seats */
+        if (pid) N.ps = N.ps.filter(function (p) { return p === back || p.pid !== pid; });
+      } else if (!N.ps.some(function (p) { return p.id === id; })) {
+        N.ps.push({ id: id, name: nm, ready: false, score: 0, pid: pid });
+      }
       sendTo(id, { t: 'welcome', id: id, code: N.code });
-      if (N.ph === 'deal' && N.mySecret) sendTo(id, { t: 'secret', word: N.word, imp: id === N.impId });
+      /* hand a returning player the round that is already running */
+      if (N.word && (N.ph === 'deal' || N.ph === 'ask' || N.ph === 'vote')) sendTo(id, { t: 'secret', word: N.word, imp: id === N.impId });
       bcast();
+      if (N.gw && N.ph === 'gwplay') gwPush();
     } else if (m.t === 'ready') {
       N.ps.forEach(function (p) { if (p.id === id) p.ready = !!m.v; });
       bcast();
@@ -260,7 +385,7 @@
   function gwQs() { try { return GWQ; } catch (e) { return []; } }
   function gwStartRound() {
     var ps = N.ps.map(function (p) { return p.id; });
-    if (ps.length !== 2) { N.err = L('خمّن الشخصية محتاجة لاعبين بس', 'Guess Who needs exactly 2 players'); return bcast(); }
+    if (activePs().length !== 2) { N.err = L('خمّن الشخصية محتاجة لاعبين بس', 'Guess Who needs exactly 2 players'); return bcast(); }
     var pool = gwChars().map(function (_, i) { return i; });
     try { pool = shuf(pool); } catch (e) {}
     var g = { turn: ps[0], secrets: {}, boards: {}, asked: {}, pending: null, winner: null, over: false, revealed: null };
@@ -341,22 +466,22 @@
     if (N.ph !== 'lobby' && N.ph !== 'reveal') return;
     if (N.game === 'gw') { return gwStartRound(); }
     if (N.game === 'mil') {
-      if (N.ps.length < 1) { N.err = L('محتاج لاعب على الأقل', 'Needs at least one player'); return bcast(); }
+      if (activePs().length < 1) { N.err = L('محتاج لاعب على الأقل', 'Needs at least one player'); return bcast(); }
       try { window.MILROOM.start(N.ps.map(function (p) { return p.id; }), 5); } catch (e) { N.err = L('مش قادر أبدأ المليون', 'Could not start Millionaire'); return bcast(); }
       N.ph = 'milplay'; N.err = '';
       startMilTick();
       return bcast();
     }
     if (N.game === 'oops') {
-      if (N.ps.length < 2) { N.err = L('Oops! محتاج لاعبين على الأقل', 'Oops! needs at least 2 players'); return bcast(); }
+      if (activePs().length < 2) { N.err = L('Oops! محتاج لاعبين على الأقل', 'Oops! needs at least 2 players'); return bcast(); }
       try { window.OOPSROOM.start(N.ps.map(function (p) { return p.id; })); } catch (e) { N.err = L('مش قادر أبدأ Oops!', 'Could not start Oops!'); return bcast(); }
       N.ph = 'oopsplay'; N.err = '';
       return bcast();
     }
     if (N.game !== 'imp') { N.err = L('المود ده لسه مش متوصل في المعاينة — اختار الإمبوستر، خمّن الشخصية أو Oops!', 'This mode is not wired into the preview yet - pick the imposter, Guess Who or Oops!'); return bcast(); }
-    if (N.ps.length < 3) { N.err = L('محتاج 3 لاعبين على الأقل', 'Needs at least 3 players'); return bcast(); }
-    if (N.roles && N.roles.joker && N.ps.length < 4) { N.err = L('الجوكر محتاج 4 لاعبين على الأقل', 'The Joker needs at least 4 players'); return bcast(); }
-    if (N.roles && N.roles.twin && N.ps.length < 6) { N.err = L('التوأم محتاج 6 لاعبين على الأقل', 'Twins need at least 6 players'); return bcast(); }
+    if (activePs().length < 3) { N.err = L('محتاج 3 لاعبين على الأقل', 'Needs at least 3 players'); return bcast(); }
+    if (N.roles && N.roles.joker && activePs().length < 4) { N.err = L('الجوكر محتاج 4 لاعبين على الأقل', 'The Joker needs at least 4 players'); return bcast(); }
+    if (N.roles && N.roles.twin && activePs().length < 6) { N.err = L('التوأم محتاج 6 لاعبين على الأقل', 'Twins need at least 6 players'); return bcast(); }
     var cat = N.cat, pool;
     try { if (cat === MIX) cat = (typeof pick === 'function') ? pick(Object.keys(WORDS)) : 'حيوانات'; } catch (e) { cat = 'حيوانات'; }
     try { pool = shuf(WORDS[cat]); } catch (e) { pool = ['أسد', 'فيل', 'قطة']; }
@@ -390,11 +515,12 @@
   function guestJoin(code, name) {
     N.role = 'guest'; N.code = String(code).toUpperCase(); N.me.name = name; N.err = '';
     N.me.id = 'g' + uid();
+    N.me.pid = guestPid();
     try { N.ws = new WebSocket(RELAY + '/room/' + N.code + '?role=join&id=' + encodeURIComponent(N.me.id)); } catch (e) { N.err = L('مش قادر أتصل', 'Could not connect'); return render(); }
     var joined = false;
     N.ws.onopen = function () {
       N.open = true;
-      try { N.ws.send(JSON.stringify({ t: 'join', name: name })); } catch (e) {}
+      try { N.ws.send(JSON.stringify({ t: 'join', name: name, pid: N.me.pid })); } catch (e) {}
       N.hk = setInterval(function () { try { if (N.ws.readyState === 1) N.ws.send('{"t":"ping"}'); } catch (e) {} }, 25000);
     };
     N.ws.onmessage = function (ev) {
@@ -415,7 +541,21 @@
       render();
     };
     N.ws.onerror = function () {};
-    setTimeout(function () { if (!joined && N.role === 'guest' && !N.err) { N.err = L('لسه بنحاول نوصل…', 'Still connecting…'); render(); } }, 6000);
+    /* if the room never answers, ask again instead of sitting on the connecting screen */
+    N.tries = (N.tries || 0) + 1;
+    var tries = N.tries;
+    setTimeout(function () {
+      try {
+        if (joined || N.role !== 'guest') return;
+        if (tries < 4) {
+          try { N.ws.onclose = null; N.ws.onerror = null; if (N.hk) clearInterval(N.hk); N.ws.close(); } catch (e) {}
+          guestJoin(N.code, N.me.name);
+          return;
+        }
+        N.err = L('مش قادر أوصل للغرفة', 'Cannot reach the room');
+        render();
+      } catch (e) {}
+    }, 2500);
     render();
   }
 
@@ -476,7 +616,10 @@
   }
 
   function head() {
-    return '<div class="mpill" style="margin-bottom:2px">🔒 ' + L('غرفة خاصة', 'Private room') + ' · <b dir="ltr">' + esc2(N.code || '·····') + '</b></div>';
+    var pub = !!(N.pub && N.pub.on);
+    var icon = pub ? '🌍 ' : '🔒 ';
+    var label = pub ? L('غرفة عامة', 'Public room') : L('غرفة خاصة', 'Private room');
+    return '<div class="mpill" style="margin-bottom:2px">' + icon + label + ' · <b dir="ltr">' + esc2(N.code || '·····') + '</b></div>';
   }
   function nameOf(id) { var p = N.ps.filter(function (x) { return x.id === id; })[0]; return p ? p.name : '?'; }
 
@@ -1005,7 +1148,13 @@
 
   try {
     var q = new URLSearchParams(location.search).get('room');
-    if (q) setTimeout(function () { roomsHome(); }, 700);
+    if (q) setTimeout(function () {
+      // a link with a code joins straight away instead of pre-filling and waiting for a tap
+      var nm = '';
+      try { nm = JSON.parse(localStorage.getItem('isq_name') || '""') || ''; } catch (e) {}
+      if (!nm) nm = ar() ? 'لاعب' : 'Player';
+      try { guestJoin(q, nm); } catch (e) { roomsHome(); }
+    }, 700);
   } catch (e) {}
 
   try { window.R2DEBUG = N; } catch (e) {}
