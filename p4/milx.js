@@ -7,19 +7,20 @@ const nq=s=>String(s).replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإ�
 function ens(){try{X.forEach(x=>{const pk=MP.find(p=>p.id===x.p);if(!pk)return;const nx=nq(x.q);if(pk.questions.some(q=>(q.flag||'')===(x.flag||'')&&nq(q.q)===nx))return;const q={q:x.q,a:x.a.slice(),c:0,d:x.d,en:x.en};if(x.flag)q.flag=x.flag;pk.questions.push(q)})}catch(e){}}
 ens();setTimeout(ens,1500);setTimeout(ens,5000);
 ['milSetup','milStart'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){ens();return f.apply(this,arguments)}});
-const E=()=>typeof LANG!=='undefined'&&LANG==='en';
+const E=()=>typeof LANG!=='undefined'&&(LANG==='en'||LANG==='fr'||LANG==='de');
+function TRQ(q){try{const l=(typeof LANG4!=='undefined')?LANG4:'ar';if(!q)return null;const t=q[l];if(t&&typeof t.q==='string'&&Array.isArray(t.a)&&t.a.length===q.a.length)return t;if(l==='en'&&q.en&&q.en.q)return q.en;return null;}catch(e){return null;}}
 const _q=window.milQ;
 window.milQ=function(){_q.apply(this,arguments);if(!E())return;try{
- const q=MQ.cur&&MQ.cur.q;if(!q||!q.en)return;
- const p=document.querySelector('.mq p');if(p)p.textContent=q.en.q;
- MQ.opts.forEach((o,i)=>{const b=document.getElementById('mo'+i);if(!b)return;const s=b.querySelector('span');const k=q.a.indexOf(o.t);if(s&&k>=0)s.textContent=q.en.a[k]});
+ const q=MQ.cur&&MQ.cur.q;const tr=q?TRQ(q):null;if(!tr)return;
+ const p=document.querySelector('.mq p');if(p)p.textContent=tr.q;
+ MQ.opts.forEach((o,i)=>{const b=document.getElementById('mo'+i);if(!b)return;const s=b.querySelector('span');const k=q.a.indexOf(o.t);if(s&&k>=0)s.textContent=tr.a[k]||o.t});
 }catch(e){}};
 const _omr=window.olMilRender;
 window.olMilRender=function(v){_omr.apply(this,arguments);if(!E())return;try{
  const T=window.MILTR||(s=>s);let qq=null;
  try{outer:for(const pk of (typeof MP!=='undefined'?MP:[])){for(const q of pk.questions){if(q.q===v.q&&v.opts.every(t=>q.a.includes(t))){qq=q;break outer}}}}catch(e){}
- const p=document.querySelector('.mq p');if(p)p.textContent=qq&&qq.en?qq.en.q:T(v.q);
- document.querySelectorAll('.mopts .mo').forEach((b,k)=>{const s=b.querySelector('span');if(s&&v.opts){const t=v.opts[k];let en=null;if(qq&&qq.en){const j=qq.a.indexOf(t);if(j>=0)en=qq.en.a[j]}s.textContent=en||T(t)}const lb=b.querySelector('b');if(lb)lb.textContent='ABCD'[k]});
+ const p=document.querySelector('.mq p');const tr=qq?TRQ(qq):null;if(p)p.textContent=tr?tr.q:T(v.q);
+ document.querySelectorAll('.mopts .mo').forEach((b,k)=>{const s=b.querySelector('span');if(s&&v.opts){const t=v.opts[k];let tv=null;if(tr){const j=qq.a.indexOf(t);if(j>=0)tv=tr.a[j]}s.textContent=tv||T(t)}const lb=b.querySelector('b');if(lb)lb.textContent='ABCD'[k]});
  document.querySelectorAll('.mfl svg').forEach(s=>s.setAttribute('aria-label','Country flag'));
 }catch(e){}};
 })();

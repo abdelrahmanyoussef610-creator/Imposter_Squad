@@ -2380,10 +2380,11 @@ function milLoad(){
       if(i>=0)MP[i]=np;else{MP.push(np);MC.sel.add(np.id)}
     });
     if(S.mode==='mil'&&MQ.scr==='setup')milSetup();
+    try{if(window.MILQTR_APPLY)window.MILQTR_APPLY()}catch(e){}
   }).catch(()=>{});
 }
 function milStop(){clearInterval(MQ.t);MQ.t=0;MQ.lock=true}
-function milOpen(){S.mode='mil';try{MP=MIL_BUILTIN.slice()}catch(e){}milChooser()}
+function milOpen(){S.mode='mil';try{MP=MIL_BUILTIN.slice()}catch(e){}try{if(window.MILQTR_APPLY)window.MILQTR_APPLY()}catch(e){}milChooser()}
 function milChooser(){
   milStop();S.mode='mil';
   V(`<div class='og' style='--oc:#F4C542;color:#3B2F47;padding:22px 12px'><h1 class='big'>💰</h1><h2>من سيربح المليون</h2><p style='font-weight:800;margin:6px 0 0'>جاوب صح، اجمع أكتر، واوصل للمليون!</p></div>
