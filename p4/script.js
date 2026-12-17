@@ -2665,11 +2665,11 @@ function mlStart(cat,lv){
 }
 function mlShow(){
   const q=ML.qs[ML.qi],lv=ML.lv,boss=mlBoss(lv),sec=boss?15:20;
-  ML.q=q;ML.opts=shuf(q.a.map(function(t,k){return {t:t,ok:k===q.c,i:k}}));ML.eA=q.en&&q.en.a?q.en.a:null;ML.allEN=q.a.every(function(t){return !!EN[t]});
+  ML.q=q;ML.opts=shuf(q.a.map(function(t,k){return {t:t,ok:k===q.c,i:k}}));ML.eA=q.en&&q.en.a?q.en.a:null;ML.allEN=q.a.every(function(t){return !!EN[t]});const TR=mq_tr(q);
   ML.lock=false;
   const vis=q.flag&&FLAGS[q.flag]?`<div class='mfl'><svg viewBox='0 0 90 60' role='img' aria-label='علم دولة'>${FLAGS[q.flag]}</svg></div>`:q.emoji?`<div class='mem'>${esc(q.emoji)}</div>`:'';
   const life=ML.wrong?`<div style='text-align:center;font-weight:800;margin:2px 0 8px;color:#FF8A80'>💔 آخر فرصة</div>`:`<div style='text-align:center;font-weight:800;margin:2px 0 8px;color:#8AE39A'>❤️ غلطة واحدة مسموحة</div>`;
-  V(`<div class='mhd'><span class='mpill'>${boss?'👑 زعيم':'مرحلة'} ${lv}/50 · 📝 ${ML.qi+1}/${ML_N}</span><span class='mpill'>🖥️ الكمبيوتر</span></div><div class='mtm' id='mtm'><div class='mbar'><i id='mbi'></i></div><b id='mtn'>${sec}</b></div>${life}<div class='mq'>${vis}<p>${q.en&&q.en.q?esc(q.en.q):mtxt(q.q)}</p></div><div class='mopts'>${ML.opts.map(function(o,i){return `<button class='mo' id='mo${i}' onclick='mlAns(${i})'><b>${'أبجد'[i]}</b><span>${mopt(q.a,o.i,o.t,ML.eA,ML.allEN)}</span></button>`}).join('')}</div><div id='msk' style='margin-top:12px;text-align:center'>${lv>mlBeaten(ML.cat)?coinSkipBtn('mlSkip()'):''}</div><div id='mnx' class='mnx'></div>`);
+  V(`<div class='mhd'><span class='mpill'>${boss?'👑 زعيم':'مرحلة'} ${lv}/50 · 📝 ${ML.qi+1}/${ML_N}</span><span class='mpill'>🖥️ الكمبيوتر</span></div><div class='mtm' id='mtm'><div class='mbar'><i id='mbi'></i></div><b id='mtn'>${sec}</b></div>${life}<div class='mq'>${vis}<p>${TR?esc(TR.q):(q.en&&q.en.q?esc(q.en.q):mtxt(q.q))}</p></div><div class='mopts'>${ML.opts.map(function(o,i){return `<button class='mo' id='mo${i}' onclick='mlAns(${i})'><b>${(LANG4==='ar'?'أبجد':'ABCD')[i]}</b><span>${TR&&TR!==q.en&&q.a.indexOf(o.t)>=0?esc(TR.a[q.a.indexOf(o.t)]):mopt(q.a,o.i,o.t,ML.eA,ML.allEN)}</span></button>`}).join('')}</div><div id='msk' style='margin-top:12px;text-align:center'>${lv>mlBeaten(ML.cat)?coinSkipBtn('mlSkip()'):''}</div><div id='mnx' class='mnx'></div>`);
   ML.end=Date.now()+sec*1000;ML.tot=sec*1000;
   if(ML.t)clearInterval(ML.t);
   ML.t=setInterval(mlTick,100);
