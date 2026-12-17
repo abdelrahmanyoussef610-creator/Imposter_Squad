@@ -113,15 +113,38 @@
     render();
   }
 
+  /* a note that clears itself, so nothing sits on the screen until the next round */
+  function setErr(msg) {
+    N.err = msg;
+    var mine = msg;
+    setTimeout(function () {
+      try { if (N.err === mine) { N.err = ''; render(); } } catch (e) {}
+    }, 6000);
+  }
+  function activePs() {
+    return N.ps.filter(function (x) { return !x.gone; });
+  }
+
   function dropGuest(id) {
     delete N.conns[id];
-    var before = N.ps.length;
-    N.ps = N.ps.filter(function (x) { return x.id !== id; });
-    if (N.ps.length !== before && N.ph !== 'lobby' && N.ph !== 'reveal' && N.ps.length < 3) {
-      N.ph = 'lobby';
-      N.err = L('لاعب خرج — رجعنا للوبي', 'A player left, back to the lobby');
-    }
+    var seat = null;
+    for (var i = 0; i < N.ps.length; i++) { if (N.ps[i].id === id) seat = N.ps[i]; }
+    if (!seat) { bcast(); return; }
+    /* a refresh closes the socket and reopens it a moment later with a new id, so the
+       seat stays for a few seconds and the round keeps going; only a player who does
+       not come back is removed, and only then does the room fall back to the lobby */
+    seat.gone = Date.now();
     bcast();
+    setTimeout(function () {
+      var still = N.ps.indexOf(seat) >= 0;
+      if (!still || !seat.gone) return;
+      N.ps = N.ps.filter(function (x) { return x !== seat; });
+      if (N.ph !== 'lobby' && N.ph !== 'reveal' && activePs().length < 3) {
+        N.ph = 'lobby';
+        setErr(L('لاعب خرج — رجعنا للوبي', 'A player left, back to the lobby'));
+      }
+      bcast();
+    }, 12000);
   }
 
   function onHostData(id, m) {
@@ -130,7 +153,10 @@
       var nm = String(m.name || '').slice(0, 20).trim();
       if (!nm) return;
       if (blockedHere(id)) { sendTo(id, { t: 'deny' }); try { delete N.conns[id]; } catch (e) {} return; }
-      if (!N.ps.some(function (p) { return p.id === id; })) N.ps.push({ id: id, name: nm, ready: false, score: 0 });
+      var back = null;
+      for (var qi = 0; qi < N.ps.length; qi++) { if (N.ps[qi].gone && N.ps[qi].name === nm) back = N.ps[qi]; }
+      if (back) { back.id = id; back.gone = 0; back.ready = false; }
+      else if (!N.ps.some(function (p) { return p.id === id; })) N.ps.push({ id: id, name: nm, ready: false, score: 0 });
       sendTo(id, { t: 'welcome', id: id, code: N.code });
       if (N.ph === 'deal' && N.mySecret) sendTo(id, { t: 'secret', word: N.word, imp: id === N.impId });
       bcast();
@@ -289,7 +315,7 @@
   function gwQs() { try { return GWQ; } catch (e) { return []; } }
   function gwStartRound() {
     var ps = N.ps.map(function (p) { return p.id; });
-    if (ps.length !== 2) { N.err = L('خمّن الشخصية محتاجة لاعبين بس', 'Guess Who needs exactly 2 players'); return bcast(); }
+    if (activePs().length !== 2) { N.err = L('خمّن الشخصية محتاجة لاعبين بس', 'Guess Who needs exactly 2 players'); return bcast(); }
     var pool = gwChars().map(function (_, i) { return i; });
     try { pool = shuf(pool); } catch (e) {}
     var g = { turn: ps[0], secrets: {}, boards: {}, asked: {}, pending: null, winner: null, over: false, revealed: null };
@@ -370,22 +396,22 @@
     if (N.ph !== 'lobby' && N.ph !== 'reveal') return;
     if (N.game === 'gw') { return gwStartRound(); }
     if (N.game === 'mil') {
-      if (N.ps.length < 1) { N.err = L('محتاج لاعب على الأقل', 'Needs at least one player'); return bcast(); }
+      if (activePs().length < 1) { N.err = L('محتاج لاعب على الأقل', 'Needs at least one player'); return bcast(); }
       try { window.MILROOM.start(N.ps.map(function (p) { return p.id; }), 5); } catch (e) { N.err = L('مش قادر أبدأ المليون', 'Could not start Millionaire'); return bcast(); }
       N.ph = 'milplay'; N.err = '';
       startMilTick();
       return bcast();
     }
     if (N.game === 'oops') {
-      if (N.ps.length < 2) { N.err = L('Oops! محتاج لاعبين على الأقل', 'Oops! needs at least 2 players'); return bcast(); }
+      if (activePs().length < 2) { N.err = L('Oops! محتاج لاعبين على الأقل', 'Oops! needs at least 2 players'); return bcast(); }
       try { window.OOPSROOM.start(N.ps.map(function (p) { return p.id; })); } catch (e) { N.err = L('مش قادر أبدأ Oops!', 'Could not start Oops!'); return bcast(); }
       N.ph = 'oopsplay'; N.err = '';
       return bcast();
     }
     if (N.game !== 'imp') { N.err = L('المود ده لسه مش متوصل في المعاينة — اختار الإمبوستر، خمّن الشخصية أو Oops!', 'This mode is not wired into the preview yet - pick the imposter, Guess Who or Oops!'); return bcast(); }
-    if (N.ps.length < 3) { N.err = L('محتاج 3 لاعبين على الأقل', 'Needs at least 3 players'); return bcast(); }
-    if (N.roles && N.roles.joker && N.ps.length < 4) { N.err = L('الجوكر محتاج 4 لاعبين على الأقل', 'The Joker needs at least 4 players'); return bcast(); }
-    if (N.roles && N.roles.twin && N.ps.length < 6) { N.err = L('التوأم محتاج 6 لاعبين على الأقل', 'Twins need at least 6 players'); return bcast(); }
+    if (activePs().length < 3) { N.err = L('محتاج 3 لاعبين على الأقل', 'Needs at least 3 players'); return bcast(); }
+    if (N.roles && N.roles.joker && activePs().length < 4) { N.err = L('الجوكر محتاج 4 لاعبين على الأقل', 'The Joker needs at least 4 players'); return bcast(); }
+    if (N.roles && N.roles.twin && activePs().length < 6) { N.err = L('التوأم محتاج 6 لاعبين على الأقل', 'Twins need at least 6 players'); return bcast(); }
     var cat = N.cat, pool;
     try { if (cat === MIX) cat = (typeof pick === 'function') ? pick(Object.keys(WORDS)) : 'حيوانات'; } catch (e) { cat = 'حيوانات'; }
     try { pool = shuf(WORDS[cat]); } catch (e) { pool = ['أسد', 'فيل', 'قطة']; }
