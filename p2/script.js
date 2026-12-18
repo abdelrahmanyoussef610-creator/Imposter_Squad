@@ -386,7 +386,7 @@ function shopRow(it){
 function shopOpen(){
   const en=LANG==='en',sec=(k,ic,t)=>`<div class="dchc" style="margin-bottom:12px"><div class="dchh" style="margin-bottom:4px"><span>${ic} ${t}</span></div>${SHOP_ITEMS.filter(i=>i.k===k).map(shopRow).join('')}</div>`;
   V(`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 6px">
-    <button class="chip2" onclick="toHome()" aria-label="${en?'Back':'رجوع'}" style="font-size:18px;padding:8px 14px">←</button>
+    <span style="width:40px"></span>
     <div style="text-align:center;line-height:1.15"><b id='coinn2' style="font-size:26px">${COINS} 🪙</b><div class="m s" style="margin-top:2px">${en?'your balance':'رصيدك'}</div></div>
     <span style="width:40px"></span>
   </div>
