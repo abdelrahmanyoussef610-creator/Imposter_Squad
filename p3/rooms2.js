@@ -85,6 +85,10 @@
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (!m) return;
       try { N.lastMsgAt = Date.now(); } catch (e) {}
+      /* any traffic proves the socket is alive, so drop a stale "lost connection" note */
+      try {
+        if (N.err === L('الاتصال بالسيرفر انقطع', 'Lost the server connection')) { N.err = ''; render(); }
+      } catch (e) {}
       if (m.t === 'open') {
         var id = m.id;
         N.conns[id] = { send: function (d) { try { if (N.ws.readyState === 1) N.ws.send(JSON.stringify({ t: 'm', id: id, d: d })); } catch (e) {} } };
@@ -102,8 +106,12 @@
       setTimeout(function () {
         try {
           if (N.role !== 'host' || N.ph === 'idle') return;
+          if (N.open) return;
           if (N.ws && N.ws.readyState === 1) return;
           if (N.lastMsgAt && N.lastMsgAt > (N.wsClosedAt || 0)) return;
+          /* a room that is still receiving player traffic is not offline, whatever the
+             socket did for a moment */
+          if (N.lastMsgAt && Date.now() - N.lastMsgAt < 30000) return;
           N.err = L('الاتصال بالسيرفر انقطع', 'Lost the server connection');
           render();
         } catch (e) {}
