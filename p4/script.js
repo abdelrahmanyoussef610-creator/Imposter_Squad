@@ -440,7 +440,7 @@ function storeOpen(){
   const note=STORE_LIVE?'':
     `<div class="dchc" style="background:#F4C542;border-color:#F4C542;color:#3B2F47;font-weight:800;font-size:14px;line-height:1.6;text-align:center">${en?'Buying is not open yet. Coming very soon.':'الشراء لسه مش مفتوح. قريب جدًا.'}</div>`;
   V(`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 6px">
-    <button class="chip2" onclick="shopOpen()" aria-label="${en?'Back':'رجوع'}" style="font-size:18px;padding:8px 14px">←</button>
+    <span style="width:40px"></span>
     <div style="text-align:center;line-height:1.15"><b id='coinn2' style="font-size:26px">${COINS} 🪙</b><div class="m s" style="margin-top:2px">${en?'your balance':'رصيدك'}</div></div>
     <span style="width:40px"></span>
   </div>
