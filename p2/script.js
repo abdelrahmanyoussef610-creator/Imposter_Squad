@@ -163,7 +163,29 @@ function welcome(){
   <p class="m s">الكوينز بتتحفظ على أي جهاز لما تسجل دخول</p></div>`);
   try{const f=document.getElementById('coinfl');if(f)f.style.display='none'}catch(e){}
 }
-function setLangW(l){LANG4=(l==='ar'||l==='fr'||l==='de'||l==='en')?l:'en';LANG=(LANG4==='ar')?'ar':'en';try{localStorage.setItem('lang',LANG4)}catch(e){}applyDir();welcome()}
+
+/* the footer sits outside the app, so nothing re-rendered it when the language
+   changed inside the page; this rewrites it in the current language */
+function footLang(){
+  try{
+    var f=document.getElementById('sitefoot'); if(!f) return;
+    var l=(typeof LANG4!=='undefined')?LANG4:'ar';
+    var T={
+      ar:{pr:'سياسة الخصوصية',te:'الشروط والأحكام',me:'عبد الرحمن يوسف',cp:'© 2026 عبد الرحمن يوسف — جميع الحقوق محفوظة. اللعبة وكودها ملك عبد الرحمن يوسف.'},
+      en:{pr:'Privacy Policy',te:'Terms of Use',me:'Abdelrahman Youssef',cp:'© 2026 Abdelrahman Youssef — All rights reserved. The game and its code are the property of Abdelrahman Youssef.'},
+      fr:{pr:'Politique de confidentialité',te:"Conditions d'utilisation",me:'Abdelrahman Youssef',cp:'© 2026 Abdelrahman Youssef — Tous droits réservés. Le jeu et son code appartiennent à Abdelrahman Youssef.'},
+      de:{pr:'Datenschutz',te:'Nutzungsbedingungen',me:'Abdelrahman Youssef',cp:'© 2026 Abdelrahman Youssef — Alle Rechte vorbehalten. Das Spiel und sein Code sind Eigentum von Abdelrahman Youssef.'}
+    };
+    var t=T[l]||T.ar;
+    f.innerHTML='<a href="privacy.html">'+t.pr+'</a> · <a href="terms.html">'+t.te+'</a> · '+
+      '<a href="https://abdelrahmanyoussef610-creator.github.io/" rel="me">'+t.me+'</a> · '+
+      '<a href="https://www.tiktok.com/@imposter_squad" rel="me">TikTok</a>'+
+      '<p style="font-size:12px;line-height:1.6;opacity:.7;margin:10px 0 0">'+t.cp+'</p>';
+  }catch(e){}
+}
+try{footLang();}catch(e){}
+
+function setLangW(l){LANG4=(l==='ar'||l==='fr'||l==='de'||l==='en')?l:'en';LANG=(LANG4==='ar')?'ar':'en';try{localStorage.setItem('lang',LANG4)}catch(e){}applyDir();footLang();welcome()}
 function pickGuest(){setAuthPick('guest');home()}
 async function pickGoogle(){await fbSignIn();if(fbUser()){setAuthPick('google');home()}}
 function acctChip(){
@@ -665,7 +687,28 @@ var opts=[['en','English'],['fr','Français'],['de','Deutsch'],['ar','العرب
 d.innerHTML='<div style="background:#141a2e;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px;min-width:240px;max-width:92vw;direction:ltr"><div style="font-weight:800;margin-bottom:10px;text-align:center;color:#fff">Choose language / اختار اللغة</div>'+opts.map(function(o){return '<button class="b" style="width:100%;margin:6px 0" onclick="pickLang(\''+o[0]+'\')">'+o[1]+(LANG4===o[0]?' ✓':'')+'</button>'}).join('')+'</div>';
 document.body.appendChild(d)}
 function pickLang(l){try{var d=document.getElementById('langm');if(d)d.remove()}catch(e){}setLang(l)}
-function setLang(l){LANG4=(l==='ar'||l==='fr'||l==='de'||l==='en')?l:'en';LANG=(LANG4==='ar')?'ar':'en';try{localStorage.setItem('lang',LANG4)}catch(e){}applyDir();toHome()}
+
+/* switching language reloads the home screen, which throws away a round in progress;
+   ask first instead of doing it silently */
+function inRound(){
+  try{
+    if(window.R2DEBUG && R2DEBUG.ph && R2DEBUG.ph!=='idle' && R2DEBUG.ph!=='lobby') return true;
+    if(typeof MQ!=='undefined' && MQ && MQ.scr==='q') return true;
+    if(typeof ML!=='undefined' && ML && ML.q) return true;
+    if(typeof S!=='undefined' && S && S.mode && S.mode!=='home') return true;
+  }catch(e){}
+  return false;
+}
+function langWarn(){
+  if(!inRound()) return true;
+  try{
+    var l=(typeof LANG4!=='undefined')?LANG4:'ar';
+    var m={ar:'تغيير اللغة هيقفل الجولة الحالية. تحب تكمل؟',en:'Changing the language will end this round. Continue?',fr:'Changer de langue terminera cette partie. Continuer ?',de:'Ein Sprachwechsel beendet diese Runde. Fortfahren?'};
+    return confirm(m[l]||m.ar);
+  }catch(e){ return true; }
+}
+
+function setLang(l){if(!langWarn())return;LANG4=(l==='ar'||l==='fr'||l==='de'||l==='en')?l:'en';LANG=(LANG4==='ar')?'ar':'en';try{localStorage.setItem('lang',LANG4)}catch(e){}applyDir();footLang();toHome()}
 
 const WORDS={"وظائف":["طبيب","مهندس","مدرس","طيار","موسيقي","محامي","شرطي","طباخ"],"حيوانات":["أسد","فيل","قطة","كلب","نمر","زرافة","حصان","دلفين"],"أماكن":["كافيه","فندق","مول","سوبر ماركت","مطار","مستشفى","شاطئ","مدرسة"],"دول":["مصر","السعودية","سوريا","إيطاليا","فرنسا","إسبانيا","الصين","الهند","أمريكا"],"أكل":["كشري","بيتزا","سوشي","نودلز","برجر"]};
 const MIX='ميكس',MIN=3;
