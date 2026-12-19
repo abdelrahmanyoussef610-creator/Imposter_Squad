@@ -357,17 +357,8 @@
     if (!allVoted()) return bcast();
     var max = 0, top = [];
     for (var p in counts) { if (counts[p] > max) { max = counts[p]; top = [p]; } else if (counts[p] === max) top.push(p); }
-    /* a tied vote sends the tied players to one re-vote; a second tie leaves nobody
-       out and the imposter survives (his call, Dec 2) */
-    if (top.length > 1 && !N.revoted) {
-      N.revoted = true;
-      N.tied = true;
-      N.tieIds = top.slice();
-      N.votes = {};
-      N.ph = 'vote';
-      bcast();
-      return;
-    }
+    /* a tie ends the round with nobody out and the imposter surviving (his call,
+       Dec 15: no second voting pass) */
     N.ph = 'reveal';
     var tied = top.length > 1;
     var caught = top.length === 1 && top[0] === N.impId;
