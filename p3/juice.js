@@ -208,8 +208,20 @@
     afterScreen();
   }
 
+  /* only a real screen change should replay the entrance. A mutation inside the app
+     (a toast, a timer, a vote count, a chat line, the mute button) is not a new screen:
+     re-running the fade on every one of them made the whole page blink while playing. */
   try {
-    new MutationObserver(function () { enter(); }).observe(app, { childList: true });
+    var lastEnter = 0;
+    new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        if (muts[i].target === app) {
+          var now = Date.now();
+          if (now - lastEnter > 120) { lastEnter = now; enter(); }
+          return;
+        }
+      }
+    }).observe(app, { childList: true });
   } catch (e) {}
 
   /* ------------------------------------------------------------------ vote tally */

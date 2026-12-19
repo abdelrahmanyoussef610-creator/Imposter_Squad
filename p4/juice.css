@@ -12,7 +12,7 @@
   100%{transform:none;opacity:1}
 }
 @keyframes jzSheen{from{transform:translateX(-130%)}to{transform:translateX(130%)}}
-.card.jz-flip{position:relative;overflow:hidden;transform-origin:50% 50%;animation:jzFlip .42s cubic-bezier(.2,.85,.25,1) both;will-change:transform,opacity}
+.card.jz-flip{position:relative;overflow:hidden;transform-origin:50% 50%;animation:jzFlip .42s cubic-bezier(.2,.85,.25,1) both}
 .card.jz-flip::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(100deg,transparent 32%,rgba(255,255,255,.42) 50%,transparent 68%);
   transform:translateX(-130%);animation:jzSheen .58s ease-out .05s both}
