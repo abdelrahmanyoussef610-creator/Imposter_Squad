@@ -4,59 +4,87 @@
   "items": [
     {
       "ar": "مساعد اللعبة بقى اسمه كاثرين",
-      "en": "The game's helper is now called Catherine"
+      "en": "The game's helper is now called Catherine",
+      "fr": "L’aide du jeu s’appelle maintenant Catherine",
+      "de": "Die Spielhilfe heißt jetzt Catherine"
     },
     {
       "ar": "ريكس بقى بيتكلم عربي بصوت الجهاز لو صوته الأساسي مش شغال، والردود ما بتتداخلش، والتعرف على الصوت بيعرف اللغة",
-      "en": "Rex now speaks Arabic with the device voice when its main voice is unavailable, replies no longer overlap, and voice notes send your language"
+      "en": "Rex now speaks Arabic with the device voice when its main voice is unavailable, replies no longer overlap, and voice notes send your language",
+      "fr": "Rex parle maintenant arabe avec la voix de l’appareil quand sa voix principale n’est pas disponible, les réponses ne se chevauchent plus, et les messages vocaux envoient ta langue",
+      "de": "Rex spricht jetzt Arabisch mit der Gerätestimme, wenn seine Hauptstimme fehlt, Antworten überschneiden sich nicht mehr, und Sprachnachrichten senden deine Sprache mit"
     },
     {
       "ar": "لو الشبكة بتمنع الاتصال المباشر، الغرفة بتتوصل تلقائيًا عن طريق سيرفر وسيط مجاني بعد ثواني قليلة",
-      "en": "If your network blocks the direct connection, rooms now connect automatically through a free relay server after a few seconds"
+      "en": "If your network blocks the direct connection, rooms now connect automatically through a free relay server after a few seconds",
+      "fr": "Si ton réseau bloque la connexion directe, les salons se connectent maintenant tout seuls via un serveur relais gratuit après quelques secondes",
+      "de": "Blockiert dein Netz die direkte Verbindung, verbinden sich Räume nach ein paar Sekunden automatisch über einen kostenlosen Relay-Server"
     },
     {
       "ar": "الانضمام لغرفة بالكود: لو الشبكة بطيئة بيظهر تنبيه بعد ٧ ثواني بس اللعبة بتفضل بتحاول في الخلفية لحد ما توصل",
-      "en": "Joining a room by code: if the network is slow a note shows after 7 seconds but the game keeps trying in the background until it connects"
+      "en": "Joining a room by code: if the network is slow a note shows after 7 seconds but the game keeps trying in the background until it connects",
+      "fr": "Entrer dans un salon par code : si le réseau est lent, une note s’affiche après 7 secondes mais le jeu continue d’essayer en arrière-plan jusqu’à la connexion",
+      "de": "Raum per Code betreten: ist das Netz langsam, erscheint nach 7 Sekunden ein Hinweis, aber das Spiel versucht es im Hintergrund weiter, bis es verbindet"
     },
     {
       "ar": "الانضمام لغرفة بالكود بيستنى ٧ ثواني، ولو الشبكة بطيئة تقدر تدوس \"استنى شوية كمان\"",
-      "en": "Joining a room by code waits 7 seconds, and on a slow network you can tap \"Wait a bit more\""
+      "en": "Joining a room by code waits 7 seconds, and on a slow network you can tap \"Wait a bit more\"",
+      "fr": "Entrer dans un salon par code attend 7 secondes, et sur un réseau lent tu peux toucher « Attends encore un peu »",
+      "de": "Raum per Code betreten wartet 7 Sekunden, und bei langsamem Netz kannst du auf „Noch etwas warten“ tippen"
     },
     {
       "ar": "صور الأعلام بقت جوه اللعبة نفسها وبتظهر دايمًا، وزودنا أعلام صعبة جدًا في اكستريم",
-      "en": "Flag images are now built into the game so they always show, and very hard flags were added to Extreme"
+      "en": "Flag images are now built into the game so they always show, and very hard flags were added to Extreme",
+      "fr": "Les images des drapeaux sont maintenant dans le jeu pour toujours s’afficher, et des drapeaux très durs ont été ajoutés en Extrême",
+      "de": "Flaggenbilder sind jetzt im Spiel eingebaut, damit sie immer erscheinen, und sehr schwere Flaggen kamen zu Extrem dazu"
     },
     {
       "ar": "أسئلة المليون اتقسمت تاني على عادي وصعب واكستريم، ونزلت أسئلة اكستريم جديدة",
-      "en": "Millionaire questions re-graded into Normal, Hard and Extreme, with new Extreme questions added"
+      "en": "Millionaire questions re-graded into Normal, Hard and Extreme, with new Extreme questions added",
+      "fr": "Les questions du Million ont été reclassées en Normal, Difficile et Extrême, avec de nouvelles questions Extrême",
+      "de": "Millionär-Fragen neu in Normal, Schwer und Extrem sortiert, mit neuen Extrem-Fragen"
     },
     {
       "ar": "مستويات المليون بقت: عادي، صعب، اكستريم",
-      "en": "Millionaire levels are now Normal, Hard and Extreme"
+      "en": "Millionaire levels are now Normal, Hard and Extreme",
+      "fr": "Les niveaux du Million sont maintenant Normal, Difficile et Extrême",
+      "de": "Die Millionär-Stufen heißen jetzt Normal, Schwer und Extrem"
     },
     {
       "ar": "زرار جديد في الرئيسية: ابعت لصحابك واتساب باللعبة",
-      "en": "New button on the home screen: send the game to your friends on WhatsApp"
+      "en": "New button on the home screen: send the game to your friends on WhatsApp",
+      "fr": "Nouveau bouton sur l’accueil : envoie le jeu à tes amis sur WhatsApp",
+      "de": "Neuer Knopf auf der Startseite: schick das Spiel per WhatsApp an deine Freunde"
     },
     {
       "ar": "أصحابك اللي أونلاين بقوا يظهروا صح، ومن أول ما تفتح اللعبة",
-      "en": "Your friends now show online properly, from the moment you open the game"
+      "en": "Your friends now show online properly, from the moment you open the game",
+      "fr": "Tes amis s’affichent maintenant en ligne correctement, dès que tu ouvres le jeu",
+      "de": "Deine Freunde erscheinen jetzt richtig online, sobald du das Spiel öffnest"
     },
     {
       "ar": "شات ريكس فيه زرار مايك: دوس واتكلم، وريكس يرد عليك",
-      "en": "Rex chat has a mic button: tap it, talk, and Rex answers you"
+      "en": "Rex chat has a mic button: tap it, talk, and Rex answers you",
+      "fr": "Le chat de Rex a un bouton micro : touche-le, parle, et Rex te répond",
+      "de": "Der Rex-Chat hat einen Mikro-Knopf: antippen, sprechen, Rex antwortet"
     },
     {
       "ar": "لما تستنى رد ريكس بتشوف فقاعة صغيرة بتلمع لحد ما يرد",
-      "en": "While you wait for Rex you see a little bubble shimmering until the reply lands"
+      "en": "While you wait for Rex you see a little bubble shimmering until the reply lands",
+      "fr": "Pendant que tu attends Rex, une petite bulle scintille jusqu’à la réponse",
+      "de": "Während du auf Rex wartest, schimmert eine kleine Blase bis die Antwort kommt"
     },
     {
       "ar": "زرار ينزلك لآخر الرسايل في الشات",
-      "en": "A button jumps you to the newest messages in the chat"
+      "en": "A button jumps you to the newest messages in the chat",
+      "fr": "Un bouton te fait sauter aux messages les plus récents du chat",
+      "de": "Ein Knopf springt zu den neuesten Nachrichten im Chat"
     },
     {
       "ar": "ريكس بقى يعرف انت في أنهي لعبة وكام لاعب ومعاك كام كوين",
-      "en": "Rex now knows which game you are in, how many players and how many coins you have"
+      "en": "Rex now knows which game you are in, how many players and how many coins you have",
+      "fr": "Rex sait maintenant à quel jeu tu joues, combien de joueurs et combien de coins tu as",
+      "de": "Rex weiß jetzt, in welchem Spiel du bist, wie viele Spieler und wie viele Coins du hast"
     }
   ]
 }

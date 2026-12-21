@@ -36,7 +36,8 @@
   var PAY = 'card';
   var cur = null;
 
-  function price(p) { return ar() ? (p.price + ' جنيه') : ('EGP ' + p.price + '.00'); }
+  /* one price format everywhere: the pack list shows "EGP 50", so the checkout does too */
+  function price(p) { return ar() ? (p.price + ' جنيه مصري') : ('EGP ' + p.price); }
 
   function marks() {
     return '<div class="s2-marks">' +
@@ -52,7 +53,6 @@
     if (!p) { try { storeOpen(); } catch (e) {} return; }
     var head =
       '<div class="s2-head">' +
-        '<button class="s2-back" onclick="storeOpen()" aria-label="' + T('رجوع', 'Back') + '">←</button>' +
         '<h1>' + T('الدفع', 'Checkout') + '</h1>' +
       '</div>';
     var strip = '<div class="s2-strip">🪙 ' + T('رصيدك الحالي', 'Your balance') + ': <b>' + nf(coins()) + '</b> ' + T('كوين', 'coins') + '</div>';
@@ -134,7 +134,7 @@
           b.removeAttribute('aria-disabled');
           b.style.opacity = '1';
           b.style.cursor = 'pointer';
-          b.textContent = T('اشتري', 'Buy');
+          b.textContent = T('شوف الباكيت', 'View pack');
           b.addEventListener('click', function (ev) {
             if (ev) ev.stopPropagation();
             window.storeCheckout(p.id);

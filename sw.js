@@ -1,24 +1,15 @@
-/* Imposter Squad service worker - offline shell with a versioned cache */
-var CACHE = 'isq-live-20261218r';
+/* Imposter Squad service worker - offline shell with a versioned cache.
+   The cache name is bumped whenever the shell changes, so a device drops whatever it
+   was holding. Nothing that carries a ?v= string is precached: versioned scripts and
+   styles are always fetched from the network first, so a stored copy can never win
+   over a fresh deploy. */
+var CACHE = 'isq-live-20261221f';
 var SHELL = [
   './',
   'index.html',
-  'style.css?v=20261205a',
-  'anim.css?v=1',
-  'script.js?v=20261212b',
-  'ui2.js?v=9',
-  'music2.js?v=2',
-  'helpbot.js?v=27',
-  'friends.js?v=3',
-  'milen.js?v=4',
-  'flags.js?v=1',
-  'milx.js?v=9',
-  'ui3.js?v=7',
-  'store2.js?v=1',
-  'store2.css?v=1',
+  'manifest.json',
   'changelog.json',
   'packs.json',
-  'manifest.json',
   '1-icon-512.png',
   '2-icon-192.png',
   '3-apple-touch-icon.png',
@@ -49,6 +40,13 @@ function isAd(u) {
   return /googlesyndication|doubleclick|googletagservices|googletagmanager|google-analytics/.test(u);
 }
 
+/* Firebase's project config and token endpoints: never cached. The config response carries
+   the authorized-domains list, and a cached copy kept sign-in failing after the domain was
+   fixed in the Firebase console. Network only, always. */
+function isAuthApi(u) {
+  return /identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com/.test(u);
+}
+
 function cachePut(req, res) {
   var copy = res.clone();
   caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
@@ -58,6 +56,7 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   if (isAd(req.url)) return;
+  if (isAuthApi(req.url)) return;
   // API paths are never cached: always network, never a stored or stale copy
   try {
     var _u = new URL(req.url);

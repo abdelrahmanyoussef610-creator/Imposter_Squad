@@ -16,6 +16,25 @@
     [5, 7, 8, 10].forEach(function (n) { for (var k = 0; k < 2; k++) d.push(n); });
     return shuf(d);
   }
+  /* the host used to build these lines in its own language and ship the finished string,
+     so a guest reading another language saw the host's words. The message now travels as
+     a key plus names, and every client renders it in the language it is reading. */
+  function msgText() {
+    if (!B) return '';
+    var m = B.msgK;
+    if (!m) return B.msg || '';
+    if (m.k === 'draw') return T4('اسحب كارت', 'Draw a card', 'Pioche une carte', 'Zieh eine Karte');
+    if (m.k === 'win') return m.n + ' ' + T4('كسب! 🏆', 'wins! 🏆', 'gagne ! 🏆', 'gewinnt! 🏆');
+    if (m.k === 'turn') return T4('الدور على ', 'Turn: ', 'Au tour de ', 'Am Zug: ') + m.n;
+    if (m.k === 'drew') return m.n + ' ' + T4('سحب ', 'drew ', 'a pioché ', 'hat gezogen: ') + cname(m.c) +
+      (m.nm ? ' — ' + T4('مفيش حركة، الدور بيعدي', 'no move, turn passes', 'aucun coup, on passe', 'kein Zug, es geht weiter') : '');
+    return B.msg || '';
+  }
+  function bumpText() {
+    if (!B) return '';
+    if (!B.bumpNames || !B.bumpNames.length) return '';
+    return T4('رجّعنا للبيت: ', 'Sent home: ', 'Renvoyés à la maison : ', 'Nach Hause geschickt: ') + B.bumpNames.join('، ');
+  }
   function cname(c) { return (typeof c === 'number') ? (c > 0 ? '+' + c : String(c)) : (c === 's' ? 'SWAP' : 'OOPS!'); }
   function gOf(t, p) { return (p + t * OFF) % TR; }
 
@@ -27,7 +46,7 @@
       pawns: {}, turn: 0, dk: deck(), card: null, phase: 'draw', msg: '', winner: null, lastBump: ''
     };
     B.ids.forEach(function (id) { B.pawns[id] = [-1, -1, -1]; });
-    B.msg = L('اسحب كارت', 'Draw a card');
+    B.msgK = { k: 'draw' };
     return B;
   }
   function pawnsOf(id) { return B.pawns[id] || [-1, -1, -1]; }
@@ -82,6 +101,7 @@
 
   function apply(m) {
     var id = cur(), P = B.pawns[id], bumps = [];
+    B.bumpPos = [];   /* cleared here, not when the turn passes: next() runs before the view */
     if (m.k === 'mv') {
       var np = m.np;
       P[m.i] = np;
@@ -90,7 +110,11 @@
         B.ids.forEach(function (oid, q) {
           if (q === B.turn) return;
           pawnsOf(oid).forEach(function (e, j) {
-            if (e >= 0 && e <= LAST && gOf(q, e) === g) { B.pawns[oid][j] = -1; bumps.push(nameOf(oid)); }
+            if (e >= 0 && e <= LAST && gOf(q, e) === g) {
+              B.pawns[oid][j] = -1; bumps.push(nameOf(oid));
+              if (!B.bumpPos) B.bumpPos = [];
+              B.bumpPos.push({ q: q, j: j, pos: e });
+            }
           });
         });
       }
@@ -99,18 +123,21 @@
       P[m.i] = m.a;
       B.pawns[B.ids[m.q]][m.j] = m.b;
     } else if (m.k === 'oo') {
+      var prevPos = B.pawns[B.ids[m.q]][m.j];
       B.pawns[B.ids[m.q]][m.j] = -1;
       bumps.push(nameOf(B.ids[m.q]));
+      if (!B.bumpPos) B.bumpPos = [];
+      B.bumpPos.push({ q: m.q, j: m.j, pos: prevPos });
     }
-    B.lastBump = bumps.length ? L('رجّعنا للبيت: ', 'Sent home: ') + bumps.join('، ') : '';
-    if (P.every(function (x) { return x === CAST; })) { B.phase = 'over'; B.winner = id; B.msg = nameOf(id) + ' ' + L('كسب! 🏆', 'wins! 🏆'); return; }
+    B.bumpNames = bumps;
+    if (P.every(function (x) { return x === CAST; })) { B.phase = 'over'; B.winner = id; B.msgK = { k: 'win', n: nameOf(id) }; return; }
     next();
   }
 
   function next() {
     B.turn = (B.turn + 1) % B.ids.length;
     B.card = null; B.phase = 'draw';
-    B.msg = L('الدور على ', 'Turn: ') + nameOf(cur());
+    B.msgK = { k: 'turn', n: nameOf(cur()) };
   }
 
   function draw() {
@@ -118,8 +145,8 @@
     if (!B.dk.length) B.dk = deck();
     B.card = B.dk.pop();
     var mv = moves(cur(), B.card);
-    B.msg = nameOf(cur()) + ' ' + L('سحب ', 'drew ') + cname(B.card);
-    if (!mv.length) { B.msg += ' — ' + L('مفيش حركة، الدور بيعدي', 'no move, turn passes'); next(); return; }
+    B.msgK = { k: 'drew', n: nameOf(cur()), c: B.card, nm: 0 };
+    if (!mv.length) { B.msgK.nm = 1; next(); return; }
     if (mv.length === 1) { apply(mv[0]); return; }
     B.phase = 'pick'; B.mv = mv;
   }
@@ -137,7 +164,7 @@
       O_SET({
         S: [0, 1, 2, 3], p: B.ids.map(function (id) { return pawnsOf(id); }), n: B.ids.length,
         t: B.turn, card: B.card, st: B.phase === 'pick' ? 'SELECT' : 'DRAW',
-        mv: B.mv || [], sel: null, last: [], msg: B.msg, online: true, me: B.turn, bot: false
+        mv: B.mv || [], sel: null, last: [], msg: msgText(), online: true, me: B.turn, bot: false
       });
       var pawns = B.ids.map(function (id, q) {
         return pawnsOf(id).map(function (pp, i) {
@@ -163,20 +190,24 @@
       var seen = {};
       picks = '<div class="wrap r2set">' + B.mv.map(function (m, i) {
         var label;
-        if (m.k === 'mv') label = L('بيدق ', 'Pawn ') + (m.i + 1) + ' → ' + (m.np < 0 ? L('البيت', 'home') : m.np === CAST ? L('القلعة', 'castle') : (m.np + 1));
-        else if (m.k === 'sw') label = L('بدّل ', 'Swap ') + nameOf(B.ids[m.q]);
-        else label = L('رجّع ', 'Send home ') + nameOf(B.ids[m.q]);
+        if (m.k === 'mv') label = T4('بيدق ', 'Pawn ', 'Pion ', 'Figur ') + (m.i + 1) + ' → ' + (m.np < 0 ? T4('البيت', 'home', 'maison', 'Haus') : m.np === CAST ? T4('القلعة', 'castle', 'château', 'Burg') : (m.np + 1));
+        else if (m.k === 'sw') label = T4('بدّل ', 'Swap ', 'Échange ', 'Tausch ') + nameOf(B.ids[m.q]);
+        else label = T4('رجّع ', 'Send home ', 'Renvoyer ', 'Rausschmeißen ') + nameOf(B.ids[m.q]);
         if (seen[label]) return '';
         seen[label] = 1;
         return '<button class="r2chip" onclick="r2oPick(' + i + ')"><span class="tx">' + label + '</span></button>';
       }).join('') + '</div>';
     }
     var curId = B.ids[B.turn];
+    var meId = (RN().role === 'host') ? 'h' : ((RN().me || {}).id);
+    var turnMine = !!meId && curId === meId;
     return '<div class="mpill" style="margin-bottom:6px">🃏 Oops! · <b dir="ltr">' + esc2(RN().code) + '</b></div>' +
-      boardHtml() +
-      '<p class="m">' + B.msg + '</p>' + picks +
-      (B.lastBump ? '<p class="m s">' + B.lastBump + '</p>' : '') +
-      (B.phase === 'over' ? (RN().role === 'host' ? (typeof btn === 'function' ? btn(L('جولة جديدة', 'New round'), 'r2start()', 'bl') : '') : '<p class="m s">' + L('مستني الهوست', 'Waiting for the host') + '</p>') : '');
+      '<div class="ob ' + (turnMine ? 'obmine' : 'obtheirs') + '">' + boardHtml() + '</div>' +
+      /* the draw prompt is already the button under the board; printing it twice was the
+         one thing the room screen did that the offline screen does not */
+      ((B.phase === 'draw' && B.msgK && B.msgK.k === 'draw') ? '' : '<p class="m">' + msgText() + '</p>') + picks +
+      (bumpText() ? '<p class="m s">' + bumpText() + '</p>' : '') +
+      (B.phase === 'over' ? (RN().role === 'host' ? (typeof btn === 'function' ? btn(T4('جولة جديدة', 'New round', 'Nouvelle manche', 'Neue Runde'), 'r2start()', 'bl') : '') : '<p class="m s">' + T4('مستني الهوست', 'Waiting for the host', 'En attente de l’hôte', 'Warte auf den Host') + '</p>') : '');
   }
   /* tap a pawn: apply the move that belongs to it */
   window.r2oTap = function (q, i) {
@@ -208,13 +239,43 @@
           } catch (e) {}
         });
       });
+      fx();
       O_SET(prev);
     } catch (e) {}
   }
+  /* the offline round's feel: a card sound, the shake and burst when a pawn is sent home,
+     and the chime on a win. Fired here because this runs after the board is in the page,
+     on both the host and the guest. */
+  function fx() {
+    try {
+      var seen = window.__oopsSeen || (window.__oopsSeen = { card: null, bump: '', over: false });
+      if (B.card !== seen.card) {
+        seen.card = B.card;
+        if (B.card != null) { try { obeep(520); } catch (e) {} }
+      }
+      var bp = B.bumpPos || [];
+      var key = B.turn + '|' + bp.length + '|' + (B.lastBump || '');
+      if (key !== seen.bump) {
+        seen.bump = key;
+        bp.forEach(function (b) {
+          try {
+            oFront(b.q, b.j);
+            oFx(b.q, b.j, 'shake');
+            var p = posOf(b.q, b.pos, b.j);
+            oBurst(p[0], p[1], '#FF7A2F', 1);
+          } catch (e) {}
+        });
+        if (bp.length) { try { obeep(200, 0.25); } catch (e) {} }
+      }
+      if (B.phase === 'over' && !seen.over) { seen.over = true; try { obeep(880, 0.3); } catch (e) {} }
+      if (B.phase !== 'over') seen.over = false;
+    } catch (e) {}
+  }
+
   window.OOPSROOM = {
     start: function (ids) { newGame(ids); return B; },
     draw: draw, pick: pick, moves: moves, view: view, place: place,
-    state: function () { return B ? { ids: B.ids, pawns: B.pawns, turn: B.turn, card: B.card, phase: B.phase, msg: B.msg, winner: B.winner, lastBump: B.lastBump } : null; },
+    state: function () { return B ? { ids: B.ids, pawns: B.pawns, turn: B.turn, card: B.card, phase: B.phase, msgK: B.msgK, bumpNames: B.bumpNames, winner: B.winner } : null; },
     load: function (s) { if (s) B = s; return B; }
   };
   function esc2(s) { try { return esc(String(s)); } catch (e) { return String(s); } }

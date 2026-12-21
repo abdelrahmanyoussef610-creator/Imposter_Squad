@@ -6,6 +6,8 @@ let LANG=(LANG4==='ar')?'ar':'en';
 const CFG={sound:true,vib:true,q:'high',anim:'full'};
 const AD_OK=false;   // the rewarded-ad reward path is not wired yet: no button until it pays out
 function T4(a,e,f,d){return LANG4==='ar'?a:(LANG4==='fr'?(f||e):(LANG4==='de'?(d||e):e))}
+/* a data row that carries its own four languages (shop items, challenges, changelog) */
+const N4=o=>{try{const l=LANG4;return l==='ar'?(o.ar||o.en):(l==='fr'?(o.fr||o.en||o.ar):(l==='de'?(o.de||o.en||o.ar):(o.en||o.ar)))}catch(e){return o.ar||o.en}};
 const WORD4={'مكتبة':['Library','Bibliothèque','Bibliothek'],'مصور':['Photographer','Photographe','Fotograf'],'برج':['Tower','Tour','Turm'],'جمل':['Camel','Chameau','Kamel'],'الأرجنتين':['Argentina','Argentine','Argentinien'],'اليابان':['Japan','Japon','Japan'],'البرازيل':['Brazil','Brésil','Brasilien'],'تركيا':['Turkey','Turquie','Türkei'],'المغرب':['Morocco','Maroc','Marokko'],'كندا':['Canada','Canada','Kanada'],'ألمانيا':['Germany','Allemagne','Deutschland'],'شاورما':['Shawarma','Chawarma','Schawarma'],'ملوخية':['Molokhia','Molokhia','Molochia'],'كبسة':['Kabsa','Kabsa','Kabsa'],'فطير':['Feteer','Feteer','Feteer'],'حمص':['Hummus','Houmous','Hummus'],'فلافل':['Falafel','Falafel','Falafel'],'كنافة':['Kunafa','Kunafa','Kunafa'],'بطاطس مقلية':['French fries','Frites','Pommes'],'صيدلي':['Pharmacist','Pharmacien','Apotheker'],'نجار':['Carpenter','Menuisier','Tischler'],'سواق':['Driver','Chauffeur','Fahrer'],'ممرض':['Nurse','Infirmier','Krankenpfleger'],'صحفي':['Journalist','Journaliste','Journalist'],'حلاق':['Barber','Coiffeur','Friseur'],'مهندس معماري':['Architect','Architecte','Architekt'],'تمساح':['Crocodile','Crocodile','Krokodil'],'بومة':['Owl','Hibou','Eule'],'غوريلا':['Gorilla','Gorille','Gorilla'],'بطريق':['Penguin','Pingouin','Pinguin'],'ثعبان':['Snake','Serpent','Schlange'],'خفاش':['Bat','Chauve-souris','Fledermaus'],'ذئب':['Wolf','Loup','Wolf'],'متحف':['Museum','Musée','Museum'],'محطة قطار':['Train station','Gare','Bahnhof'],'حديقة حيوان':['Zoo','Zoo','Zoo'],'صحراء':['Desert','Désert','Wüste'],'جزيرة':['Island','Île','Insel'],'ملعب':['Stadium','Stade','Stadion']};
 function wtr(w){
   try{
@@ -25,7 +27,10 @@ const STK={oops:{c:0,b:0},gw:{c:0,b:0}};
 try{const x=JSON.parse(localStorage.getItem('streak')||'{}');['oops','gw'].forEach(k=>{if(x[k])Object.assign(STK[k],{c:+x[k].c||0,b:+x[k].b||0})})}catch(e){}
 function stkRec(k,win){const s=STK[k],prev=s.c;if(win){s.c++;if(s.c>s.b)s.b=s.c}else s.c=0;try{localStorage.setItem('streak',JSON.stringify(STK))}catch(e){}return{c:s.c,b:s.b,prev,win}}
 const stkBadge=k=>`<div class="stk">🔥 سلسلة الانتصارات ضد الكمبيوتر: <b>${STK[k].c}</b> · الأفضل: <b>${STK[k].b}</b></div>`;
-const stkMsg=r=>r.win?`🔥 ${r.c} انتصارات متتالية`:(r.prev>0?`انقطعت السلسلة (كانت ${r.prev})`:'ابدأ سلسلة جديدة');
+const stkMsg=r=>{const A=LANG4==='ar',F=LANG4==='fr',D=LANG4==='de';
+  if(r.win){const one=r.c===1;const w=A?(one?'انتصار متتالي':'انتصارات متتالية'):F?(one?'victoire d’affilée':'victoires d’affilée'):D?(one?'Sieg in Folge':'Siege in Folge'):(one?'win in a row':'wins in a row');
+    return '🔥 '+r.c+' '+w}
+  return r.prev>0?`انقطعت السلسلة (كانت ${r.prev})`:'ابدأ سلسلة جديدة'};
 const cfgSave=()=>{try{localStorage.setItem('cfg',JSON.stringify(CFG))}catch(e){}};
 function applyCfg(){const c=document.documentElement.classList;if(!c)return;c.toggle('q-low',CFG.q==='low');c.toggle('q-mid',CFG.q==='mid');c.toggle('a-off',CFG.anim==='off');c.toggle('a-lite',CFG.anim==='lite')}
 const SOCIAL={tiktok:'https://www.tiktok.com/@imposter_squad?_r=1&_t=ZS-9BdGWYalzMn',facebook:'https://www.facebook.com/share/1HZ45QFBfY/'};
@@ -44,8 +49,33 @@ function coinFloat(){try{
   if(!f){f=document.createElement('div');f.id='coinfl';f.setAttribute('aria-label','الكوينز');
     f.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);inset-inline-end:12px;z-index:60;background:#F4C542;color:#3B2F47;font-weight:800;font-size:14px;padding:5px 12px;border-radius:999px;box-shadow:0 2px 0 rgba(0,0,0,.25);pointer-events:none';
     f.innerHTML='🪙 <b id="coinf"></b>';document.body.appendChild(f)}
-  const own=document.getElementById('coinb')||document.getElementById('coinn2')||document.getElementById('splash')||document.querySelector('.hm-welcome');
-  f.style.display=own?'none':'block';coinRefresh();
+  coinFloatFit();
+  /* a screen that grows after the first paint (a round button appearing, a timer
+     starting) gets the same check again, so the pill can never end up on top */
+  try{setTimeout(coinFloatFit,60);setTimeout(coinFloatFit,600);setTimeout(coinFloatFit,1400)}catch(e){}
+  coinRefresh();
+}catch(e){}}
+/* The floating coin pill is fixed in the top corner, which is exactly where a round puts
+   its Exit or back control. Rather than guess per screen, look at what is actually under
+   the pill: if any button, link or field is there, the pill hides for that screen. It is
+   pointer-events:none, so elementFromPoint already sees through it. */
+function coinFloatFit(){try{
+  var f=document.getElementById('coinfl');
+  if(!f)return;
+  var own=document.getElementById('coinb')||document.getElementById('coinn2')||document.getElementById('splash')||document.querySelector('.hm-welcome');
+  if(own){f.style.display='none';return}
+  f.style.display='block';
+  var r=f.getBoundingClientRect();
+  if(!r.width||!r.height)return;
+  var pts=[[r.left+3,r.top+3],[r.left+r.width-3,r.top+3],[r.left+r.width/2,r.top+r.height/2],[r.left+3,r.top+r.height-3],[r.left+r.width-3,r.top+r.height-3]];
+  for(var i=0;i<pts.length;i++){
+    var x=pts[i][0],y=pts[i][1];
+    if(x<0||y<0||x>window.innerWidth||y>window.innerHeight)continue;
+    var el=document.elementFromPoint(x,y);
+    if(!el||el===f||f.contains(el))continue;
+    var c=el.closest?el.closest('button,a,[onclick],input,select,textarea,label,summary'):null;
+    if(c){f.style.display='none';return}
+  }
 }catch(e){}}
 function coinToast(t){try{const d=document.createElement('div');d.textContent=trT(t);d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);background:#3B2F47;color:#FFD54A;font-weight:800;padding:10px 18px;border-radius:999px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none;font-size:16px;max-width:90vw;text-align:center;transition:opacity .4s';document.body.appendChild(d);setTimeout(()=>{d.style.opacity='0'},1900);setTimeout(()=>d.remove(),2400)}catch(e){}}
 function coinAdd(n){COINS=Math.min(9999999,COINS+n);coinSave();coinRefresh();coinToast('+'+n+' 🪙');fbSave();return n}
@@ -75,7 +105,7 @@ async function prizeClaim(kind){
   }catch(e){}
 }
 function coinTop(){
-  return `<button class="chip2" id="coinb" onclick="shopOpen()" aria-label="الكوينز" style="font-weight:800;background:#F4C542;color:#3B2F47;border-color:#F4C542">🪙 <b id="coinn">${COINS}</b></button>`;
+  return `<button class="chip2" id="coinb" onclick="shopOpen()" aria-label="الكوينز" style="font-weight:800;background:#F4C542;color:#3B2F47;border-color:#F4C542">${ICO.coin} <b id="coinn" class="num">${COINS}</b></button>`;
 }
 
 /* ===== تسجيل الدخول بجوجل + حفظ الكوينز على أي جهاز (Firebase Auth + Firestore) ===== */
@@ -94,7 +124,52 @@ async function fbReady(){
 function fbWire(){
   fbReady().then(()=>{FBAUTH.onAuthStateChanged(u=>{fbSync(u)})}).catch(()=>{});
 }
-function fbMaybe(){try{if(localStorage.getItem('fbw')==='1')fbWire()}catch(e){}}
+/* A player who signed in must still be signed in after a reload. Firebase keeps the
+   session either in localStorage (a key starting firebase:authUser:<apiKey>) or in its
+   own IndexedDB database, so look for a real stored session instead of trusting the fbw
+   flag alone - that flag is only written by a sign-in on this device, so it is missing for
+   anyone who signed in earlier, on another copy of the site, or after clearing data. Guests
+   have neither, so they keep the light boot with no Firebase scripts. */
+function fbHasSession(){
+  return new Promise(function(res){
+    var done=false;function fin(v){if(!done){done=true;res(!!v)}}
+    try{
+      for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser')===0)return fin(true)}
+    }catch(e){}
+    try{
+      if(!window.indexedDB||typeof indexedDB.databases!=='function')return fin(false);
+      indexedDB.databases().then(function(list){
+        var there=false;for(var j=0;j<(list||[]).length;j++){if(list[j]&&list[j].name==='firebaseLocalStorageDb')there=true}
+        if(!there)return fin(false);
+        var o;try{o=indexedDB.open('firebaseLocalStorageDb')}catch(e){return fin(false)}
+        o.onerror=function(){fin(false)};
+        o.onupgradeneeded=function(){fin(false)};
+        o.onsuccess=function(){
+          var db=o.result;
+          try{
+            if(!db.objectStoreNames.contains('firebaseLocalStorage')){try{db.close()}catch(e){}return fin(false)}
+            var st=db.transaction('firebaseLocalStorage','readonly').objectStore('firebaseLocalStorage');
+            var rq=st.getAllKeys?st.getAllKeys():null;
+            if(!rq){try{db.close()}catch(e){}return fin(false)}
+            rq.onsuccess=function(){
+              var ks=rq.result||[],hit=false;
+              for(var i=0;i<ks.length;i++){var k=ks[i];k=(k&&k.fbase_key)?k.fbase_key:String(k);if(k.indexOf('firebase:authUser')===0){hit=true;break}}
+              try{db.close()}catch(e){}
+              fin(hit);
+            };
+            rq.onerror=function(){try{db.close()}catch(e){}fin(false)};
+          }catch(e){try{db.close()}catch(_){}fin(false)}
+        };
+      }).catch(function(){fin(false)});
+    }catch(e){fin(false)}
+  });
+}
+function fbMaybe(){
+  var known=false;
+  try{known=localStorage.getItem('fbw')==='1'}catch(e){}
+  if(known){fbWire();return}
+  try{fbHasSession().then(function(has){if(has)fbWire()}).catch(function(){})}catch(e){}
+}
 function inFrame(){try{return window.top!==window.self}catch(e){return true}}
 function openStandalone(){try{window.open(SITE_STANDALONE,'_blank','noopener')}catch(e){try{location.href=SITE_STANDALONE}catch(_){}}}
 const SITE_STANDALONE='https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/';
@@ -163,13 +238,81 @@ function welcome(){
   <p class="m s">الكوينز بتتحفظ على أي جهاز لما تسجل دخول</p></div>`);
   try{const f=document.getElementById('coinfl');if(f)f.style.display='none'}catch(e){}
 }
-function setLangW(l){LANG4=(l==='ar'||l==='fr'||l==='de'||l==='en')?l:'en';LANG=(LANG4==='ar')?'ar':'en';try{localStorage.setItem('lang',LANG4)}catch(e){}applyDir();welcome()}
+
+/* the footer sits outside the app, so nothing re-rendered it when the language
+   changed inside the page; this rewrites it in the current language */
+function footLang(){
+  try{
+    var f=document.getElementById('sitefoot'); if(!f) return;
+    var l=(typeof LANG4!=='undefined')?LANG4:'ar';
+    var T={
+      ar:{pr:'سياسة الخصوصية',te:'الشروط والأحكام',me:'عبد الرحمن يوسف',bt:'أدوات تعمل في المتصفح',cp:'© 2026 عبد الرحمن يوسف — جميع الحقوق محفوظة. اللعبة وكودها ملك عبد الرحمن يوسف.'},
+      en:{pr:'Privacy Policy',te:'Terms of Use',me:'Abdelrahman Youssef',bt:'Browser tools',cp:'© 2026 Abdelrahman Youssef — All rights reserved. The game and its code are the property of Abdelrahman Youssef.'},
+      fr:{pr:'Politique de confidentialité',te:"Conditions d'utilisation",me:'Abdelrahman Youssef',bt:'Outils du navigateur',cp:'© 2026 Abdelrahman Youssef — Tous droits réservés. Le jeu et son code appartiennent à Abdelrahman Youssef.'},
+      de:{pr:'Datenschutz',te:'Nutzungsbedingungen',me:'Abdelrahman Youssef',bt:'Browser-Werkzeuge',cp:'© 2026 Abdelrahman Youssef — Alle Rechte vorbehalten. Das Spiel und sein Code sind Eigentum von Abdelrahman Youssef.'}
+    };
+    var t=T[l]||T.ar;
+    f.innerHTML='<a href="privacy.html">'+t.pr+'</a>&nbsp;· <a href="terms.html">'+t.te+'</a>&nbsp;· '+
+      '<a href="https://abdelrahmanyoussef610-creator.github.io/" rel="me">'+t.me+'</a>&nbsp;· '+
+      '<a href="https://www.tiktok.com/@imposter_squad" rel="me">TikTok</a>&nbsp;· '+
+      '<a href="https://last-site-check.pages.dev/abdelrahmanyoussef610/">'+t.bt+'</a>'+
+      '<p style="font-size:12px;line-height:1.6;opacity:.7;margin:10px 0 0">'+t.cp+'</p>';
+  }catch(e){}
+}
+try{footLang();}catch(e){}
+/* script.js runs before the footer exists in the document, so the call above finds nothing
+   on a fresh load and the footer kept the English markup from index.html. Run it again once
+   the document and the fonts are done. */
+try{
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){try{footLang()}catch(e){}});
+  window.addEventListener('load',function(){try{footLang()}catch(e){}});
+  setTimeout(function(){try{footLang()}catch(e){}},600);
+}catch(e){}
+
+/* switching language reloads the home screen, which throws away a round in progress;
+   ask first instead of doing it silently */
+function inRound(){
+  try{
+    if(window.R2DEBUG && R2DEBUG.ph && R2DEBUG.ph!=='idle' && R2DEBUG.ph!=='lobby') return true;
+    if(typeof MQ!=='undefined' && MQ && MQ.scr==='q') return true;
+    if(typeof ML!=='undefined' && ML && ML.q) return true;
+    if(typeof S!=='undefined' && S && S.mode && S.mode!=='home') return true;
+  }catch(e){}
+  return false;
+}
+function langWarn(){
+  if(!inRound()) return true;
+  try{
+    var l=(typeof LANG4!=='undefined')?LANG4:'ar';
+    var m={ar:'تغيير اللغة هيقفل الجولة الحالية. تحب تكمل؟',en:'Changing the language will end this round. Continue?',fr:'Changer de langue terminera cette partie. Continuer ?',de:'Ein Sprachwechsel beendet diese Runde. Fortfahren?'};
+    return confirm(m[l]||m.ar);
+  }catch(e){ return true; }
+}
+
+function setLangW(l){LANG4=(l==='ar'||l==='fr'||l==='de'||l==='en')?l:'en';LANG=(LANG4==='ar')?'ar':'en';try{localStorage.setItem('lang',LANG4)}catch(e){}applyDir();footLang();welcome()}
 function pickGuest(){setAuthPick('guest');home()}
 async function pickGoogle(){await fbSignIn();if(fbUser()){setAuthPick('google');home()}}
+function acctIni(u){
+  const s=String((u&&(u.displayName||u.email))||'').trim();
+  return s?esc(s.charAt(0).toUpperCase()):'👤';
+}
+/* A Google photo URL can expire or 404, and the frame must never show the browser's
+   broken-image glyph. The initial letter sits under the picture from the start; if the
+   picture fails it hides itself and the letter stays. */
+function acctImgFail(img){
+  try{
+    img.style.display='none';img.setAttribute('aria-hidden','true');
+    const b=img.parentNode&&img.parentNode.querySelector('.acct-ini');
+    if(b){b.hidden=false;b.style.display=''}
+  }catch(e){}
+}
 function acctChip(){
   const u=fbUser();
-  if(u)return `<button class="hm-acct on" onclick="acctOpen()" aria-label="الحساب">${u.photoURL?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">`:'<b>👤</b>'}</button>`;
-  return `<button class="hm-acct" onclick="fbSignIn()" aria-label="دخول بجوجل">${GICON}<b>دخول</b></button>`;
+  if(u){
+    const ph=(u.photoURL&&String(u.photoURL).trim())||'';
+    return `<button class="hm-acct on" onclick="acctOpen()" aria-label="الحساب"><b class="acct-ini"${ph?' hidden style="display:none"':''}>${acctIni(u)}</b>${ph?`<img src="${esc(ph)}" alt="" referrerpolicy="no-referrer" onerror="acctImgFail(this)">`:''}</button>`;
+  }
+  return `<button class="hm-acct guest" onclick="fbSignIn()" aria-label="دخول بجوجل"><b class="acct-guest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.4"/><path d="M4.8 19.6c1.7-3.6 4.2-5.4 7.2-5.4s5.5 1.8 7.2 5.4"/></svg></b><b>دخول</b></button>`;
 }
 function acctOpen(){
   const u=fbUser();
@@ -192,34 +335,34 @@ function coinAd(){adReward('earn_coins',()=>coinAdd(COIN_AD))}
 /* ===== coin shop: tap the coin counter to open ===== */
 const SHOPK='shop1';
 const SHOP_ITEMS=[
- {id:'th_sky',k:'theme',p:120,ar:'ثيم سماوي',en:'Sky theme',v:{blue:'#0EA5E9',navy:'#123A5A'}},
- {id:'th_sunset',k:'theme',p:120,ar:'ثيم غروب',en:'Sunset theme',v:{blue:'#E2572B',navy:'#3B2340'}},
- {id:'th_forest',k:'theme',p:180,ar:'ثيم غابة',en:'Forest theme',v:{blue:'#2E9E4F',navy:'#1E3A2B'}},
- {id:'th_grape',k:'theme',p:225,ar:'ثيم عنبي',en:'Grape theme',v:{blue:'#8B5CF6',navy:'#2E2450'}},
- {id:'th_gold',k:'theme',p:300,ar:'ثيم ذهبي',en:'Gold theme',v:{blue:'#C9962B',navy:'#3A2E12'}},
- {id:'th_neon',k:'theme',p:225,ar:'ثيم نيون',en:'Neon theme',v:{blue:'#00E5FF',navy:'#0B0F2B'}},
- {id:'th_sea',k:'theme',p:180,ar:'ثيم البحر',en:'Sea theme',v:{blue:'#1FA3A3',navy:'#0D2E3A'}},
- {id:'th_newyear',k:'theme',p:240,ar:'ثيم رأس السنة',en:'New Year theme',v:{blue:'#D4AF37',navy:'#1A0E2E',ny:1}},
- {id:'nc_gold',k:'name',p:225,ar:'اسمك بلون ذهبي',en:'Gold name',v:{c:'#F4C542'}},
- {id:'nc_rose',k:'name',p:120,ar:'اسم وردي',en:'Rose name',v:{c:'#FF6FA5'}},
- {id:'nc_mint',k:'name',p:120,ar:'اسم نعناعي',en:'Mint name',v:{c:'#34D399'}},
- {id:'nc_sky',k:'name',p:120,ar:'اسم سماوي',en:'Sky name',v:{c:'#38BDF8'}},
- {id:'nc_violet',k:'name',p:150,ar:'اسم بنفسجي',en:'Violet name',v:{c:'#A78BFA'}},
- {id:'nc_neon',k:'name',p:180,ar:'اسم نيون',en:'Neon name',v:{c:'#00E5FF'}},
- {id:'nc_gold2',k:'name',p:300,ar:'اسم ذهبي لامع',en:'Shiny gold name',v:{c:'#FFD75E'}},
- {id:'fr_gold',k:'frame',p:180,ar:'إطار ذهبي',en:'Gold frame',v:{c:'#F4C542'}},
- {id:'fr_rose',k:'frame',p:135,ar:'إطار وردي',en:'Rose frame',v:{c:'#FF6FA5'}},
- {id:'fr_mint',k:'frame',p:135,ar:'إطار نعناعي',en:'Mint frame',v:{c:'#34D399'}},
- {id:'fr_neon',k:'frame',p:225,ar:'إطار نيون',en:'Neon frame',v:{c:'#00E5FF'}},
- {id:'fr_newyear',k:'frame',p:270,ar:'إطار رأس السنة',en:'New Year frame',v:{c:'#D4AF37'}},
- {id:'cb_night',k:'card',p:120,ar:'ظهر كارت ليلي',en:'Night card back',v:{bg:'#2D3562',fg:'#8FA0FF'}},
- {id:'cb_sand',k:'card',p:120,ar:'ظهر كارت رملي',en:'Sand card back',v:{bg:'#F3E3C3',fg:'#A9803A'}},
- {id:'cb_rose',k:'card',p:150,ar:'ظهر كارت وردي',en:'Rose card back',v:{bg:'#FFD9E6',fg:'#C2557F'}},
- {id:'fx_confetti',k:'fx',p:180,ar:'كونفيتي وقت الفوز',en:'Confetti on win',v:{f:'confetti'}},
- {id:'fx_thunder',k:'fx',p:225,ar:'برق وقت الفوز',en:'Thunder on win',v:{f:'thunder'}},
- {id:'fx_stars',k:'fx',p:270,ar:'نجوم وقت الفوز',en:'Stars on win',v:{f:'stars'}},
- {id:'fx_fireworks',k:'fx',p:300,ar:'ألعاب نارية وقت الفوز',en:'Fireworks on win',v:{f:'fireworks'}},
- {id:'cb_newyear',k:'card',p:210,ar:'ظهر كارت رأس السنة',en:'New Year card back',v:{bg:'#1A0E2E',fg:'#F4C542'}}
+ {id:'th_sky',k:'theme',p:120,ar:'ثيم سماوي',en:'Sky theme',fr:'Thème ciel',de:'Himmel-Theme',v:{blue:'#0EA5E9',navy:'#123A5A'}},
+ {id:'th_sunset',k:'theme',p:120,ar:'ثيم غروب',en:'Sunset theme',fr:'Thème coucher de soleil',de:'Sonnenuntergang-Theme',v:{blue:'#E2572B',navy:'#3B2340'}},
+ {id:'th_forest',k:'theme',p:180,ar:'ثيم غابة',en:'Forest theme',fr:'Thème forêt',de:'Wald-Theme',v:{blue:'#2E9E4F',navy:'#1E3A2B'}},
+ {id:'th_grape',k:'theme',p:225,ar:'ثيم عنبي',en:'Grape theme',fr:'Thème raisin',de:'Trauben-Theme',v:{blue:'#8B5CF6',navy:'#2E2450'}},
+ {id:'th_gold',k:'theme',p:300,ar:'ثيم ذهبي',en:'Gold theme',fr:'Thème doré',de:'Gold-Theme',v:{blue:'#C9962B',navy:'#3A2E12'}},
+ {id:'th_neon',k:'theme',p:225,ar:'ثيم نيون',en:'Neon theme',fr:'Thème néon',de:'Neon-Theme',v:{blue:'#00E5FF',navy:'#0B0F2B'}},
+ {id:'th_sea',k:'theme',p:180,ar:'ثيم البحر',en:'Sea theme',fr:'Thème mer',de:'Meer-Theme',v:{blue:'#1FA3A3',navy:'#0D2E3A'}},
+ {id:'th_newyear',k:'theme',p:240,ar:'ثيم رأس السنة',en:'New Year theme',fr:'Thème nouvel an',de:'Neujahrs-Theme',v:{blue:'#D4AF37',navy:'#1A0E2E',ny:1}},
+ {id:'nc_gold',k:'name',p:225,ar:'اسمك بلون ذهبي',en:'Gold name',fr:'Nom doré',de:'Goldener Name',v:{c:'#F4C542'}},
+ {id:'nc_rose',k:'name',p:120,ar:'اسم وردي',en:'Rose name',fr:'Nom rose',de:'Rosa Name',v:{c:'#FF6FA5'}},
+ {id:'nc_mint',k:'name',p:120,ar:'اسم نعناعي',en:'Mint name',fr:'Nom menthe',de:'Minz-Name',v:{c:'#34D399'}},
+ {id:'nc_sky',k:'name',p:120,ar:'اسم سماوي',en:'Sky name',fr:'Nom ciel',de:'Himmelblauer Name',v:{c:'#38BDF8'}},
+ {id:'nc_violet',k:'name',p:150,ar:'اسم بنفسجي',en:'Violet name',fr:'Nom violet',de:'Violetter Name',v:{c:'#A78BFA'}},
+ {id:'nc_neon',k:'name',p:180,ar:'اسم نيون',en:'Neon name',fr:'Nom néon',de:'Neon-Name',v:{c:'#00E5FF'}},
+ {id:'nc_gold2',k:'name',p:300,ar:'اسم ذهبي لامع',en:'Shiny gold name',fr:'Nom doré brillant',de:'Glänzender goldener Name',v:{c:'#FFD75E'}},
+ {id:'fr_gold',k:'frame',p:180,ar:'إطار ذهبي',en:'Gold frame',fr:'Cadre doré',de:'Goldener Rahmen',v:{c:'#F4C542'}},
+ {id:'fr_rose',k:'frame',p:135,ar:'إطار وردي',en:'Rose frame',fr:'Cadre rose',de:'Rosa Rahmen',v:{c:'#FF6FA5'}},
+ {id:'fr_mint',k:'frame',p:135,ar:'إطار نعناعي',en:'Mint frame',fr:'Cadre menthe',de:'Minz-Rahmen',v:{c:'#34D399'}},
+ {id:'fr_neon',k:'frame',p:225,ar:'إطار نيون',en:'Neon frame',fr:'Cadre néon',de:'Neon-Rahmen',v:{c:'#00E5FF'}},
+ {id:'fr_newyear',k:'frame',p:270,ar:'إطار رأس السنة',en:'New Year frame',fr:'Cadre nouvel an',de:'Neujahrs-Rahmen',v:{c:'#D4AF37'}},
+ {id:'cb_night',k:'card',p:120,ar:'ظهر كارت ليلي',en:'Night card back',fr:'Dos de carte nuit',de:'Nacht-Kartenrücken',v:{bg:'#2D3562',fg:'#8FA0FF'}},
+ {id:'cb_sand',k:'card',p:120,ar:'ظهر كارت رملي',en:'Sand card back',fr:'Dos de carte sable',de:'Sand-Kartenrücken',v:{bg:'#F3E3C3',fg:'#A9803A'}},
+ {id:'cb_rose',k:'card',p:150,ar:'ظهر كارت وردي',en:'Rose card back',fr:'Dos de carte rose',de:'Rosa Kartenrücken',v:{bg:'#FFD9E6',fg:'#C2557F'}},
+ {id:'fx_confetti',k:'fx',p:180,ar:'كونفيتي وقت الفوز',en:'Confetti on win',fr:'Confettis à la victoire',de:'Konfetti beim Sieg',v:{f:'confetti'}},
+ {id:'fx_thunder',k:'fx',p:225,ar:'برق وقت الفوز',en:'Thunder on win',fr:'Tonnerre à la victoire',de:'Donner beim Sieg',v:{f:'thunder'}},
+ {id:'fx_stars',k:'fx',p:270,ar:'نجوم وقت الفوز',en:'Stars on win',fr:'Étoiles à la victoire',de:'Sterne beim Sieg',v:{f:'stars'}},
+ {id:'fx_fireworks',k:'fx',p:300,ar:'ألعاب نارية وقت الفوز',en:'Fireworks on win',fr:'Feux d’artifice à la victoire',de:'Feuerwerk beim Sieg',v:{f:'fireworks'}},
+ {id:'cb_newyear',k:'card',p:210,ar:'ظهر كارت رأس السنة',en:'New Year card back',fr:'Dos de carte nouvel an',de:'Neujahrs-Kartenrücken',v:{bg:'#1A0E2E',fg:'#F4C542'}}
 ];
 function shopGet(){let x;try{x=JSON.parse(localStorage.getItem(SHOPK)||'{}')}catch(e){x={}}
   if(!x||typeof x!=='object')x={};x.o=x.o||{};x.eq=x.eq||{};return x}
@@ -264,7 +407,11 @@ function nySplash(){
   if(!nyOn())return '';
   const en=LANG==='en',r=nyLeft();
   if(!r)return `<div class="ny-splash"><b>🎉 ${en?'Happy New Year!':'كل سنة وأنت طيب!'}</b><small>${en?'New year, new rounds of Imposter Squad':'سنة جديدة وجولات جديدة'}</small></div>`;
-  const t=en?`${r.d}d ${r.h}h ${r.m}m`:`${r.d} يوم ${r.h} ساعة ${r.m} دقيقة`;
+  /* each number stays glued to its unit, and the numbers themselves are isolated
+     text so a bidi or font fallback can never space the digits apart */
+  const num=v=>`<span class="num">${v}</span>`;
+  const unit=(v,w)=>`<span class="ny-t">${num(v)} ${w}</span>`;
+  const t=en?`${unit(r.d,'d')} ${unit(r.h,'h')} ${unit(r.m,'m')}`:`${unit(r.d,'يوم')} ${unit(r.h,'ساعة')} ${unit(r.m,'دقيقة')}`;
   return `<div class="ny-splash"><b>🎆 ${en?'New Year in':'رأس السنة بعد'} ${t}</b><small>${en?'Fireworks, confetti and a gold frame are waiting in the shop':'ألعاب نارية وكونفيتي وإطار ذهبي مستنيينك في المحل'}</small></div>`;
 }
 function shopPrev(id){
@@ -286,7 +433,7 @@ function shopPrev(id){
       else{h='<b>⚡</b>'}
       box.innerHTML=h;document.body.appendChild(box);setTimeout(()=>{try{box.remove()}catch(e){}},2400);
       if(it.v.f==='fireworks')try{nyCrackle()}catch(e){}}
-    else if(it.k==='card'){coinToast((LANG==='en'?'Preview: ':'معاينة: ')+(LANG==='en'?it.en:it.ar))}
+    else if(it.k==='card'){coinToast(T4('معاينة: ','Preview: ','Aperçu : ','Vorschau: ')+N4(it))}
   }catch(e){}
   setTimeout(()=>{try{shopApply()}catch(e){}},4000);
 }
@@ -369,7 +516,7 @@ function shopBuy(id){
   const x=shopGet();
   if(x.o[id]){shopEquip(id);return}
   if(!coinSpend(it.p))return;
-  x.o[id]=1;x.eq[it.k]=id;shopSave(x);shopApply();obeep(880,.25);setTimeout(()=>prizeClaim('buy'),400);coinToast('🛍️ '+(LANG==='en'?'Bought: ':'اشتريت: ')+(LANG==='en'?it.en:it.ar));
+  x.o[id]=1;x.eq[it.k]=id;shopSave(x);shopApply();obeep(880,.25);setTimeout(()=>prizeClaim('buy'),400);coinToast('🛍️ '+T4('اشتريت: ','Bought: ','Acheté : ','Gekauft: ')+N4(it));
   shopOpen();
 }
 function shopEquip(id){
@@ -379,27 +526,27 @@ function shopEquip(id){
 }
 function shopRow(it){
   const en=LANG==='en',x=shopGet(),own=!!x.o[it.id],eq=x.eq[it.k]===it.id;
-  const label=en?it.en:it.ar;
-  const act=eq?`<button class="b" style="padding:6px 14px;font-size:13px;background:#2E9E4F;color:#fff;border-color:#2E9E4F" onclick="shopEquip('${it.id}')">${en?'equipped ✔ (tap to remove)':'مفعّل ✔ (اضغط عشان تشيله)'}</button>`:own?`<button class="b" style="padding:6px 14px;font-size:13px" onclick="shopEquip('${it.id}')">${en?'equip':'تفعيل'}</button>`:`<button class="b g" style="padding:6px 14px;font-size:13px" onclick="shopBuy('${it.id}')">${it.p} 🪙</button>`;
-  return `<div class="dchr" style="align-items:center"><span class="dchn">${label}</span><button class="b" style="padding:6px 10px;font-size:13px;margin-inline-end:6px" onclick="shopPrev('${it.id}')" aria-label="${en?'Preview':'معاينة'}">👁</button>${act}</div>`;
+  const label=N4(it);
+  const act=eq?`<button class="b" style="padding:6px 14px;font-size:13px;background:#2E9E4F;color:#fff;border-color:#2E9E4F" onclick="shopEquip('${it.id}')">${T4('مفعّل ✔ (اضغط عشان تشيله)','equipped ✔ (tap to remove)','équipé ✔ (touche pour retirer)','angelegt ✔ (tippen zum Ablegen)')}</button>`:own?`<button class="b" style="padding:6px 14px;font-size:13px" onclick="shopEquip('${it.id}')">${T4('تفعيل','equip','équiper','anlegen')}</button>`:`<button class="b g" style="padding:6px 14px;font-size:13px" onclick="shopBuy('${it.id}')">${it.p} 🪙</button>`;
+  return `<div class="dchr" style="align-items:center"><span class="dchn">${label}</span><button class="b" style="padding:6px 10px;font-size:13px;margin-inline-end:6px" onclick="shopPrev('${it.id}')" aria-label="${T4('معاينة','Preview','Aperçu','Vorschau')}">👁</button>${act}</div>`;
 }
 function shopOpen(){
   const en=LANG==='en',sec=(k,ic,t)=>`<div class="dchc" style="margin-bottom:12px"><div class="dchh" style="margin-bottom:4px"><span>${ic} ${t}</span></div>${SHOP_ITEMS.filter(i=>i.k===k).map(shopRow).join('')}</div>`;
   V(`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 6px">
-    <button class="chip2" onclick="toHome()" aria-label="${en?'Back':'رجوع'}" style="font-size:18px;padding:8px 14px">←</button>
-    <div style="text-align:center;line-height:1.15"><b id='coinn2' style="font-size:26px">${COINS} 🪙</b><div class="m s" style="margin-top:2px">${en?'your balance':'رصيدك'}</div></div>
+    <span style="width:40px"></span>
+    <div style="text-align:center;line-height:1.15"><b id='coinn2' style="font-size:26px">${COINS} 🪙</b><div class="m s" style="margin-top:2px">${T4('رصيدك','your balance','ton solde','dein Guthaben')}</div></div>
     <span style="width:40px"></span>
   </div>
-  <h2 style="margin:6px 0 10px">🛍️ ${en?'Coin shop':'محل الكوينز'}</h2>
-  ${storeOn()?`<div class="dchc" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><div><div style="font-weight:800;font-size:15px">🪙 ${en?'Need more coins?':'محتاج كوينز أكتر؟'}</div><div class="m s">${en?'Buy a pack in the store':'اشتري باكيت من المتجر'}</div></div><button class="b bl" style="padding:8px 16px;font-size:14px" onclick="storeOpen()">${en?'See packs':'شوف الباكيتات'}</button></div>`:''}
+  <h2 style="margin:6px 0 10px">🛍️ ${T4('محل الكوينز','Coin shop','Boutique de coins','Coin-Laden')}</h2>
+  ${storeOn()?`<div class="dchc" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><div><div style="font-weight:800;font-size:15px">🪙 ${T4('محتاج كوينز أكتر؟','Need more coins?','Besoin de plus de coins ?','Mehr Coins nötig?')}</div><div class="m s">${T4('اشتري باكيت من المتجر','Buy a pack in the store','Achète un pack dans la boutique','Kauf ein Paket im Laden')}</div></div><button class="b bl" style="padding:8px 16px;font-size:14px" onclick="storeOpen()">${T4('شوف الباكيتات','See packs','Voir les packs','Pakete ansehen')}</button></div>`:''}
   <div class="dchc" id="dchbox" style="margin-bottom:10px">${dchInner()}</div>
   <div class="dchc" style="margin-bottom:10px;display:flex;align-items:center;gap:12px;justify-content:center">
     <span style="width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--surf);box-shadow:0 0 0 3px var(--fr,transparent);font-size:20px">👤</span>
     <span class="nc" style="font-weight:800;font-size:17px">${esc(shopPreviewName())}</span>
   </div>
-  <p class='m s' style='margin-bottom:10px'>${en?'Spend your coins on themes and cosmetics. Tap again to unequip.':'اصرف كوينزك على ثيمات وحاجات شكلية. اضغط تاني عشان تشيل التفعيل.'}</p>
-  ${sec('theme','🎨',en?'Themes':'الثيمات')}${sec('name','🔤',en?'Name colors':'ألوان الاسم')}${sec('frame','🖼️',en?'Avatar frames':'إطارات الصورة')}${sec('card','🃏',en?'Card backs (Oops)':'ظهور الكروت (Oops)')}${sec('fx','✨',en?'Win effects':'تأثيرات الفوز')}
-  ${btn(en?'How to earn coins':'إزاي أكسب كوينز؟','coinInfo()')}`);
+  <p class='m s' style='margin-bottom:10px'>${T4('اصرف كوينزك على ثيمات وحاجات شكلية. اضغط تاني عشان تشيل التفعيل.','Spend your coins on themes and cosmetics. Tap again to unequip.','Dépense tes coins en thèmes et en déco. Touche encore pour retirer.','Gib deine Coins für Themes und Deko aus. Nochmal tippen zum Ablegen.')}</p>
+  ${sec('theme','🎨',T4('الثيمات','Themes','Thèmes','Themes'))}${sec('name','🔤',T4('ألوان الاسم','Name colors','Couleurs du nom','Namensfarben'))}${sec('frame','🖼️',T4('إطارات الصورة','Avatar frames','Cadres d’avatar','Avatar-Rahmen'))}${sec('card','🃏',T4('ظهور الكروت (Oops)','Card backs (Oops)','Dos de cartes (Oops)','Kartenrücken (Oops)'))}${sec('fx','✨',T4('تأثيرات الفوز','Win effects','Effets de victoire','Sieg-Effekte'))}
+  ${btn(T4('إزاي أكسب كوينز؟','How to earn coins','Comment gagner des coins ?','Wie verdiene ich Coins?'),'coinInfo()')}`);
 }
 
 /* ===== coin store: buy coins with real money =====
@@ -420,9 +567,9 @@ function storePackCard(p){
   const en=LANG==='en';
   const price=en?('EGP '+p.price):(p.price+' جنيه مصري');
   const tag=p.tag?`<span style="position:absolute;inset-inline-end:8px;top:-9px;background:#F4C542;color:#3B2F47;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px">${en?'best value':'أفضل قيمة'}</span>`:'';
-  const act=STORE_LIVE
-    ?`<button class="b bl" style="padding:8px 12px;font-size:14px;width:100%" onclick="storeBuy('${p.id}')">${en?'Buy':'اشتري'}</button>`
-    :`<button class="b" style="padding:8px 12px;font-size:14px;width:100%;opacity:.55;cursor:default" disabled aria-disabled="true">${en?'Coming soon':'قريبًا'}</button>`;
+  /* pack card opens the checkout: the card is the way in, and the last step of the
+     checkout stays inert until payments are live. Marker: pack card opens the checkout */
+  const act=`<button class="b bl" style="padding:8px 12px;font-size:14px;width:100%" onclick="storeCheckout('${p.id}')">${en?'View pack':'شوف الباكيت'}</button>`;
   return `<div class="dchc" style="margin:0;padding:12px 10px;text-align:center;position:relative">${tag}
     <div style="font-size:24px;line-height:1.1">🪙</div>
     <div style="font-weight:800;font-size:21px;margin:2px 0 0">${p.coins.toLocaleString('en-US')}</div>
@@ -440,8 +587,8 @@ function storeOpen(){
   const note=STORE_LIVE?'':
     `<div class="dchc" style="background:#F4C542;border-color:#F4C542;color:#3B2F47;font-weight:800;font-size:14px;line-height:1.6;text-align:center">${en?'Buying is not open yet. Coming very soon.':'الشراء لسه مش مفتوح. قريب جدًا.'}</div>`;
   V(`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 6px">
-    <button class="chip2" onclick="shopOpen()" aria-label="${en?'Back':'رجوع'}" style="font-size:18px;padding:8px 14px">←</button>
-    <div style="text-align:center;line-height:1.15"><b id='coinn2' style="font-size:26px">${COINS} 🪙</b><div class="m s" style="margin-top:2px">${en?'your balance':'رصيدك'}</div></div>
+    <span style="width:40px"></span>
+    <div style="text-align:center;line-height:1.15"><b id='coinn2' style="font-size:26px">${COINS} 🪙</b><div class="m s" style="margin-top:2px">${T4('رصيدك','your balance','ton solde','dein Guthaben')}</div></div>
     <span style="width:40px"></span>
   </div>
   <h2 style="margin:6px 0 4px">🪙 ${en?'More coins':'كوينز أكتر'}</h2>
@@ -462,7 +609,7 @@ function dailyAmt(){return COIN_DAILY}
 function dailyBar(){
   if(!dailyDue())return '';
   const en=LANG==='en',s=dailyNextStreak();
-  return `<button class="b dly" id="dlyslot" onclick="dailyClaim()" style="margin-bottom:10px">🎁 ${en?'Daily gift':'مكافأة يومية'}: ${dailyAmt()} 🪙${s>1?` · 🔥 ${s} ${en?'days':'يوم'}`:''}</button>`;
+  return `<button class="b dly" id="dlyslot" onclick="dailyClaim()" style="margin-bottom:10px">${ICO.gift} ${en?'Daily gift':'مكافأة يومية'}: ${dailyAmt()} ${ICO.coin}${s>1?` · ${ICO.fire} ${s} ${en?'days':'يوم'}`:''}</button>`;
 }
 function dailyClaim(){
   if(!dailyDue())return;
@@ -475,13 +622,13 @@ function dailyClaim(){
 /* ===== daily challenges: 3 challenges, new set every day, reset at local midnight ===== */
 const DCHK='dch1';
 const DCH_POOL=[
- {id:'imp',type:'imp',goal:3,coin:25,ar:'العب 3 جولات إمبوستر',en:'Play 3 Imposter rounds'},
- {id:'bomb',type:'bomb',goal:3,coin:20,ar:'العب 3 جولات قنبلة',en:'Play 3 Bomb rounds'},
- {id:'gw',type:'gw_win',goal:2,coin:30,ar:'اكسب جولتين خمّن الشخصية',en:'Win 2 Guess the Character rounds'},
- {id:'oops',type:'oops_win',goal:2,coin:30,ar:'اكسب جولتين Oops',en:'Win 2 Oops rounds'},
- {id:'mil',type:'mil_win',goal:1,coin:25,ar:'اكسب جولة المليون',en:'Win a Millionaire round'},
- {id:'online',type:'online',goal:1,coin:40,ar:'اكسب جولة أونلاين',en:'Win an online round'},
- {id:'ask',type:'ask',goal:2,coin:10,ar:'اسأل كاثرين سؤالين',en:'Ask Catherine 2 questions'}
+ {id:'imp',type:'imp',goal:3,coin:25,ar:'العب 3 جولات إمبوستر',en:'Play 3 Imposter rounds',fr:'Joue 3 manches d’Imposteur',de:'Spiele 3 Imposter-Runden'},
+ {id:'bomb',type:'bomb',goal:3,coin:20,ar:'العب 3 جولات قنبلة',en:'Play 3 Bomb rounds',fr:'Joue 3 manches de Bombe',de:'Spiele 3 Bomben-Runden'},
+ {id:'gw',type:'gw_win',goal:2,coin:30,ar:'اكسب جولتين خمّن الشخصية',en:'Win 2 Guess the Character rounds',fr:'Gagne 2 manches de Devine le personnage',de:'Gewinne 2 Runden Wer ist es?'},
+ {id:'oops',type:'oops_win',goal:2,coin:30,ar:'اكسب جولتين Oops',en:'Win 2 Oops rounds',fr:'Gagne 2 manches d’Oops',de:'Gewinne 2 Oops-Runden'},
+ {id:'mil',type:'mil_win',goal:1,coin:25,ar:'اكسب جولة المليون',en:'Win a Millionaire round',fr:'Gagne une manche du Million',de:'Gewinne eine Millionär-Runde'},
+ {id:'online',type:'online',goal:1,coin:40,ar:'اكسب جولة أونلاين',en:'Win an online round',fr:'Gagne une manche en ligne',de:'Gewinne eine Online-Runde'},
+ {id:'ask',type:'ask',goal:2,coin:10,ar:'اسأل كاثرين سؤالين',en:'Ask Catherine 2 questions',fr:'Pose 2 questions à Catherine',de:'Stelle Catherine 2 Fragen'}
 ];
 function dchSeed(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h||1}
 function dchToday(){
@@ -501,15 +648,15 @@ function dchAdd(type){
     const cur=+x.p[c.id]||0;if(cur>=c.goal)return;
     x.p[c.id]=cur+1;hit=true;
     if(x.p[c.id]>=c.goal){x.c[c.id]=1;
-      setTimeout(()=>{coinAdd(c.coin);coinToast('🎯 '+(LANG==='en'?'Challenge done: ':'تحدي مكتمل: ')+(LANG==='en'?c.en:c.ar)+' +'+c.coin+' 🪙')},350)}
+      setTimeout(()=>{coinAdd(c.coin);coinToast('🎯 '+T4('تحدي مكتمل: ','Challenge done: ','Défi terminé : ','Aufgabe geschafft: ')+N4(c)+' +'+c.coin+' 🪙')},350)}
   });
   if(hit){dchSave(x);dchRender()}
 }
 function dchInner(){
   const x=dchGet(),en=LANG==='en';
-  return `<div class="dchh"><span>🎯 ${en?'Today challenges':'تحديات اليوم'}</span><small>${en?'new set every day':'بتتغير كل يوم'}</small></div>`+
+  return `<div class="dchh"><span>🎯 ${T4('تحديات اليوم','Today challenges','Défis du jour','Aufgaben von heute')}</span><small>${T4('بتتغير كل يوم','new set every day','nouveaux chaque jour','jeden Tag neu')}</small></div>`+
    dchToday().map(c=>{const v=Math.min(c.goal,+x.p[c.id]||0),done=!!x.c[c.id];
-     return `<div class="dchr"><span class="dchn">${done?'✅':(v>0?'🔸':'▫️')} ${esc(en?c.en:c.ar)}</span><span class="dchp">${done?(en?'done':'خلص'):v+'/'+c.goal} · +${c.coin} 🪙</span></div>`}).join('');
+     return `<div class="dchr"><span class="dchn">${done?'✅':(v>0?'🔸':'▫️')} ${esc(N4(c))}</span><span class="dchp">${done?T4('خلص','done','fait','erledigt'):v+'/'+c.goal} · +${c.coin} 🪙</span></div>`}).join('');
 }
 function dchRender(){const e=document.getElementById('dchbox');if(e)e.innerHTML=dchInner()}
 function dchCard(){return `<div class="dchc" id="dchbox">${dchInner()}</div>`}
@@ -594,13 +741,13 @@ const EN={
 'الامبوستر نجا من التصويت':'The imposter survived the vote',
 'كام كمبيوتر ضدك؟':'How many computers?','كام لاعب؟':'How many players?',
 'اذكر لاعب في الدوري الإيطالي':'Name a Serie A player','اذكر نادي في الدوري الإسباني':'Name a La Liga club','اذكر دولة فازت بكأس العالم':'Name a World Cup winner','اذكر نادي في الدوري المصري':'Name an Egyptian league club','اذكر ماركة مشروبات غازية':'Name a soft drink brand','اذكر أكلة بتتعمل بالأرز':'Name a dish made with rice','اذكر فيلم له أجزاء كتير':'Name a movie with many sequels','اذكر لاعب في ريال مدريد':'Name a Real Madrid player','اذكر فيلم كوميدي مصري':'Name an Egyptian comedy','اذكر مطعم وجبات سريعة':'Name a fast food restaurant','اذكر فيلم لأحمد حلمي':'Name an Ahmed Helmy movie','اذكر لاعب بيلبس رقم':'Name a player who wears number','اذكر فيلم أنيميشن':'Name an animated movie','اذكر فيلم رومانسي':'Name a romantic movie','اذكر لاعب برازيلي':'Name a Brazilian player','اذكر مسلسل رمضاني':'Name a Ramadan series','اذكر نادي إنجليزي':'Name an English club','اذكر أكلة بتتشوى':'Name a grilled dish','اذكر شخصية كرتون':'Name a cartoon character','اذكر ممثل أمريكي':'Name an American actor','اذكر ممثلة مصرية':'Name an Egyptian actress','اذكر أكلة مصرية':'Name an Egyptian dish','اذكر فاكهة صيفي':'Name a summer fruit','اذكر مخرج مشهور':'Name a famous director','اذكر مدرب مشهور':'Name a famous coach','اذكر ملعب مشهور':'Name a famous stadium','اذكر نوع حلويات':'Name a type of dessert','اذكر نوع مكرونة':'Name a type of pasta','اذكر أكلة شارع':'Name a street food','اذكر حارس مرمى':'Name a goalkeeper','اذكر خضار ورقي':'Name a leafy vegetable','اذكر فيلم أكشن':'Name an action movie','اذكر لاعب مصري':'Name an Egyptian player','اذكر فيلم رعب':'Name a horror movie','اذكر نوع جبنة':'Name a type of cheese','اذكر نوع عصير':'Name a type of juice',
-'لاعب جديد':'New player','تعديل الاسم':'Edit name','الامبوستر يختار الكلمة':'The imposter picks the word','محتاج لاعبين على الأقل':'Need at least two players','لاعبين على الأقل':'players at least','محتاج':'Need',
+'لاعب جديد':'New player','تعديل الاسم':'Edit name','الامبوستر يختار الكلمة':'The imposter picks the word','محتاج لاعبين اتنين على الأقل':'Need at least two players','لاعبين على الأقل':'players at least','محتاج':'Need',
 'الكمبيوتر':'Computer','كمبيوتر':'Computer','الامبوستر عرف الكلمة':'The imposter got the word','الامبوستر مخمّنش صح':'The imposter guessed wrong','كلمة الامبوستر كانت:':"The imposter's word was:",'اختار أنواع الأسئلة':'Choose question types','أعطِ الموبايل للاعب':'Hand the phone to player','صعبة، غيّر السؤال':'Too hard, change it','وأرجع بيدقًا للبيت':'and sent a pawn home','اكتب الاسم الأول':'Enter a name first','حركة واحدة متاحة':'only one move available','الكمبيوتر بيفكر…':'The computer is thinking…','بيادق في «البيت»':'pawns in "Home"','ودخل ممر القلعة':'and entered the castle lane','أعطِ الهاتف إلى':'Hand the phone to','ابدأ بسحب كارت':'Start by drawing a card','الاسم ده موجود':'Name already exists','إخفاء والتالي':'Hide & next','اختار شخصيتك':'Choose your character','القطرة الملونة':'the colored drop','الصوت: شغال':'Sound: on','الصوت: مقفول':'Sound: off','القنبلة فرقعت!':'The bomb exploded!','الكمبيوتر سأل:':'The computer asked:','رجوع للرئيسية':'Back to home','سحبت':'drew','سحب':'drew','اختار شخصيتك!':'Choose your character!','تأكيد التخمين':'Confirm guess','تبديل':'Swap','ضربة':'Hit','عدد اللاعبين':'Number of players','إعادة اللعب':'Play again','ابدأ اللعبة':'Start game','الامبوستر هو':'The imposter is','تغيير الفئة':'Change category','خانة واحدة':'1 tile','خانتين':'2 tiles','خانات':'tiles','خانة':'tiles','خمّن الشخصية':'Guess Who','دورك':'Your turn','دور':'Turn:','شاكك في مين؟':'Who do you suspect?','وبدّل المكان':'and swapped places','إنهاء الدور':'End turn','اختار الفئة':'Choose a category','اعرض كلمتي':'Show my word','الدور على':'Turn:','اللي اتخمّن':'Guessed','كسبت':'won','كسب':'won','ونزل زحليقة':'and took a slide','ووصل القلعة':'and reached the castle','اسم اللاعب':'Player name','الإعدادات':'Settings','موسيقى الخلفية':'Background music','الموسيقى':'Music','العب تاني':'Play again','تخمّن إنها':'Guess it is','خانات آمنة':'safe tiles','خصمك اختار':'Opponent chose','سوبر ماركت':'Supermarket','فزت':'won','فاز':'won','كرة القدم':'Football','كل الأنواع':'all types','لاعب جديد':'New player','التصويت ·':'Voting ·','بأي بيدق':'with any pawn','تخمين غلط':'wrong guess','حتى بيدقك':'even yours','دور جديد':'New round','أنت برّه':'You are out','السعودية':'Saudi Arabia','القائمة':'Menu','اللاعبين':'Players','تخمين صح':'correct guess','كيف تلعب':'How to play','لكل لاعب':'Each player has','أفلام':'Movies','أكلات':'Food','إسبانيا':'Spain','إيطاليا':'Italy','الأحمر':'Red','الأخضر':'Green','الأزرق':'Blue','الأصفر':'Yellow','التالي':'Next','العب ضد':'Play vs','القنبلة':'Bomb','الكلمة:':'Word:','تقدّم':'Move','حيوانات':'Animals','عشوائي':'Random','لاعبين':'players','للخلف':'Back','أمريكا':'USA','ارجع':'Move back','السؤال':'Question','الفئة:':'Category:','الكروت':'Cards','اللاعب':'Player','النقاط':'Points','تعديل':'Edit','عشوائي':'Random','لاعب':'Player','مستشفى':'Hospital','موسيقي':'Musician','أماكن':'Places','أنت':'You','إغلاق':'Close','إلغاء':'Cancel','الصين':'China','العب':'Play','الهند':'India','بيتزا':'Pizza','تأكيد':'Confirm','تمام!':'Done!','تمام':'OK','جاهز':'Ready','خسران':'loses','خمّنت':'You guessed','دلفين':'Dolphin','زرافة':'Giraffe','سوريا':'Syria','شخصية':'character','فرنسا':'France','كافيه':'Cafe','محامي':'Lawyer','مدرسة':'School','مهندس':'Engineer','ميكس':'Mix','نودلز':'Noodles','وظائف':'Jobs','أيوه':'Yes','اسأل':'Ask','برجر':'Burger','حصان':'Horse','حفظ':'Save','خروج':'Exit','خمّن':'Guess','رجوع':'Back','سوشي':'Sushi','شاطئ':'Beach','شرطي':'Police officer','صديق':'a friend','طباخ':'Chef','طبيب':'Doctor','طيار':'Pilot','فندق':'Hotel','كشري':'Koshary','لوحة':'board','مدرس':'Teacher','مطار':'Airport','أسد':'Lion','أكل':'Food','بن':'Ben','تم':'Done','حذف':'Delete','خطأ':'Wrong','دول':'Countries','فيل':'Elephant','قطة':'Cat','كلب':'Dog','مصر':'Egypt','مول':'Mall','نمر':'Tiger','لا':'No','من':'of','اضغط عشان تبدأ':'Tap to start','في':'in',
 'ليلى':'Layla','تامر':'Tamer','سارة':'Sara','منى':'Mona','حسن':'Hassan','روز':'Rose','جاك':'Jack','ليا':'Lia','رامي':'Rami','آية':'Aya','بيلا':'Bella','صوفيا':'Sophia','جون':'John','هدى':'Huda','ثيو':'Theo','آني':'Annie','بول':'Paul','أوليفيا':'Olivia','كلوي':'Chloe','نورا':'Nora','جيمس':'James','بيل':'Bill','جوليا':'Julia','ناعومي':'Naomi','ريان':'Ryan','داود':'David','ميلا':'Mila','يوسف':'Youssef','عمر':'Omar',
 'لون البشرة':'Skin tone','الجنس':'Gender','لون العين':'Eye color','إكسسوارات':'Accessories','طول الشعر':'Hair length','لون الشعر':'Hair color','اللحية':'Facial hair','فاتح':'Light','وسط':'Medium','غامق':'Dark','ولد':'Boy','بنت':'Girl','بني':'Brown','أزرق':'Blue','أخضر':'Green','نظارة':'Glasses','قبعة':'Hat','حلق':'Earrings','لا يوجد':'None','أصلع':'Bald','قصير':'Short','طويل':'Long','أسود':'Black','أشقر':'Blonde','أحمر':'Red','رمادي':'Gray','شنب':'Mustache','لحية':'Beard',
 'اختار':'Choose','اختار شخصيتك:':'Choose your character:','اسأل أسئلة':'Ask questions','كام':'How many','تحتاج':'Need','على الأقل':'at least','ضدك':'against you','اللي':'that','الشخصية':'character','أنت +':'You +','خصمك':'opponent','الدور':'turn','الدور على:':'Turn:','دور ':'Turn:'
 ,'شاورما':'Shawarma','ملوخية':'Molokhia','باستا':'Pasta','كبسة':'Kabsa','فطير':'Feteer','حمص':'Hummus','فلافل':'Falafel','سمك مشوي':'Grilled fish','آيس كريم':'Ice cream','كنافة':'Kunafa','بطاطس مقلية':'French fries','صيدلي':'Pharmacist','نجار':'Carpenter','سواق':'Driver','ممرض':'Nurse','صحفي':'Journalist','مصور':'Photographer','حلاق':'Barber','مهندس معماري':'Architect','تمساح':'Crocodile','بومة':'Owl','غوريلا':'Gorilla','بطريق':'Penguin','ثعبان':'Snake','خفاش':'Bat','جمل':'Camel','ذئب':'Wolf','ملعب':'Stadium','متحف':'Museum','مكتبة':'Library','محطة قطار':'Train station','حديقة حيوان':'Zoo','برج':'Tower','صحراء':'Desert','جزيرة':'Island','اليابان':'Japan','البرازيل':'Brazil','تركيا':'Turkey','المغرب':'Morocco','كندا':'Canada','ألمانيا':'Germany','الأرجنتين':'Argentina'};
-Object.assign(EN,{'ورجع للبيت 🏠':'and went back home 🏠','ولو عدّى البداية بيرجع للبيت':'if it passes the start it goes back home','الوضع الداكن':'Dark mode','سأل:':'asked:','المستوى':'Level','اختار المستوى':'Choose level','عادي':'Normal','صعب':'Hard','اكستريم':'Extreme','دور الكمبيوتر':"Computer's turn",'الكمبيوتر بيفكر…':'Computer is thinking…','الكمبيوتر بيخمّن…':'Computer is guessing…','الكمبيوتر بيسأل:':'Computer asks:','الكمبيوتر بيشيل الشخصيات المستبعدة…':'Computer is eliminating characters…','الكمبيوتر خلّص دوره':'Computer finished its turn'});
+Object.assign(EN,{'متابعة':'Continue','ورجع للبيت 🏠':'and went back home 🏠','ولو عدّى البداية بيرجع للبيت':'if it passes the start it goes back home','الوضع الداكن':'Dark mode','سأل:':'asked:','المستوى':'Level','اختار المستوى':'Choose level','عادي':'Normal','صعب':'Hard','اكستريم':'Extreme','دور الكمبيوتر':"Computer's turn",'الكمبيوتر بيفكر…':'Computer is thinking…','الكمبيوتر بيخمّن…':'Computer is guessing…','الكمبيوتر بيسأل:':'Computer asks:','الكمبيوتر بيشيل الشخصيات المستبعدة…':'Computer is eliminating characters…','الكمبيوتر خلّص دوره':'Computer finished its turn'});
 delete EN['دور '];delete EN['الدور على:'];delete EN['اختار شخصيتك:'];
 Object.assign(EN,{'الجودة (الدقة)':'Quality (Resolution)','الحركة (الفريمات)':'Motion (Frames)','الصوت':'Sound','الاهتزاز':'Vibration','شغال':'On','مقفول':'Off','عالية':'High','متوسطة':'Medium','منخفضة':'Low','كاملة · 60':'Full · 60','خفيفة · 30':'Light · 30','بدون':'None','الاهتزاز بيشتغل على الموبايلات اللي بتدعمه بس. الجودة المنخفضة والحركة الخفيفة بيوفّروا البطارية ويخلّوا اللعب أسلس على الأجهزة الضعيفة.':'Vibration only works on phones that support it. Low quality and light motion save battery and run smoother on weak devices.'});
 Object.assign(EN,{'تابعنا':'Follow us','تيك توك':'TikTok','فيسبوك':'Facebook'});
@@ -616,15 +763,30 @@ Object.assign(EN,{'المتابعة بجوجل':'Continue with Google','العب
 Object.assign(EN,{'تسريحة الشعر':'Hair style','كيرلي':'Curly','كعكة':'Bun','سيف':'Saif','كريم':'Karim','جنى':'Jana','مريم':'Mariam','فريدة':'Farida','زياد':'Ziyad','آدم':'Adam','سلمى':'Salma','ياسين':'Yassin','حبيبة':'Habiba','كمبيوتر':'Computer','مساعدة':'Help','اسأل عن اللعبة…':'Ask about the game…','أرسل':'Send','الجديد':'News','الإشعارات':'Notifications','مفيش إشعارات جديدة 🎉':'No new notifications 🎉','بقى أونلاين 🟢':'is online 🟢','إيه الجديد':'What is new','🔔 الإشعارات':'🔔 Notifications','مساعد اللعبة':'Game helper','يجاوب عن اللعبة بس':'Answers about the game only','رسائل جديدة':'New messages'});
 Object.assign(EN,{'كاثرين 🤖':'Catherine 🤖','اسألني عن اللعبة أو أي حاجة تانية':'Ask me about the game or anything else','رسالة صوتية':'Voice message','ابعت لصحابك':'Send to your friends'});
 Object.assign(EN,{'مش قادر يوصل لصاحب الغرفة. غالبًا الشبكة بتمنع الاتصال المباشر بين الجهازين. جرّبوا نفس الواي فاي أو شبكة تانية (لسه بنحاول…)':'Could not reach the host. Your network is probably blocking the direct connection between the devices. Try the same Wi-Fi or another network (still trying…)','لسه بيحاول يتصل بصاحب الغرفة…':'Still trying to reach the host…','الغرفة مش موجودة — اتأكد من الكود وإن صاحب الغرفة لسه فيها':'Room not found. Check the code and make sure the host is still in the room'});
-const FRM={'من سيربح المليون':'Qui veut gagner des millions','المليون':'Le Million','جاوب صح، اجمع أكتر، واوصل للمليون!':'Réponds juste, gagne plus, et atteins le million !','المواضيع':'Thèmes','الصعوبة':'Difficulté','عدد الأسئلة لكل لاعب':'Questions par joueur','📈 متدرج (من عادي لاكستريم)':'📈 Progressif (normal à extrême)','🟢 عادي':'🟢 Normal','🟡 صعب':'🟡 Difficile','🔴 اكستريم':'🔴 Extrême','ثقافة عامة':'Culture générale','كورة':'Football','أعلام الدول':'Drapeaux','أضف لاعب واحد على الأقل':'Ajoute au moins un joueur','جاهز':'Prêt','التالي':'Suivant','النتيجة النهائية':'Résultats finaux','إجابة صحيحة!':'Bonne réponse !','إجابة غلط':'Mauvaise réponse','خمّن الدولة من العلم':'Devine le pays d\'après le drapeau','محدش جاوب صح المرة دي':'Personne n\'a trouvé cette fois','فازوا!':'gagnent !','فاز!':'gagne !','تغيير الإعدادات':'Changer les réglages','أعطِ الهاتف إلى':'Passe le téléphone à','في دورك اسحب كارت، وبعدين اضغط على البيدق المضيء اللي عايز تحرّكه. لو فيه حركة واحدة بس بتتنفذ لوحدها.':'À ton tour, tire une carte, puis touche le pion allumé que tu veux déplacer. S\'il n\'y a qu\'un seul coup possible, il se joue tout seul.','البيدق يلف لفة واحدة حول اللوحة، وبعدها يدخل ممر قلعته الملون':'Un pion fait un tour du plateau, puis entre dans l\'allée colorée de son château','ثم القلعة. لازم توصل القلعة بالعدد المظبوط.':'puis le château. Il faut atteindre le château avec le compte exact.','تقدّم للأمام، أو أخرج بيدقًا من البيت لخانة الخروج':'Avance, ou sors un pion de la maison vers la case de départ','لو مفيش حركة ممكنة بالكارت، الدور بيعدّي تلقائي.':'Si aucun coup n\'est possible avec la carte, le tour passe automatiquement.','أول واحد يوصّل بيادقه الثلاثة للقلعة يفوز.':'Le premier à amener ses trois pions au château gagne.','اختار نوع أو أكتر، أو عشوائي لكل الأنواع':'Choisis un ou plusieurs types, ou Aléatoire pour tous','تقدّم بأي بيدق على المسار أو في الممر':'Avance avec n\'importe quel pion sur la piste ou dans l\'allée','لو مقفول: الامبوستر بيشوف':'Si c\'est coupé : l\'imposteur voit','اضغط على القنبلة لتمريرها للي بعدك':'Touche la bombe pour la passer au suivant','اللاعب التاني يبعد عينه عن الشاشة':'L\'autre joueur détourne les yeux','اتكشف بالتصويت':'Démasqué au vote','نجا من التصويت':'A survécu au vote','تلعبوا بالتناوب مع عقارب الساعة.':'Vous jouez chacun votre tour dans le sens des aiguilles d\'une montre.','لا توجد حركة متاحة بهذا الكارت':'Aucun coup possible avec cette carte','اختار شخصيتك في بداية اللعبة.':'Choisis ton personnage au début de la partie.','اضغط على الكروت في المنتصف':'Touche les cartes au milieu','أو أخرج بيدقًا من البيت':'ou sors un pion de la maison','ارجع للخلف ببيدق على المسار':'Recule avec un pion sur la piste','للخلف ببيدق على المسار':'en arrière avec un pion sur la piste','مش من البيت ولا الممر':'ni de la maison ni de l\'allée','الامبوستر ياخد كلمة مختلفة':'L\'imposteur reçoit un mot différent','الامبوستر نجا من التصويت':'L\'imposteur a survécu au vote','كام كمبيوتر ضدك؟':'Combien d\'ordinateurs ?','كام لاعب؟':'Combien de joueurs ?','اذكر لاعب في الدوري الإيطالي':'Cite un joueur de Serie A','اذكر نادي في الدوري الإسباني':'Cite un club de Liga','اذكر دولة فازت بكأس العالم':'Cite un pays qui a gagné la Coupe du monde','اذكر نادي في الدوري المصري':'Cite un club du championnat égyptien','اذكر ماركة مشروبات غازية':'Cite une marque de soda','اذكر أكلة بتتعمل بالأرز':'Cite un plat à base de riz','اذكر فيلم له أجزاء كتير':'Cite un film avec beaucoup de suites','اذكر لاعب في ريال مدريد':'Cite un joueur du Real Madrid','اذكر فيلم كوميدي مصري':'Cite une comédie égyptienne','اذكر مطعم وجبات سريعة':'Cite un fast-food','اذكر فيلم لأحمد حلمي':'Cite un film d\'Ahmed Helmy','اذكر لاعب بيلبس رقم':'Cite un joueur qui porte le numéro','اذكر فيلم أنيميشن':'Cite un film d\'animation','اذكر فيلم رومانسي':'Cite un film romantique','اذكر لاعب برازيلي':'Cite un joueur brésilien','اذكر مسلسل رمضاني':'Cite une série du Ramadan','اذكر نادي إنجليزي':'Cite un club anglais','اذكر أكلة بتتشوى':'Cite un plat grillé','اذكر شخصية كرتون':'Cite un personnage de dessin animé','اذكر ممثل أمريكي':'Cite un acteur américain','اذكر ممثلة مصرية':'Cite une actrice égyptienne','اذكر أكلة مصرية':'Cite un plat égyptien','اذكر فاكهة صيفي':'Cite un fruit d\'été','اذكر مخرج مشهور':'Cite un réalisateur célèbre','اذكر مدرب مشهور':'Cite un entraîneur célèbre','اذكر ملعب مشهور':'Cite un stade célèbre','اذكر نوع حلويات':'Cite un type de dessert','اذكر نوع مكرونة':'Cite un type de pâtes','اذكر أكلة شارع':'Cite un plat de rue','اذكر حارس مرمى':'Cite un gardien de but','اذكر خضار ورقي':'Cite un légume vert','اذكر فيلم أكشن':'Cite un film d\'action','اذكر لاعب مصري':'Cite un joueur égyptien','اذكر فيلم رعب':'Cite un film d\'horreur','اذكر نوع جبنة':'Cite un type de fromage','اذكر نوع عصير':'Cite un jus','لاعب جديد':'Nouveau joueur','تعديل الاسم':'Modifier le nom','الامبوستر يختار الكلمة':'L\'imposteur choisit le mot','محتاج لاعبين على الأقل':'Il faut au moins deux joueurs','لاعبين على الأقل':'joueurs au minimum','محتاج':'Il faut','الكمبيوتر':'Ordinateur','كمبيوتر':'ordinateur','الامبوستر عرف الكلمة':'L\'imposteur a trouvé le mot','الامبوستر مخمّنش صح':'L\'imposteur n\'a pas trouvé','اختار أنواع الأسئلة':'Choisis les types de questions','أعطِ الموبايل للاعب':'Passe le téléphone au joueur','صعبة، غيّر السؤال':'Trop dur, change de question','وأرجع بيدقًا للبيت':'et a renvoyé un pion à la maison','اكتب الاسم الأول':'Écris d\'abord un nom','حركة واحدة متاحة':'un seul coup possible','الكمبيوتر بيفكر…':'L\'ordinateur réfléchit…','بيادق في «البيت»':'pions dans la « maison »','ودخل ممر القلعة':'et est entré dans l\'allée du château','أعطِ الهاتف إلى':'Passe le téléphone à','ابدأ بسحب كارت':'Commence par tirer une carte','الاسم ده موجود':'Ce nom existe déjà','إخفاء والتالي':'Cacher et suivant','اختار شخصيتك':'Choisis ton personnage','القطرة الملونة':'la goutte colorée','الصوت: شغال':'Son : activé','الصوت: مقفول':'Son : coupé','القنبلة فرقعت!':'La bombe a explosé !','الكمبيوتر سأل:':'L\'ordinateur a demandé :','رجوع للرئيسية':'Retour à l\'accueil','سحبت':'a tiré','سحب':'a tiré','اختار شخصيتك!':'Choisis ton personnage !','تأكيد التخمين':'Confirmer la réponse','تبديل':'Échanger','ضربة':'Touché','عدد اللاعبين':'Nombre de joueurs','إعادة اللعب':'Rejouer','ابدأ اللعبة':'Commencer la partie','الامبوستر هو':'L\'imposteur est','تغيير الفئة':'Changer de catégorie','خانة واحدة':'1 case','خانتين':'2 cases','خانات':'cases','خانة':'cases','خمّن الشخصية':'Qui est-ce ?','دورك':'À toi','دور':'Tour :','شاكك في مين؟':'Qui soupçonnes-tu ?','وبدّل المكان':'et a échangé les places','إنهاء الدور':'Fin du tour','اختار الفئة':'Choisis une catégorie','اعرض كلمتي':'Voir mon mot','الدور على':'Au tour de','اللي اتخمّن':'Trouvé','كسبت':'a gagné','كسب':'gagne','ونزل زحليقة':'et a pris le toboggan','ووصل القلعة':'et a atteint le château','اسم اللاعب':'Nom du joueur','الإعدادات':'Réglages','موسيقى الخلفية':'Musique de fond','الموسيقى':'Musique','العب تاني':'Rejouer','تخمّن إنها':'Devine que c\'est','خانات آمنة':'cases sûres','خصمك اختار':'L\'adversaire a choisi','سوبر ماركت':'Supermarché','فزت':'gagné','فاز':'gagne','كرة القدم':'Football','كل الأنواع':'tous les types','لاعب جديد':'Nouveau joueur','التصويت ·':'Vote ·','بأي بيدق':'avec n\'importe quel pion','تخمين غلط':'mauvaise réponse','حتى بيدقك':'même le tien','دور جديد':'Nouveau tour','أنت برّه':'Tu es éliminé','السعودية':'Arabie saoudite','القائمة':'Menu','اللاعبين':'Joueurs','تخمين صح':'bonne réponse','كيف تلعب':'Comment jouer','لكل لاعب':'Chaque joueur a','أفلام':'Films','أكلات':'Plats','إسبانيا':'Espagne','إيطاليا':'Italie','الأحمر':'Rouge','الأخضر':'Vert','الأزرق':'Bleu','الأصفر':'Jaune','التالي':'Suivant','العب ضد':'Jouer contre','القنبلة':'La bombe','الكلمة:':'Mot :','تقدّم':'Avancer','حيوانات':'Animaux','عشوائي':'Aléatoire','لاعبين':'joueurs','للخلف':'Reculer','أمريكا':'États-Unis','ارجع':'Recule','السؤال':'Question','الفئة:':'Catégorie :','الكروت':'Cartes','اللاعب':'Joueur','النقاط':'Points','تعديل':'Modifier','عشوائي':'Aléatoire','لاعب':'Joueur','مستشفى':'Hôpital','موسيقي':'Musicien','أماكن':'Lieux','أنت':'Toi','إغلاق':'Fermer','إلغاء':'Annuler','الصين':'Chine','العب':'Jouer','الهند':'Inde','بيتزا':'Pizza','تأكيد':'Confirmer','تمام!':'Parfait !','تمام':'D\'accord','جاهز':'Prêt','خسران':'perd','خمّنت':'Tu as deviné','دلفين':'Dauphin','زرافة':'Girafe','سوريا':'Syrie','شخصية':'personnage','فرنسا':'France','كافيه':'Café','محامي':'Avocat','مدرسة':'École','مهندس':'Ingénieur','ميكس':'Mix','نودلز':'Nouilles','وظائف':'Métiers','أيوه':'Oui','اسأل':'Demander','برجر':'Burger','حصان':'Cheval','حفظ':'Enregistrer','خروج':'Quitter','خمّن':'Deviner','رجوع':'Retour','سوشي':'Sushi','شاطئ':'Plage','شرطي':'Policier','صديق':'un ami','طباخ':'Cuisinier','طبيب':'Médecin','طيار':'Pilote','فندق':'Hôtel','كشري':'Koshary','لوحة':'plateau','مدرس':'Professeur','مطار':'Aéroport','أسد':'Lion','أكل':'Nourriture','بن':'Ben','تم':'Terminé','حذف':'Supprimer','خطأ':'Faux','دول':'Pays','فيل':'Éléphant','قطة':'Chat','كلب':'Chien','مصر':'Égypte','مول':'Centre commercial','نمر':'Tigre','لا':'Non','من':'de','اضغط عشان تبدأ':'Touche pour commencer','في':'dans','ليلى':'Layla','تامر':'Tamer','سارة':'Sara','منى':'Mona','حسن':'Hassan','روز':'Rose','جاك':'Jack','ليا':'Lia','رامي':'Rami','آية':'Aya','بيلا':'Bella','صوفيا':'Sophia','جون':'John','هدى':'Huda','ثيو':'Theo','آني':'Annie','بول':'Paul','أوليفيا':'Olivia','كلوي':'Chloe','نورا':'Nora','جيمس':'James','بيل':'Bill','جوليا':'Julia','ناعومي':'Naomi','ريان':'Ryan','داود':'David','ميلا':'Mila','يوسف':'Youssef','عمر':'Omar','لون البشرة':'Carnation','الجنس':'Genre','لون العين':'Couleur des yeux','إكسسوارات':'Accessoires','طول الشعر':'Longueur des cheveux','لون الشعر':'Couleur des cheveux','اللحية':'Barbe','فاتح':'Clair','وسط':'Moyen','غامق':'Foncé','ولد':'Garçon','بنت':'Fille','بني':'Marron','أزرق':'Bleu','أخضر':'Vert','نظارة':'Lunettes','قبعة':'Chapeau','حلق':'Boucles d\'oreilles','لا يوجد':'Aucun','أصلع':'Chauve','قصير':'Court','طويل':'Long','أسود':'Noir','أشقر':'Blond','أحمر':'Roux','رمادي':'Gris','شنب':'Moustache','لحية':'Barbe','اختار':'Choisir','اختار شخصيتك:':'Choisis ton personnage :','اسأل أسئلة':'Pose des questions','كام':'Combien','تحتاج':'Il faut','على الأقل':'au moins','ضدك':'contre toi','اللي':'qui','الشخصية':'personnage','أنت +':'Toi +','خصمك':'adversaire','الدور':'tour','الدور على:':'Au tour de :','دور ':'Tour ','شاورما':'Chawarma','ملوخية':'Moloukhia','باستا':'Pâtes','كبسة':'Kabsa','فطير':'Feteer','حمص':'Houmous','فلافل':'Falafel','سمك مشوي':'Poisson grillé','آيس كريم':'Glace','كنافة':'Konafa','بطاطس مقلية':'Frites','صيدلي':'Pharmacien','نجار':'Charpentier','سواق':'Chauffeur','ممرض':'Infirmier','صحفي':'Journaliste','مصور':'Photographe','حلاق':'Coiffeur','مهندس معماري':'Architecte','تمساح':'Crocodile','بومة':'Chouette','غوريلا':'Gorille','بطريق':'Pingouin','ثعبان':'Serpent','خفاش':'Chauve-souris','جمل':'Chameau','ذئب':'Loup','ملعب':'Stade','متحف':'Musée','مكتبة':'Bibliothèque','محطة قطار':'Gare','حديقة حيوان':'Zoo','برج':'Tour','صحراء':'Désert','جزيرة':'Île','اليابان':'Japon','البرازيل':'Brésil','تركيا':'Turquie','المغرب':'Maroc','كندا':'Canada','ألمانيا':'Allemagne','الأرجنتين':'Argentine'};
-const DEM={'من سيربح المليون':'Wer wird Millionär','المليون':'Millionär','جاوب صح، اجمع أكتر، واوصل للمليون!':'Antworte richtig, sammle mehr und erreiche die Million!','المواضيع':'Themen','الصعوبة':'Schwierigkeit','عدد الأسئلة لكل لاعب':'Fragen pro Spieler','📈 متدرج (من عادي لاكستريم)':'📈 Steigend (normal bis extrem)','🟢 عادي':'🟢 Normal','🟡 صعب':'🟡 Schwer','🔴 اكستريم':'🔴 Extrem','ثقافة عامة':'Allgemeinwissen','كورة':'Fußball','أعلام الدول':'Flaggen','أضف لاعب واحد على الأقل':'Füge mindestens einen Spieler hinzu','جاهز':'Bereit','التالي':'Weiter','النتيجة النهائية':'Endergebnis','إجابة صحيحة!':'Richtig!','إجابة غلط':'Falsche Antwort','خمّن الدولة من العلم':'Errate das Land an der Flagge','محدش جاوب صح المرة دي':'Diesmal hat es keiner gewusst','فازوا!':'gewinnen!','فاز!':'gewinnt!','تغيير الإعدادات':'Einstellungen ändern','أعطِ الهاتف إلى':'Gib das Handy an','في دورك اسحب كارت، وبعدين اضغط على البيدق المضيء اللي عايز تحرّكه. لو فيه حركة واحدة بس بتتنفذ لوحدها.':'Zieh zuerst eine Karte und tippe dann die leuchtende Figur an, die du bewegen willst. Gibt es nur einen Zug, läuft er von selbst.','البيدق يلف لفة واحدة حول اللوحة، وبعدها يدخل ممر قلعته الملون':'Eine Figur läuft einmal ums Brett und geht dann in die farbige Gasse ihrer Burg','ثم القلعة. لازم توصل القلعة بالعدد المظبوط.':'dann die Burg. Du musst die Burg mit der genauen Zahl erreichen.','تقدّم للأمام، أو أخرج بيدقًا من البيت لخانة الخروج':'Zieh vorwärts oder hol eine Figur aus dem Haus auf das Startfeld','لو مفيش حركة ممكنة بالكارت، الدور بيعدّي تلقائي.':'Ist mit der Karte kein Zug möglich, geht der Zug automatisch weiter.','أول واحد يوصّل بيادقه الثلاثة للقلعة يفوز.':'Wer zuerst alle drei Figuren zur Burg bringt, gewinnt.','اختار نوع أو أكتر، أو عشوائي لكل الأنواع':'Wähle eine oder mehrere Arten, oder Zufall für alle','تقدّم بأي بيدق على المسار أو في الممر':'Zieh mit einer beliebigen Figur auf der Strecke oder in der Gasse','لو مقفول: الامبوستر بيشوف':'Wenn aus: der Imposter sieht','اضغط على القنبلة لتمريرها للي بعدك':'Tippe die Bombe an, um sie weiterzugeben','اللاعب التاني يبعد عينه عن الشاشة':'Der andere Spieler schaut weg','اتكشف بالتصويت':'Bei der Abstimmung erwischt','نجا من التصويت':'Abstimmung überlebt','تلعبوا بالتناوب مع عقارب الساعة.':'Ihr spielt abwechselnd im Uhrzeigersinn.','لا توجد حركة متاحة بهذا الكارت':'Mit dieser Karte ist kein Zug möglich','اختار شخصيتك في بداية اللعبة.':'Wähle deine Figur am Anfang der Partie.','اضغط على الكروت في المنتصف':'Tippe auf die Karten in der Mitte','أو أخرج بيدقًا من البيت':'oder hol eine Figur aus dem Haus','ارجع للخلف ببيدق على المسار':'Geh mit einer Figur auf der Strecke zurück','للخلف ببيدق على المسار':'zurück mit einer Figur auf der Strecke','مش من البيت ولا الممر':'nicht aus dem Haus oder der Gasse','الامبوستر ياخد كلمة مختلفة':'Der Imposter bekommt ein anderes Wort','الامبوستر نجا من التصويت':'Der Imposter hat die Abstimmung überlebt','كام كمبيوتر ضدك؟':'Wie viele Computer?','كام لاعب؟':'Wie viele Spieler?','اذكر لاعب في الدوري الإيطالي':'Nenne einen Spieler der Serie A','اذكر نادي في الدوري الإسباني':'Nenne einen Verein der La Liga','اذكر دولة فازت بكأس العالم':'Nenne ein Land, das die WM gewonnen hat','اذكر نادي في الدوري المصري':'Nenne einen Verein der ägyptischen Liga','اذكر ماركة مشروبات غازية':'Nenne eine Limonadenmarke','اذكر أكلة بتتعمل بالأرز':'Nenne ein Gericht mit Reis','اذكر فيلم له أجزاء كتير':'Nenne einen Film mit vielen Fortsetzungen','اذكر لاعب في ريال مدريد':'Nenne einen Spieler von Real Madrid','اذكر فيلم كوميدي مصري':'Nenne eine ägyptische Komödie','اذكر مطعم وجبات سريعة':'Nenne einen Fast-Food-Laden','اذكر فيلم لأحمد حلمي':'Nenne einen Film mit Ahmed Helmy','اذكر لاعب بيلبس رقم':'Nenne einen Spieler mit der Nummer','اذكر فيلم أنيميشن':'Nenne einen Animationsfilm','اذكر فيلم رومانسي':'Nenne einen Liebesfilm','اذكر لاعب برازيلي':'Nenne einen brasilianischen Spieler','اذكر مسلسل رمضاني':'Nenne eine Ramadan-Serie','اذكر نادي إنجليزي':'Nenne einen englischen Verein','اذكر أكلة بتتشوى':'Nenne ein Grillgericht','اذكر شخصية كرتون':'Nenne eine Zeichentrickfigur','اذكر ممثل أمريكي':'Nenne einen amerikanischen Schauspieler','اذكر ممثلة مصرية':'Nenne eine ägyptische Schauspielerin','اذكر أكلة مصرية':'Nenne ein ägyptisches Gericht','اذكر فاكهة صيفي':'Nenne eine Sommerfrucht','اذكر مخرج مشهور':'Nenne einen berühmten Regisseur','اذكر مدرب مشهور':'Nenne einen berühmten Trainer','اذكر ملعب مشهور':'Nenne ein berühmtes Stadion','اذكر نوع حلويات':'Nenne eine Nachspeise','اذكر نوع مكرونة':'Nenne eine Nudelsorte','اذكر أكلة شارع':'Nenne Streetfood','اذكر حارس مرمى':'Nenne einen Torwart','اذكر خضار ورقي':'Nenne ein Blattgemüse','اذكر فيلم أكشن':'Nenne einen Actionfilm','اذكر لاعب مصري':'Nenne einen ägyptischen Spieler','اذكر فيلم رعب':'Nenne einen Horrorfilm','اذكر نوع جبنة':'Nenne eine Käsesorte','اذكر نوع عصير':'Nenne eine Saftsorte','لاعب جديد':'Neuer Spieler','تعديل الاسم':'Namen ändern','الامبوستر يختار الكلمة':'Der Imposter wählt das Wort','محتاج لاعبين على الأقل':'Mindestens zwei Spieler nötig','لاعبين على الأقل':'Spieler mindestens','محتاج':'Es fehlen','الكمبيوتر':'Computer','كمبيوتر':'Computer','الامبوستر عرف الكلمة':'Der Imposter hat das Wort erraten','الامبوستر مخمّنش صح':'Der Imposter hat falsch geraten','اختار أنواع الأسئلة':'Wähle die Fragetypen','أعطِ الموبايل للاعب':'Gib das Handy an Spieler','صعبة، غيّر السؤال':'Zu schwer, ändere die Frage','وأرجع بيدقًا للبيت':'und hat eine Figur nach Hause geschickt','اكتب الاسم الأول':'Gib zuerst einen Namen ein','حركة واحدة متاحة':'nur ein Zug möglich','الكمبيوتر بيفكر…':'Der Computer überlegt…','بيادق في «البيت»':'Figuren im „Haus“','ودخل ممر القلعة':'und ist in die Burgengasse gezogen','أعطِ الهاتف إلى':'Gib das Handy an','ابدأ بسحب كارت':'Zieh zuerst eine Karte','الاسم ده موجود':'Dieser Name existiert schon','إخفاء والتالي':'Verbergen & weiter','اختار شخصيتك':'Wähle deine Figur','القطرة الملونة':'der farbige Tropfen','الصوت: شغال':'Ton: an','الصوت: مقفول':'Ton: aus','القنبلة فرقعت!':'Die Bombe ist explodiert!','الكمبيوتر سأل:':'Der Computer fragte:','رجوع للرئيسية':'Zurück zur Startseite','سحبت':'zog','سحب':'zog','اختار شخصيتك!':'Wähle deine Figur!','تأكيد التخمين':'Tipp bestätigen','تبديل':'Tauschen','ضربة':'Treffer','عدد اللاعبين':'Anzahl Spieler','إعادة اللعب':'Nochmal spielen','ابدأ اللعبة':'Spiel starten','الامبوستر هو':'Der Imposter ist','تغيير الفئة':'Kategorie wechseln','خانة واحدة':'1 Feld','خانتين':'2 Felder','خانات':'Felder','خانة':'Felder','خمّن الشخصية':'Wer ist es?','دورك':'Du bist dran','دور':'Zug:','شاكك في مين؟':'Wen verdächtigst du?','وبدّل المكان':'und hat die Plätze getauscht','إنهاء الدور':'Zug beenden','اختار الفئة':'Wähle eine Kategorie','اعرض كلمتي':'Mein Wort zeigen','الدور على':'Dran ist','اللي اتخمّن':'Erraten','كسبت':'hat gewonnen','كسب':'gewinnt','ونزل زحليقة':'und ist die Rutsche gerutscht','ووصل القلعة':'und hat die Burg erreicht','اسم اللاعب':'Spielername','الإعدادات':'Einstellungen','موسيقى الخلفية':'Hintergrundmusik','الموسيقى':'Musik','العب تاني':'Nochmal spielen','تخمّن إنها':'Rate, es ist','خانات آمنة':'sichere Felder','خصمك اختار':'Der Gegner hat gewählt','سوبر ماركت':'Supermarkt','فزت':'gewonnen','فاز':'gewinnt','كرة القدم':'Fußball','كل الأنواع':'alle Arten','لاعب جديد':'Neuer Spieler','التصويت ·':'Abstimmung ·','بأي بيدق':'mit beliebiger Figur','تخمين غلط':'falscher Tipp','حتى بيدقك':'sogar deine','دور جديد':'Neue Runde','أنت برّه':'Du bist raus','السعودية':'Saudi-Arabien','القائمة':'Menü','اللاعبين':'Spieler','تخمين صح':'richtiger Tipp','كيف تلعب':'So wird gespielt','لكل لاعب':'Jeder Spieler hat','أفلام':'Filme','أكلات':'Gerichte','إسبانيا':'Spanien','إيطاليا':'Italien','الأحمر':'Rot','الأخضر':'Grün','الأزرق':'Blau','الأصفر':'Gelb','التالي':'Weiter','العب ضد':'Spielen gegen','القنبلة':'Die Bombe','الكلمة:':'Wort:','تقدّم':'Vorwärts','حيوانات':'Tiere','عشوائي':'Zufall','لاعبين':'Spieler','للخلف':'Zurück','أمريكا':'USA','ارجع':'Geh zurück','السؤال':'Frage','الفئة:':'Kategorie:','الكروت':'Karten','اللاعب':'Spieler','النقاط':'Punkte','تعديل':'Ändern','عشوائي':'Zufall','لاعب':'Spieler','مستشفى':'Krankenhaus','موسيقي':'Musiker','أماكن':'Orte','أنت':'Du','إغلاق':'Schließen','إلغاء':'Abbrechen','الصين':'China','العب':'Spielen','الهند':'Indien','بيتزا':'Pizza','تأكيد':'Bestätigen','تمام!':'Fertig!','تمام':'OK','جاهز':'Bereit','خسران':'verliert','خمّنت':'Du hast geraten','دلفين':'Delfin','زرافة':'Giraffe','سوريا':'Syrien','شخصية':'Figur','فرنسا':'Frankreich','كافيه':'Café','محامي':'Anwalt','مدرسة':'Schule','مهندس':'Ingenieur','ميكس':'Mix','نودلز':'Nudeln','وظائف':'Berufe','أيوه':'Ja','اسأل':'Fragen','برجر':'Burger','حصان':'Pferd','حفظ':'Speichern','خروج':'Beenden','خمّن':'Raten','رجوع':'Zurück','سوشي':'Sushi','شاطئ':'Strand','شرطي':'Polizist','صديق':'ein Freund','طباخ':'Koch','طبيب':'Arzt','طيار':'Pilot','فندق':'Hotel','كشري':'Koshary','لوحة':'Brett','مدرس':'Lehrer','مطار':'Flughafen','أسد':'Löwe','أكل':'Essen','بن':'Ben','تم':'Fertig','حذف':'Löschen','خطأ':'Falsch','دول':'Länder','فيل':'Elefant','قطة':'Katze','كلب':'Hund','مصر':'Ägypten','مول':'Einkaufszentrum','نمر':'Tiger','لا':'Nein','من':'von','اضغط عشان تبدأ':'Tippe zum Starten','في':'in','ليلى':'Layla','تامر':'Tamer','سارة':'Sara','منى':'Mona','حسن':'Hassan','روز':'Rose','جاك':'Jack','ليا':'Lia','رامي':'Rami','آية':'Aya','بيلا':'Bella','صوفيا':'Sophia','جون':'John','هدى':'Huda','ثيو':'Theo','آني':'Annie','بول':'Paul','أوليفيا':'Olivia','كلوي':'Chloe','نورا':'Nora','جيمس':'James','بيل':'Bill','جوليا':'Julia','ناعومي':'Naomi','ريان':'Ryan','داود':'David','ميلا':'Mila','يوسف':'Youssef','عمر':'Omar','لون البشرة':'Hautfarbe','الجنس':'Geschlecht','لون العين':'Augenfarbe','إكسسوارات':'Accessoires','طول الشعر':'Haarlänge','لون الشعر':'Haarfarbe','اللحية':'Bart','فاتح':'Hell','وسط':'Mittel','غامق':'Dunkel','ولد':'Junge','بنت':'Mädchen','بني':'Braun','أزرق':'Blau','أخضر':'Grün','نظارة':'Brille','قبعة':'Hut','حلق':'Ohrringe','لا يوجد':'Keine','أصلع':'Glatze','قصير':'Kurz','طويل':'Lang','أسود':'Schwarz','أشقر':'Blond','أحمر':'Rot','رمادي':'Grau','شنب':'Schnurrbart','لحية':'Vollbart','اختار':'Wählen','اختار شخصيتك:':'Wähle deine Figur:','اسأل أسئلة':'Stell Fragen','كام':'Wie viele','تحتاج':'Du brauchst','على الأقل':'mindestens','ضدك':'gegen dich','اللي':'der','الشخصية':'Figur','أنت +':'Du +','خصمك':'Gegner','الدور':'Zug','الدور على:':'Dran ist:','دور ':'Zug ','شاورما':'Schawarma','ملوخية':'Molochia','باستا':'Pasta','كبسة':'Kabsa','فطير':'Feteer','حمص':'Hummus','فلافل':'Falafel','سمك مشوي':'Gegrillter Fisch','آيس كريم':'Eis','كنافة':'Kunafa','بطاطس مقلية':'Pommes frites','صيدلي':'Apotheker','نجار':'Tischler','سواق':'Fahrer','ممرض':'Krankenpfleger','صحفي':'Journalist','مصور':'Fotograf','حلاق':'Friseur','مهندس معماري':'Architekt','تمساح':'Krokodil','بومة':'Eule','غوريلا':'Gorilla','بطريق':'Pinguin','ثعبان':'Schlange','خفاش':'Fledermaus','جمل':'Kamel','ذئب':'Wolf','ملعب':'Stadion','متحف':'Museum','مكتبة':'Bibliothek','محطة قطار':'Bahnhof','حديقة حيوان':'Zoo','برج':'Turm','صحراء':'Wüste','جزيرة':'Insel','اليابان':'Japan','البرازيل':'Brasilien','تركيا':'Türkei','المغرب':'Marokko','كندا':'Kanada','ألمانيا':'Deutschland','الأرجنتين':'Argentinien'};
-Object.assign(FRM,{'ورجع للبيت 🏠':'et est rentré à la maison 🏠','ولو عدّى البداية بيرجع للبيت':'et s\'il dépasse le départ, il rentre à la maison','الوضع الداكن':'Mode sombre','سأل:':'a demandé :','المستوى':'Niveau','اختار المستوى':'Choisis le niveau','عادي':'Normal','صعب':'Difficile','اكستريم':'Extrême','الكمبيوتر بيخمّن…':'L\'ordinateur devine…','الكمبيوتر بيسأل:':'L\'ordinateur demande :','الكمبيوتر بيشيل الشخصيات المستبعدة…':'L\'ordinateur élimine des personnages…','الكمبيوتر خلّص دوره':'L\'ordinateur a fini son tour','الجودة (الدقة)':'Qualité (résolution)','الحركة (الفريمات)':'Animation (images)','الصوت':'Son','الاهتزاز':'Vibration','شغال':'Activé','مقفول':'Désactivé','عالية':'Élevée','متوسطة':'Moyenne','منخفضة':'Faible','كاملة · 60':'Complète · 60','خفيفة · 30':'Légère · 30','بدون':'Aucune','الاهتزاز بيشتغل على الموبايلات اللي بتدعمه بس. الجودة المنخفضة والحركة الخفيفة بيوفّروا البطارية ويخلّوا اللعب أسلس على الأجهزة الضعيفة.':'La vibration ne marche que sur les téléphones qui la gèrent. Une qualité faible et une animation légère économisent la batterie et rendent le jeu plus fluide sur les appareils modestes.','تابعنا':'Suis-nous','تيك توك':'TikTok','فيسبوك':'Facebook','سلسلة الانتصارات ضد الكمبيوتر':'Série de victoires contre l\'ordinateur','الأفضل':'Record','انتصارات متتالية':'victoires d\'affilée','انقطعت السلسلة':'Série interrompue','ابدأ سلسلة جديدة':'Commence une nouvelle série','اختار الوضع':'Choisis le mode','المراحل':'Niveaux','مرحلة':'niveaux','كلاسيك':'Classique','المرحلة':'Niveau','زعيم المرحلة':'Niveau boss','زعيم':'Boss','خلّص المرحلة عشان تفتح اللي بعدها':'Termine un niveau pour débloquer le suivant','مبتدئ':'Débutant','متوسط':'Intermédiaire','محترف':'Pro','خبير':'Expert','أسطورة':'Légende','الزعيم بيبدأ بميزة':'Le boss commence avec un avantage','الكمبيوتر بيبدأ بميزة':'L\'ordinateur commence avec un avantage','شخصيات مستبعدة من البداية':'personnages déjà éliminés','الزعيم ما بيغلطش وبيخمّن أول ما يتأكد':'Le boss ne se trompe jamais et devine dès qu\'il est sûr','ابدأ':'Commencer','المرحلة التالية':'Niveau suivant','حاول تاني':'Réessayer','هزمت الزعيم!':'Tu as battu le boss !','خلصت كل المراحل!':'Tu as fini tous les niveaux !','فتحت المرحلة':'Tu as débloqué le niveau','خلصت':'terminé','🎁 مكافأة يومية:':'🎁 Bonus quotidien :','🎁 مكافأة دخول يومية 30 كوين':'🎁 Bonus de connexion : 30 pièces',' يوم':' jour','📺 شاهد إعلان واكسب':'📺 Regarde une pub et gagne','الكوينز':'Pièces','كوين':'pièces','معاك':'tu as','اكسب':'Gagne','وكمان':'Et aussi','مع كل دور تكسبه في أي لعبة':'pour chaque manche gagnée dans n\'importe quel jeu','لما تكسب مرحلة في خمّن الشخصية':'quand tu gagnes un niveau dans Devine le personnage','🃏 كارت زيادة في Oops (أوفلاين)':'🃏 Une carte en plus dans Oops (hors ligne)','❓ سؤال زيادة في خمّن الشخصية (أوفلاين)':'❓ Une question en plus dans Devine le personnage (hors ligne)','📺 شاهد إعلان وتخطَّ مرحلة في خمّن الشخصية':'📺 Regarde une pub pour passer un niveau de Devine le personnage','📺 شاهد إعلان وتخطَّ المرحلة':'📺 Regarde une pub pour passer ce niveau','الإعلانات مش متاحة دلوقتي، جرّب بعد شوية':'Les pubs ne sont pas disponibles pour l\'instant, réessaie plus tard','الإعلانات مش متفعّلة':'Les pubs ne sont pas activées','لازم تكمّل الإعلان للآخر عشان تاخد المكافأة':'Regarde la pub jusqu\'au bout pour avoir la récompense','تم تخطي المرحلة':'Niveau passé','🪙 كارت زيادة':'🪙 Une carte en plus','🪙 سؤال زيادة':'🪙 Une question en plus','🃏 كارت زيادة مفعّل — هتسحب كارت تاني بعد ده':'🃏 Carte en plus active — tu piocheras une autre carte après celle-ci','🃏 اسحب كارت الزيادة':'🃏 Pioche ta carte en plus','كارت زيادة! اسحب كارت تاني':'Carte en plus ! Pioche encore','أونلاين':'En ligne','العب الامبوستر مع صحابك من أي مكان':'Joue à l\'imposteur avec tes amis, où que tu sois','اسمك':'Ton nom','إنشاء غرفة':'Créer une partie','أو انضم لغرفة':'ou rejoins une partie','كود الغرفة':'Code de la partie','انضم':'Rejoindre','اكتب اسمك الأول':'Écris d\'abord ton nom','اكتب كود الغرفة (5 حروف)':'Écris le code à 5 caractères','بيتم إنشاء الغرفة…':'Création de la partie…','بيتم الاتصال…':'Connexion…','مش قادر يتصل بالسيرفر — اتأكد من النت':'Impossible de joindre le serveur — vérifie ta connexion','الغرفة مش موجودة أو مفيش اتصال':'Partie introuvable ou pas de connexion','الغرفة مش موجودة':'Partie introuvable','اللعبة بدأت بالفعل':'La partie a déjà commencé','الغرفة مليانة':'La partie est complète','انقطع الاتصال':'Connexion perdue','غرفة':'Partie','📋 نسخ الرابط':'📋 Copier le lien','تم نسخ الرابط ✔':'Lien copié ✔','(أنت)':'(toi)','مستني الهوست يبدأ التصويت':'En attente du lancement du vote par l\'hôte','مستني الهوست':'En attente de l\'hôte','مستني الباقي…':'En attente des autres…','جاهز ✔':'Prêt ✔','إخفاء':'Cacher','يسأل':'demande','ابدأ التصويت':'Lancer le vote','اتصوّت ✔ — مستني الباقي':'Vote envoyé ✔ — en attente des autres','مستني':'En attente de','يختار الكلمة':'pour choisir le mot','الامبوستر كان:':'L\'imposteur était :','رجوع للوبي':'Retour au salon','إلغاء الجولة':'Annuler la manche','الامبوستر خرج من الغرفة — الجولة اتلغت':'L\'imposteur a quitté la partie — manche annulée','عدد اللاعبين قلّ عن 3 — الجولة اتلغت':'Moins de 3 joueurs — manche annulée','شارك الكود مع صحابك':'Partage le code avec tes amis','الهوست بيختار الفئة':'L\'hôte choisit la catégorie','لعبة الجاسوس الجماعية للشلة (Imposter Squad) — العب أونلاين أو على نفس الموبايل مجاناً وبدون تحميل، واستمتع بألعاب القنبلة، خمّن الشخصية، والمليون مع أصحابك.':'Le jeu d\'espionnage pour ta bande (Imposter Squad) : joue en ligne ou sur le même téléphone, gratuit et sans téléchargement, avec Bomb, Devine le personnage et Le Million à partager entre amis.','الإمبوستر':'l\'imposteur','العب مع صحابك من أي مكان':'Joue avec tes amis, où que tu sois','اللعبة':'Jeu','اللعبة:':'Jeu :','العب مع صديق':'Joue avec un ami','على نفس الجهاز':'Sur le même appareil','عدد الأسئلة':'Nombre de questions','لاعب خرج — اللعبة اتلغت':'Un joueur est parti — partie annulée','جاوبوا':'ont répondu','دخول':'Connexion','تسجيل الخروج':'Se déconnecter','الحساب':'Compte','الكوينز متزامنة':'Pièces synchronisées','سجّل دخول بجوجل عشان الكوينز تتحفظ على أي جهاز':'Connecte-toi avec Google pour garder tes pièces sur tous tes appareils','دخول بجوجل':'Se connecter avec Google','مش قادر أسجل الدخول دلوقتي — جرّب تاني':'Impossible de se connecter là, réessaie','تم تسجيل الدخول':'Connecté','تم تسجيل الخروج':'Déconnecté','المتابعة بجوجل':'Continuer avec Google','العب كضيف':'Jouer en invité','الكوينز بتتحفظ على أي جهاز لما تسجل دخول':'Tes pièces te suivent sur tous tes appareils quand tu te connectes','تسريحة الشعر':'Coiffure','كيرلي':'Bouclé','كعكة':'Chignon','سيف':'Saif','كريم':'Karim','جنى':'Jana','مريم':'Mariam','فريدة':'Farida','زياد':'Ziyad','آدم':'Adam','سلمى':'Salma','ياسين':'Yassin','حبيبة':'Habiba','مساعدة':'Aide','اسأل عن اللعبة…':'Pose une question sur le jeu…','أرسل':'Envoyer','الجديد':'Nouveautés','الإشعارات':'Notifications','مفيش إشعارات جديدة 🎉':'Aucune nouvelle notification 🎉','بقى أونلاين 🟢':'est en ligne 🟢','إيه الجديد':'Quoi de neuf','🔔 الإشعارات':'🔔 Notifications','مساعد اللعبة':'Aide du jeu','يجاوب عن اللعبة بس':'Répond uniquement sur le jeu','رسائل جديدة':'Nouveaux messages','كاثرين 🤖':'Catherine 🤖','اسألني عن اللعبة أو أي حاجة تانية':'Pose-moi une question sur le jeu ou autre chose','رسالة صوتية':'Message vocal','ابعت لصحابك':'Envoie à tes amis','مش قادر يوصل لصاحب الغرفة. غالبًا الشبكة بتمنع الاتصال المباشر بين الجهازين. جرّبوا نفس الواي فاي أو شبكة تانية (لسه بنحاول…)':'Impossible de joindre l\'hôte. Ton réseau bloque probablement la connexion directe entre les appareils. Essayez le même Wi-Fi ou un autre réseau (on continue d\'essayer…)','لسه بيحاول يتصل بصاحب الغرفة…':'Toujours en train de joindre l\'hôte…','الغرفة مش موجودة — اتأكد من الكود وإن صاحب الغرفة لسه فيها':'Partie introuvable — vérifie le code et que l\'hôte est toujours là','تعادل! إعادة التصويت بين المتعادلين بس':'Égalité ! Nouveau vote entre les joueurs à égalité seulement'});
-Object.assign(DEM,{'ورجع للبيت 🏠':'und ist nach Hause gegangen 🏠','ولو عدّى البداية بيرجع للبيت':'und wenn es über den Start kommt, geht es nach Hause','الوضع الداكن':'Dunkler Modus','سأل:':'fragte:','المستوى':'Stufe','اختار المستوى':'Stufe wählen','عادي':'Normal','صعب':'Schwer','اكستريم':'Extrem','الكمبيوتر بيخمّن…':'Der Computer rät…','الكمبيوتر بيسأل:':'Der Computer fragt:','الكمبيوتر بيشيل الشخصيات المستبعدة…':'Der Computer schließt Figuren aus…','الكمبيوتر خلّص دوره':'Der Computer ist fertig','الجودة (الدقة)':'Qualität (Auflösung)','الحركة (الفريمات)':'Bewegung (Bilder)','الصوت':'Ton','الاهتزاز':'Vibration','شغال':'An','مقفول':'Aus','عالية':'Hoch','متوسطة':'Mittel','منخفضة':'Niedrig','كاملة · 60':'Voll · 60','خفيفة · 30':'Leicht · 30','بدون':'Keine','الاهتزاز بيشتغل على الموبايلات اللي بتدعمه بس. الجودة المنخفضة والحركة الخفيفة بيوفّروا البطارية ويخلّوا اللعب أسلس على الأجهزة الضعيفة.':'Vibration geht nur auf Handys, die sie unterstützen. Niedrige Qualität und leichte Bewegung sparen Akku und laufen auf schwachen Geräten flüssiger.','تابعنا':'Folge uns','تيك توك':'TikTok','فيسبوك':'Facebook','سلسلة الانتصارات ضد الكمبيوتر':'Siegesserie gegen den Computer','الأفضل':'Bestwert','انتصارات متتالية':'Siege in Folge','انقطعت السلسلة':'Serie unterbrochen','ابدأ سلسلة جديدة':'Starte eine neue Serie','اختار الوضع':'Modus wählen','المراحل':'Stufen','مرحلة':'Stufen','كلاسيك':'Klassisch','المرحلة':'Stufe','زعيم المرحلة':'Boss-Stufe','زعيم':'Boss','خلّص المرحلة عشان تفتح اللي بعدها':'Schaffe eine Stufe, um die nächste zu öffnen','مبتدئ':'Anfänger','متوسط':'Mittelstufe','محترف':'Profi','خبير':'Experte','أسطورة':'Legende','الزعيم بيبدأ بميزة':'Der Boss startet mit einem Vorteil','الكمبيوتر بيبدأ بميزة':'Der Computer startet mit einem Vorteil','شخصيات مستبعدة من البداية':'Figuren von Anfang an ausgeschlossen','الزعيم ما بيغلطش وبيخمّن أول ما يتأكد':'Der Boss irrt sich nie und rät, sobald er sicher ist','ابدأ':'Start','المرحلة التالية':'Nächste Stufe','حاول تاني':'Nochmal versuchen','هزمت الزعيم!':'Du hast den Boss besiegt!','خلصت كل المراحل!':'Du hast alle Stufen geschafft!','فتحت المرحلة':'Du hast Stufe freigeschaltet','خلصت':'geschafft','🎁 مكافأة يومية:':'🎁 Täglicher Bonus:','🎁 مكافأة دخول يومية 30 كوين':'🎁 Anmeldebonus: 30 Münzen',' يوم':' Tag','📺 شاهد إعلان واكسب':'📺 Sieh eine Werbung und verdiene','الكوينز':'Münzen','كوين':'Münzen','معاك':'du hast','اكسب':'Verdiene','وكمان':'Und dazu','مع كل دور تكسبه في أي لعبة':'für jede Runde, die du in einem Spiel gewinnst','لما تكسب مرحلة في خمّن الشخصية':'wenn du eine Stufe in Wer ist es? gewinnst','🃏 كارت زيادة في Oops (أوفلاين)':'🃏 Eine Extrakarte in Oops (offline)','❓ سؤال زيادة في خمّن الشخصية (أوفلاين)':'❓ Eine Extra-Frage in Wer ist es? (offline)','📺 شاهد إعلان وتخطَّ مرحلة في خمّن الشخصية':'📺 Sieh eine Werbung und überspringe eine Stufe in Wer ist es?','📺 شاهد إعلان وتخطَّ المرحلة':'📺 Sieh eine Werbung und überspringe diese Stufe','الإعلانات مش متاحة دلوقتي، جرّب بعد شوية':'Werbung ist gerade nicht verfügbar, versuch es später','الإعلانات مش متفعّلة':'Werbung ist nicht aktiviert','لازم تكمّل الإعلان للآخر عشان تاخد المكافأة':'Sieh die Werbung bis zum Ende, um die Belohnung zu bekommen','تم تخطي المرحلة':'Stufe übersprungen','🪙 كارت زيادة':'🪙 Eine Extrakarte','🪙 سؤال زيادة':'🪙 Eine Extra-Frage','🃏 كارت زيادة مفعّل — هتسحب كارت تاني بعد ده':'🃏 Extrakarte aktiv — du ziehst danach noch eine Karte','🃏 اسحب كارت الزيادة':'🃏 Zieh deine Extrakarte','كارت زيادة! اسحب كارت تاني':'Extrakarte! Zieh noch eine','أونلاين':'Online','العب الامبوستر مع صحابك من أي مكان':'Spiele Imposter mit Freunden, wo du auch bist','اسمك':'Dein Name','إنشاء غرفة':'Raum erstellen','أو انضم لغرفة':'oder tritt einem Raum bei','كود الغرفة':'Raumcode','انضم':'Beitreten','اكتب اسمك الأول':'Gib zuerst deinen Namen ein','اكتب كود الغرفة (5 حروف)':'Gib den 5-stelligen Raumcode ein','بيتم إنشاء الغرفة…':'Raum wird erstellt…','بيتم الاتصال…':'Verbindung läuft…','مش قادر يتصل بالسيرفر — اتأكد من النت':'Server nicht erreichbar — prüfe dein Internet','الغرفة مش موجودة أو مفيش اتصال':'Raum nicht gefunden oder keine Verbindung','الغرفة مش موجودة':'Raum nicht gefunden','اللعبة بدأت بالفعل':'Das Spiel hat schon begonnen','الغرفة مليانة':'Der Raum ist voll','انقطع الاتصال':'Verbindung getrennt','غرفة':'Raum','📋 نسخ الرابط':'📋 Link kopieren','تم نسخ الرابط ✔':'Link kopiert ✔','(أنت)':'(du)','مستني الهوست يبدأ التصويت':'Warte, bis der Host die Abstimmung startet','مستني الهوست':'Warte auf den Host','مستني الباقي…':'Warte auf die anderen…','جاهز ✔':'Bereit ✔','إخفاء':'Verbergen','يسأل':'fragt','ابدأ التصويت':'Abstimmung starten','اتصوّت ✔ — مستني الباقي':'Stimme abgegeben ✔ — warte auf die anderen','مستني':'Warte auf','يختار الكلمة':'um das Wort zu wählen','الامبوستر كان:':'Der Imposter war:','رجوع للوبي':'Zurück zur Lobby','إلغاء الجولة':'Runde abbrechen','الامبوستر خرج من الغرفة — الجولة اتلغت':'Der Imposter hat den Raum verlassen — Runde abgebrochen','عدد اللاعبين قلّ عن 3 — الجولة اتلغت':'Weniger als 3 Spieler — Runde abgebrochen','شارك الكود مع صحابك':'Teile den Code mit deinen Freunden','الهوست بيختار الفئة':'Der Host wählt die Kategorie','لعبة الجاسوس الجماعية للشلة (Imposter Squad) — العب أونلاين أو على نفس الموبايل مجاناً وبدون تحميل، واستمتع بألعاب القنبلة، خمّن الشخصية، والمليون مع أصحابك.':'Das Spionagespiel für deine Clique (Imposter Squad): spielt online oder auf einem Handy, gratis und ohne Download, mit Bombe, Wer ist es? und Wer wird Millionär.','الإمبوستر':'der Imposter','العب مع صحابك من أي مكان':'Spiele mit Freunden, wo du auch bist','اللعبة':'Spiel','اللعبة:':'Spiel:','العب مع صديق':'Spiele mit einem Freund','على نفس الجهاز':'Auf demselben Gerät','عدد الأسئلة':'Anzahl Fragen','لاعب خرج — اللعبة اتلغت':'Ein Spieler ist gegangen — Spiel abgebrochen','جاوبوا':'haben geantwortet','دخول':'Anmelden','تسجيل الخروج':'Abmelden','الحساب':'Konto','الكوينز متزامنة':'Münzen synchron','سجّل دخول بجوجل عشان الكوينز تتحفظ على أي جهاز':'Melde dich mit Google an, damit deine Münzen auf allen Geräten bleiben','دخول بجوجل':'Mit Google anmelden','مش قادر أسجل الدخول دلوقتي — جرّب تاني':'Anmelden geht gerade nicht — versuch es nochmal','تم تسجيل الدخول':'Angemeldet','تم تسجيل الخروج':'Abgemeldet','المتابعة بجوجل':'Weiter mit Google','العب كضيف':'Als Gast spielen','الكوينز بتتحفظ على أي جهاز لما تسجل دخول':'Deine Münzen folgen dir auf jedes Gerät, wenn du dich anmeldest','تسريحة الشعر':'Frisur','كيرلي':'Lockig','كعكة':'Dutt','سيف':'Saif','كريم':'Karim','جنى':'Jana','مريم':'Mariam','فريدة':'Farida','زياد':'Ziyad','آدم':'Adam','سلمى':'Salma','ياسين':'Yassin','حبيبة':'Habiba','مساعدة':'Hilfe','اسأل عن اللعبة…':'Frag zum Spiel…','أرسل':'Senden','الجديد':'Neuigkeiten','الإشعارات':'Mitteilungen','مفيش إشعارات جديدة 🎉':'Keine neuen Mitteilungen 🎉','بقى أونلاين 🟢':'ist online 🟢','إيه الجديد':'Was ist neu','🔔 الإشعارات':'🔔 Mitteilungen','مساعد اللعبة':'Spielhilfe','يجاوب عن اللعبة بس':'Antwortet nur zum Spiel','رسائل جديدة':'Neue Nachrichten','كاثرين 🤖':'Catherine 🤖','اسألني عن اللعبة أو أي حاجة تانية':'Frag mich zum Spiel oder zu allem anderen','رسالة صوتية':'Sprachnachricht','ابعت لصحابك':'Schick es deinen Freunden','مش قادر يوصل لصاحب الغرفة. غالبًا الشبكة بتمنع الاتصال المباشر بين الجهازين. جرّبوا نفس الواي فاي أو شبكة تانية (لسه بنحاول…)':'Der Host ist nicht erreichbar. Dein Netz blockiert wahrscheinlich die direkte Verbindung zwischen den Geräten. Probiert dasselbe WLAN oder ein anderes Netz (wir versuchen es weiter…)','لسه بيحاول يتصل بصاحب الغرفة…':'Der Host wird weiter gesucht…','الغرفة مش موجودة — اتأكد من الكود وإن صاحب الغرفة لسه فيها':'Raum nicht gefunden — prüfe den Code und ob der Host noch da ist','تعادل! إعادة التصويت بين المتعادلين بس':'Gleichstand! Neue Abstimmung nur zwischen den Gleichständigen'});
+const FRM={'من سيربح المليون':'Qui veut gagner des millions','المليون':'Le Million','جاوب صح، اجمع أكتر، واوصل للمليون!':'Réponds juste, gagne plus, et atteins le million !','المواضيع':'Thèmes','الصعوبة':'Difficulté','عدد الأسئلة لكل لاعب':'Questions par joueur','📈 متدرج (من عادي لاكستريم)':'📈 Progressif (normal à extrême)','🟢 عادي':'🟢 Normal','🟡 صعب':'🟡 Difficile','🔴 اكستريم':'🔴 Extrême','ثقافة عامة':'Culture générale','كورة':'Football','أعلام الدول':'Drapeaux','أضف لاعب واحد على الأقل':'Ajoute au moins un joueur','جاهز':'Prêt','التالي':'Suivant','النتيجة النهائية':'Résultats finaux','إجابة صحيحة!':'Bonne réponse !','إجابة غلط':'Mauvaise réponse','خمّن الدولة من العلم':'Devine le pays d’après le drapeau','محدش جاوب صح المرة دي':'Personne n’a trouvé cette fois','فازوا!':'gagnent !','فاز!':'gagne !','تغيير الإعدادات':'Changer les réglages','أعطِ الهاتف إلى':'Passe le téléphone à','في دورك اسحب كارت، وبعدين اضغط على البيدق المضيء اللي عايز تحرّكه. لو فيه حركة واحدة بس بتتنفذ لوحدها.':'À ton tour, tire une carte, puis touche le pion allumé que tu veux déplacer. S’il n’y a qu’un seul coup possible, il se joue tout seul.','البيدق يلف لفة واحدة حول اللوحة، وبعدها يدخل ممر قلعته الملون':'Un pion fait un tour du plateau, puis entre dans l’allée colorée de son château','ثم القلعة. لازم توصل القلعة بالعدد المظبوط.':'puis le château. Il faut atteindre le château avec le compte exact.','تقدّم للأمام، أو أخرج بيدقًا من البيت لخانة الخروج':'Avance, ou sors un pion de la maison vers la case de départ','لو مفيش حركة ممكنة بالكارت، الدور بيعدّي تلقائي.':'Si aucun coup n’est possible avec la carte, le tour passe automatiquement.','أول واحد يوصّل بيادقه الثلاثة للقلعة يفوز.':'Le premier à amener ses trois pions au château gagne.','اختار نوع أو أكتر، أو عشوائي لكل الأنواع':'Choisis un ou plusieurs types, ou Aléatoire pour tous','تقدّم بأي بيدق على المسار أو في الممر':'Avance avec n’importe quel pion sur la piste ou dans l’allée','لو مقفول: الامبوستر بيشوف':'Si c’est coupé : l’imposteur voit','اضغط على القنبلة لتمريرها للي بعدك':'Touche la bombe pour la passer au suivant','اللاعب التاني يبعد عينه عن الشاشة':'L’autre joueur détourne les yeux','اتكشف بالتصويت':'Démasqué au vote','نجا من التصويت':'A survécu au vote','تلعبوا بالتناوب مع عقارب الساعة.':'Vous jouez chacun votre tour dans le sens des aiguilles d’une montre.','لا توجد حركة متاحة بهذا الكارت':'Aucun coup possible avec cette carte','اختار شخصيتك في بداية اللعبة.':'Choisis ton personnage au début de la partie.','اضغط على الكروت في المنتصف':'Touche les cartes au milieu','أو أخرج بيدقًا من البيت':'ou sors un pion de la maison','ارجع للخلف ببيدق على المسار':'Recule avec un pion sur la piste','للخلف ببيدق على المسار':'en arrière avec un pion sur la piste','مش من البيت ولا الممر':'ni de la maison ni de l’allée','الامبوستر ياخد كلمة مختلفة':'L’imposteur reçoit un mot différent','الامبوستر نجا من التصويت':'L’imposteur a survécu au vote','كام كمبيوتر ضدك؟':'Combien d’ordinateurs ?','كام لاعب؟':'Combien de joueurs ?','اذكر لاعب في الدوري الإيطالي':'Cite un joueur de Serie A','اذكر نادي في الدوري الإسباني':'Cite un club de Liga','اذكر دولة فازت بكأس العالم':'Cite un pays qui a gagné la Coupe du monde','اذكر نادي في الدوري المصري':'Cite un club du championnat égyptien','اذكر ماركة مشروبات غازية':'Cite une marque de soda','اذكر أكلة بتتعمل بالأرز':'Cite un plat à base de riz','اذكر فيلم له أجزاء كتير':'Cite un film avec beaucoup de suites','اذكر لاعب في ريال مدريد':'Cite un joueur du Real Madrid','اذكر فيلم كوميدي مصري':'Cite une comédie égyptienne','اذكر مطعم وجبات سريعة':'Cite un fast-food','اذكر فيلم لأحمد حلمي':'Cite un film d’Ahmed Helmy','اذكر لاعب بيلبس رقم':'Cite un joueur qui porte le numéro','اذكر فيلم أنيميشن':'Cite un film d’animation','اذكر فيلم رومانسي':'Cite un film romantique','اذكر لاعب برازيلي':'Cite un joueur brésilien','اذكر مسلسل رمضاني':'Cite une série du Ramadan','اذكر نادي إنجليزي':'Cite un club anglais','اذكر أكلة بتتشوى':'Cite un plat grillé','اذكر شخصية كرتون':'Cite un personnage de dessin animé','اذكر ممثل أمريكي':'Cite un acteur américain','اذكر ممثلة مصرية':'Cite une actrice égyptienne','اذكر أكلة مصرية':'Cite un plat égyptien','اذكر فاكهة صيفي':'Cite un fruit d’été','اذكر مخرج مشهور':'Cite un réalisateur célèbre','اذكر مدرب مشهور':'Cite un entraîneur célèbre','اذكر ملعب مشهور':'Cite un stade célèbre','اذكر نوع حلويات':'Cite un type de dessert','اذكر نوع مكرونة':'Cite un type de pâtes','اذكر أكلة شارع':'Cite un plat de rue','اذكر حارس مرمى':'Cite un gardien de but','اذكر خضار ورقي':'Cite un légume vert','اذكر فيلم أكشن':'Cite un film d’action','اذكر لاعب مصري':'Cite un joueur égyptien','اذكر فيلم رعب':'Cite un film d’horreur','اذكر نوع جبنة':'Cite un type de fromage','اذكر نوع عصير':'Cite un jus','لاعب جديد':'Nouveau joueur','تعديل الاسم':'Modifier le nom','الامبوستر يختار الكلمة':'L’imposteur choisit le mot','محتاج لاعبين اتنين على الأقل':'Il faut au moins deux joueurs','لاعبين على الأقل':'joueurs au minimum','محتاج':'Il faut','الكمبيوتر':'Ordinateur','كمبيوتر':'ordinateur','الامبوستر عرف الكلمة':'L’imposteur a trouvé le mot','الامبوستر مخمّنش صح':'L’imposteur n’a pas trouvé','اختار أنواع الأسئلة':'Choisis les types de questions','أعطِ الموبايل للاعب':'Passe le téléphone au joueur','صعبة، غيّر السؤال':'Trop dur, change de question','وأرجع بيدقًا للبيت':'et a renvoyé un pion à la maison','اكتب الاسم الأول':'Écris d’abord un nom','حركة واحدة متاحة':'un seul coup possible','الكمبيوتر بيفكر…':'L’ordinateur réfléchit…','بيادق في «البيت»':'pions dans la « maison »','ودخل ممر القلعة':'et est entré dans l’allée du château','أعطِ الهاتف إلى':'Passe le téléphone à','ابدأ بسحب كارت':'Commence par tirer une carte','الاسم ده موجود':'Ce nom existe déjà','إخفاء والتالي':'Cacher et suivant','اختار شخصيتك':'Choisis ton personnage','القطرة الملونة':'la goutte colorée','الصوت: شغال':'Son : activé','الصوت: مقفول':'Son : coupé','القنبلة فرقعت!':'La bombe a explosé !','الكمبيوتر سأل:':'L’ordinateur a demandé :','رجوع للرئيسية':'Retour à l’accueil','سحبت':'a tiré','سحب':'a tiré','اختار شخصيتك!':'Choisis ton personnage !','تأكيد التخمين':'Confirmer la réponse','تبديل':'Échanger','ضربة':'Touché','عدد اللاعبين':'Nombre de joueurs','إعادة اللعب':'Rejouer','ابدأ اللعبة':'Commencer la partie','الامبوستر هو':'L’imposteur est','تغيير الفئة':'Changer de catégorie','خانة واحدة':'1 case','خانتين':'2 cases','خانات':'cases','خانة':'cases','خمّن الشخصية':'Qui est-ce ?','دورك':'À toi','دور':'Tour :','شاكك في مين؟':'Qui soupçonnes-tu ?','وبدّل المكان':'et a échangé les places','إنهاء الدور':'Fin du tour','اختار الفئة':'Choisis une catégorie','اعرض كلمتي':'Voir mon mot','الدور على':'Au tour de','اللي اتخمّن':'Trouvé','كسبت':'a gagné','كسب':'gagne','ونزل زحليقة':'et a pris le toboggan','ووصل القلعة':'et a atteint le château','اسم اللاعب':'Nom du joueur','الإعدادات':'Réglages','موسيقى الخلفية':'Musique de fond','الموسيقى':'Musique','العب تاني':'Rejouer','تخمّن إنها':'Devine que c’est','خانات آمنة':'cases sûres','خصمك اختار':'L’adversaire a choisi','سوبر ماركت':'Supermarché','فزت':'gagné','فاز':'gagne','كرة القدم':'Football','كل الأنواع':'tous les types','لاعب جديد':'Nouveau joueur','التصويت ·':'Vote ·','بأي بيدق':'avec n’importe quel pion','تخمين غلط':'mauvaise réponse','حتى بيدقك':'même le tien','دور جديد':'Nouveau tour','أنت برّه':'Tu es éliminé','السعودية':'Arabie saoudite','القائمة':'Menu','اللاعبين':'Joueurs','تخمين صح':'bonne réponse','كيف تلعب':'Comment jouer','لكل لاعب':'Chaque joueur a','أفلام':'Films','أكلات':'Plats','إسبانيا':'Espagne','إيطاليا':'Italie','الأحمر':'Rouge','الأخضر':'Vert','الأزرق':'Bleu','الأصفر':'Jaune','التالي':'Suivant','العب ضد':'Jouer contre','القنبلة':'La bombe','الكلمة:':'Mot :','تقدّم':'Avancer','حيوانات':'Animaux','عشوائي':'Aléatoire','لاعبين':'joueurs','للخلف':'Reculer','أمريكا':'États-Unis','ارجع':'Recule','السؤال':'Question','الفئة:':'Catégorie :','الكروت':'Cartes','اللاعب':'Joueur','النقاط':'Points','تعديل':'Modifier','عشوائي':'Aléatoire','لاعب':'Joueur','مستشفى':'Hôpital','موسيقي':'Musicien','أماكن':'Lieux','أنت':'Toi','إغلاق':'Fermer','إلغاء':'Annuler','الصين':'Chine','العب':'Jouer','الهند':'Inde','بيتزا':'Pizza','تأكيد':'Confirmer','تمام!':'Parfait !','تمام':'D’accord','جاهز':'Prêt','خسران':'perd','خمّنت':'Tu as deviné','دلفين':'Dauphin','زرافة':'Girafe','سوريا':'Syrie','شخصية':'personnage','فرنسا':'France','كافيه':'Café','محامي':'Avocat','مدرسة':'École','مهندس':'Ingénieur','ميكس':'Mix','نودلز':'Nouilles','وظائف':'Métiers','أيوه':'Oui','اسأل':'Demander','برجر':'Burger','حصان':'Cheval','حفظ':'Enregistrer','خروج':'Quitter','خمّن':'Deviner','رجوع':'Retour','سوشي':'Sushi','شاطئ':'Plage','شرطي':'Policier','صديق':'un ami','طباخ':'Cuisinier','طبيب':'Médecin','طيار':'Pilote','فندق':'Hôtel','كشري':'Koshary','لوحة':'plateau','مدرس':'Professeur','مطار':'Aéroport','أسد':'Lion','أكل':'Nourriture','بن':'Ben','تم':'Terminé','حذف':'Supprimer','خطأ':'Faux','دول':'Pays','فيل':'Éléphant','قطة':'Chat','كلب':'Chien','مصر':'Égypte','مول':'Centre commercial','نمر':'Tigre','لا':'Non','من':'de','اضغط عشان تبدأ':'Touche pour commencer','في':'dans','ليلى':'Layla','تامر':'Tamer','سارة':'Sara','منى':'Mona','حسن':'Hassan','روز':'Rose','جاك':'Jack','ليا':'Lia','رامي':'Rami','آية':'Aya','بيلا':'Bella','صوفيا':'Sophia','جون':'John','هدى':'Huda','ثيو':'Theo','آني':'Annie','بول':'Paul','أوليفيا':'Olivia','كلوي':'Chloe','نورا':'Nora','جيمس':'James','بيل':'Bill','جوليا':'Julia','ناعومي':'Naomi','ريان':'Ryan','داود':'David','ميلا':'Mila','يوسف':'Youssef','عمر':'Omar','لون البشرة':'Carnation','الجنس':'Genre','لون العين':'Couleur des yeux','إكسسوارات':'Accessoires','طول الشعر':'Longueur des cheveux','لون الشعر':'Couleur des cheveux','اللحية':'Barbe','فاتح':'Clair','وسط':'Moyen','غامق':'Foncé','ولد':'Garçon','بنت':'Fille','بني':'Marron','أزرق':'Bleu','أخضر':'Vert','نظارة':'Lunettes','قبعة':'Chapeau','حلق':'Boucles d’oreilles','لا يوجد':'Aucun','أصلع':'Chauve','قصير':'Court','طويل':'Long','أسود':'Noir','أشقر':'Blond','أحمر':'Roux','رمادي':'Gris','شنب':'Moustache','لحية':'Barbe','اختار':'Choisir','اختار شخصيتك:':'Choisis ton personnage :','اسأل أسئلة':'Pose des questions','كام':'Combien','تحتاج':'Il faut','على الأقل':'au moins','ضدك':'contre toi','اللي':'qui','الشخصية':'personnage','أنت +':'Toi +','خصمك':'adversaire','الدور':'tour','الدور على:':'Au tour de :','دور ':'Tour ','شاورما':'Chawarma','ملوخية':'Moloukhia','باستا':'Pâtes','كبسة':'Kabsa','فطير':'Feteer','حمص':'Houmous','فلافل':'Falafel','سمك مشوي':'Poisson grillé','آيس كريم':'Glace','كنافة':'Konafa','بطاطس مقلية':'Frites','صيدلي':'Pharmacien','نجار':'Charpentier','سواق':'Chauffeur','ممرض':'Infirmier','صحفي':'Journaliste','مصور':'Photographe','حلاق':'Coiffeur','مهندس معماري':'Architecte','تمساح':'Crocodile','بومة':'Chouette','غوريلا':'Gorille','بطريق':'Pingouin','ثعبان':'Serpent','خفاش':'Chauve-souris','جمل':'Chameau','ذئب':'Loup','ملعب':'Stade','متحف':'Musée','مكتبة':'Bibliothèque','محطة قطار':'Gare','حديقة حيوان':'Zoo','برج':'Tour','صحراء':'Désert','جزيرة':'Île','اليابان':'Japon','البرازيل':'Brésil','تركيا':'Turquie','المغرب':'Maroc','كندا':'Canada','ألمانيا':'Allemagne','الأرجنتين':'Argentine'};
+Object.assign(FRM,{'أوبس':'Oups !'});
+const DEM={'من سيربح المليون':'Wer wird Millionär','المليون':'Millionär','جاوب صح، اجمع أكتر، واوصل للمليون!':'Antworte richtig, sammle mehr und erreiche die Million!','المواضيع':'Themen','الصعوبة':'Schwierigkeit','عدد الأسئلة لكل لاعب':'Fragen pro Spieler','📈 متدرج (من عادي لاكستريم)':'📈 Steigend (normal bis extrem)','🟢 عادي':'🟢 Normal','🟡 صعب':'🟡 Schwer','🔴 اكستريم':'🔴 Extrem','ثقافة عامة':'Allgemeinwissen','كورة':'Fußball','أعلام الدول':'Flaggen','أضف لاعب واحد على الأقل':'Füge mindestens einen Spieler hinzu','جاهز':'Bereit','التالي':'Weiter','النتيجة النهائية':'Endergebnis','إجابة صحيحة!':'Richtig!','إجابة غلط':'Falsche Antwort','خمّن الدولة من العلم':'Errate das Land an der Flagge','محدش جاوب صح المرة دي':'Diesmal hat es keiner gewusst','فازوا!':'gewinnen!','فاز!':'gewinnt!','تغيير الإعدادات':'Einstellungen ändern','أعطِ الهاتف إلى':'Gib das Handy an','في دورك اسحب كارت، وبعدين اضغط على البيدق المضيء اللي عايز تحرّكه. لو فيه حركة واحدة بس بتتنفذ لوحدها.':'Zieh zuerst eine Karte und tippe dann die leuchtende Figur an, die du bewegen willst. Gibt es nur einen Zug, läuft er von selbst.','البيدق يلف لفة واحدة حول اللوحة، وبعدها يدخل ممر قلعته الملون':'Eine Figur läuft einmal ums Brett und geht dann in die farbige Gasse ihrer Burg','ثم القلعة. لازم توصل القلعة بالعدد المظبوط.':'dann die Burg. Du musst die Burg mit der genauen Zahl erreichen.','تقدّم للأمام، أو أخرج بيدقًا من البيت لخانة الخروج':'Zieh vorwärts oder hol eine Figur aus dem Haus auf das Startfeld','لو مفيش حركة ممكنة بالكارت، الدور بيعدّي تلقائي.':'Ist mit der Karte kein Zug möglich, geht der Zug automatisch weiter.','أول واحد يوصّل بيادقه الثلاثة للقلعة يفوز.':'Wer zuerst alle drei Figuren zur Burg bringt, gewinnt.','اختار نوع أو أكتر، أو عشوائي لكل الأنواع':'Wähle eine oder mehrere Arten, oder Zufall für alle','تقدّم بأي بيدق على المسار أو في الممر':'Zieh mit einer beliebigen Figur auf der Strecke oder in der Gasse','لو مقفول: الامبوستر بيشوف':'Wenn aus: der Imposter sieht','اضغط على القنبلة لتمريرها للي بعدك':'Tippe die Bombe an, um sie weiterzugeben','اللاعب التاني يبعد عينه عن الشاشة':'Der andere Spieler schaut weg','اتكشف بالتصويت':'Bei der Abstimmung erwischt','نجا من التصويت':'Abstimmung überlebt','تلعبوا بالتناوب مع عقارب الساعة.':'Ihr spielt abwechselnd im Uhrzeigersinn.','لا توجد حركة متاحة بهذا الكارت':'Mit dieser Karte ist kein Zug möglich','اختار شخصيتك في بداية اللعبة.':'Wähle deine Figur am Anfang der Partie.','اضغط على الكروت في المنتصف':'Tippe auf die Karten in der Mitte','أو أخرج بيدقًا من البيت':'oder hol eine Figur aus dem Haus','ارجع للخلف ببيدق على المسار':'Geh mit einer Figur auf der Strecke zurück','للخلف ببيدق على المسار':'zurück mit einer Figur auf der Strecke','مش من البيت ولا الممر':'nicht aus dem Haus oder der Gasse','الامبوستر ياخد كلمة مختلفة':'Der Imposter bekommt ein anderes Wort','الامبوستر نجا من التصويت':'Der Imposter hat die Abstimmung überlebt','كام كمبيوتر ضدك؟':'Wie viele Computer?','كام لاعب؟':'Wie viele Spieler?','اذكر لاعب في الدوري الإيطالي':'Nenne einen Spieler der Serie A','اذكر نادي في الدوري الإسباني':'Nenne einen Verein der La Liga','اذكر دولة فازت بكأس العالم':'Nenne ein Land, das die WM gewonnen hat','اذكر نادي في الدوري المصري':'Nenne einen Verein der ägyptischen Liga','اذكر ماركة مشروبات غازية':'Nenne eine Limonadenmarke','اذكر أكلة بتتعمل بالأرز':'Nenne ein Gericht mit Reis','اذكر فيلم له أجزاء كتير':'Nenne einen Film mit vielen Fortsetzungen','اذكر لاعب في ريال مدريد':'Nenne einen Spieler von Real Madrid','اذكر فيلم كوميدي مصري':'Nenne eine ägyptische Komödie','اذكر مطعم وجبات سريعة':'Nenne einen Fast-Food-Laden','اذكر فيلم لأحمد حلمي':'Nenne einen Film mit Ahmed Helmy','اذكر لاعب بيلبس رقم':'Nenne einen Spieler mit der Nummer','اذكر فيلم أنيميشن':'Nenne einen Animationsfilm','اذكر فيلم رومانسي':'Nenne einen Liebesfilm','اذكر لاعب برازيلي':'Nenne einen brasilianischen Spieler','اذكر مسلسل رمضاني':'Nenne eine Ramadan-Serie','اذكر نادي إنجليزي':'Nenne einen englischen Verein','اذكر أكلة بتتشوى':'Nenne ein Grillgericht','اذكر شخصية كرتون':'Nenne eine Zeichentrickfigur','اذكر ممثل أمريكي':'Nenne einen amerikanischen Schauspieler','اذكر ممثلة مصرية':'Nenne eine ägyptische Schauspielerin','اذكر أكلة مصرية':'Nenne ein ägyptisches Gericht','اذكر فاكهة صيفي':'Nenne eine Sommerfrucht','اذكر مخرج مشهور':'Nenne einen berühmten Regisseur','اذكر مدرب مشهور':'Nenne einen berühmten Trainer','اذكر ملعب مشهور':'Nenne ein berühmtes Stadion','اذكر نوع حلويات':'Nenne eine Nachspeise','اذكر نوع مكرونة':'Nenne eine Nudelsorte','اذكر أكلة شارع':'Nenne Streetfood','اذكر حارس مرمى':'Nenne einen Torwart','اذكر خضار ورقي':'Nenne ein Blattgemüse','اذكر فيلم أكشن':'Nenne einen Actionfilm','اذكر لاعب مصري':'Nenne einen ägyptischen Spieler','اذكر فيلم رعب':'Nenne einen Horrorfilm','اذكر نوع جبنة':'Nenne eine Käsesorte','اذكر نوع عصير':'Nenne eine Saftsorte','لاعب جديد':'Neuer Spieler','تعديل الاسم':'Namen ändern','الامبوستر يختار الكلمة':'Der Imposter wählt das Wort','محتاج لاعبين اتنين على الأقل':'Mindestens zwei Spieler nötig','لاعبين على الأقل':'Spieler mindestens','محتاج':'Es fehlen','الكمبيوتر':'Computer','كمبيوتر':'Computer','الامبوستر عرف الكلمة':'Der Imposter hat das Wort erraten','الامبوستر مخمّنش صح':'Der Imposter hat falsch geraten','اختار أنواع الأسئلة':'Wähle die Fragetypen','أعطِ الموبايل للاعب':'Gib das Handy an Spieler','صعبة، غيّر السؤال':'Zu schwer, ändere die Frage','وأرجع بيدقًا للبيت':'und hat eine Figur nach Hause geschickt','اكتب الاسم الأول':'Gib zuerst einen Namen ein','حركة واحدة متاحة':'nur ein Zug möglich','الكمبيوتر بيفكر…':'Der Computer überlegt…','بيادق في «البيت»':'Figuren im „Haus“','ودخل ممر القلعة':'und ist in die Burgengasse gezogen','أعطِ الهاتف إلى':'Gib das Handy an','ابدأ بسحب كارت':'Zieh zuerst eine Karte','الاسم ده موجود':'Dieser Name existiert schon','إخفاء والتالي':'Verbergen & weiter','اختار شخصيتك':'Wähle deine Figur','القطرة الملونة':'der farbige Tropfen','الصوت: شغال':'Ton: an','الصوت: مقفول':'Ton: aus','القنبلة فرقعت!':'Die Bombe ist explodiert!','الكمبيوتر سأل:':'Der Computer fragte:','رجوع للرئيسية':'Zurück zur Startseite','سحبت':'zog','سحب':'zog','اختار شخصيتك!':'Wähle deine Figur!','تأكيد التخمين':'Tipp bestätigen','تبديل':'Tauschen','ضربة':'Treffer','عدد اللاعبين':'Anzahl Spieler','إعادة اللعب':'Nochmal spielen','ابدأ اللعبة':'Spiel starten','الامبوستر هو':'Der Imposter ist','تغيير الفئة':'Kategorie wechseln','خانة واحدة':'1 Feld','خانتين':'2 Felder','خانات':'Felder','خانة':'Felder','خمّن الشخصية':'Wer ist es?','دورك':'Du bist dran','دور':'Zug:','شاكك في مين؟':'Wen verdächtigst du?','وبدّل المكان':'und hat die Plätze getauscht','إنهاء الدور':'Zug beenden','اختار الفئة':'Wähle eine Kategorie','اعرض كلمتي':'Mein Wort zeigen','الدور على':'Dran ist','اللي اتخمّن':'Erraten','كسبت':'hat gewonnen','كسب':'gewinnt','ونزل زحليقة':'und ist die Rutsche gerutscht','ووصل القلعة':'und hat die Burg erreicht','اسم اللاعب':'Spielername','الإعدادات':'Einstellungen','موسيقى الخلفية':'Hintergrundmusik','الموسيقى':'Musik','العب تاني':'Nochmal spielen','تخمّن إنها':'Rate, es ist','خانات آمنة':'sichere Felder','خصمك اختار':'Der Gegner hat gewählt','سوبر ماركت':'Supermarkt','فزت':'gewonnen','فاز':'gewinnt','كرة القدم':'Fußball','كل الأنواع':'alle Arten','لاعب جديد':'Neuer Spieler','التصويت ·':'Abstimmung ·','بأي بيدق':'mit beliebiger Figur','تخمين غلط':'falscher Tipp','حتى بيدقك':'sogar deine','دور جديد':'Neue Runde','أنت برّه':'Du bist raus','السعودية':'Saudi-Arabien','القائمة':'Menü','اللاعبين':'Spieler','تخمين صح':'richtiger Tipp','كيف تلعب':'So wird gespielt','لكل لاعب':'Jeder Spieler hat','أفلام':'Filme','أكلات':'Gerichte','إسبانيا':'Spanien','إيطاليا':'Italien','الأحمر':'Rot','الأخضر':'Grün','الأزرق':'Blau','الأصفر':'Gelb','التالي':'Weiter','العب ضد':'Spielen gegen','القنبلة':'Die Bombe','الكلمة:':'Wort:','تقدّم':'Vorwärts','حيوانات':'Tiere','عشوائي':'Zufall','لاعبين':'Spieler','للخلف':'Zurück','أمريكا':'USA','ارجع':'Geh zurück','السؤال':'Frage','الفئة:':'Kategorie:','الكروت':'Karten','اللاعب':'Spieler','النقاط':'Punkte','تعديل':'Ändern','عشوائي':'Zufall','لاعب':'Spieler','مستشفى':'Krankenhaus','موسيقي':'Musiker','أماكن':'Orte','أنت':'Du','إغلاق':'Schließen','إلغاء':'Abbrechen','الصين':'China','العب':'Spielen','الهند':'Indien','بيتزا':'Pizza','تأكيد':'Bestätigen','تمام!':'Fertig!','تمام':'OK','جاهز':'Bereit','خسران':'verliert','خمّنت':'Du hast geraten','دلفين':'Delfin','زرافة':'Giraffe','سوريا':'Syrien','شخصية':'Figur','فرنسا':'Frankreich','كافيه':'Café','محامي':'Anwalt','مدرسة':'Schule','مهندس':'Ingenieur','ميكس':'Mix','نودلز':'Nudeln','وظائف':'Berufe','أيوه':'Ja','اسأل':'Fragen','برجر':'Burger','حصان':'Pferd','حفظ':'Speichern','خروج':'Beenden','خمّن':'Raten','رجوع':'Zurück','سوشي':'Sushi','شاطئ':'Strand','شرطي':'Polizist','صديق':'ein Freund','طباخ':'Koch','طبيب':'Arzt','طيار':'Pilot','فندق':'Hotel','كشري':'Koshary','لوحة':'Brett','مدرس':'Lehrer','مطار':'Flughafen','أسد':'Löwe','أكل':'Essen','بن':'Ben','تم':'Fertig','حذف':'Löschen','خطأ':'Falsch','دول':'Länder','فيل':'Elefant','قطة':'Katze','كلب':'Hund','مصر':'Ägypten','مول':'Einkaufszentrum','نمر':'Tiger','لا':'Nein','من':'von','اضغط عشان تبدأ':'Tippe zum Starten','في':'in','ليلى':'Layla','تامر':'Tamer','سارة':'Sara','منى':'Mona','حسن':'Hassan','روز':'Rose','جاك':'Jack','ليا':'Lia','رامي':'Rami','آية':'Aya','بيلا':'Bella','صوفيا':'Sophia','جون':'John','هدى':'Huda','ثيو':'Theo','آني':'Annie','بول':'Paul','أوليفيا':'Olivia','كلوي':'Chloe','نورا':'Nora','جيمس':'James','بيل':'Bill','جوليا':'Julia','ناعومي':'Naomi','ريان':'Ryan','داود':'David','ميلا':'Mila','يوسف':'Youssef','عمر':'Omar','لون البشرة':'Hautfarbe','الجنس':'Geschlecht','لون العين':'Augenfarbe','إكسسوارات':'Accessoires','طول الشعر':'Haarlänge','لون الشعر':'Haarfarbe','اللحية':'Bart','فاتح':'Hell','وسط':'Mittel','غامق':'Dunkel','ولد':'Junge','بنت':'Mädchen','بني':'Braun','أزرق':'Blau','أخضر':'Grün','نظارة':'Brille','قبعة':'Hut','حلق':'Ohrringe','لا يوجد':'Keine','أصلع':'Glatze','قصير':'Kurz','طويل':'Lang','أسود':'Schwarz','أشقر':'Blond','أحمر':'Rot','رمادي':'Grau','شنب':'Schnurrbart','لحية':'Vollbart','اختار':'Wählen','اختار شخصيتك:':'Wähle deine Figur:','اسأل أسئلة':'Stell Fragen','كام':'Wie viele','تحتاج':'Du brauchst','على الأقل':'mindestens','ضدك':'gegen dich','اللي':'der','الشخصية':'Figur','أنت +':'Du +','خصمك':'Gegner','الدور':'Zug','الدور على:':'Dran ist:','دور ':'Zug ','شاورما':'Schawarma','ملوخية':'Molochia','باستا':'Pasta','كبسة':'Kabsa','فطير':'Feteer','حمص':'Hummus','فلافل':'Falafel','سمك مشوي':'Gegrillter Fisch','آيس كريم':'Eis','كنافة':'Kunafa','بطاطس مقلية':'Pommes frites','صيدلي':'Apotheker','نجار':'Tischler','سواق':'Fahrer','ممرض':'Krankenpfleger','صحفي':'Journalist','مصور':'Fotograf','حلاق':'Friseur','مهندس معماري':'Architekt','تمساح':'Krokodil','بومة':'Eule','غوريلا':'Gorilla','بطريق':'Pinguin','ثعبان':'Schlange','خفاش':'Fledermaus','جمل':'Kamel','ذئب':'Wolf','ملعب':'Stadion','متحف':'Museum','مكتبة':'Bibliothek','محطة قطار':'Bahnhof','حديقة حيوان':'Zoo','برج':'Turm','صحراء':'Wüste','جزيرة':'Insel','اليابان':'Japan','البرازيل':'Brasilien','تركيا':'Türkei','المغرب':'Marokko','كندا':'Kanada','ألمانيا':'Deutschland','الأرجنتين':'Argentinien'};
+Object.assign(DEM,{'أوبس':'Ups!'});
+Object.assign(FRM,{'جاوبوا':'ont répondu','مستني الهوست':'En attente de l’hôte','التالي':'Suivant','سؤال':'Question','إجابة':'Réponse'});
+Object.assign(DEM,{'جاوبوا':'haben geantwortet','مستني الهوست':'Warte auf den Host','التالي':'Weiter','سؤال':'Frage','إجابة':'Antwort'});
+/* room screens and the World round against the computer: these had no FR/DE entry at all,
+   so every one of them fell back to English */
+Object.assign(FRM,{'Oops! محتاج لاعبين على الأقل':'Oups ! il faut au moins 2 joueurs','أنا جاهز':'Je suis prêt','أنت التوأم':'Tu es le jumeau','أنت الجوكر':'Tu es le Joker','إعدادات الهوست':'Réglages de l’hôte','ابعت الكود لصحابك':'Envoie le code à tes amis','ابعت اللينك':'Envoie le lien','اسألوا بالترتيب':'Posez vos questions dans l’ordre','استنى الجولة الجاية، أو اطلع وارجع تاني.':'Attends la prochaine manche, ou sors et reviens.','اسحب كارت':'Pioche une carte','اعمل غرفة':'Crée un salon','اكتب اسمك':'Écris ton nom','الاتصال انقطع':'La connexion a été coupée','الاتصال بالسيرفر انقطع':'La connexion au serveur a été coupée','الامبوستر بيشوف «أنت برّه»':'L’imposteur voit « tu es dehors »','الامبوستر بيشوف كلمة تانية قريبة':'L’imposteur voit un autre mot, proche','التوأم محتاج 6 لاعبين':'Le jumeau demande 6 joueurs','التوأم محتاج 6 لاعبين على الأقل':'Il faut au moins 6 joueurs pour le jumeau','الجاسوس كان':'L’imposteur était','الجوكر بيحب يتصوّت عليه، والتوأم بيكسبوا مع الشلة.':'Le Joker veut être éliminé au vote, les jumeaux gagnent avec l’équipe.','الجوكر محتاج 4 لاعبين':'Le Joker demande 4 joueurs','الجوكر محتاج 4 لاعبين على الأقل':'Il faut au moins 4 joueurs pour le Joker','الجولة':'Manche','الفئة':'Catégorie','الكلمة':'Mot','الكود 5 حروف':'Le code fait 5 lettres','المليون بتتلعب واحد واحد — اللي مش دوره بيستنى الجولة':'Au Million, on joue un par un — les autres attendent leur tour','المليون بدأت من غيرك':'Le Million a commencé sans toi','المود ده لسه مش متوصل في المعاينة — اختار الإمبوستر، خمّن الشخصية أو Oops!':'Ce mode n’est pas encore branché dans l’aperçu — choisis l’Imposteur, Devine le personnage ou Oups !','الهوست':'L’hôte','الوجوه اللي فاضلة عندك':'Visages qu’il te reste','انضم بالكود':'Rejoins avec le code','بتقفل بعد':'ferme dans','بتلعب ضد':'tu joues contre','بيسأل':'pose une question','بيفكر… 🤔':'réfléchit… 🤔','تخمّن إنها ':'tu devines que c’est ','تعادل! إعادة تصويت بين المتعادلين بس':'Égalité ! nouveau vote entre les ex æquo seulement','تعالى نلعب Imposter Squad — كود الغرفة: ':'Viens jouer à Imposter Squad — code du salon : ','جاهزين':'Prêts','جولة جديدة':'Nouvelle manche','خروج من الغرفة':'Quitter le salon','خسرت':'tu as perdu','خمّن الشخصية محتاجة لاعبين بس':'Devine le personnage se joue à deux','خمّن 🎯':'Devine 🎯','دورك — اسأل سؤال':'À toi — pose une question','دوس عشان تشوف كلمتك — وحدك':'Appuie pour voir ton mot — tout seul','دوس على الشخصية اللي تظن إنها شخصية خصمك':'Appuie sur le personnage que tu crois être celui de ton adversaire','دوس على وش عشان تشيله، ودوس تاني عشان يرجعه':'Appuie sur un visage pour le barrer, appuie encore pour le remettre','سأل':'a demandé','سألت':'tu as demandé','شافوا كلمتهم':'ont vu leur mot','شخصية الخصم كانت':'Le personnage de ton adversaire était','شخصيتك':'Ton personnage','شفتها ✔':'vu ✔','صوت':'vote','صوتك اتسجل ✔':'Ton vote est enregistré ✔','صوّت':'Vote','غرفة بكود، كل واحد بيشوف كلمته على موبايله هو.':'Un salon avec un code, chacun voit son mot sur son propre téléphone.','غرفة خاصة':'Salon privé','غرفة عامة':'Salon public','كسبت! 🏆':'Gagné ! 🏆','لأ ✘':'Non ✘','لاعب خرج — رجعنا للوبي':'Un joueur est sorti — retour au salon','متبصش على موبايل حد تاني':'Ne regarde pas le téléphone des autres','محتاج 3 لاعبين على الأقل':'Il faut au moins 3 joueurs','محتاج لاعب على الأقل':'Il faut au moins un joueur','مستني الهوست يبدأ':'En attente du lancement par l’hôte','مش شايف الكلمة. اسمع الأسئلة واسأل بذكاء.':'Tu ne vois pas le mot. Écoute les questions et bluffe.','مش قادر أبدأ Oops!':'Je n’arrive pas à lancer Oups !','مش قادر أبدأ المليون':'Je n’arrive pas à lancer le Million','مش قادر أتصل':'Je n’arrive pas à me connecter','مش قادر أفتح غرفة':'Je n’arrive pas à ouvrir un salon','مش قادر أوصل للغرفة':'Je n’arrive pas à rejoindre le salon','مش مسموح تدخل الغرفة دي':'Tu ne peux pas entrer dans ce salon','مفتوحة':'Ouverte','مقفولة':'Privé','نبدأ التصويت':'On vote','نسخ الكود':'Copier le code','نعم':'Oui','هدفك إن الناس تصوّت عليك — لو طلعت في التصويت، انت اللي كسبت.':'Ton but : te faire éliminer au vote — si tu sors, c’est toi qui gagnes.'});
+Object.assign(DEM,{'Oops! محتاج لاعبين على الأقل':'Ups! mindestens 2 Spieler nötig','أنا جاهز':'Ich bin bereit','أنت التوأم':'Du bist der Zwilling','أنت الجوكر':'Du bist der Joker','إعدادات الهوست':'Host-Einstellungen','ابعت الكود لصحابك':'Schick den Code an deine Freunde','ابعت اللينك':'Link senden','اسألوا بالترتيب':'Fragt der Reihe nach','استنى الجولة الجاية، أو اطلع وارجع تاني.':'Warte auf die nächste Runde oder geh raus und komm wieder.','اسحب كارت':'Zieh eine Karte','اعمل غرفة':'Raum erstellen','اكتب اسمك':'Schreib deinen Namen','الاتصال انقطع':'Die Verbindung ist weg','الاتصال بالسيرفر انقطع':'Die Serververbindung ist weg','الامبوستر بيشوف «أنت برّه»':'Der Imposter sieht „du bist raus“','الامبوستر بيشوف كلمة تانية قريبة':'Der Imposter sieht ein anderes, ähnliches Wort','التوأم محتاج 6 لاعبين':'Zwilling braucht 6 Spieler','التوأم محتاج 6 لاعبين على الأقل':'Für den Zwilling braucht es mindestens 6 Spieler','الجاسوس كان':'Der Imposter war','الجوكر بيحب يتصوّت عليه، والتوأم بيكسبوا مع الشلة.':'Der Joker will rausgewählt werden, die Zwillinge gewinnen mit der Crew.','الجوكر محتاج 4 لاعبين':'Joker braucht 4 Spieler','الجوكر محتاج 4 لاعبين على الأقل':'Für den Joker braucht es mindestens 4 Spieler','الجولة':'Runde','الفئة':'Kategorie','الكلمة':'Wort','الكود 5 حروف':'Der Code hat 5 Buchstaben','المليون بتتلعب واحد واحد — اللي مش دوره بيستنى الجولة':'Beim Millionär spielt man einer nach dem anderen — die anderen warten','المليون بدأت من غيرك':'Das Millionärsspiel hat ohne dich begonnen','المود ده لسه مش متوصل في المعاينة — اختار الإمبوستر، خمّن الشخصية أو Oops!':'Dieser Modus ist in der Vorschau noch nicht angeschlossen — wähle Imposter, Wer ist es? oder Ups!','الهوست':'Host','الوجوه اللي فاضلة عندك':'Gesichter, die du noch hast','انضم بالكود':'Mit Code beitreten','بتقفل بعد':'schließt in','بتلعب ضد':'du spielst gegen','بيسأل':'fragt','بيفكر… 🤔':'denkt nach… 🤔','تخمّن إنها ':'du rätst: ','تعادل! إعادة تصويت بين المتعادلين بس':'Gleichstand! nur die Gleichauf liegenden stimmen neu ab','تعالى نلعب Imposter Squad — كود الغرفة: ':'Spiel mit bei Imposter Squad — Raumcode: ','جاهزين':'Bereit','جولة جديدة':'Neue Runde','خروج من الغرفة':'Raum verlassen','خسرت':'du hast verloren','خمّن الشخصية محتاجة لاعبين بس':'Wer ist es? ist ein Spiel für zwei','خمّن 🎯':'Raten 🎯','دورك — اسأل سؤال':'Du bist dran — stell eine Frage','دوس عشان تشوف كلمتك — وحدك':'Tippe, um dein Wort zu sehen — allein','دوس على الشخصية اللي تظن إنها شخصية خصمك':'Tippe auf die Figur, die dein Gegner hat','دوس على وش عشان تشيله، ودوس تاني عشان يرجعه':'Tippe auf ein Gesicht, um es zu streichen, nochmal tippen macht es rückgängig','سأل':'hat gefragt','سألت':'du hast gefragt','شافوا كلمتهم':'haben ihr Wort gesehen','شخصية الخصم كانت':'Die Figur deines Gegners war','شخصيتك':'Deine Figur','شفتها ✔':'gesehen ✔','صوت':'Stimme','صوتك اتسجل ✔':'Deine Stimme ist gespeichert ✔','صوّت':'Abstimmen','غرفة بكود، كل واحد بيشوف كلمته على موبايله هو.':'Ein Raum mit Code, jeder sieht sein Wort auf seinem eigenen Handy.','غرفة خاصة':'Privater Raum','غرفة عامة':'Öffentlicher Raum','كسبت! 🏆':'Gewonnen! 🏆','لأ ✘':'Nein ✘','لاعب خرج — رجعنا للوبي':'Ein Spieler ist raus — zurück zur Lobby','متبصش على موبايل حد تاني':'Schau nicht auf das Handy der anderen','محتاج 3 لاعبين على الأقل':'Mindestens 3 Spieler nötig','محتاج لاعب على الأقل':'Mindestens ein Spieler nötig','مستني الهوست يبدأ':'Warte, bis der Host startet','مش شايف الكلمة. اسمع الأسئلة واسأل بذكاء.':'Du siehst das Wort nicht. Hör zu und bluffe.','مش قادر أبدأ Oops!':'Ups! lässt sich nicht starten','مش قادر أبدأ المليون':'Millionär lässt sich nicht starten','مش قادر أتصل':'Ich kann mich nicht verbinden','مش قادر أفتح غرفة':'Ich kann keinen Raum öffnen','مش قادر أوصل للغرفة':'Ich komme nicht in den Raum','مش مسموح تدخل الغرفة دي':'Du darfst diesen Raum nicht betreten','مفتوحة':'Offen','مقفولة':'Privat','نبدأ التصويت':'Abstimmung starten','نسخ الكود':'Code kopieren','نعم':'Ja','هدفك إن الناس تصوّت عليك — لو طلعت في التصويت، انت اللي كسبت.':'Dein Ziel: rausgewählt werden — fliegst du raus, gewinnst du.'});
+/* roles screens (offline and room): these Arabic strings had no FR/DE entry, so the
+   French and German screens showed the English fallback */
+Object.assign(FRM,{'لاعبين الأدوار':'Joueurs et rôles','+ لاعب':'+ Joueur','وزّع الأدوار':'Distribuer les rôles','محتاج 4 لاعبين على الأقل':'Il faut au moins 4 joueurs','اعرض دوري':'Voir mon rôle','التصويت':'Vote','دور جديد':'Nouvelle manche','النقاط':'Points','تعديل اللاعبين':'Joueurs','شاكك في مين؟':'Qui soupçonnes-tu ?','أعطِ الهاتف إلى':'Passe le téléphone à','اللي خرج':'Éliminé','ورّي دورك':'Montre ton rôle'});
+Object.assign(DEM,{'لاعبين الأدوار':'Spieler & Rollen','+ لاعب':'+ Spieler','وزّع الأدوار':'Rollen verteilen','محتاج 4 لاعبين على الأقل':'Mindestens 4 Spieler nötig','اعرض دوري':'Meine Rolle zeigen','التصويت':'Abstimmung','دور جديد':'Neue Runde','النقاط':'Punkte','تعديل اللاعبين':'Spieler','شاكك في مين؟':'Wen verdächtigst du?','أعطِ الهاتف إلى':'Gib das Handy an','اللي خرج':'Rausgewählt','ورّي دورك':'Zeig deine Rolle'});
+Object.assign(FRM,{'متابعة':'Continuer','ورجع للبيت 🏠':'et est rentré à la maison 🏠','ولو عدّى البداية بيرجع للبيت':'et s’il dépasse le départ, il rentre à la maison','الوضع الداكن':'Mode sombre','سأل:':'a demandé :','المستوى':'Niveau','اختار المستوى':'Choisis le niveau','عادي':'Normal','صعب':'Difficile','اكستريم':'Extrême','الكمبيوتر بيخمّن…':'L’ordinateur devine…','الكمبيوتر بيسأل:':'L’ordinateur demande :','الكمبيوتر بيشيل الشخصيات المستبعدة…':'L’ordinateur élimine des personnages…','الكمبيوتر خلّص دوره':'L’ordinateur a fini son tour','الجودة (الدقة)':'Qualité (résolution)','الحركة (الفريمات)':'Animation (images)','الصوت':'Son','الاهتزاز':'Vibration','شغال':'Activé','مقفول':'Désactivé','عالية':'Élevée','متوسطة':'Moyenne','منخفضة':'Faible','كاملة · 60':'Complète · 60','خفيفة · 30':'Légère · 30','بدون':'Aucune','الاهتزاز بيشتغل على الموبايلات اللي بتدعمه بس. الجودة المنخفضة والحركة الخفيفة بيوفّروا البطارية ويخلّوا اللعب أسلس على الأجهزة الضعيفة.':'La vibration ne marche que sur les téléphones qui la gèrent. Une qualité faible et une animation légère économisent la batterie et rendent le jeu plus fluide sur les appareils modestes.','تابعنا':'Suis-nous','تيك توك':'TikTok','فيسبوك':'Facebook','سلسلة الانتصارات ضد الكمبيوتر':'Série de victoires contre l’ordinateur','الأفضل':'Record','انتصارات متتالية':'victoires d’affilée','انقطعت السلسلة':'Série interrompue','ابدأ سلسلة جديدة':'Commence une nouvelle série','اختار الوضع':'Choisis le mode','المراحل':'Niveaux','مرحلة':'niveaux','كلاسيك':'Classique','المرحلة':'Niveau','زعيم المرحلة':'Niveau boss','زعيم':'Boss','خلّص المرحلة عشان تفتح اللي بعدها':'Termine un niveau pour débloquer le suivant','مبتدئ':'Débutant','متوسط':'Intermédiaire','محترف':'Pro','خبير':'Expert','أسطورة':'Légende','الزعيم بيبدأ بميزة':'Le boss commence avec un avantage','الكمبيوتر بيبدأ بميزة':'L’ordinateur commence avec un avantage','شخصيات مستبعدة من البداية':'personnages déjà éliminés','الزعيم ما بيغلطش وبيخمّن أول ما يتأكد':'Le boss ne se trompe jamais et devine dès qu’il est sûr','ابدأ':'Commencer','المرحلة التالية':'Niveau suivant','حاول تاني':'Réessayer','هزمت الزعيم!':'Tu as battu le boss !','خلصت كل المراحل!':'Tu as fini tous les niveaux !','فتحت المرحلة':'Tu as débloqué le niveau','خلصت':'terminé','🎁 مكافأة يومية:':'🎁 Bonus quotidien :','🎁 مكافأة دخول يومية 30 كوين':'🎁 Bonus de connexion : 30 pièces',' يوم':' jour','📺 شاهد إعلان واكسب':'📺 Regarde une pub et gagne','الكوينز':'Pièces','كوين':'pièces','معاك':'tu as','اكسب':'Gagne','وكمان':'Et aussi','مع كل دور تكسبه في أي لعبة':'pour chaque manche gagnée dans n’importe quel jeu','لما تكسب مرحلة في خمّن الشخصية':'quand tu gagnes un niveau dans Devine le personnage','🃏 كارت زيادة في Oops (أوفلاين)':'🃏 Une carte en plus dans Oops (hors ligne)','❓ سؤال زيادة في خمّن الشخصية (أوفلاين)':'❓ Une question en plus dans Devine le personnage (hors ligne)','📺 شاهد إعلان وتخطَّ مرحلة في خمّن الشخصية':'📺 Regarde une pub pour passer un niveau de Devine le personnage','📺 شاهد إعلان وتخطَّ المرحلة':'📺 Regarde une pub pour passer ce niveau','الإعلانات مش متاحة دلوقتي، جرّب بعد شوية':'Les pubs ne sont pas disponibles pour l’instant, réessaie plus tard','الإعلانات مش متفعّلة':'Les pubs ne sont pas activées','لازم تكمّل الإعلان للآخر عشان تاخد المكافأة':'Regarde la pub jusqu’au bout pour avoir la récompense','تم تخطي المرحلة':'Niveau passé','🪙 كارت زيادة':'🪙 Une carte en plus','🪙 سؤال زيادة':'🪙 Une question en plus','🃏 كارت زيادة مفعّل — هتسحب كارت تاني بعد ده':'🃏 Carte en plus active — tu piocheras une autre carte après celle-ci','🃏 اسحب كارت الزيادة':'🃏 Pioche ta carte en plus','كارت زيادة! اسحب كارت تاني':'Carte en plus ! Pioche encore','أونلاين':'En ligne','العب الامبوستر مع صحابك من أي مكان':'Joue à l’imposteur avec tes amis, où que tu sois','اسمك':'Ton nom','إنشاء غرفة':'Créer une partie','أو انضم لغرفة':'ou rejoins une partie','كود الغرفة':'Code de la partie','انضم':'Rejoindre','اكتب اسمك الأول':'Écris d’abord ton nom','اكتب كود الغرفة (5 حروف)':'Écris le code à 5 caractères','بيتم إنشاء الغرفة…':'Création de la partie…','بيتم الاتصال…':'Connexion…','مش قادر يتصل بالسيرفر — اتأكد من النت':'Impossible de joindre le serveur — vérifie ta connexion','الغرفة مش موجودة أو مفيش اتصال':'Partie introuvable ou pas de connexion','الغرفة مش موجودة':'Partie introuvable','اللعبة بدأت بالفعل':'La partie a déjà commencé','الغرفة مليانة':'La partie est complète','انقطع الاتصال':'Connexion perdue','غرفة':'Partie','📋 نسخ الرابط':'📋 Copier le lien','تم نسخ الرابط ✔':'Lien copié ✔','(أنت)':'(toi)','مستني الهوست يبدأ التصويت':'En attente du lancement du vote par l’hôte','مستني الهوست':'En attente de l’hôte','مستني الباقي…':'En attente des autres…','جاهز ✔':'Prêt ✔','إخفاء':'Cacher','يسأل':'demande','ابدأ التصويت':'Lancer le vote','اتصوّت ✔ — مستني الباقي':'Vote envoyé ✔ — en attente des autres','مستني':'En attente de','يختار الكلمة':'pour choisir le mot','الامبوستر كان:':'L’imposteur était :','رجوع للوبي':'Retour au salon','إلغاء الجولة':'Annuler la manche','الامبوستر خرج من الغرفة — الجولة اتلغت':'L’imposteur a quitté la partie — manche annulée','عدد اللاعبين قلّ عن 3 — الجولة اتلغت':'Moins de 3 joueurs — manche annulée','شارك الكود مع صحابك':'Partage le code avec tes amis','الهوست بيختار الفئة':'L’hôte choisit la catégorie','لعبة الجاسوس الجماعية للشلة (Imposter Squad) — العب أونلاين أو على نفس الموبايل مجاناً وبدون تحميل، واستمتع بألعاب القنبلة، خمّن الشخصية، والمليون مع أصحابك.':'Le jeu d’espionnage pour ta bande (Imposter Squad) : joue en ligne ou sur le même téléphone, gratuit et sans téléchargement, avec Bomb, Devine le personnage et Le Million à partager entre amis.','الإمبوستر':'l’imposteur','العب مع صحابك من أي مكان':'Joue avec tes amis, où que tu sois','اللعبة':'Jeu','اللعبة:':'Jeu :','العب مع صديق':'Joue avec un ami','على نفس الجهاز':'Sur le même appareil','عدد الأسئلة':'Nombre de questions','لاعب خرج — اللعبة اتلغت':'Un joueur est parti — partie annulée','جاوبوا':'ont répondu','دخول':'Connexion','تسجيل الخروج':'Se déconnecter','الحساب':'Compte','الكوينز متزامنة':'Pièces synchronisées','سجّل دخول بجوجل عشان الكوينز تتحفظ على أي جهاز':'Connecte-toi avec Google pour garder tes pièces sur tous tes appareils','دخول بجوجل':'Se connecter avec Google','مش قادر أسجل الدخول دلوقتي — جرّب تاني':'Impossible de se connecter là, réessaie','تم تسجيل الدخول':'Connecté','تم تسجيل الخروج':'Déconnecté','المتابعة بجوجل':'Continuer avec Google','العب كضيف':'Jouer en invité','الكوينز بتتحفظ على أي جهاز لما تسجل دخول':'Tes pièces te suivent sur tous tes appareils quand tu te connectes','تسريحة الشعر':'Coiffure','كيرلي':'Bouclé','كعكة':'Chignon','سيف':'Saif','كريم':'Karim','جنى':'Jana','مريم':'Mariam','فريدة':'Farida','زياد':'Ziyad','آدم':'Adam','سلمى':'Salma','ياسين':'Yassin','حبيبة':'Habiba','مساعدة':'Aide','اسأل عن اللعبة…':'Pose une question sur le jeu…','أرسل':'Envoyer','الجديد':'Nouveautés','الإشعارات':'Notifications','مفيش إشعارات جديدة 🎉':'Aucune nouvelle notification 🎉','بقى أونلاين 🟢':'est en ligne 🟢','إيه الجديد':'Quoi de neuf','🔔 الإشعارات':'🔔 Notifications','مساعد اللعبة':'Aide du jeu','يجاوب عن اللعبة بس':'Répond uniquement sur le jeu','رسائل جديدة':'Nouveaux messages','كاثرين 🤖':'Catherine 🤖','اسألني عن اللعبة أو أي حاجة تانية':'Pose-moi une question sur le jeu ou autre chose','رسالة صوتية':'Message vocal','ابعت لصحابك':'Envoie à tes amis','مش قادر يوصل لصاحب الغرفة. غالبًا الشبكة بتمنع الاتصال المباشر بين الجهازين. جرّبوا نفس الواي فاي أو شبكة تانية (لسه بنحاول…)':'Impossible de joindre l’hôte. Ton réseau bloque probablement la connexion directe entre les appareils. Essayez le même Wi-Fi ou un autre réseau (on continue d’essayer…)','لسه بيحاول يتصل بصاحب الغرفة…':'Toujours en train de joindre l’hôte…','الغرفة مش موجودة — اتأكد من الكود وإن صاحب الغرفة لسه فيها':'Partie introuvable — vérifie le code et que l’hôte est toujours là','__x':'__x'});
+Object.assign(DEM,{'متابعة':'Weiter','ورجع للبيت 🏠':'und ist nach Hause gegangen 🏠','ولو عدّى البداية بيرجع للبيت':'und wenn es über den Start kommt, geht es nach Hause','الوضع الداكن':'Dunkler Modus','سأل:':'fragte:','المستوى':'Stufe','اختار المستوى':'Stufe wählen','عادي':'Normal','صعب':'Schwer','اكستريم':'Extrem','الكمبيوتر بيخمّن…':'Der Computer rät…','الكمبيوتر بيسأل:':'Der Computer fragt:','الكمبيوتر بيشيل الشخصيات المستبعدة…':'Der Computer schließt Figuren aus…','الكمبيوتر خلّص دوره':'Der Computer ist fertig','الجودة (الدقة)':'Qualität (Auflösung)','الحركة (الفريمات)':'Bewegung (Bilder)','الصوت':'Ton','الاهتزاز':'Vibration','شغال':'An','مقفول':'Aus','عالية':'Hoch','متوسطة':'Mittel','منخفضة':'Niedrig','كاملة · 60':'Voll · 60','خفيفة · 30':'Leicht · 30','بدون':'Keine','الاهتزاز بيشتغل على الموبايلات اللي بتدعمه بس. الجودة المنخفضة والحركة الخفيفة بيوفّروا البطارية ويخلّوا اللعب أسلس على الأجهزة الضعيفة.':'Vibration geht nur auf Handys, die sie unterstützen. Niedrige Qualität und leichte Bewegung sparen Akku und laufen auf schwachen Geräten flüssiger.','تابعنا':'Folge uns','تيك توك':'TikTok','فيسبوك':'Facebook','سلسلة الانتصارات ضد الكمبيوتر':'Siegesserie gegen den Computer','الأفضل':'Bestwert','انتصارات متتالية':'Siege in Folge','انقطعت السلسلة':'Serie unterbrochen','ابدأ سلسلة جديدة':'Starte eine neue Serie','اختار الوضع':'Modus wählen','المراحل':'Stufen','مرحلة':'Stufen','كلاسيك':'Klassisch','المرحلة':'Stufe','زعيم المرحلة':'Boss-Stufe','زعيم':'Boss','خلّص المرحلة عشان تفتح اللي بعدها':'Schaffe eine Stufe, um die nächste zu öffnen','مبتدئ':'Anfänger','متوسط':'Mittelstufe','محترف':'Profi','خبير':'Experte','أسطورة':'Legende','الزعيم بيبدأ بميزة':'Der Boss startet mit einem Vorteil','الكمبيوتر بيبدأ بميزة':'Der Computer startet mit einem Vorteil','شخصيات مستبعدة من البداية':'Figuren von Anfang an ausgeschlossen','الزعيم ما بيغلطش وبيخمّن أول ما يتأكد':'Der Boss irrt sich nie und rät, sobald er sicher ist','ابدأ':'Start','المرحلة التالية':'Nächste Stufe','حاول تاني':'Nochmal versuchen','هزمت الزعيم!':'Du hast den Boss besiegt!','خلصت كل المراحل!':'Du hast alle Stufen geschafft!','فتحت المرحلة':'Du hast Stufe freigeschaltet','خلصت':'geschafft','🎁 مكافأة يومية:':'🎁 Täglicher Bonus:','🎁 مكافأة دخول يومية 30 كوين':'🎁 Anmeldebonus: 30 Münzen',' يوم':' Tag','📺 شاهد إعلان واكسب':'📺 Sieh eine Werbung und verdiene','الكوينز':'Münzen','كوين':'Münzen','معاك':'du hast','اكسب':'Verdiene','وكمان':'Und dazu','مع كل دور تكسبه في أي لعبة':'für jede Runde, die du in einem Spiel gewinnst','لما تكسب مرحلة في خمّن الشخصية':'wenn du eine Stufe in Wer ist es? gewinnst','🃏 كارت زيادة في Oops (أوفلاين)':'🃏 Eine Extrakarte in Oops (offline)','❓ سؤال زيادة في خمّن الشخصية (أوفلاين)':'❓ Eine Extra-Frage in Wer ist es? (offline)','📺 شاهد إعلان وتخطَّ مرحلة في خمّن الشخصية':'📺 Sieh eine Werbung und überspringe eine Stufe in Wer ist es?','📺 شاهد إعلان وتخطَّ المرحلة':'📺 Sieh eine Werbung und überspringe diese Stufe','الإعلانات مش متاحة دلوقتي، جرّب بعد شوية':'Werbung ist gerade nicht verfügbar, versuch es später','الإعلانات مش متفعّلة':'Werbung ist nicht aktiviert','لازم تكمّل الإعلان للآخر عشان تاخد المكافأة':'Sieh die Werbung bis zum Ende, um die Belohnung zu bekommen','تم تخطي المرحلة':'Stufe übersprungen','🪙 كارت زيادة':'🪙 Eine Extrakarte','🪙 سؤال زيادة':'🪙 Eine Extra-Frage','🃏 كارت زيادة مفعّل — هتسحب كارت تاني بعد ده':'🃏 Extrakarte aktiv — du ziehst danach noch eine Karte','🃏 اسحب كارت الزيادة':'🃏 Zieh deine Extrakarte','كارت زيادة! اسحب كارت تاني':'Extrakarte! Zieh noch eine','أونلاين':'Online','العب الامبوستر مع صحابك من أي مكان':'Spiele Imposter mit Freunden, wo du auch bist','اسمك':'Dein Name','إنشاء غرفة':'Raum erstellen','أو انضم لغرفة':'oder tritt einem Raum bei','كود الغرفة':'Raumcode','انضم':'Beitreten','اكتب اسمك الأول':'Gib zuerst deinen Namen ein','اكتب كود الغرفة (5 حروف)':'Gib den 5-stelligen Raumcode ein','بيتم إنشاء الغرفة…':'Raum wird erstellt…','بيتم الاتصال…':'Verbindung läuft…','مش قادر يتصل بالسيرفر — اتأكد من النت':'Server nicht erreichbar — prüfe dein Internet','الغرفة مش موجودة أو مفيش اتصال':'Raum nicht gefunden oder keine Verbindung','الغرفة مش موجودة':'Raum nicht gefunden','اللعبة بدأت بالفعل':'Das Spiel hat schon begonnen','الغرفة مليانة':'Der Raum ist voll','انقطع الاتصال':'Verbindung getrennt','غرفة':'Raum','📋 نسخ الرابط':'📋 Link kopieren','تم نسخ الرابط ✔':'Link kopiert ✔','(أنت)':'(du)','مستني الهوست يبدأ التصويت':'Warte, bis der Host die Abstimmung startet','مستني الهوست':'Warte auf den Host','مستني الباقي…':'Warte auf die anderen…','جاهز ✔':'Bereit ✔','إخفاء':'Verbergen','يسأل':'fragt','ابدأ التصويت':'Abstimmung starten','اتصوّت ✔ — مستني الباقي':'Stimme abgegeben ✔ — warte auf die anderen','مستني':'Warte auf','يختار الكلمة':'um das Wort zu wählen','الامبوستر كان:':'Der Imposter war:','رجوع للوبي':'Zurück zur Lobby','إلغاء الجولة':'Runde abbrechen','الامبوستر خرج من الغرفة — الجولة اتلغت':'Der Imposter hat den Raum verlassen — Runde abgebrochen','عدد اللاعبين قلّ عن 3 — الجولة اتلغت':'Weniger als 3 Spieler — Runde abgebrochen','شارك الكود مع صحابك':'Teile den Code mit deinen Freunden','الهوست بيختار الفئة':'Der Host wählt die Kategorie','لعبة الجاسوس الجماعية للشلة (Imposter Squad) — العب أونلاين أو على نفس الموبايل مجاناً وبدون تحميل، واستمتع بألعاب القنبلة، خمّن الشخصية، والمليون مع أصحابك.':'Das Spionagespiel für deine Clique (Imposter Squad): spielt online oder auf einem Handy, gratis und ohne Download, mit Bombe, Wer ist es? und Wer wird Millionär.','الإمبوستر':'der Imposter','العب مع صحابك من أي مكان':'Spiele mit Freunden, wo du auch bist','اللعبة':'Spiel','اللعبة:':'Spiel:','العب مع صديق':'Spiele mit einem Freund','على نفس الجهاز':'Auf demselben Gerät','عدد الأسئلة':'Anzahl Fragen','لاعب خرج — اللعبة اتلغت':'Ein Spieler ist gegangen — Spiel abgebrochen','جاوبوا':'haben geantwortet','دخول':'Anmelden','تسجيل الخروج':'Abmelden','الحساب':'Konto','الكوينز متزامنة':'Münzen synchron','سجّل دخول بجوجل عشان الكوينز تتحفظ على أي جهاز':'Melde dich mit Google an, damit deine Münzen auf allen Geräten bleiben','دخول بجوجل':'Mit Google anmelden','مش قادر أسجل الدخول دلوقتي — جرّب تاني':'Anmelden geht gerade nicht — versuch es nochmal','تم تسجيل الدخول':'Angemeldet','تم تسجيل الخروج':'Abgemeldet','المتابعة بجوجل':'Weiter mit Google','العب كضيف':'Als Gast spielen','الكوينز بتتحفظ على أي جهاز لما تسجل دخول':'Deine Münzen folgen dir auf jedes Gerät, wenn du dich anmeldest','تسريحة الشعر':'Frisur','كيرلي':'Lockig','كعكة':'Dutt','سيف':'Saif','كريم':'Karim','جنى':'Jana','مريم':'Mariam','فريدة':'Farida','زياد':'Ziyad','آدم':'Adam','سلمى':'Salma','ياسين':'Yassin','حبيبة':'Habiba','مساعدة':'Hilfe','اسأل عن اللعبة…':'Frag zum Spiel…','أرسل':'Senden','الجديد':'Neuigkeiten','الإشعارات':'Mitteilungen','مفيش إشعارات جديدة 🎉':'Keine neuen Mitteilungen 🎉','بقى أونلاين 🟢':'ist online 🟢','إيه الجديد':'Was ist neu','🔔 الإشعارات':'🔔 Mitteilungen','مساعد اللعبة':'Spielhilfe','يجاوب عن اللعبة بس':'Antwortet nur zum Spiel','رسائل جديدة':'Neue Nachrichten','كاثرين 🤖':'Catherine 🤖','اسألني عن اللعبة أو أي حاجة تانية':'Frag mich zum Spiel oder zu allem anderen','رسالة صوتية':'Sprachnachricht','ابعت لصحابك':'Schick es deinen Freunden','مش قادر يوصل لصاحب الغرفة. غالبًا الشبكة بتمنع الاتصال المباشر بين الجهازين. جرّبوا نفس الواي فاي أو شبكة تانية (لسه بنحاول…)':'Der Host ist nicht erreichbar. Dein Netz blockiert wahrscheinlich die direkte Verbindung zwischen den Geräten. Probiert dasselbe WLAN oder ein anderes Netz (wir versuchen es weiter…)','لسه بيحاول يتصل بصاحب الغرفة…':'Der Host wird weiter gesucht…','الغرفة مش موجودة — اتأكد من الكود وإن صاحب الغرفة لسه فيها':'Raum nicht gefunden — prüfe den Code und ob der Host noch da ist','__x':'__x'});
 Object.assign(FRM,{"انتهى الوقت!":"Temps écoulé !","اختار شخصية، واسأل أسئلة عن شخصية خصمك، وشيل الوجوه اللي مش مطابقة. أول واحد يخمّن شخصية خصمه يكسب!":"Choisis un personnage, pose des questions sur celui de ton adversaire et écarte les visages qui ne correspondent pas. Le premier à deviner gagne !","اسحب كروت وحرّك بيادقك حول اللوحة. رجّع بيادق الخصوم للبيت، وأول واحد يوصّل كل بيادقه للقلعة يفوز!":"Tire des cartes et déplace tes pions sur le plateau. Renvoie les pions adverses à la maison : le premier à amener tous ses pions au château gagne !","الزحاليق: لو وقفت على أول زحليقة لونها مش لونك بتنزلق لآخرها، وأي بيدق عليها بيرجع للبيت":"Glissières : si tu t'arrêtes sur la première case d'une glissière d'une autre couleur, tu glisses jusqu'au bout et tout pion dessus rentre à la maison","بدّل مكان بيدقك مع بيدق لخصم على المسار":"Échange la place de ton pion avec un pion adverse sur le parcours","اختار بيدقًا لخصم على المسار وارجّعه للبيت":"Choisis un pion adverse sur le parcours et renvoie-le à la maison","لو وقفت على بيدق لخصم بيرجع للبيت. مينفعش تقف على بيدقك، وبيادق الممر والقلعة آمنة.":"Tomber sur un pion adverse le renvoie à la maison. Tu ne peux pas tomber sur ton propre pion, et les pions dans l'allée et le château sont en sécurité.","استعمل الإجابات عشان تشيل الشخصيات اللي مش مطابقة.":"Utilise les réponses pour écarter les personnages qui ne correspondent pas.","بدّل مكان بيدقك مع بيدق لخصم، الاتنين على المسار":"Échange ton pion avec un pion adverse, tous deux sur le parcours","اسأل أسئلة عشان تعرف مواصفات شخصية خصمك.":"Pose des questions pour connaître les traits du personnage de ton adversaire.","اضغط على الشخصية اللي تظن إنها شخصية خصمك":"Touche le personnage que tu crois être celui de ton adversaire","أعطِ الموبايل له، وما حدش يبص على الشاشة":"Passe-lui le téléphone, et personne ne regarde l'écran","أول واحد يخمّن شخصية خصمه يكسب اللعبة.":"Le premier à deviner le personnage de son adversaire gagne la partie.","اسأل سؤال عشان تعرف مواصفات شخصية خصمك":"Pose une question pour connaître les traits de ton adversaire","رجّع بيدق لخصم من المسار للبيت":"Renvoyer un pion adverse du parcours à la maison","كلمة الامبوستر كانت:":"Le mot de l'imposteur était :","دور الكمبيوتر":"Au tour de l'ordinateur"});
 Object.assign(DEM,{"انتهى الوقت!":"Zeit abgelaufen!","اختار شخصية، واسأل أسئلة عن شخصية خصمك، وشيل الوجوه اللي مش مطابقة. أول واحد يخمّن شخصية خصمه يكسب!":"Wähle eine Figur, stelle Fragen zur Figur deines Gegners und entferne die Gesichter, die nicht passen. Wer zuerst richtig rät, gewinnt!","اسحب كروت وحرّك بيادقك حول اللوحة. رجّع بيادق الخصوم للبيت، وأول واحد يوصّل كل بيادقه للقلعة يفوز!":"Ziehe Karten und bewege deine Figuren über das Brett. Schicke gegnerische Figuren nach Hause: Wer zuerst alle Figuren im Schloss hat, gewinnt!","الزحاليق: لو وقفت على أول زحليقة لونها مش لونك بتنزلق لآخرها، وأي بيدق عليها بيرجع للبيت":"Rutschen: Landest du auf dem ersten Feld einer Rutschbahn in einer anderen Farbe, rutschst du bis zum Ende und jede Figur darauf geht nach Hause","بدّل مكان بيدقك مع بيدق لخصم على المسار":"Tausche die Position deiner Figur mit einer gegnerischen Figur auf der Bahn","اختار بيدقًا لخصم على المسار وارجّعه للبيت":"Wähle eine gegnerische Figur auf der Bahn und schicke sie nach Hause","لو وقفت على بيدق لخصم بيرجع للبيت. مينفعش تقف على بيدقك، وبيادق الممر والقلعة آمنة.":"Auf einer gegnerischen Figur zu landen schickt sie nach Hause. Auf deiner eigenen Figur kannst du nicht landen, Figuren in der Gasse und im Schloss sind sicher.","استعمل الإجابات عشان تشيل الشخصيات اللي مش مطابقة.":"Nutze die Antworten, um nicht passende Figuren zu entfernen.","بدّل مكان بيدقك مع بيدق لخصم، الاتنين على المسار":"Tausche deine Figur mit einer gegnerischen Figur, beide auf der Bahn","اسأل أسئلة عشان تعرف مواصفات شخصية خصمك.":"Stelle Fragen, um die Merkmale der Figur deines Gegners zu erfahren.","اضغط على الشخصية اللي تظن إنها شخصية خصمك":"Tippe die Figur an, die du für die deines Gegners hältst","أعطِ الموبايل له، وما حدش يبص على الشاشة":"Gib ihm das Handy und niemand schaut auf den Bildschirm","أول واحد يخمّن شخصية خصمه يكسب اللعبة.":"Wer zuerst die Figur des Gegners errät, gewinnt das Spiel.","اسأل سؤال عشان تعرف مواصفات شخصية خصمك":"Stelle eine Frage, um die Merkmale deines Gegners zu erfahren","رجّع بيدق لخصم من المسار للبيت":"Eine gegnerische Figur von der Bahn nach Hause schicken","كلمة الامبوستر كانت:":"Das Wort des Impostors war:","دور الكمبيوتر":"Der Computer ist dran"});
 Object.assign(EN,{"تحدي الكمبيوتر: 50 مرحلة في كل تصنيف، وزعيم كل 10 مراحل":"vs Computer: 50 levels per category, a boss every 10 levels","ميديا":"Media","المراحل":"Levels","المرحلة ":"Level ","مرحلة":"Level","زعيم":"Boss","الكمبيوتر":"Computer","عدّت المرحلة! 🎉":"Level cleared! 🎉","جرّب تاني":"Try again","خلصت الـ50 مرحلة! 🏆":"You cleared all 50 levels! 🏆","اللعب مع الأصدقاء":"Play with friends"});
 Object.assign(FRM,{"تحدي الكمبيوتر: 50 مرحلة في كل تصنيف، وزعيم كل 10 مراحل":"contre l'ordinateur : 50 niveaux par catégorie, un boss tous les 10 niveaux","ميديا":"Médias","المراحل":"Niveaux","المرحلة ":"Niveau ","مرحلة":"Niveau","زعيم":"Boss","الكمبيوتر":"Ordinateur","عدّت المرحلة! 🎉":"Niveau réussi ! 🎉","جرّب تاني":"Réessaie","خلصت الـ50 مرحلة! 🏆":"Tu as fini les 50 niveaux ! 🏆","اللعب مع الأصدقاء":"Jouer entre amis"});
 Object.assign(DEM,{"تحدي الكمبيوتر: 50 مرحلة في كل تصنيف، وزعيم كل 10 مراحل":"gegen den Computer: 50 Level pro Kategorie, ein Boss alle 10 Level","ميديا":"Medien","المراحل":"Level","المرحلة ":"Level ","مرحلة":"Level","زعيم":"Boss","الكمبيوتر":"Computer","عدّت المرحلة! 🎉":"Level geschafft! 🎉","جرّب تاني":"Nochmal","خلصت الـ50 مرحلة! 🏆":"Du hast alle 50 Level geschafft! 🏆","اللعب مع الأصدقاء":"Mit Freunden spielen"});
+Object.assign(EN,{'50 مرحلة في كل تصنيف، وزعيم كل 10 مراحل':'50 levels per category, a boss every 10 levels'});
+Object.assign(FRM,{'50 مرحلة في كل تصنيف، وزعيم كل 10 مراحل':'50 niveaux par catégorie, un boss tous les 10 niveaux'});
+Object.assign(DEM,{'50 مرحلة في كل تصنيف، وزعيم كل 10 مراحل':'50 Stufen pro Kategorie, ein Boss alle 10 Stufen'});
 Object.assign(EN,{"تسجيل الدخول بجوجل":"Sign in with Google","افتح اللعبة في تاب لوحدها":"Open the game in its own tab","رجوع":"Back","كل سنة وأنت طيب!":"Happy New Year!","سنة جديدة وجولات جديدة":"New year, new rounds of Imposter Squad","رأس السنة بعد":"New Year in","ألعاب نارية وكونفيتي وإطار ذهبي مستنيينك في المحل":"Fireworks, confetti and a gold frame are waiting in the shop","مفعّل ✔ (اضغط عشان تشيله)":"equipped ✔ (tap to remove)","تفعيل":"equip","معاينة":"Preview","رصيدك":"your balance","محل الكوينز":"Coin shop","اصرف كوينزك على ثيمات وحاجات شكلية. اضغط تاني عشان تشيل التفعيل.":"Spend your coins on themes and cosmetics. Tap again to unequip.","الثيمات":"Themes","ألوان الاسم":"Name colors","إطارات الصورة":"Avatar frames","ظهور الكروت (Oops)":"Card backs (Oops)","تأثيرات الفوز":"Win effects","إزاي أكسب كوينز؟":"How to earn coins","مكافأة يومية":"Daily gift","تحديات اليوم":"Today challenges","بتتغير كل يوم":"new set every day","خلص":"done"});
 Object.assign(FRM,{"تسجيل الدخول بجوجل":"Se connecter avec Google","افتح اللعبة في تاب لوحدها":"Ouvre le jeu dans un onglet","رجوع":"Retour","كل سنة وأنت طيب!":"Bonne année !","سنة جديدة وجولات جديدة":"Nouvelle année, nouvelles parties","رأس السنة بعد":"Nouvel An dans","ألعاب نارية وكونفيتي وإطار ذهبي مستنيينك في المحل":"Feux d'artifice, confettis et un cadre doré t'attendent dans la boutique","مفعّل ✔ (اضغط عشان تشيله)":"équipé ✔ (touche pour retirer)","تفعيل":"équiper","معاينة":"Aperçu","رصيدك":"ton solde","محل الكوينز":"Boutique de pièces","اصرف كوينزك على ثيمات وحاجات شكلية. اضغط تاني عشان تشيل التفعيل.":"Dépense tes pièces en thèmes et cosmétiques. Touche à nouveau pour déséquiper.","الثيمات":"Thèmes","ألوان الاسم":"Couleurs de nom","إطارات الصورة":"Cadres d'avatar","ظهور الكروت (Oops)":"Dos de cartes (Oops)","تأثيرات الفوز":"Effets de victoire","إزاي أكسب كوينز؟":"Comment gagner des pièces ?","مكافأة يومية":"Cadeau du jour","تحديات اليوم":"Défis du jour","بتتغير كل يوم":"nouveaux chaque jour","خلص":"terminé"});
 Object.assign(DEM,{"تسجيل الدخول بجوجل":"Mit Google anmelden","افتح اللعبة في تاب لوحدها":"Öffne das Spiel in einem eigenen Tab","رجوع":"Zurück","كل سنة وأنت طيب!":"Frohes neues Jahr!","سنة جديدة وجولات جديدة":"Neues Jahr, neue Runden","رأس السنة بعد":"Neujahr in","ألعاب نارية وكونفيتي وإطار ذهبي مستنيينك في المحل":"Feuerwerk, Konfetti und ein goldener Rahmen warten im Shop","مفعّل ✔ (اضغط عشان تشيله)":"ausgerüstet ✔ (tippen zum Entfernen)","تفعيل":"ausrüsten","معاينة":"Vorschau","رصيدك":"dein Guthaben","محل الكوينز":"Münz-Shop","اصرف كوينزك على ثيمات وحاجات شكلية. اضغط تاني عشان تشيل التفعيل.":"Gib deine Münzen für Themes und Kosmetik aus. Tippe erneut, um zu entfernen.","الثيمات":"Themes","ألوان الاسم":"Namensfarben","إطارات الصورة":"Avatarrahmen","ظهور الكروت (Oops)":"Kartenrücken (Oops)","تأثيرات الفوز":"Gewinneffekte","إزاي أكسب كوينز؟":"Wie verdiene ich Münzen?","مكافأة يومية":"Tägliches Geschenk","تحديات اليوم":"Heutige Herausforderungen","بتتغير كل يوم":"jeden Tag neu","خلص":"fertig"});
@@ -632,6 +794,15 @@ Object.assign(EN,{'🪙 تخطي المرحلة':'🪙 Skip level','🪙 تخط�
 Object.assign(EN,{"بنحاول نوصل للغرفة…":"Connecting to the room…","لسه بنحاول… استنى شوية":"Still trying… one moment.","الغرفة مش موجودة — اتأكد من الكود":"Room not found. Check the code and make sure the host is still in the room.","مش قادر أوصل للغرفة دلوقتي — جرّب تاني":"Can't reach the room right now. Check your internet and try again."});
 Object.assign(FRM,{"بنحاول نوصل للغرفة…":"Connexion à la salle…","لسه بنحاول… استنى شوية":"Toujours en cours… un instant.","الغرفة مش موجودة — اتأكد من الكود":"Salle introuvable. Vérifie le code et assure-toi que l'hôte est toujours là.","مش قادر أوصل للغرفة دلوقتي — جرّب تاني":"Impossible d'atteindre la salle pour l'instant. Vérifie ta connexion et réessaie."});
 Object.assign(DEM,{"بنحاول نوصل للغرفة…":"Verbinde mit dem Raum…","لسه بنحاول… استنى شوية":"Noch am Versuchen… einen Moment.","الغرفة مش موجودة — اتأكد من الكود":"Raum nicht gefunden. Prüfe den Code und ob der Gastgeber noch da ist.","مش قادر أوصل للغرفة دلوقتي — جرّب تاني":"Raum gerade nicht erreichbar. Prüfe deine Verbindung und versuch es nochmal."});
+Object.assign(EN,{'الوورلد شغال — بس مفيش حد بيلعب دلوقتي. تقدر تستنى تاني، أو تفتح غرفة انت وحد يلاقيك.':'World works - there is just nobody playing right now. You can wait again, or open a room yourself so somebody finds you.','آخر تحديث ':'Updated ','غرف مفتوحة دلوقتي — اسم الغرفة وعدد اللاعبين بس.':'Open rooms right now - a room name and a player count only.','بندوّر على غرف…':'Looking for rooms…','بندور على حد يلعب معاك…':'Looking for someone to play with…','تعادل — محدش خرج، والجاسوس نجا':'Tie - nobody is out, the imposter survives','الجوكر كسب!':'The Joker wins!','لغة وحشة':'Bad language','تنمر':'Bullying','غش':'Cheating','تاني':'Other','الأدوار':'Roles','الجوكر':'Joker','التوأم':'Twin','أوبس':'Oops!','مفيش':'none','كلهم':'All','الأدوار اللي هتتوزّع في الجولة':'Roles dealt this round','الجوكر عايز يتصوّت عليه، والتوأم بيكسبوا مع الشلة.':'The Joker wants to be voted out, the Twins win with the crew.','مفيش حد فاتح غرفة دلوقتي.':'Nobody has a room open right now.','استنى تاني':'Wait again','افتح غرفة انت':'Open a room yourself','رجوع':'Back','غرفة':'room','غرف':'rooms','لاعبين على نفس الموبايل أو أونلاين':'Players on this phone or online','العب مع صاحب':'Play with a friend','50 مرحلة · زعيم كل 10':'50 levels · boss every 10','الليفلات':'Levels','اللي خرج':'Voted out','التالي':'Next','انتصار متتالي':'win in a row','انتصارات متتالية':'wins in a row'});
+Object.assign(FRM,{'الوورلد شغال — بس مفيش حد بيلعب دلوقتي. تقدر تستنى تاني، أو تفتح غرفة انت وحد يلاقيك.':'Le Monde marche — il n’y a juste personne qui joue là. Tu peux attendre encore, ou ouvrir un salon pour qu’on te trouve.','آخر تحديث ':'Mis à jour ','غرف مفتوحة دلوقتي — اسم الغرفة وعدد اللاعبين بس.':'Salons ouverts maintenant — nom du salon et nombre de joueurs seulement.','بندوّر على غرف…':'Recherche de salons…','بندور على حد يلعب معاك…':'Recherche de quelqu’un avec qui jouer…','تعادل — محدش خرج، والجاسوس نجا':'Égalité — personne ne sort, l’imposteur survit','الجوكر كسب!':'Le Joker gagne !','لغة وحشة':'Mauvais langage','تنمر':'Harcèlement','غش':'Triche','تاني':'Autre','الأدوار':'Rôles','الجوكر':'Joker','التوأم':'Jumeau','مفيش':'aucun','كلهم':'Tous','الأدوار اللي هتتوزّع في الجولة':'Rôles distribués ce tour','الجوكر عايز يتصوّت عليه، والتوأم بيكسبوا مع الشلة.':'Le Joker veut être éliminé, les Jumeaux gagnent avec l’équipe.','مفيش حد فاتح غرفة دلوقتي.':'Personne n’a de salon ouvert.','استنى تاني':'Attendre encore','افتح غرفة انت':'Ouvre un salon','رجوع':'Retour','غرفة':'salon','غرف':'salons','لاعبين على نفس الموبايل أو أونلاين':'Joueurs sur ce téléphone ou en ligne','العب مع صاحب':'Jouer avec un ami','50 مرحلة · زعيم كل 10':'50 niveaux · un boss tous les 10','الليفلات':'Niveaux','اللي خرج':'Éliminé','التالي':'Suivant','انتصار متتالي':'victoire d’affilée','انتصارات متتالية':'victoires d’affilée'});
+Object.assign(DEM,{'الوورلد شغال — بس مفيش حد بيلعب دلوقتي. تقدر تستنى تاني، أو تفتح غرفة انت وحد يلاقيك.':'Die Welt läuft — es spielt nur gerade niemand. Du kannst nochmal warten oder selbst einen Raum öffnen.','آخر تحديث ':'Aktualisiert ','غرف مفتوحة دلوقتي — اسم الغرفة وعدد اللاعبين بس.':'Offene Räume jetzt — nur Raumname und Spielerzahl.','بندوّر على غرف…':'Suche nach Räumen…','بندور على حد يلعب معاك…':'Suche jemanden zum Spielen…','تعادل — محدش خرج، والجاسوس نجا':'Gleichstand — niemand fliegt raus, der Imposter überlebt','الجوكر كسب!':'Der Joker gewinnt!','لغة وحشة':'Schlechte Sprache','تنمر':'Mobbing','غش':'Betrug','تاني':'Andere','الأدوار':'Rollen','الجوكر':'Joker','التوأم':'Zwilling','مفيش':'keine','كلهم':'Alle','الأدوار اللي هتتوزّع في الجولة':'Rollen in dieser Runde','الجوكر عايز يتصوّت عليه، والتوأم بيكسبوا مع الشلة.':'Der Joker will rausgewählt werden, die Zwillinge gewinnen mit der Crew.','مفيش حد فاتح غرفة دلوقتي.':'Niemand hat gerade einen Raum offen.','استنى تاني':'Nochmal warten','افتح غرفة انت':'Öffne selbst einen Raum','رجوع':'Zurück','غرفة':'Raum','غرف':'Räume','لاعبين على نفس الموبايل أو أونلاين':'Spieler auf diesem Handy oder online','العب مع صاحب':'Mit einem Freund spielen','50 مرحلة · زعيم كل 10':'50 Level · Boss alle 10','الليفلات':'Level','اللي خرج':'Rausgewählt','التالي':'Weiter','انتصار متتالي':'Sieg in Folge','انتصارات متتالية':'Siege in Folge'});
+Object.assign(FRM,{'🪙 تخطي المرحلة':'🪙 Passer le niveau','🪙 تخطي أي مرحلة في خمّن الشخصية أو المليون':'🪙 Passer n’importe quel niveau dans Devine le personnage ou le Million','السؤال التالي':'Question suivante','صح ✔':'Correct ✔','غلط ❌ — فاضل غلطة واحدة':'Faux ❌ — une erreur restante','انتهى الوقت! ⏰ — فاضل غلطة واحدة':'Temps écoulé ! ⏰ — une erreur restante','غلطتين — خسرت المرحلة ❌':'Deux erreurs — niveau perdu ❌','عدّت المرحلة بغلطة واحدة! 🎉':'Niveau réussi avec une erreur ! 🎉'});
+Object.assign(DEM,{'🪙 تخطي المرحلة':'🪙 Stufe überspringen','🪙 تخطي أي مرحلة في خمّن الشخصية أو المليون':'🪙 Beliebige Stufe in Person raten oder Millionär überspringen','السؤال التالي':'Nächste Frage','صح ✔':'Richtig ✔','غلط ❌ — فاضل غلطة واحدة':'Falsch ❌ — ein Fehler übrig','انتهى الوقت! ⏰ — فاضل غلطة واحدة':'Zeit abgelaufen! ⏰ — ein Fehler übrig','غلطتين — خسرت المرحلة ❌':'Zwei Fehler — Stufe verloren ❌','عدّت المرحلة بغلطة واحدة! 🎉':'Stufe mit einem Fehler geschafft! 🎉'});
+/* French and German for the roles screen and the World screen: these few strings had
+   no translation and fell back to English there */
+Object.assign(FRM,{'اكتب الاسم':'Écris le nom','الاسم موجود':'Ce nom existe déjà','شوف الكلمة ومتنساش تتصوّت':'Regarde le mot et n’oublie pas de voter.','هدفك إن الناس تصوّت عليك. لو طلعت في التصويت، انت اللي كسبت.':'Ton but : te faire éliminer au vote. Si tu sors, c’est toi qui gagnes.','شايف الكلمة، بس هدفه إن الناس تصوّت عليه — لو طلع، هو اللي كسب.':'Il voit le mot, mais son but est d’être éliminé au vote — s’il sort, c’est lui qui gagne.','مش شايف الكلمة. لو ما اتكشفش في التصويت، هو اللي كسب.':'Il ne voit pas le mot. S’il n’est pas démasqué au vote, c’est lui qui gagne.','اتنين، كل واحد شايف شريكه، وبيكسبوا مع الشلة.':'Deux joueurs, chacun voit son partenaire, et ils gagnent avec l’équipe.','خطأ ✘ الامبوستر مخمّنش صح':'Faux ✘ l’imposteur n’a pas trouvé','الوورلد مش متاح دلوقتي.':'Le Monde n’est pas disponible là maintenant.','خلص الوقت':'Temps écoulé','كل غرفة عامة ليها وقت، وبتقفل لما الهوست يطلع. الكلام جمل جاهزة بس.':'Chaque salon public a une durée limitée et ferme quand l’hôte part. On parle uniquement avec des phrases prêtes.','لقينا غرفة!':'Salon trouvé !','مفيش غرفة مفتوحة دلوقتي. لو حد فتح واحدة، هتظهر هنا لوحدها.':'Aucun salon ouvert là maintenant. Si quelqu’un en ouvre un, il apparaîtra ici tout seul.'});
+Object.assign(DEM,{'اكتب الاسم':'Namen eingeben','الاسم موجود':'Dieser Name existiert schon','شوف الكلمة ومتنساش تتصوّت':'Sieh dir das Wort an und vergiss nicht zu wählen.','هدفك إن الناس تصوّت عليك. لو طلعت في التصويت، انت اللي كسبت.':'Dein Ziel: rausgewählt werden. Fliegst du raus, gewinnst du.','شايف الكلمة، بس هدفه إن الناس تصوّت عليه — لو طلع، هو اللي كسب.':'Er sieht das Wort, will aber rausgewählt werden — fliegt er raus, gewinnt er.','مش شايف الكلمة. لو ما اتكشفش في التصويت، هو اللي كسب.':'Er sieht das Wort nicht. Wird er nicht enttarnt, gewinnt er.','اتنين، كل واحد شايف شريكه، وبيكسبوا مع الشلة.':'Zwei Spieler, jeder sieht seinen Partner, und sie gewinnen mit der Crew.','خطأ ✘ الامبوستر مخمّنش صح':'Falsch ✘ der Imposter hat nicht getroffen','الوورلد مش متاح دلوقتي.':'World ist gerade nicht verfügbar.','خلص الوقت':'Zeit ist um','كل غرفة عامة ليها وقت، وبتقفل لما الهوست يطلع. الكلام جمل جاهزة بس.':'Jeder öffentliche Raum hat ein Zeitlimit und schließt, wenn der Host geht. Geredet wird nur mit fertigen Sätzen.','لقينا غرفة!':'Raum gefunden!','مفيش غرفة مفتوحة دلوقتي. لو حد فتح واحدة، هتظهر هنا لوحدها.':'Kein offener Raum gerade. Wenn jemand einen öffnet, erscheint er hier von selbst.'});
 const MAPSEL=()=>LANG4==='fr'?FRM:(LANG4==='de'?DEM:EN);
 const TRON=()=>LANG4!=='ar';
 let RFR=null,RDE=null;
@@ -640,22 +811,93 @@ function rmap(){
   if(LANG4==='de'){if(!RDE){RDE={};for(const k in EN)RDE[EN[k]]=DEM[k]||EN[k]}return RDE}
   return null;
 }
-function rtr(t){const m=rmap();if(!m)return t;const k=t.trim();if(m[k]!==undefined)return m[k];if(LANG4==='fr'||LANG4==='de'){const F=LANG4==='fr';return t.replace(/Daily gift:/g,F?'Cadeau du jour :':'Tägliches Geschenk:').replace(/Watch an ad and earn/g,F?'Regarde une pub et gagne':'Schau eine Werbung und erhalte').replace(/Bought:/g,F?'Acheté :':'Gekauft:').replace(/Challenge done:/g,F?'Défi terminé :':'Herausforderung geschafft:').replace(/(\d+)\s*days\b/g,(x,n)=>F?n+' jours':n+' Tage').replace(/(\d+)\s*day\b/g,(x,n)=>F?n+' jour':n+' Tag')}return t}
-const trRe=new RegExp('(?<![\\u0621-\\u063A\\u0641-\\u0652\\u0671-\\u06D3])('+Object.keys(EN).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\u0621-\\u063A\\u0641-\\u0652\\u0671-\\u06D3])','g');
-const trT=t=>TRON()?t.replace(trRe,m=>(MAPSEL()[m]||EN[m])).replace(/،/g,',').replace(/؟/g,'?'):t;
+function rtr(t){const m=rmap();if(!m)return t;const k=t.trim();if(m[k]!==undefined){const a0=t.match(/^\s*/)[0],b0=t.match(/\s*$/)[0];return a0+m[k]+b0}if(LANG4==='fr'||LANG4==='de'){const F=LANG4==='fr';return t.replace(/Daily gift:/g,F?'Cadeau du jour :':'Tägliches Geschenk:').replace(/Watch an ad and earn/g,F?'Regarde une pub et gagne':'Schau eine Werbung und erhalte').replace(/Bought:/g,F?'Acheté :':'Gekauft:').replace(/Challenge done:/g,F?'Défi terminé :':'Herausforderung geschafft:').replace(/(\d+)\s*days\b/g,(x,n)=>F?n+' jours':n+' Tage').replace(/(\d+)\s*day\b/g,(x,n)=>F?n+' jour':n+' Tag')}return t}
+/* strings the translator left half-Arabic: the category name, the difficulty chips and
+   the one-mistake line. Longest key first, so "أفلام وكرتون" wins over "أفلام". */
+Object.assign(EN,{'أفلام وكرتون':'Films and cartoons','جغرافيا':'Geography','متدرج (من عادي لاكستريم)':'Ladder (normal to extreme)','متدرج':'Ladder','عادي':'Normal','صعب':'Hard','اكستريم':'Extreme'});
+Object.assign(FRM,{'أفلام وكرتون':'Films et dessins animés','جغرافيا':'Géographie','متدرج (من عادي لاكستريم)':'Progressif (normal à extrême)','متدرج':'Progressif','عادي':'Normal','صعب':'Difficile','اكستريم':'Extrême','غلطة واحدة مسموحة':'une erreur autorisée','آخر فرصة':'dernière chance'});
+Object.assign(DEM,{'أفلام وكرتون':'Filme und Zeichentrick','جغرافيا':'Geografie','متدرج (من عادي لاكستريم)':'Steigend (normal bis extrem)','متدرج':'Steigend','عادي':'Normal','صعب':'Schwer','اكستريم':'Extrem','غلطة واحدة مسموحة':'ein Fehler erlaubt','آخر فرصة':'letzte Chance'});
+let trRe=null;
+function mkTrRe(){return new RegExp('(?<![\\u0621-\\u063A\\u0641-\\u0652\\u0671-\\u06D3])('+Object.keys(EN).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\u0621-\\u063A\\u0641-\\u0652\\u0671-\\u06D3])','g');}
+trRe=mkTrRe();
+/* the code renders some panels with an English/Arabic switch, so a French or German
+   screen came out with English text in the middle of it. These two helpers take any
+   English string that already has a translation and put the French or German in its
+   place, using the same dictionaries the rest of the interface uses. */
+let __rev=null,__revRe=null,__revLang='';
+function revInit(){
+  const l=(typeof LANG4!=='undefined')?LANG4:'ar';
+  if(__rev&&__revLang===l)return;
+  __rev=new Map();__revLang=l;
+  const src=MAPSEL()||{};const keys=[];
+  for(const k in EN){const e=EN[k];if(!e||e.length<3)continue;const v=src[k];if(v&&v!==e){__rev.set(e,v);keys.push(e)}}
+  keys.sort((a,b)=>b.length-a.length);
+  __revRe=new RegExp('(?<![\\p{L}\\p{N}])('+keys.map(function(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|')+')(?![\\p{L}\\p{N}])','gu');
+}
+function trEN(t){
+  try{
+    if(LANG4!=='fr'&&LANG4!=='de')return t;
+    revInit();
+    if(!__revRe)return t;
+    return t.replace(__revRe,m=>__rev.get(m)||m);
+  }catch(e){return t}
+}
+const trT=t=>{if(!TRON())return t;try{const _m=MAPSEL()||{};if(_m[t]!==undefined&&_m[t]!==null)return trEN(String(_m[t]))}catch(e){}
+  /* a string with no Arabic in it is already English: translating it word by word gave
+     "Toi are the imposter" and "Du are the imposter". Leave it alone and let the missing
+     translation be added where it belongs. */
+  if(!/[\u0600-\u06FF]/.test(t))return t;
+  return trEN(t.replace(trRe,m=>(MAPSEL()[m]||EN[m])).replace(/،/g,',').replace(/؟/g,'?'))};
 const nmLabel=()=>TRON()?(LANG4==='fr'?'Joueur':LANG4==='de'?'Spieler':'Player'):'لاعب';
 const nmOk=v=>{const t=(v===undefined||v===null)?'':String(v).trim();return (t&&t!=='undefined'&&t!=='null')?t:''};
 const pn=s=>{const v=nmOk(s)||nmLabel();return '\u0001'+esc(v)+'\u0002'};
 const qt=s=>{const k=String(s);const e=EN[k];return '\u0001'+esc(e||k)+'\u0002'};
-const qr=s=>'\u0001'+esc(String(s))+'\u0002';
+/* the markers are only stripped by the translator; on Arabic nothing strips them, so they
+   must not be added at all or they show up as little bracket glyphs around the text */
+const qr=s=>TRON()?('\u0001'+esc(String(s))+'\u0002'):esc(String(s));
 const MEN=()=>window.ME||{};
 const mtxt=s=>{const e=MEN()[String(s)];return e?'\u0001'+esc(e)+'\u0002':qt(s)};
 const mall=a=>a.every(function(t){return !!MEN()[t]});
 const mopt=(a,i,t,enA,allEN)=>enA?esc(enA[i]):(mall(a)?esc(MEN()[t]):(allEN?qt(t):qr(t)));
 const trP=t=>t.split(/(\u0001[^\u0002]*\u0002)/).map(x=>x[0]==='\u0001'?x:trT(x)).join('');
-Object.assign(EN,{'تعادل! إعادة التصويت بين المتعادلين بس':'Tie! Re-vote between the tied players only'});
+Object.assign(EN,{'__x':'__x'});
 const TRH=h=>{h=TRH0(h);return h.replace(/[\u0001\u0002]/g,'')};
 const TRH0=h=>TRON()?('>'+h+'<').replace(/>([^<>]+)</g,(m,t)=>'>'+rtr(trP(t))+'<').replace(/(placeholder|aria-label)=(["'])(.*?)\2/g,(m,a,q,v)=>a+'='+q+trT(v)+q).slice(1,-1).replace(/text-align:right/g,'text-align:left'):h;
+/* flag questions carry English country names; the browser knows every country's name in
+   every language, so they are shown in the language being read without a hand-written table */
+/* the flag questions' own line, which some packs carry in English */
+function qtr(t){
+  try{
+    if(LANG4==='ar'||LANG4==='en')return t;
+    const c=String(t).replace(/[\u0001\u0002]/g,'');
+    if(/^\s*guess the country from the flag\s*$/i.test(c))return T4('خمّن الدولة من العلم','Guess the country from the flag','Devine le pays d’après le drapeau','Errate das Land an der Flagge');
+    return t;
+  }catch(e){return t}
+}
+let CTRY=null;
+function ctry(name){
+  try{
+    if(LANG4==='ar'||LANG4==='en')return name;
+    const key=String(name||'').replace(/[\u0001\u0002]/g,'').trim().toLowerCase();
+    if(!key)return name;
+    if(!CTRY){
+      CTRY={};
+      const en=new Intl.DisplayNames(['en'],{type:'region'});
+      let arn=null;try{arn=new Intl.DisplayNames(['ar'],{type:'region'})}catch(e){}
+      const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      for(let i=0;i<26;i++)for(let j=0;j<26;j++){
+        const c=A[i]+A[j];
+        let n='';try{n=en.of(c)||''}catch(e){n=''}
+        if(n&&n!==c)CTRY[n.toLowerCase()]=c;
+        if(arn){let a2='';try{a2=arn.of(c)||''}catch(e){a2=''}if(a2&&a2!==c)CTRY[a2.toLowerCase()]=c;}
+      }
+    }
+    const code=CTRY[key];
+    if(!code)return name;
+    const dn=new Intl.DisplayNames([LANG4],{type:'region'});
+    return dn.of(code)||name;
+  }catch(e){return name}
+}
 function applyDir(){const d=LANG4==='ar'?'rtl':'ltr';document.documentElement.setAttribute('dir',d);document.documentElement.setAttribute('lang',LANG4);document.title=LANG4==='ar'?'Imposter Squad - لعبة الجاسوس أونلاين مجاناً':(LANG4==='fr'?"Imposter Squad - Le jeu de l'imposteur en ligne, gratuit":(LANG4==='de'?'Imposter Squad - Das Spionagespiel kostenlos online':'Imposter Squad - Play the spy game online for free'));if(typeof app!=='undefined')app.setAttribute('dir',d)}
 function togTheme(){const d=document.documentElement,c=d.getAttribute('data-theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');const n=c==='dark'?'light':'dark';d.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
 function langMenu(){try{var old=document.getElementById('langm');if(old){old.remove();return}}catch(e){}
@@ -665,7 +907,7 @@ var opts=[['en','English'],['fr','Français'],['de','Deutsch'],['ar','العرب
 d.innerHTML='<div style="background:#141a2e;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px;min-width:240px;max-width:92vw;direction:ltr"><div style="font-weight:800;margin-bottom:10px;text-align:center;color:#fff">Choose language / اختار اللغة</div>'+opts.map(function(o){return '<button class="b" style="width:100%;margin:6px 0" onclick="pickLang(\''+o[0]+'\')">'+o[1]+(LANG4===o[0]?' ✓':'')+'</button>'}).join('')+'</div>';
 document.body.appendChild(d)}
 function pickLang(l){try{var d=document.getElementById('langm');if(d)d.remove()}catch(e){}setLang(l)}
-function setLang(l){LANG4=(l==='ar'||l==='fr'||l==='de'||l==='en')?l:'en';LANG=(LANG4==='ar')?'ar':'en';try{localStorage.setItem('lang',LANG4)}catch(e){}applyDir();toHome()}
+function setLang(l){if(!langWarn())return;LANG4=(l==='ar'||l==='fr'||l==='de'||l==='en')?l:'en';LANG=(LANG4==='ar')?'ar':'en';try{localStorage.setItem('lang',LANG4)}catch(e){}applyDir();footLang();toHome()}
 
 const WORDS={"وظائف":["طبيب","مهندس","مدرس","طيار","موسيقي","محامي","شرطي","طباخ"],"حيوانات":["أسد","فيل","قطة","كلب","نمر","زرافة","حصان","دلفين"],"أماكن":["كافيه","فندق","مول","سوبر ماركت","مطار","مستشفى","شاطئ","مدرسة"],"دول":["مصر","السعودية","سوريا","إيطاليا","فرنسا","إسبانيا","الصين","الهند","أمريكا"],"أكل":["كشري","بيتزا","سوشي","نودلز","برجر"]};
 const MIX='ميكس',MIN=3;
@@ -675,7 +917,62 @@ const toTop=()=>{const sc=document.getElementById('scroll');if(sc)sc.scrollTop=0
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const V=h=>{const up=V.h?'':`<button class='up' onclick='toHome()' aria-label='رجوع للرئيسية'>${TRON()?'←':'→'}</button>`;V.h=0;applyDir();app.innerHTML=TRH(up+h);toTop();coinFloat();myNameTag();try{rexNoteCheck()}catch(e){}try{adSlotSync()}catch(e){}};
+/* every emoji that reaches the DOM is swapped for a drawn icon after the screen is
+   built, so nothing depends on the device having an emoji font */
+const ICO_RE=/[\u{1F000}-\u{1FAFF}\u{2300}-\u{23FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]\u{FE0F}?/gu;
+function emojiSweep(root){
+  try{
+    if(!root)return;
+    const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
+    const hits=[];let n;
+    while(n=walk.nextNode()){
+      const t=n.nodeValue||'';
+      const pn2=n.parentNode, tg=pn2&&pn2.nodeName?pn2.nodeName.toUpperCase():'';
+      if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA'||tg==='TITLE')continue;
+      if(!ICO_RE.test(t)){ICO_RE.lastIndex=0;continue}
+      ICO_RE.lastIndex=0;
+      hits.push(n);
+    }
+    hits.forEach(function(node){
+      const t=node.nodeValue||'';
+      const frag=document.createDocumentFragment();
+      let last=0,m;
+      ICO_RE.lastIndex=0;
+      while((m=ICO_RE.exec(t))){
+        const ch=m[0].replace(/\uFE0F/g,'');
+        const svg=ICO.of(ch);
+        if(m.index>last)frag.appendChild(document.createTextNode(t.slice(last,m.index)));
+        last=m.index+m[0].length;
+        if(!svg)continue;              /* no drawn icon: drop it rather than let the device font show a box */
+        const sp=document.createElement('span');
+        sp.className='ico';sp.setAttribute('aria-hidden','true');sp.innerHTML=svg;
+        frag.appendChild(sp);
+      }
+      if(last===0)return;
+      if(last<t.length)frag.appendChild(document.createTextNode(t.slice(last)));
+      try{node.parentNode.replaceChild(frag,node)}catch(e){}
+    });
+  }catch(e){}
+}
+/* anything else that reaches the page outside V() - chat bubbles, toasts, the World
+   button - is swept as it is added, so no emoji is left to the device font */
+try{
+  var sweepBusy=false;
+  new MutationObserver(function(muts){
+    if(sweepBusy)return;
+    sweepBusy=true;
+    try{
+      for(var i=0;i<muts.length;i++){
+        var add=muts[i].addedNodes;
+        for(var j=0;j<add.length;j++){var nd=add[j];if(nd&&nd.nodeType===1&&nd!==document.body)emojiSweep(nd)}
+      }
+    }catch(e){}
+    setTimeout(function(){sweepBusy=false},0);
+  }).observe(document.body,{childList:true,subtree:true});
+  setTimeout(function(){emojiSweep(document.body)},0);
+  window.addEventListener('load',function(){setTimeout(function(){emojiSweep(document.body)},80)});
+}catch(e){}
+const V=h=>{const up=V.h?'':`<button class='up' onclick='toHome()' aria-label='رجوع للرئيسية'>${TRON()?'←':'→'}</button>`;V.h=0;applyDir();app.innerHTML=TRH(up+h);try{emojiSweep(app)}catch(e){}toTop();coinFloat();myNameTag();try{rexNoteCheck()}catch(e){}try{adSlotSync()}catch(e){}};
 const btn=(t,fn,c='')=>`<button class="b ${c}" onclick="${fn}">${t}</button>`;
 const coinSkipBtn=fn=>`<button class="b" style="background:#F4C542;color:#3B2F47;border-color:#F4C542;font-weight:800" onclick="${fn}">🪙 تخطي المرحلة · ${COIN_SKIP}</button>`;
 const back=(t,fn)=>`<button class="t" onclick="${fn}">${t}</button>`;
@@ -695,8 +992,78 @@ function cfgSet(k,v){
   if(k==='sound'){try{adConfig({sound:CFG.sound?'on':'off'})}catch(e){};try{musSync()}catch(e){}}if(k==='sound'&&CFG.sound)obeep(520);if(k==='vib'&&CFG.vib)vib(60);
   appSet();
 }
-document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(b){vib(8);obeep(480,.04)}});
-const BOTI='<svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5V6"/><circle cx="12" cy="2.6" r="1.1" fill="currentColor" stroke="none"/><rect x="4.5" y="7" width="15" height="12" rx="5"/><circle cx="9.3" cy="12.2" r="1.15" fill="currentColor" stroke="none"/><circle cx="14.7" cy="12.2" r="1.15" fill="currentColor" stroke="none"/><path d="M9.5 15.6c.8.7 1.6 1 2.5 1s1.7-.3 2.5-1"/></svg>';
+/* المليون runs without the phone vibration: no buzz on its buttons, on its questions or
+   on its result screen. Everything else keeps the small tap buzz. */
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(b){if(!document.querySelector('.mopts,.mlbs,.mtro'))vib(8);obeep(480,.04)}});
+/* ---- inline icons: the chrome must not depend on a device emoji font ---- */
+const ICO=(function(){
+  const w='width="1.05em" height="1.05em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.16em"';
+  return {
+    coin:`<svg ${w} aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6v8.8"/><path d="M9.7 9.7h3.5a1.9 1.9 0 0 1 0 3.8H9.7"/></svg>`,
+    bell:`<svg ${w} aria-hidden="true"><path d="M6.6 9.6a5.4 5.4 0 0 1 10.8 0c0 3.9 1.4 5.4 1.4 5.4H5.2s1.4-1.5 1.4-5.4Z"/><path d="M10 18a2 2 0 0 0 4 0"/></svg>`,
+    theme:`<svg ${w} aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6a8.4 8.4 0 0 0 0 16.8Z" fill="currentColor" stroke="none"/></svg>`,
+    globe:`<svg ${w} aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8"/><path d="M12 3.6c2.6 2.7 2.6 14.1 0 16.8-2.6-2.7-2.6-14.1 0-16.8Z"/></svg>`,
+    gear:`<svg ${w} aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.6v2.1M12 18.3v2.1M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M3.6 12h2.1M18.3 12h2.1M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/></svg>`,
+    friends:`<svg ${w} aria-hidden="true"><circle cx="9.2" cy="9" r="3.1"/><path d="M3.6 19c0-3 2.5-5 5.6-5s5.6 2 5.6 5"/><circle cx="16.6" cy="10.2" r="2.3"/><path d="M15.2 14.3c2.8-.2 5.2 1.4 5.2 4.2"/></svg>`,
+    sound:`<svg ${w} aria-hidden="true"><path d="M4 9.5h3l4-3.2v11.4l-4-3.2H4z"/><path d="M15.2 9.2a4 4 0 0 1 0 5.6"/></svg>`,
+    mute:`<svg ${w} aria-hidden="true"><path d="M4 9.5h3l4-3.2v11.4l-4-3.2H4z"/><path d="M15.2 10.2l4 3.6M19.2 10.2l-4 3.6"/></svg>`,
+    gift:`<svg ${w} aria-hidden="true"><rect x="3.8" y="9.4" width="16.4" height="10.8" rx="1.6"/><path d="M3.8 13.2h16.4M12 9.4v10.8"/><path d="M12 9.4S10.5 4.8 8.3 4.8a2.2 2.2 0 0 0 0 4.6zM12 9.4s1.5-4.6 3.7-4.6a2.2 2.2 0 0 1 0 4.6z"/></svg>`,
+    fire:`<svg ${w} aria-hidden="true"><path d="M12 3.6c3.1 3.1 5.3 5.5 5.3 8.5a5.3 5.3 0 0 1-10.6 0c0-1.6.6-2.9 1.8-4.3.3 1.3 1 2 1.9 2.2-.4-2.3.4-4.3 1.6-6.4z"/></svg>`,
+    trophy:`<svg ${w} aria-hidden="true"><path d="M8.2 4.6h7.6v3.2a3.8 3.8 0 0 1-7.6 0z"/><path d="M8.2 5.6H5.8a2.3 2.3 0 0 0 2.4 3.5M15.8 5.6h2.4a2.3 2.3 0 0 1-2.4 3.5"/><path d="M12 11.6v3.6M8.8 19.2h6.4M10.2 15.2h3.6"/></svg>`,
+    brain:`<svg ${w} aria-hidden="true"><path d="M12 4.4a3 3 0 0 0-3 3 2.6 2.6 0 0 0-1.5 4.6A2.8 2.8 0 0 0 9 17.2a3 3 0 0 0 3 2.4zM12 4.4a3 3 0 0 1 3 3 2.6 2.6 0 0 1 1.5 4.6A2.8 2.8 0 0 1 15 17.2a3 3 0 0 1-3 2.4"/></svg>`,
+    ball:`<svg ${w} aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6l3.3 2.4-1.3 3.9h-4l-1.3-3.9z"/><path d="M12 3.6v4M4.7 9.5l4.1 1.9M19.3 9.5l-4.1 1.9M7.6 19.5l2.4-4.1M16.4 19.5L14 15.4"/></svg>`,
+    flag:`<svg ${w} aria-hidden="true"><path d="M6.2 3.6v16.8"/><path d="M6.2 4.8h9.4l-1.9 3.6 1.9 3.6H6.2z"/></svg>`,
+    film:`<svg ${w} aria-hidden="true"><rect x="3.8" y="5.4" width="16.4" height="13.2" rx="2"/><path d="M8.2 5.4v13.2M15.8 5.4v13.2M3.8 9.6h4.4M3.8 14.4h4.4M15.8 9.6h4.4M15.8 14.4h4.4"/></svg>`,
+    spy:`<svg ${w} aria-hidden="true"><path d="M5.8 11.4c0-3.4 2.8-6.2 6.2-6.2s6.2 2.8 6.2 6.2z"/><path d="M4.2 11.4h15.6"/><path d="M9.4 5.6l-.9 5.8M14.6 5.6l.9 5.8"/><path d="M9.6 16.6h4.8"/></svg>`,
+    masks:`<svg ${w} aria-hidden="true"><path d="M4.4 6.6h6.2v5a3.1 3.1 0 0 1-6.2 0z"/><path d="M13.4 6.6h6.2v5a3.1 3.1 0 0 1-6.2 0z"/><path d="M6.6 8.9h.01M8.6 8.9h.01M15.6 8.9h.01M17.6 8.9h.01"/></svg>`,
+    card:`<svg ${w} aria-hidden="true"><rect x="6" y="4.2" width="8.6" height="12.4" rx="1.6" transform="rotate(9 10.3 10.4)"/><rect x="9.6" y="7.2" width="8.6" height="12.4" rx="1.6" transform="rotate(-9 13.9 13.4)"/></svg>`,
+    money:`<svg ${w} aria-hidden="true"><rect x="3.4" y="7.4" width="17.2" height="9.8" rx="1.8"/><circle cx="12" cy="12.3" r="2.5"/><path d="M6.6 10.2v4.2M17.4 10.2v4.2"/></svg>`,
+    chart:`<svg ${w} aria-hidden="true"><path d="M4.6 4.8v14.4h14.8"/><path d="M7.6 15.2l3.6-3.8 2.8 2.4 4.2-5.2"/></svg>`,
+    phone:`<svg ${w} aria-hidden="true"><path d="M20.4 3.8L3.8 10.2l6.4 2.6 2.6 6.4z"/><path d="M10.2 12.8l4.6-4.6"/></svg>`,
+    crown:`<svg ${w} aria-hidden="true"><path d="M4.4 8.6l3.6 3 4-5 4 5 3.6-3-1.4 9.2H5.8z"/></svg>`,
+    lock:`<svg ${w} aria-hidden="true"><rect x="5.4" y="10.6" width="13.2" height="9" rx="2"/><path d="M8.4 10.6V8.2a3.6 3.6 0 0 1 7.2 0v2.4"/></svg>`,
+    robot:`<svg ${w} aria-hidden="true"><rect x="4.6" y="7.6" width="14.8" height="11.2" rx="3"/><path d="M12 4.4v3.2"/><circle cx="9.2" cy="12.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="12.8" r="1.1" fill="currentColor" stroke="none"/><path d="M9.6 16h4.8"/></svg>`,
+    wave:`<svg ${w} aria-hidden="true"><path d="M8.2 11.4V6.2a1.3 1.3 0 0 1 2.6 0v4.4"/><path d="M10.8 10.4V5.2a1.3 1.3 0 0 1 2.6 0v5.2"/><path d="M13.4 10.6V6.4a1.3 1.3 0 0 1 2.6 0v6.8c0 3.1-2.1 5.4-5.1 5.4-2.4 0-3.6-1.1-4.9-3.2l-1.5-2.5a1.3 1.3 0 0 1 2.2-1.4l1.5 2.2"/></svg>`,
+    spark:`<svg ${w} aria-hidden="true"><path d="M12 3.8l1.9 5.3 5.3 1.9-5.3 1.9L12 18.2l-1.9-5.3-5.3-1.9 5.3-1.9z"/></svg>`,
+    target:`<svg ${w} aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>`,
+    star:`<svg ${w} aria-hidden="true"><path d="M12 4.2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 9.9l5.4-.8z"/></svg>`,
+    party:`<svg ${w} aria-hidden="true"><path d="M5.6 18.4l3.6-9.2 5.6 5.6z"/><path d="M14.6 4.6l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z"/></svg>`,
+    bulb:`<svg ${w} aria-hidden="true"><path d="M9 16.4a5.4 5.4 0 1 1 6 0v1.8H9z"/><path d="M10 20.4h4"/></svg>`,
+    check:`<svg ${w} aria-hidden="true"><path d="M5.4 12.8l4.2 4.2 8.8-9.6"/></svg>`,
+    cross:`<svg ${w} aria-hidden="true"><path d="M6.4 6.4l11.2 11.2M17.6 6.4L6.4 17.6"/></svg>`,
+    arrow:`<svg ${w} aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>`,
+    smile:`<svg ${w} aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M8.6 14.4a4.2 4.2 0 0 0 6.8 0"/><circle cx="9.4" cy="9.8" r="1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="9.8" r="1" fill="currentColor" stroke="none"/></svg>`,
+    angry:`<svg ${w} aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M8.8 15.6a4.2 4.2 0 0 1 6.4 0"/><path d="M8.2 8.6l3 1.6M15.8 8.6l-3 1.6"/></svg>`,
+    skull:`<svg ${w} aria-hidden="true"><path d="M6.4 11.2a5.6 5.6 0 1 1 11.2 0v2.6l-1.6 1.4v2.4H8v-2.4l-1.6-1.4z"/><circle cx="9.6" cy="11.2" r="1.5" fill="currentColor" stroke="none"/><circle cx="14.4" cy="11.2" r="1.5" fill="currentColor" stroke="none"/></svg>`,
+    devil:`<svg ${w} aria-hidden="true"><circle cx="12" cy="12.6" r="7.4"/><path d="M7.4 6.4l1.6 3M16.6 6.4l-1.6 3"/><path d="M8.8 14.2a4.4 4.4 0 0 1 6.4 0"/><circle cx="9.6" cy="10.6" r="1" fill="currentColor" stroke="none"/><circle cx="14.4" cy="10.6" r="1" fill="currentColor" stroke="none"/></svg>`,
+    heart:`<svg ${w} aria-hidden="true"><path d="M12 19.4s-7.2-4.2-7.2-9a3.8 3.8 0 0 1 7.2-1.8 3.8 3.8 0 0 1 7.2 1.8c0 4.8-7.2 9-7.2 9z"/></svg>`,
+    medal:`<svg ${w} aria-hidden="true"><circle cx="12" cy="14.6" r="4.6"/><path d="M8.6 4.6l2.6 5.4M15.4 4.6l-2.6 5.4"/></svg>`,
+    music:`<svg ${w} aria-hidden="true"><path d="M9.4 17.4V6.6l8-1.8v10.4"/><circle cx="7.2" cy="17.6" r="2.2"/><circle cx="15.2" cy="15.4" r="2.2"/></svg>`,
+    doc:`<svg ${w} aria-hidden="true"><path d="M6.6 3.8h7.6l3.2 3.2v13.2H6.6z"/><path d="M14.2 3.8v3.4h3.4M9 11h6M9 14.4h6M9 17.8h3.6"/></svg>`,
+    question:`<svg ${w} aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.7.4-1.2 1-1.2 1.8v.5"/><circle cx="12" cy="16.8" r="1" fill="currentColor" stroke="none"/></svg>`,
+    eye:`<svg ${w} aria-hidden="true"><path d="M2.8 12s3.4-5.6 9.2-5.6S21.2 12 21.2 12s-3.4 5.6-9.2 5.6S2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.6"/></svg>`,
+    bolt:`<svg ${w} aria-hidden="true"><path d="M13.4 3.6L6.4 13.4h4.8l-1.6 7 7.4-10.2h-5z"/></svg>`,
+    boom:`<svg ${w} aria-hidden="true"><path d="M12 3.6l2 4.6 4.6-1.6-1.6 4.6 4.6 2-4.6 2 1.6 4.6-4.6-1.6-2 4.6-2-4.6-4.6 1.6 1.6-4.6-4.6-2 4.6-2-1.6-4.6 4.6 1.6z"/></svg>`,
+    bag:`<svg ${w} aria-hidden="true"><path d="M5.6 8.4h12.8l-1.2 11.2H6.8z"/><path d="M9.2 8.4V6.8a2.8 2.8 0 0 1 5.6 0v1.6"/></svg>`,
+    person:`<svg ${w} aria-hidden="true"><circle cx="12" cy="8.6" r="3.4"/><path d="M5.6 19.6c0-3.4 2.9-5.8 6.4-5.8s6.4 2.4 6.4 5.8"/></svg>`,
+    unlock:`<svg ${w} aria-hidden="true"><rect x="5.4" y="10.6" width="13.2" height="9" rx="2"/><path d="M8.4 10.6V8.2a3.6 3.6 0 0 1 7-1.2"/></svg>`,
+    castle:`<svg ${w} aria-hidden="true"><path d="M4.4 20.4V9.6l2.4-1.6v2.6h2.4V6.2l2.8-1.8 2.8 1.8v4.4h2.4V7.6l2.4 1.6v11.2z"/></svg>`,
+    swap:`<svg ${w} aria-hidden="true"><path d="M4.6 8.6h13.2l-3.2-3.2M19.4 15.4H6.2l3.2 3.2"/></svg>`,
+    tv:`<svg ${w} aria-hidden="true"><rect x="3.4" y="5.6" width="17.2" height="11.6" rx="2"/><path d="M8.4 20.4h7.2"/></svg>`,
+    home:`<svg ${w} aria-hidden="true"><path d="M4.4 11.2L12 4.6l7.6 6.6"/><path d="M6.6 10.2v9.6h10.8v-9.6"/></svg>`,
+    clock:`<svg ${w} aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6v4.9l3.3 2"/></svg>`,
+    hourglass:`<svg ${w} aria-hidden="true"><path d="M7 3.8h10M7 20.2h10"/><path d="M8.2 3.8v3.4c0 2 3.8 3.4 3.8 4.8s-3.8 2.8-3.8 4.8v3.4M15.8 3.8v3.4c0 2-3.8 3.4-3.8 4.8s3.8 2.8 3.8 4.8v3.4"/></svg>`,
+    of:function(ch){
+      var m={'🪙':'coin','🎁':'gift','🔥':'fire','🏆':'trophy','🧠':'brain','⚽':'ball','🚩':'flag','🎬':'film','🌍':'globe','🌐':'globe','🕵️':'spy','🕵':'spy','🎭':'masks','🃏':'card','💰':'money','📲':'phone','📈':'chart','🟢':ICO_DOT('#2E9E4F'),'🟡':ICO_DOT('#F4C542'),'🔴':ICO_DOT('#D8432B'),'👑':'crown','🔒':'lock','🤖':'robot','👋':'wave','🆕':'spark','🎯':'target','⭐':'star','🌟':'star','🎉':'party','💡':'bulb','✅':'target','✔':'target','🎁':'gift','🏆':'trophy','🧠':'brain','⚽':'ball','🚩':'flag','🎬':'film','🌍':'globe','🌐':'globe','🕵️':'spy','🕵':'spy','🎭':'masks','🃏':'card','💰':'money','📲':'phone','👥':'friends','🔔':'bell','⚙️':'gear','⚙':'gear','🌓':'theme','🪙':'coin','🔥':'fire','👥':'friends','🔔':'bell','⚙️':'gear','⚙':'gear','🌓':'theme','🔊':'sound','🔇':'mute','✔':'check','✓':'check','✅':'check','☑':'check','✘':'cross','✕':'cross','✗':'cross','❌':'cross','🚫':'cross','😊':'smile','🙂':'smile','😄':'smile','😅':'smile','😎':'smile','😂':'smile','🤔':'smile','👌':'check','😠':'angry','😡':'angry','💀':'skull','😈':'devil','❤️':'heart','❤':'heart','💔':'heart','🥇':'medal','🥈':'medal','🥉':'medal','🎵':'music','🎤':'music','📝':'doc','📋':'doc','🔤':'doc','💳':'money','📱':'phone','❓':'question','👁':'eye','⚡':'bolt','💥':'boom','🛍':'bag','👤':'person','🔓':'unlock','🛝':'castle','🏰':'castle','🔄':'swap','🔀':'swap','📺':'tv','🏠':'home','🎨':'spark','✨':'spark','🖼':'film','🎮':'target','🤝':'friends','👯':'friends','🌙':'theme','☀':'spark','☆':'star','★':'star','⬅':'arrow','➡':'arrow','⬆':'arrow','⬇':'arrow','⚪':ICO_DOT('#E6E6E6'),'▫️':ICO_DOT('#C9C9C9'),'🔸':ICO_DOT('#F0A020'),'⏱':'clock','⏰':'clock','⏲':'clock','⌛':'hourglass','⏳':'hourglass'};
+      var k=m[ch]; if(!k)return ''; if(typeof k==='string'&&k.charAt(0)==='<')return k; return this[k]||'';
+    }
+  };
+})();
+/* drawn stand-ins for the emoji the game shows inside labels; the label text stays the
+   same so the translation lookups keep working, only the leading emoji is swapped */
+const ICO_DOT=function(c){return '<span style="display:inline-block;width:.62em;height:.62em;border-radius:50%;background:'+c+';vertical-align:-0.02em"></span>';};
+const icoText=function(t){return String(t==null?'':t).replace(/^(\u{1F4C8}|\u{1F7E2}|\u{1F7E1}|\u{1F534})\s*/u,function(m,e){return ICO.of(e)+' ';});};
+const BOTI='<svg class="bi viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5V6"/><circle cx="12" cy="2.6" r="1.1" fill="currentColor" stroke="none"/><rect x="4.5" y="7" width="15" height="12" rx="5"/><circle cx="9.3" cy="12.2" r="1.15" fill="currentColor" stroke="none"/><circle cx="14.7" cy="12.2" r="1.15" fill="currentColor" stroke="none"/><path d="M9.5 15.6c.8.7 1.6 1 2.5 1s1.7-.3 2.5-1"/></svg>';
 let HB=[],HBT=0;
 const HBQ=[['قواعد الامبوستر','Imposter rules'],['النقاط','Scoring'],['الكوينز','Coins'],['الأصحاب','Friends'],['خمّن الشخصية','Guess the Character'],['مين عمل اللعبة؟','Who made the game?']];
 function helpBot(){
@@ -724,14 +1091,53 @@ function hbMsg(t,u,typing){
   return d;
 }
 const REXW='https://rex-ai.abdelrahmanyoussef610-d05.workers.dev';
-let HBREC=null;
+let HBREC=null,HBSTREAM=null,HBMICW=0;
+/* The mic is asked for once and then kept for the session. Asking for a brand new stream on
+   every tap, and throwing the stream away after every note, is what made Android (and the
+   APK's WebView) show the permission prompt again for every single voice note. */
+function hbMicStop(){
+  try{clearInterval(HBMICW)}catch(e){}HBMICW=0;
+  try{if(HBSTREAM)HBSTREAM.getTracks().forEach(function(t){try{t.stop()}catch(e){}})}catch(e){}
+  HBSTREAM=null;
+}
+/* let go of the mic as soon as the chat screen is gone */
+function hbMicWatch(){
+  if(HBMICW)return;
+  HBMICW=setInterval(function(){var c=document.getElementById('chat');if(!c||!document.body.contains(c))hbMicStop()},800);
+}
+/* one line per cause, and never the same line twice in a row: the old code printed
+   "I need microphone permission" on every tap even when the mic was blocked outright */
+function hbMsgOnce(t){try{const last=HB.length?HB[HB.length-1][0]:'';if(last===t)return null}catch(e){}return hbMsg(t,0)}
+function hbMicSay(kind){
+  const ar=LANG!=='en';
+  const blocked=ar?'المايك مقفول للموقع ده في المتصفح، ومش هيسألك تاني لوحده. افتحه مرة واحدة: في كروم دوس على التلات نقط ⋮ فوق → الإعدادات → إعدادات المواقع → المايكروفون → impostersquad.pages.dev → سماح، وبعدها ارجع واضغط المايك. أو اكتبلي هنا وأنا أرد عليك عادي.':'Microphone is blocked for this site, so the browser will not ask again on its own. Allow it once: in Chrome tap the three dots ⋮ → Settings → Site settings → Microphone → impostersquad.pages.dev → Allow, then come back and tap the mic. Or just type to me here and I will answer.';
+  const ask=ar?'المتصفح بيسأل على إذن المايك ولسه محتاج موافقة. لو ظهرلك سؤال فوق، دوس "سماح" — ولو مظهرش، افتحه من: ⋮ → الإعدادات → إعدادات المواقع → المايكروفون → impostersquad.pages.dev → سماح.':'The browser needs your OK for the mic. If a prompt appears above, tap Allow. If nothing appears, allow it in ⋮ → Settings → Site settings → Microphone → impostersquad.pages.dev.';
+  const busy=ar?'المايك مشغول في تطبيق تاني (مكالمة أو تسجيل). اقفله وجرّب تاني.':'Another app is using the microphone (a call or a recording). Close it and try again.';
+  const none=ar?'مفيش مايك متاح على الجهاز ده.':'No microphone is available on this device.';
+  const fail=ar?'مقدرتش أوصل للمايك. جرّب تاني بعد شوية.':'I could not open the microphone. Try again in a moment.';
+  return hbMsgOnce(kind==='blocked'?blocked:kind==='busy'?busy:kind==='none'?none:kind==='ask'?ask:fail);
+}
+async function hbMic(){
+  try{if(HBSTREAM){var tr=HBSTREAM.getAudioTracks();if(tr.length&&tr[0].readyState==='live')return HBSTREAM}hbMicStop()}catch(e){hbMicStop()}
+  let state='';
+  try{if(navigator.permissions&&navigator.permissions.query){var p=await navigator.permissions.query({name:'microphone'});state=p&&p.state?p.state:''}}catch(e){}
+  if(state==='denied'){hbMicSay('blocked');return null}
+  try{HBSTREAM=await navigator.mediaDevices.getUserMedia({audio:true});hbMicWatch();return HBSTREAM}
+  catch(e){
+    const n=(e&&e.name)||'';
+    if(n==='NotAllowedError'||n==='SecurityError'||n==='PermissionDeniedError'){hbMicSay(state==='denied'?'blocked':'ask');return null}
+    if(n==='NotFoundError'||n==='DevicesNotFoundError'){hbMicSay('none');return null}
+    if(n==='NotReadableError'||n==='TrackStartError'){hbMicSay('busy');return null}
+    hbMicSay('fail');return null;
+  }
+}
 async function hbVoice(){
   const btn=$('#hbv');
   if(HBREC&&HBREC.state==='recording'){try{HBREC.stop()}catch(e){}return}
   const ar=LANG!=='en';
   if(!navigator.mediaDevices||!window.MediaRecorder){hbMsg(ar?'الرسائل الصوتية مش مدعومة على الجهاز ده.':'Voice notes are not supported on this device.',0);return}
-  let st=null;
-  try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){hbMsg(ar?'محتاج إذن المايك عشان أسمعك.':'I need microphone permission to hear you.',0);return}
+  const st=await hbMic();
+  if(!st)return;
   try{
     let mt='';
     try{if(MediaRecorder.isTypeSupported('audio/webm;codecs=opus'))mt='audio/webm;codecs=opus';else if(MediaRecorder.isTypeSupported('audio/mp4'))mt='audio/mp4'}catch(e){}
@@ -739,7 +1145,7 @@ async function hbVoice(){
     const parts=[];
     HBREC.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
     HBREC.onstop=async()=>{
-      try{st.getTracks().forEach(t=>t.stop())}catch(e){}
+      /* the stream stays open for the next note; it is closed when the chat screen goes */
       if(btn){btn.classList.remove('rec');btn.setAttribute('aria-pressed','false')}
       const btype=(HBREC&&HBREC.mimeType)||'audio/webm';
       const blob=new Blob(parts,{type:btype});
@@ -759,7 +1165,7 @@ async function hbVoice(){
     HBREC.start(1000);
     if(btn){btn.classList.add('rec');btn.setAttribute('aria-pressed','true')}
     setTimeout(()=>{try{if(HBREC&&HBREC.state==='recording')HBREC.stop()}catch(e){}},20000);
-  }catch(e){try{st.getTracks().forEach(t=>t.stop())}catch(_){}}
+  }catch(e){}
 }
 let REXAU=null,REXSQ=0;
 function rexStop(){try{if(REXAU){REXAU.pause();REXAU.src='';REXAU=null}}catch(e){}try{if(window.speechSynthesis)window.speechSynthesis.cancel()}catch(e){}}
@@ -805,13 +1211,40 @@ window.rexSpeakDevice=function(t){
     window.speechSynthesis.speak(u);
   }catch(e){}
 };
+/* a question about whether the opponent was a computer, in any of the four languages */
+function HBOTASK(q){
+  const t=String(q||'').toLowerCase();
+  if(!/(بوت|bot|روبوت|robot|كمبيوتر|computer|ordinateur|rechner|ordi)/.test(t))return false;
+  return /[\?؟]/.test(t)||/(لعبت|بلعب|لاعب|خصم|منافس|opponent|jou|gegen|spiel)/.test(t);
+}
+function HBOTANS(){
+  var l='ar';
+  try{ if(typeof LANG4!=='undefined'&&LANG4) l=LANG4; }catch(e){}
+  if(l==='en')return "Yes - if nobody is online when you look for a room, you may play against the computer. That opponent is not a real player.";
+  if(l==='fr')return "Oui - si personne n'est en ligne quand tu cherches une partie, tu peux jouer contre l'ordinateur. Cet adversaire n'est pas un vrai joueur.";
+  if(l==='de')return "Ja - wenn niemand online ist, während du nach einem Raum suchst, kannst du gegen den Computer spielen. Dieser Gegner ist kein echter Spieler.";
+  return "أيوه — لو مفيش حد أونلاين وقت ما بتدوّر على غرفة، ممكن تلعب ضد الكمبيوتر. الخصم ده مش لاعب حقيقي.";
+}
 function hbSend(q,voice){window.HBVOICE=!!voice;dchAdd('ask');
   const f=$('#hbin');q=(q||(f&&f.value)||'').trim();if(!q)return;
   if(f){f.value='';f.style.height='auto'}
   const qb=$('#hbq');if(qb)qb.style.display='none';
   hbMsg(q,1);
   const ty=hbMsg('',0,true);
-  clearTimeout(HBT);HBT=setTimeout(()=>{Promise.resolve(HELPBOT.answer(q)).then(a=>{const ms=Math.min(2200,350+String(a).length*14+Math.random()*400);setTimeout(()=>{if(ty)ty.remove();HB.pop();hbMsg(a,0);if(voice)rexSpeak(a);window.HBVOICE=false},ms)})},250+Math.random()*250);
+  clearTimeout(HBT);
+  /* the bot question gets an honest answer, here, before anything else is asked:
+     he asked for the truth to be reachable, and the privacy policy says the same */
+  if(HBOTASK(q)){
+    HBT=setTimeout(()=>{
+      const a=HBOTANS();
+      if(ty)ty.remove();
+      HB.pop();
+      hbMsg(a,0);
+      if(voice){try{rexSpeak(a)}catch(e){}}
+    },500+Math.random()*300);
+    return;
+  }
+  HBT=setTimeout(()=>{Promise.resolve(HELPBOT.answer(q)).then(a=>{const ms=Math.min(2200,350+String(a).length*14+Math.random()*400);setTimeout(()=>{if(ty)ty.remove();HB.pop();hbMsg(a,0);if(voice)rexSpeak(a);window.HBVOICE=false},ms)})},250+Math.random()*250);
 }
 
 /* ===== الإشعارات: جرس + إيه الجديد + أونلاين ===== */
@@ -827,7 +1260,7 @@ function nwOpen(){
   const v=+localStorage.getItem('nwv')||0;
   const clItems=NW.cl&&NW.cl.v>v?NW.cl.items:[];
   const evs=[...NW.ev].reverse();
-  const h=clItems.map(i=>`<div class="cm">✨ ${esc(LANG==='en'&&i.en?i.en:i.ar)}</div>`).join('')+evs.map(e=>`<div class="cm">👥 ${esc(LANG==='en'&&e.te?e.te:e.t)}</div>`).join('');
+  const h=clItems.map(i=>`<div class="cm">✨ ${esc(N4(i))}</div>`).join('')+evs.map(e=>`<div class="cm">👥 ${esc(LANG==='en'&&e.te?e.te:e.t)}</div>`).join('');
   V(`<h1>🔔 الإشعارات</h1><div class="chat nwlist">${h||'<p class="m">مفيش إشعارات جديدة 🎉</p>'}</div>`+back('رجوع','home()'));
   try{localStorage.setItem('nwseen',String(Date.now()));if(NW.cl)localStorage.setItem('nwv',String(NW.cl.v))}catch(e){}
 }
@@ -848,15 +1281,15 @@ setInterval(()=>{nwPoll()},60000);
 nwLoad();
 function shareGame(){var u='https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/';var m=LANG==='en'?'Play Imposter Squad with me \u{1F575}\uFE0F Free, no download: ':'العب معايا Imposter Squad \u{1F575}\uFE0F مجاناً وبدون تحميل: ';window.open('https://wa.me/?text='+encodeURIComponent(m+u),'_blank','noopener')}
 function home(){ADGAME=false;try{musDuck(false)}catch(e){}V.h=1;shopApply();V(`<div class="hm">
-<div class="hm-top"><button class="chip2 hm-ico" onclick="appSet()" aria-label="الإعدادات">⚙️</button><div class="hm-lang" dir="ltr"><button class="chip2 on" onclick="langMenu()" aria-label="${LANG4==='ar'?'تغيير اللغة':'Change language'}">🌐 ${LANG4==='fr'?'Français':LANG4==='de'?'Deutsch':LANG4==='ar'?'العربية':'English'}</button></div><div class="hm-tools"><button class="chip2 hm-ico" onclick="helpBot()" aria-label="مساعدة">${BOTI}</button><button class="chip2 hm-ico nwbtn" onclick="nwOpen()" aria-label="الجديد">🔔<span class="nwbdg" id="nwbdg" style="display:none"></span></button><button class="chip2 hm-ico" onclick="togTheme()" aria-label="الوضع الداكن">🌓</button>${coinTop()}</div></div>
+<div class="hm-top"><button class="chip2 hm-ico" onclick="appSet()" aria-label="الإعدادات">${ICO.gear}</button><div class="hm-lang" dir="ltr"><button class="chip2 on" onclick="langMenu()" aria-label="${LANG4==='ar'?'تغيير اللغة':'Change language'}">${ICO.globe} ${LANG4==='fr'?'Français':LANG4==='de'?'Deutsch':LANG4==='ar'?'العربية':'English'}</button></div><div class="hm-tools"><button class="chip2 hm-ico" onclick="helpBot()" aria-label="مساعدة">${BOTI}</button><button class="chip2 hm-ico nwbtn" onclick="nwOpen()" aria-label="الجديد">${ICO.bell}<span class="nwbdg" id="nwbdg" style="display:none"></span></button><button class="chip2 hm-ico" onclick="togTheme()" aria-label="الوضع الداكن">${ICO.theme}</button>${coinTop()}</div></div>
 <div class="hm-herowrap"><button class="hm-hero" onclick="S.mode='imp';cats()"><div class="hm-art">${DET}</div><h1>Imposter Squad</h1><p>العب مع صحابك من أي مكان</p><span class="hm-cta">العب</span></button>${acctChip()}</div>
-${nySplash()}${dailyBar()}${(typeof AD_OK!=='undefined'&&AD_OK)?`<button class="b" onclick="coinAd()" style="width:100%;margin-bottom:10px;font-weight:800">📺 ${LANG==='en'?'Watch an ad and earn '+COIN_AD+' 🪙':'اتفرج على إعلان واكسب '+COIN_AD+' 🪙'}</button>`:''}<div class="hm-grid"><button class="hm-card c-bomb" onclick="bombOpen()"><div class="em">${BOOMART}</div><h2>القنبلة</h2></button><button class="hm-card c-guess" onclick="guessHome()"><div class="em">${GUESSART}</div><h2>خمّن الشخصية</h2></button><button class="hm-card c-oops" onclick="oopsHome()"><div class="em">${OOPSART}</div><h2 dir="ltr">Oops!</h2></button><button class="hm-card c-mil" onclick="milOpen()"><div class="em">${MILART}</div><h2>المليون</h2></button></div>
+${nySplash()}${dailyBar()}${(typeof AD_OK!=='undefined'&&AD_OK)?`<button class="b" onclick="coinAd()" style="width:100%;margin-bottom:10px;font-weight:800">📺 ${LANG==='en'?'Watch an ad and earn '+COIN_AD+' 🪙':'اتفرج على إعلان واكسب '+COIN_AD+' 🪙'}</button>`:''}<div class="hm-grid"><button class="hm-card c-bomb" onclick="bombOpen()"><div class="em">${BOOMART}</div><h2>القنبلة</h2></button><button class="hm-card c-guess" onclick="guessHome()"><div class="em">${GUESSART}</div><h2>خمّن الشخصية</h2></button><button class="hm-card c-oops" onclick="oopsHome()"><div class="em">${OOPSART}</div><h2>${LANG4==='ar'?'أوبس!':LANG4==='fr'?'Oups !':LANG4==='de'?'Ups!':'Oops!'}</h2></button><button class="hm-card c-mil" onclick="milOpen()"><div class="em">${MILART}</div><h2>المليون</h2></button></div>
 <button class="b g" onclick="shareGame()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px"><span>\u{1F4F2}</span><span>ابعت لصحابك</span></button>
 <p class="m hm-intro">لعبة الجاسوس الجماعية للشلة (Imposter Squad) — العب أونلاين أو على نفس الموبايل مجاناً وبدون تحميل، واستمتع بألعاب القنبلة، خمّن الشخصية، والمليون مع أصحابك.</p>
 </div>`);nwBadge();setTimeout(()=>prizeClaim('open'),900)}
 function cats(){
   const c=[MIX,...Object.keys(WORDS)].map(x=>btn(x,`setCat(this.dataset.c)" data-c="${x}`)).join('');
-  V(`<h1>اختار الفئة</h1><div class="wrap">${c}</div>${btn('🌐 أونلاين',"onOpen('imp')")}${back('رجوع','home()')}`);
+  V(`<h1>اختار الفئة</h1><div class="wrap">${c}</div>${btn(ICO.globe+' أونلاين',"onOpen('imp')")}${back('رجوع','home()')}`);
 }
 function setCat(c){S.cat=c;players()}
 
@@ -887,7 +1320,7 @@ function start(){ADGAME=true;
   const pool=shuf(WORDS[cat]),main=pool[0],same=pool.slice(1);
   const other=Object.entries(WORDS).filter(([c])=>c!==cat).flatMap(([,w])=>w);
   const options=shuf([main,...shuf(same).slice(0,4),...shuf(other).slice(0,5)]);
-  G={P,odd:rnd(P.length),main,oddWord:S.oddDiff?pick(same):null,cat,options,order:shuf(P),votes:P.map(()=>0)};
+  G={P,odd:rnd(P.length),main,oddWord:S.oddDiff?pick(same):null,cat,options,order:shuf(P),votes:P.map(()=>0),tie:null,revoted:0};
   deal(0,false);
 }
 function deal(c,rev){
@@ -904,16 +1337,31 @@ function ask(s){
 function vote(v){
   const cand=G.tie||G.P.map((_,i)=>i);
   const b=cand.map(j=>j===v?'':btn(pn(G.P[j]),`cast(${v},${j})`)).join('');
-  V(`${G.tie?'<p class="m">تعادل! إعادة التصويت بين المتعادلين بس</p>':''}<p class="m">التصويت · ${v+1} من ${G.P.length}</p><p>أعطِ الهاتف إلى</p><h1>${pn(G.P[v])}</h1><h2 style="color:var(--red)">شاكك في مين؟</h2><div class="wrap">${b}</div>`);
+  /* a tie sends the same players round one more vote between the tied players only */
+  const tieNote=G.tie?`<p class="m">${T4('تعادل! إعادة تصويت بين المتعادلين بس','A tie! Re-vote between the tied players only.','Égalité ! On revote entre les ex æquo seulement.','Gleichstand! Nur die Gleichstehenden kommen noch einmal dran.')}</p>`:'';
+  V(`<p class="m">التصويت · ${v+1} من ${G.P.length}</p>`+tieNote+`<p>أعطِ الهاتف إلى</p><h1>${pn(G.P[v])}</h1><h2 style="color:var(--red)">شاكك في مين؟</h2><div class="wrap">${b}</div>`);
 }
 function cast(v,j){obeep(560,.05);G.votes[j]++;v+1<G.P.length?vote(v+1):imp()}
 const caught=()=>{const m=Math.max(...G.votes),t=G.votes.map((c,i)=>c===m?i:-1).filter(i=>i>=0);return t.length===1&&t[0]===G.odd};
 function imp(){
   const m=Math.max(...G.votes),t=G.votes.map((c,i)=>c===m?i:-1).filter(i=>i>=0);
+  /* his rule (Dec 16, "صلح"): a tie goes to one more vote between the tied players only,
+     and only a second tie ends the round with nobody out. This branch never ran before
+     because nothing ever set G.tie. */
+  if(t.length>1&&!G.revoted){
+    G.revoted=1;G.tie=t;G.votes=G.P.map(()=>0);
+    try{obeep(320,.12)}catch(e){}
+    vote(0);
+    return;
+  }
   G.tie=null;
-  const c=caught();
+  const tie=t.length>1,c=caught();
   if(c)obeep(880,.3);else obeep(200,.25);
-  V(`<p class="m">الامبوستر هو</p><h1 class="big" style="color:var(--red)">${pn(G.P[G.odd])}</h1><b>${c?'اتكشف بالتصويت':'نجا من التصويت'}</b>`+btn('التالي',c?'guess()':'fin(null)','bl'));
+  /* roles on and the Joker is the one voted out: that round belongs to the Joker, and the
+     line under the imposter's name used to say he survived the vote instead */
+  const jOut=!tie&&G.roles&&G.roles[t[0]]==='joker';
+  const st=jOut?'🃏 الجوكر كسب!':(tie?'تعادل — محدش خرج، والجاسوس نجا':(c?'اتكشف بالتصويت':'نجا من التصويت'));
+  V(`<p class="m">الامبوستر هو</p><h1 class="big" style="color:var(--red)">${pn(G.P[G.odd])}</h1><b>${st}</b>`+btn('التالي',(c&&!tie)?'guess()':'fin(null)','bl'));
 }
 function guess(){
   V(`<h2>الامبوستر يختار الكلمة</h2><div class="wrap">${G.options.map((w,i)=>btn(esc(wtr(w)),`fin(G.options[${i}]===G.main)`)).join('')}</div>`);
@@ -952,7 +1400,7 @@ function bombOpen(){S.mode='bomb';bombSetup()}
 function bombSetup(){
   const rows=S.players.map((p,i)=>`<div class='row'><b>${pn(p)}</b><span><button class='t' onclick='nameForm(${i})'>تعديل</button><button class='t' onclick='del(${i})'>حذف</button></span></div>`).join('');
   const sel=B.types.has('عشوائي')?'عشوائي (كل الأنواع)':[...B.types].join('، ');
-  V(`<button class='b dots' onclick='B.pre=false;bombTypes()'><i>•••</i>اختار أنواع الأسئلة</button><p class='m'>${sel}</p><h1>القنبلة</h1><p class='m'>اللاعبين</p>${rows}${btn('+ لاعب جديد','nameForm(-1)')}${S.players.length>=2?btn('ابدأ اللعبة','bombPre()','bl'):`<p class='m'>محتاج لاعبين على الأقل</p>`}${back('رجوع','home()')}`);
+  V(`<button class='b dots' onclick='B.pre=false;bombTypes()'><i>•••</i>اختار أنواع الأسئلة</button><p class='m'>${sel}</p><h1>القنبلة</h1><p class='m'>اللاعبين</p>${rows}${btn('+ لاعب جديد','nameForm(-1)')}${S.players.length>=2?btn('ابدأ اللعبة','bombPre()','bl'):`<p class='m'>محتاج لاعبين اتنين على الأقل</p>`}${back('رجوع','home()')}`);
 }
 function bombTypes(){
   const c=BT.map(t=>`<button class='chip2 ${B.types.has(t)?'on':''}' data-t='${t}' onclick='togType(this.dataset.t)'>${t}</button>`).join('');
@@ -998,7 +1446,7 @@ const GWR=[
 ['جنى','f',2,'red','bun',0,0,0,0,1],['مريم','f',0,'brn','curly',1,0,0,0,0],['فريدة','f',3,'blk','bun',0,1,0,0,0],
 ['زياد','m',0,'red','short',0,0,0,1,0],['آدم','m',2,'bld','curly',0,0,0,0,0],['سلمى','f',1,'gry','long',0,1,0,0,0],
 ['ياسين','m',3,'brn','curly',0,0,1,0,0],['حبيبة','f',0,'red','curly',0,0,0,0,1]
-].map((r,i)=>({n:r[0],g:r[1],sk:[0,0,1,2][r[2]],ey:['br','bl','gr'][(i*7+(i>>1))%3],hc:r[3],st:r[4],gl:r[5],ht:r[6],bd:r[7],mu:r[8],ea:r[9]})).filter((_,i)=>![3,10,12,15,18,21,22,23,26,28].includes(i));
+].map((r,i)=>({n:r[0],g:r[1],sk:[0,0,1,2][r[2]],ey:['br','bl','gr'][(i*7+(i>>1))%3],hc:r[3],st:r[4],gl:r[5],ht:r[6],bd:r[7],mu:r[8],ea:r[9]})).filter((_,i)=>![0,1,3,5,11,14,15,16,19,20,26,28,29,30,31,34,36,37,38,39].includes(i));
 const gwLen=c=>c.st==='bald'?'bald':(c.st==='long'||c.st==='bun')?'long':'short';
 const GWC=[
  {id:'sk',l:'لون البشرة',o:[['0','فاتح'],['1','وسط'],['2','غامق']],f:(c,k)=>String(c.sk)===k},
@@ -1037,7 +1485,15 @@ const GUESSART=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 180'><d
 
 let GW={c:0};
 function guessClear(){clearTimeout(GW.c)}
-const gwNm=p=>GW.bot?(p===0?'أنت':'لاعب 2'):'لاعب '+(p+1);
+/* the two players in Guess Who are the first two on the players list, so the handoffs and
+   the result use the names that were typed there instead of "لاعب 1 / لاعب 2" */
+const gwNm=p=>{
+  try{
+    if(GW.bot)return p===0?T4('أنت','You','Toi','Du'):T4('الكمبيوتر','Computer','Ordinateur','Computer');
+    const nm=(typeof S!=='undefined'&&S&&S.players&&S.players[p])?String(S.players[p]).trim():'';
+    return nm||T4('لاعب ','Player ','Joueur ','Spieler ')+(p+1);
+  }catch(e){ return 'لاعب '+(p+1) }
+};
 const gwTile=(i,mini)=>`<button class='gwt' id='gw${mini?'m':''}${i}' ${mini?'':`onclick='gwTap(${i})'`} aria-label='${esc(GWR[i].n)}'><div class='in'><div class='f'>${gwAv(i)}<span>${esc(GWR[i].n)}</span></div><div class='b'>?</div></div></button>`;
 const gwGrid=(id,cls)=>`<div class='gwg ${cls||''}' id='${id}'>${GWR.map((_,i)=>gwTile(i,cls==='mini')).join('')}</div>`;
 
@@ -1285,11 +1741,12 @@ function gwOver(w,g,gt){
   if(!GW.paid){GW.paid=1;if(!GW.bot||w===0)winReward()}
   obeep(880,.3);guessClear();V.h=1;GW.mode='over';const sr=GW.bot&&!GW.L?stkRec('gw',w===0):null,lvr=GW.L?gwLvDone(w===0):'';
   const real=GW.p[1-gt],ok=g===real;
-  V(`<div class='og' style='--oc:#8B5CF6;color:#fff;padding:22px 12px'><h1 class='big bn'>🏆</h1><h2>${esc(gwNm(w))} ${T4(GW.bot&&w===0?'كسبت':'كسب','won',GW.bot&&w===0?'a gagné':'gagne',GW.bot&&w===0?'hat gewonnen':'gewinnt')}!</h2><p style='font-size:14px'>${T4(esc(gwNm(gt))+' خمّن '+esc(GWR[g].n)+' — '+(ok?'تخمين صح ✔':'تخمين غلط ✘'), esc(gwNm(gt))+' guessed '+esc(GWR[g].n)+' — '+(ok?'correct guess ✔':'wrong guess ✘'), esc(gwNm(gt))+' a deviné '+esc(GWR[g].n)+' — '+(ok?'bonne réponse ✔':'mauvaise réponse ✘'), esc(gwNm(gt))+' hat '+esc(GWR[g].n)+' geraten — '+(ok?'richtig ✔':'falsch ✘'))}</p>${sr?`<p style='font-weight:800;margin-top:6px'>${stkMsg(sr)}</p>`:''}${lvr}</div><div class='gwgs'><div><small>${T4('اللي اتخمّن','Guessed','Devinné','Geraten')}</small><div class='gwt big'><div class='f'>${gwAv(g)}<span>${esc(GWR[g].n)}</span></div></div></div><div><small>${T4('شخصية ','Character: ','Personnage : ','Figur: ')}${esc(gwNm(1-gt))}</small><div class='gwt big'><div class='f'>${gwAv(real)}<span>${esc(GWR[real].n)}</span></div></div></div></div><div class='wrap'>${GW.L?gwLvBtns(w===0):btn('العب تاني',`gwStart(${GW.bot},'${GW.lv}')`,'bl')+btn('القائمة','toHome()')}</div>`);
+  const nmOf=i=>((GW.bot||GW.L)&&i!==0)?T4('الكمبيوتر','Computer','Ordinateur','Computer'):esc(gwNm(i));
+  V(`<div class='og' style='--oc:#8B5CF6;color:#fff;padding:22px 12px'><h1 class='big bn'>🏆</h1><h2>${(GW.bot&&w===0)?T4(nmOf(w)+' كسبت!',nmOf(w)+' won!','Tu as gagné !','Du hast gewonnen!'):(nmOf(w)+' '+T4('كسب','won','a gagné','gewinnt')+'!')}</h2><p style='font-size:14px'>${T4(nmOf(gt)+' خمّن '+esc(GWR[g].n)+' — '+(ok?'تخمين صح ✔':'تخمين غلط ✘'), nmOf(gt)+' guessed '+esc(GWR[g].n)+' — '+(ok?'correct guess ✔':'wrong guess ✘'), nmOf(gt)+' a deviné '+esc(GWR[g].n)+' — '+(ok?'bonne réponse ✔':'mauvaise réponse ✘'), nmOf(gt)+' hat '+esc(GWR[g].n)+' geraten — '+(ok?'richtig ✔':'falsch ✘'))}</p>${sr?`<p style='font-weight:800;margin-top:6px'>${stkMsg(sr)}</p>`:''}${lvr}</div><div class='gwgs'><div><small>${T4('اللي اتخمّن','Guessed','Deviné','Geraten')}</small><div class='gwt big'><div class='f'>${gwAv(g)}<span>${esc(GWR[g].n)}</span></div></div></div><div><small>${T4('شخصية ','Character: ','Personnage : ','Figur: ')}${nmOf(1-gt)}</small><div class='gwt big'><div class='f'>${gwAv(real)}<span>${esc(GWR[real].n)}</span></div></div></div></div><div class='wrap'>${GW.L?gwLvBtns(w===0):btn('العب تاني',`gwStart(${GW.bot},'${GW.lv}')`,'bl')+btn('القائمة','toHome()')}</div>`);
 }
 /* ===== Oops! ===== */
 const MILART=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 180'><defs><linearGradient id='ml1' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#4A38B8'/><stop offset='1' stop-color='#1B1250'/></linearGradient></defs><polygon points='50,90 85,34 215,34 250,90 215,146 85,146' fill='url(#ml1)' stroke='#F4C542' stroke-width='7' stroke-linejoin='round'/><text x='150' y='116' font-size='84' font-weight='800' fill='#F4C542' text-anchor='middle' style='font-family:Arial,sans-serif'>$</text></svg>`;
-const OOPSART=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 180' direction='ltr' style='direction:ltr'><defs><linearGradient id='oa' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#FFB547'/><stop offset='1' stop-color='#F2711C'/></linearGradient></defs><rect width='300' height='180' rx='22' fill='url(#oa)'/><g transform='rotate(-10 62 92)'><rect x='30' y='30' width='64' height='92' rx='9' fill='#000' fill-opacity='.2'/><rect x='30' y='26' width='64' height='92' rx='9' fill='#fff'/><text x='62' y='82' font-size='32' font-weight='800' fill='#E4503A' text-anchor='middle'>+12</text></g><g transform='rotate(10 238 92)'><rect x='206' y='34' width='64' height='92' rx='9' fill='#000' fill-opacity='.2'/><rect x='206' y='30' width='64' height='92' rx='9' fill='#fff'/><text x='238' y='86' font-size='30' font-weight='800' fill='#2F8DE4' text-anchor='middle'>-4</text></g><text x='150' y='160' font-size='40' font-weight='800' fill='#fff' stroke='#7A3A0A' stroke-width='6' paint-order='stroke' stroke-linejoin='round' text-anchor='middle'>OOPS!</text></svg>`;
+const OOPSART=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 180' direction='ltr' style='direction:ltr'><defs><linearGradient id='oa' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#FFB547'/><stop offset='1' stop-color='#F2711C'/></linearGradient></defs><rect width='300' height='180' rx='22' fill='url(#oa)'/><g transform='rotate(-10 62 92)'><rect x='30' y='30' width='64' height='92' rx='9' fill='#000' fill-opacity='.2'/><rect x='30' y='26' width='64' height='92' rx='9' fill='#fff'/><text x='62' y='82' font-size='32' font-weight='800' fill='#E4503A' text-anchor='middle'>+12</text></g><g transform='rotate(10 238 92)'><rect x='206' y='34' width='64' height='92' rx='9' fill='#000' fill-opacity='.2'/><rect x='206' y='30' width='64' height='92' rx='9' fill='#fff'/><text x='238' y='86' font-size='30' font-weight='800' fill='#2F8DE4' text-anchor='middle'>-4</text></g></svg>`;
 
 /* --- اللوحة ---
    لوحة مربعة، مسار حلقي من 44 خانة (12 خانة في كل ضلع) والحركة مع عقارب الساعة.
@@ -1498,7 +1955,7 @@ const ICR=`<svg viewBox='0 0 40 40' width='34' height='34'><rect x='6' y='13' wi
 /* --- الشاشات: البداية / عدد اللاعبين / الشرح / الإعدادات --- */
 function oopsHome(){
   clearOT();O=null;V.h=1;
-  V(`<div class='ohd'><span class='dc a'>+12</span><span class='dc b'>SWAP</span><span class='dc c'>-4</span><div style='display:flex;justify-content:flex-end;position:relative'><button class='ib' onclick='oopsSet()' aria-label='الإعدادات'>⚙️</button></div><div class='otitle'>OOPS!</div></div>
+  V(`<div class='ohd'><span class='dc a'>+12</span><span class='dc b'>SWAP</span><span class='dc c'>-4</span><div style='display:flex;justify-content:flex-end;position:relative'><button class='ib' onclick='oopsSet()' aria-label='الإعدادات'>${ICO.gear}</button></div><div class='otitle'>OOPS!</div></div>
   <div class='pnl' style='margin-top:-46px;padding:18px 14px;position:relative'>
     <p style='font-size:16px;line-height:1.7;font-weight:800'>اسحب كروت وحرّك بيادقك حول اللوحة. رجّع بيادق الخصوم للبيت، وأول واحد يوصّل كل بيادقه للقلعة يفوز!</p>
     ${stkBadge('oops')}
@@ -1529,8 +1986,8 @@ function oopsHow(){
 <p>• لو مفيش حركة ممكنة بالكارت، الدور بيعدّي تلقائي.</p>
 <p>• أول واحد يوصّل بيادقه الثلاثة للقلعة يفوز.</p>
 <h2 style='margin-top:10px'>الكروت</h2>
-${r('+1 +2 +3 +4 +5 +12','تقدّم للأمام، أو أخرج بيدقًا من البيت لخانة الخروج')}
-${r('-1 -2','ارجع للخلف ببيدق على المسار (مش من البيت ولا الممر) — ولو عدّى البداية بيرجع للبيت')}
+${r('+1 +2 +3 +5 +7 +8 +10 +11 +12','تقدّم للأمام، أو أخرج بيدقًا من البيت لخانة الخروج')}
+${r('-4','ارجع للخلف ببيدق على المسار (مش من البيت ولا الممر) — ولو عدّى البداية بيرجع للبيت')}
 ${r('SWAP','بدّل مكان بيدقك مع بيدق لخصم، الاتنين على المسار')}
 ${r('OOPS!','رجّع بيدق لخصم من المسار للبيت')}
 </div>${back('رجوع','oopsHome()')}`);
@@ -1594,18 +2051,24 @@ function oDraw(){
   if(!O||O.st!=='DRAW')return;
   if(!O.deck.length)O.deck=odeck();
   if(O.extra===2)O.extra=0;
-  O.card=O.deck.pop();O.sel=null;O.last=[];O.cardNew=true;
+  O.card=O.deck.pop();O.sel=null;O.last=[];O.cardNew=true;O.nomove=0;
   O.mv=omoves(O.t,O.card);
   obeep(520);
   const who=oname(O.t),sh=O.bot&&O.t===0?' سحبت ':' سحب ';
   if(!O.mv.length){
-    O.st='ANIM';O.msg=who+sh+cname(O.card)+' — لا توجد حركة متاحة بهذا الكارت';
+    /* no legal move: say so, keep the line on screen, and give the player a button as well
+       as the automatic pass, so the screen is never "your turn" with nothing to press */
+    O.st='ANIM';O.nomove=1;O.msg=who+sh+cname(O.card)+' — لا توجد حركة متاحة بهذا الكارت';
     oUpdate();oLater(oNext,D(1700));return;
   }
   O.st='SELECT';O.msg=who+sh+cname(O.card);
   if(botP(O.t)){oUpdate();oLater(()=>oApply(obot(O.mv)),D(1200))}
   else if(O.mv.length===1){O.msg+=' — حركة واحدة متاحة';oUpdate();oLater(()=>oApply(O.mv[0]),D(1000))}
   else oUpdate();
+}
+function oContinue(){
+  if(!O||O.st!=='ANIM'||!O.nomove)return;
+  clearOT();O.nomove=0;oNext();
 }
 function oBuyCard(){
   if(!O||O.st!=='DRAW'||botP(O.t)||O.card!==null||O.extra!==0)return;
@@ -1615,6 +2078,8 @@ function oBuyCard(){
 function oTapDeck(){if(O&&O.st==='DRAW'&&!botP(O.t)&&(!O.online||O.me===O.t)){if(O.online&&!OL.host)return olSend({t:'odraw'});oDraw()}}
 
 function oNext(){
+  if(!O)return;
+  O.nomove=0;
   if(O.extra===1){O.extra=2;O.card=null;O.mv=[];O.sel=null;O.last=[];O.st='DRAW';O.msg='كارت زيادة! اسحب كارت تاني';oUpdate();return}
   O.t=(O.t+1)%O.S.length;O.card=null;O.mv=[];O.sel=null;O.last=[];O.st='DRAW';
   O.msg='الدور على '+oname(O.t);
@@ -1854,7 +2319,8 @@ function oUpdate(){
   const m=document.getElementById('omsg');if(m)m.textContent=trT(O.st==='DRAW'&&!bot&&O.card===null&&!O.online?'':O.msg);
   const xb=document.getElementById('oxb');
   if(xb){const ok=O.st==='DRAW'&&!bot&&O.card===null&&!O.online;
-    xb.innerHTML=ok?TRH(O.extra===0?`<button class='b' style='background:#F4C542;color:#3B2F47' onclick='oBuyCard()'>🪙 كارت زيادة · ${COIN_CARD}</button>`:`<p class='m' style='color:#FFD54A;font-weight:800'>${O.extra===1?'🃏 كارت زيادة مفعّل — هتسحب كارت تاني بعد ده':'🃏 اسحب كارت الزيادة'}</p>`):''}
+    const skip=!!(O.nomove&&O.st==='ANIM'&&!bot&&(!O.online||O.me===O.t));
+    xb.innerHTML=skip?TRH(`<button class='b g' onclick='oContinue()'>متابعة</button>`):(ok?TRH(O.extra===0?`<button class='b' style='background:#F4C542;color:#3B2F47' onclick='oBuyCard()'>🪙 كارت زيادة · ${COIN_CARD}</button>`:`<p class='m' style='color:#FFD54A;font-weight:800'>${O.extra===1?'🃏 كارت زيادة مفعّل — هتسحب كارت تاني بعد ده':'🃏 اسحب كارت الزيادة'}</p>`):'')}
 }
 function splash(){
   const d=document.createElement('div');d.id='splash';
@@ -1888,8 +2354,8 @@ function olRelayHost(o,hostConn){
 }
 let OL=null,OLG='imp';
 const OLLIM={imp:[3,10],gw:[2,2],oops:[2,4],mil:[2,10]};
-const OLGM=[['imp','🕵️ الإمبوستر'],['gw','🎭 خمّن الشخصية'],['oops','🃏 Oops!'],['mil','💰 المليون']];
-function friendChoice(g,off,bk){V.h=1;V(`<h2>العب مع صديق</h2><div class='pnl'><button class='ob' onclick="${off}"><i>${ICP}</i><span><small>صديق</small><b>على نفس الجهاز</b></span></button><button class='ob' onclick="onOpen('${g}')"><i>🌐</i><span><small>صديق</small><b>أونلاين</b></span></button></div><button class='t' onclick="${bk}">رجوع</button>`)}
+const OLGM=[['imp',ICO.spy+' الإمبوستر'],['gw',ICO.masks+' خمّن الشخصية'],['oops',ICO.card+' أوبس'],['mil',ICO.money+' المليون']];
+function friendChoice(g,off,bk){V.h=1;V(`<h2>العب مع صديق</h2><div class='pnl'><button class='ob' onclick="${off}"><i>${ICP}</i><span><small>صديق</small><b>على نفس الجهاز</b></span></button><button class='ob' onclick="onOpen('${g}')"><i>${ICO.globe}</i><span><small>صديق</small><b>أونلاين</b></span></button></div><button class='t' onclick="${bk}">رجوع</button>`)}
 function olPickG(g){const n=((document.getElementById('olname')||{}).value||'').trim().slice(0,14);if(n)try{localStorage.setItem('olname',n)}catch(e){}OLG=g;onOpen()}
 const olSaved=()=>{try{return localStorage.getItem('olname')||''}catch(e){return ''}};
 function olErr(m){const e=document.getElementById('olerr');if(e)e.textContent=trT(m)}
@@ -2075,9 +2541,9 @@ function olCheck(){
   if(o.ph==='vote'&&act.every(i=>R.votes[i]!==undefined)){
     const c=o.ps.map(()=>0);Object.values(R.votes).forEach(j=>{if(c[j]!==undefined)c[j]++});
     const m=Math.max(...c),t=c.map((x,i)=>x===m?i:-1).filter(i=>i>=0);
-    if(t.length>1&&!R.revoted){R.revoted=1;R.tied=t;R.votes={}}
-    else{R.tied=null;R.caught=t.length===1&&t[0]===R.odd;
-    if(R.caught)o.ph='guess';else olFinish(null)}
+    /* a tie ends the round with nobody out (his Dec 15 rule): no second voting pass */
+    R.tied=null;R.caught=t.length===1&&t[0]===R.odd;
+    if(R.caught)o.ph='guess';else olFinish(null)
   }
 }
 function olHostLeft(id){
@@ -2231,19 +2697,19 @@ function olMilRender(v){
   }
   const vis=v.flag&&FLAGS[v.flag]?`<div class='mfl'><svg viewBox='0 0 90 60'>${FLAGS[v.flag]}</svg></div>`:v.emoji?`<div class='mem'>${esc(v.emoji)}</div>`:'';
   const rev=v.ph==='mrev',ans=v.my!==null&&v.my!==undefined;
-  const opts=v.opts.map((t,k)=>{
+  const opts=v.opts.map((t0,k)=>{const t=ctry(t0);
     let c='',st='';
     if(rev)c=k===v.okIdx?'ok':(v.res[v.me].c===k?'no':'dim');
     else if(ans){if(k===v.my)st="box-shadow:inset 0 0 0 3px var(--blue)";else c='dim'}
-    return `<button class='mo ${c}' style='${st}' ${rev||ans?'disabled':''} onclick='olSend({t:"mans",c:${k}})'><b>${'أبجد'[k]}</b><span>${esc(t)}</span></button>`;
+    return `<button class='mo ${c}' style='${st}' ${rev||ans?'disabled':''} onclick='olSend({t:"mans",c:${k}})'><b>${'أبجد'[k]}</b><span>${qr(ctry(t))}</span></button>`;
   }).join('');
   let ex='';
   if(rev){
     const me=v.res[v.me],last=v.r+1>=v.R;
     if(o.msk!==v.rid+'|'+v.r){o.msk=v.rid+'|'+v.r;msnd(me.ok?'ok':'bad')}
-    ex=`<p class='mfb ${me.ok?'good':'bad'}'>${me.ok?'إجابة صحيحة! 🎉 +'+mfmt(me.pts):me.c<0?'انتهى الوقت! ⏰':'إجابة غلط ❌'}</p><div class='mlbs'>${v.ps.map((p,j)=>p.g?'':`<div class='mlb'><span class='mrk'>${v.res[j].ok?'✔':v.res[j].c<0?'⏰':'❌'}</span><b>${pn(p.n)}</b><em>+${mfmt(v.res[j].pts)}</em><small>💰 ${mfmt(v.sc[j])}</small></div>`).join('')}</div>${host?btn(last?'النتيجة النهائية':'التالي',"olSend({t:'mnext'})",'bl'):'<p class="m">مستني الهوست</p>'}`;
-  }else ex=ans?`<p class='m'>مستني الباقي… ${v.na}/${act}</p>`:'';
-  V(`<div class='mhd'><span class='mpill'>${v.r+1}/${v.R}</span><span class='mpill'>💰 ${mfmt(v.prize)}</span><span class='mpill'>${v.na}/${act} جاوبوا</span></div>${rev?'':`<div class='mtm' id='mtm'><div class='mbar'><i id='mbi'></i></div><b id='mtn'>${Math.ceil(v.left/1000)}</b></div>`}<div class='mq'>${vis}<p>${esc(v.q)}</p></div><div class='mopts'>${opts}</div><div class='mnx'>${ex}</div>${back('خروج','olLeave()')}`);
+    ex=`<p class='mfb ${me.ok?'good':'bad'}'>${me.ok?'إجابة صحيحة! 🎉 +'+mfmt(me.pts):me.c<0?'انتهى الوقت!':'إجابة غلط ❌'}</p><div class='mlbs'>${v.ps.map((p,j)=>p.g?'':`<div class='mlb'><span class='mrk'>${v.res[j].ok?'✔':v.res[j].c<0?'⏰':'❌'}</span><b>${pn(p.n)}</b><em>+${mfmt(v.res[j].pts)}</em><small>💰 ${mfmt(v.sc[j])}</small></div>`).join('')}</div>${host?btn(last?'النتيجة النهائية':'التالي',"olSend({t:'mnext'})",'bl'):'<p class="m">مستني الهوست</p>'}`;
+  }else ex=ans?`<p class='m'>مستني الباقي… <span dir="ltr">${v.na}/${act}</span></p>`:'';
+  V(`<div class='mhd'><span class='mpill'><span dir="ltr">${v.r+1}/${v.R}</span></span><span class='mpill'>💰 ${mfmt(v.prize)}</span><span class='mpill'><span dir="ltr">${v.na}/${act}</span> جاوبوا</span></div>${rev?'':`<div class='mtm' id='mtm'><div class='mbar'><i id='mbi'></i></div><b id='mtn'>${Math.ceil(v.left/1000)}</b></div>`}<div class='mq'>${vis}<p>${esc(v.q)}</p></div><div class='mopts'>${opts}</div><div class='mnx'>${ex}</div>${back('خروج','olLeave()')}`);
   if(!rev){
     o.mend=Date.now()+v.left;o.mtot=v.tot;
     const tick=()=>{const l=o.mend-Date.now(),bi=document.getElementById('mbi'),tn=document.getElementById('mtn'),tm=document.getElementById('mtm');if(!bi||OL!==o){clearInterval(o.mti);return}bi.style.width=Math.max(0,l/o.mtot*100)+'%';const s=Math.max(0,Math.ceil(l/1000));tn.textContent=s;if(s<=5&&s>0)tm.classList.add('hot')};
@@ -2275,8 +2741,8 @@ function olRender(v){
       <p class="m s">لو مقفول: الامبوستر بيشوف «أنت برّه»</p>`;
       if(g==='mil'){
         const omp=v.cfg.mp&&v.cfg.mp.length?v.cfg.mp:MP.map(p=>p.id),omd=v.cfg.md||'ladder';
-        b+=`<p class="m">المواضيع</p><div class="wrap">${MP.map(p=>`<button class="chip2 ${omp.includes(p.id)?'on':''}" data-p="${esc(p.id)}" onclick="olMpTog(this.dataset.p)">${esc(p.icon)} ${esc(p.title)} <small dir="ltr">(${p.questions.length})</small></button>`).join('')}</div>`;
-        b+=`<p class="m">الصعوبة</p><div class="wrap">${[['ladder','📈 متدرج (من عادي لاكستريم)'],['1','🟢 عادي'],['2','🟡 صعب'],['3','🔴 اكستريم']].map(([k,t])=>`<button class="chip2 ${omd===k?'on':''}" onclick="olSend({t:'cfg',md:'${k}'})">${t}</button>`).join('')}</div>`;
+        b+=`<p class="m">المواضيع</p><div class="wrap">${MP.map(p=>`<button class="chip2 ${omp.includes(p.id)?'on':''}" data-p="${esc(p.id)}" onclick="olMpTog(this.dataset.p)">${esc(p.icon)} ${esc(p.title)}&nbsp;<small dir="ltr">(${p.questions.length})</small></button>`).join('')}</div>`;
+        b+=`<p class="m">الصعوبة</p><div class="wrap">${[['ladder','📈 متدرج (من عادي لاكستريم)'],['1','🟢 عادي'],['2','🟡 صعب'],['3','🔴 اكستريم']].map(([k,t])=>`<button class="chip2 ${omd===k?'on':''}" onclick="olSend({t:'cfg',md:'${k}'})">${icoText(t)}</button>`).join('')}</div>`;
         b+=`<p class="m">عدد الأسئلة</p><div class="wrap">${[5,8,10].map(n=>`<button class="chip2 ${v.cfg.mn===n?'on':''}" onclick="olSend({t:'cfg',mn:${n}})">${n}</button>`).join('')}</div>`;
       }
       b+=okn?btn('ابدأ',"olSend({t:'start'})",'bl'):`<p class="m">محتاج ${lim[0]===lim[1]?lim[0]:lim[0]+'–'+lim[1]} لاعبين</p>`;
@@ -2295,7 +2761,7 @@ function olRender(v){
   }else if(v.ph==='vote'){
     const nv=v.ps.filter(p=>p.v).length;
     const cand=v.tied||v.ps.map((p,j)=>j);
-    b=v.my===undefined?`${v.tied?'<p class="m">تعادل! إعادة التصويت بين المتعادلين بس</p>':''}<h2 style="color:var(--red)">شاكك في مين؟</h2><div class="wrap">${cand.map(j=>j===v.me||v.ps[j].g?'':btn(pn(v.ps[j].n),`olSend({t:'vote',to:${j}})`)).join('')}</div>`:`<h2>اتصوّت ✔ — مستني الباقي</h2><p class="m">${nv}/${act}</p>`;
+    b=v.my===undefined?`<h2 style="color:var(--red)">شاكك في مين؟</h2><div class="wrap">${cand.map(j=>j===v.me||v.ps[j].g?'':btn(pn(v.ps[j].n),`olSend({t:'vote',to:${j}})`)).join('')}</div>`:`<h2>اتصوّت ✔ — مستني الباقي</h2><p class="m">${nv}/${act}</p>`;
     b+=cancel;
   }else if(v.ph==='guess'){
     b=`<p class="m">الامبوستر هو</p><h1 class="big" style="color:var(--red)">${pn(v.ps[v.odd].n)}</h1><b>اتكشف بالتصويت</b>`;
@@ -2386,19 +2852,19 @@ function milStop(){clearInterval(MQ.t);MQ.t=0;MQ.lock=true}
 function milOpen(){S.mode='mil';try{MP=MIL_BUILTIN.slice()}catch(e){}milChooser()}
 function milChooser(){
   milStop();S.mode='mil';
-  V(`<div class='og' style='--oc:#F4C542;color:#3B2F47;padding:22px 12px'><h1 class='big'>💰</h1><h2>من سيربح المليون</h2><p style='font-weight:800;margin:6px 0 0'>جاوب صح، اجمع أكتر، واوصل للمليون!</p></div>
+  V(`<div class='og' style='--oc:#F4C542;color:#fff;padding:22px 12px'><h1 class='big'>${ICO.money}</h1><h2>من سيربح المليون</h2><p style='font-weight:800;margin:6px 0 0'>جاوب صح، اجمع أكتر، واوصل للمليون!</p></div>
   <div class='pnl'>
-    <button class='ob' onclick='milSetup()'><i>👥</i><span><small>لاعبين على نفس الموبايل أو أونلاين</small><b>العب مع صاحب</b></span></button>
-    <button class='ob' onclick='mlLadderHome()'><i>🏆</i><span><small>50 مرحلة · زعيم كل 10</small><b>الليفلات</b></span></button>
+    <button class='ob' onclick='milSetup()'><i>${ICO.friends}</i><span><small>${T4('لاعبين على نفس الموبايل أو أونلاين','Players on this phone or online','Joueurs sur ce téléphone ou en ligne','Spieler auf diesem Handy oder online')}</small><b>${T4('العب مع صاحب','Play with a friend','Jouer avec un ami','Mit einem Freund spielen')}</b></span></button>
+    <button class='ob' onclick='mlLadderHome()'><i>${ICO.trophy}</i><span><small>${T4('50 مرحلة · زعيم كل 10','50 levels · boss every 10','50 niveaux · un boss tous les 10','50 Level · ein Boss alle 10')}</small><b>${T4('الليفلات','Levels','Niveaux','Levels')}</b></span></button>
   </div>`);
 }
 function milSetup(){
   milStop();S.mode='mil';MQ.scr='setup';
-  const pc=MP.map(p=>`<button class='chip2 ${MC.sel.has(p.id)?'on':''}' data-p='${esc(p.id)}' onclick='milTogPack(this.dataset.p)'>${esc(p.icon)} ${esc(p.title)} <small dir="ltr">(${p.questions.length})</small></button>`).join('');
-  const dc=[['ladder','📈 متدرج (من عادي لاكستريم)'],['1','🟢 عادي'],['2','🟡 صعب'],['3','🔴 اكستريم']].map(([k,t])=>`<button class='chip2 ${MC.diff===k?'on':''}' onclick="MC.diff='${k}';milSetup()">${t}</button>`).join('');
+  const pc=MP.map(p=>`<button class='chip2 ${MC.sel.has(p.id)?'on':''}' data-p='${esc(p.id)}' onclick='milTogPack(this.dataset.p)'>${ICO.of(p.icon)} ${esc(p.title)}&nbsp;<small dir="ltr">(${p.questions.length})</small></button>`).join('');
+  const dc=[['ladder','📈 متدرج (من عادي لاكستريم)'],['1','🟢 عادي'],['2','🟡 صعب'],['3','🔴 اكستريم']].map(([k,t])=>`<button class='chip2 ${MC.diff===k?'on':''}' onclick="MC.diff='${k}';milSetup()">${icoText(t)}</button>`).join('');
   const nc=[5,8,10].map(n=>`<button class='chip2 ${MC.n===n?'on':''}' onclick='MC.n=${n};milSetup()'>${n}</button>`).join('');
   const rows=S.players.map((p,i)=>`<div class='row'><b>${pn(p)}</b><span><button class='t' onclick='nameForm(${i})'>تعديل</button><button class='t' onclick='del(${i})'>حذف</button></span></div>`).join('');
-  V(`<h1>من سيربح المليون</h1><p class='m'>جاوب صح، اجمع أكتر، واوصل للمليون!</p><p class='m'>المواضيع</p><div class='wrap'>${pc}</div><p class='m'>الصعوبة</p><div class='wrap'>${dc}</div><p class='m'>عدد الأسئلة لكل لاعب</p><div class='wrap'>${nc}</div><p class='m'>اللاعبين</p>${rows}${btn('+ لاعب جديد','nameForm(-1)')}${S.players.length>=1?btn('ابدأ اللعبة','milStart()','bl'):`<p class='m'>أضف لاعب واحد على الأقل</p>`}${btn('🌐 أونلاين',"onOpen('mil')")}${back('رجوع','milChooser()')}`);
+  V(`<h1>من سيربح المليون</h1><p class='m'>جاوب صح، اجمع أكتر، واوصل للمليون!</p><p class='m'>المواضيع</p><div class='wrap'>${pc}</div><p class='m'>الصعوبة</p><div class='wrap'>${dc}</div><p class='m'>عدد الأسئلة لكل لاعب</p><div class='wrap'>${nc}</div><p class='m'>اللاعبين</p>${rows}${btn('+ لاعب جديد','nameForm(-1)')}${S.players.length>=1?btn('ابدأ اللعبة','milStart()','bl'):`<p class='m'>أضف لاعب واحد على الأقل</p>`}${btn(ICO.globe+' أونلاين',"onOpen('mil')")}${back('رجوع','milChooser()')}`);
 }
 function milTogPack(id){if(MC.sel.has(id)){if(MC.sel.size>1)MC.sel.delete(id)}else MC.sel.add(id);milSetup()}
 function milLevel(r,R){if(MC.diff!=='ladder')return +MC.diff;const t=R<2?0:r/(R-1);return t<.34?1:t<.67?2:3}
@@ -2428,14 +2894,14 @@ function milInfo(){
   return{r,p,name:MQ.P[p],q:MQ.plan[r][p],sec:25,prize,lv:milLevel(r,R)};
 }
 function milPass(){
-  MQ.scr='pass';const I=milInfo(),lv=['','🟢','🟡','🔴'][I.lv];
-  V(`<p class='m'>${lv} ${I.r+1}/${MQ.R} · 💰 ${mfmt(I.prize)} · ⏱ ${I.sec}s</p><p>أعطِ الهاتف إلى</p><h1 class='big'>${pn(I.name)}</h1>${btn('جاهز','milQ()','bl')}`);
+  MQ.scr='pass';const I=milInfo(),lv=['',ICO_DOT('#2E9E4F'),ICO_DOT('#F4C542'),ICO_DOT('#D8432B')][I.lv];
+  V(`<p class='m'>${lv} <span dir="ltr">${I.r+1}/${MQ.R}</span> · ${ICO.money} ${mfmt(I.prize)} · ${I.sec}s</p><p>أعطِ الهاتف إلى</p><h1 class='big'>${pn(I.name)}</h1>${btn('جاهز','milQ()','bl')}`);
 }
 function milQ(){
   const I=milInfo(),q=I.q;MQ.scr='q';MQ.cur=I;
   MQ.opts=shuf(q.a.map((t,k)=>({t,ok:k===q.c,i:k})));MQ.lock=false;MQ.last=99;MQ.eA=q.en&&q.en.a?q.en.a:null;MQ.allEN=q.a.every(t=>!!EN[t]);
   const vis=q.flag?`<div class='mfl'><svg viewBox='0 0 90 60' role='img' aria-label='علم دولة'>${FLAGS[q.flag]}</svg></div>`:q.emoji?`<div class='mem'>${esc(q.emoji)}</div>`:'';
-  V(`<div class='mhd'><span class='mpill'>${pn(I.name)}</span><span class='mpill'>💰 ${mfmt(I.prize)}</span></div><div class='mtm' id='mtm'><div class='mbar'><i id='mbi'></i></div><b id='mtn'>${I.sec}</b></div><div class='mq'>${vis}<p>${q.en&&q.en.q?esc(q.en.q):mtxt(q.q)}</p></div><div class='mopts'>${MQ.opts.map((o,i)=>`<button class='mo' id='mo${i}' onclick='milAns(${i})'><b>${'أبجد'[i]}</b><span>${mopt(q.a,o.i,o.t,MQ.eA,MQ.allEN)}</span></button>`).join('')}</div><div id='mnx' class='mnx'></div>`);
+  V(`<div class='mhd'><span class='mpill'>${pn(I.name)}</span><span class='mpill'>💰 ${mfmt(I.prize)}</span></div><div class='mtm' id='mtm'><div class='mbar'><i id='mbi'></i></div><b id='mtn'>${I.sec}</b></div><div class='mq'>${vis}<p>${qtr((LANG4==='en'&&q.en&&q.en.q)?esc(q.en.q):mtxt(q.q))}</p></div><div class='mopts'>${MQ.opts.map((o,i)=>`<button class='mo' id='mo${i}' onclick='milAns(${i})'><b>${(LANG4==='ar'?'أبجد':'ABCD')[i]}</b><span>${qr(ctry(mopt(q.a,o.i,o.t,MQ.eA,MQ.allEN)))}</span></button>`).join('')}</div><div id='mnx' class='mnx'></div>`);
   MQ.end=Date.now()+I.sec*1000;MQ.tot=I.sec*1000;
   MQ.t=setInterval(milTick,100);
 }
@@ -2458,8 +2924,8 @@ function milReveal(i,frac){
   document.getElementById('mtm')&&document.getElementById('mtm').classList.remove('hot');
   MQ.opts.forEach((o,k)=>{const b=document.getElementById('mo'+k);if(!b)return;b.disabled=true;if(o.ok)b.classList.add('ok');else if(k===i)b.classList.add('no');else b.classList.add('dim')});
   let msg;
-  if(ok){const pts=Math.round(I.prize*(.6+.4*frac));MQ.sc[I.name]+=pts;MQ.ok[I.name]++;msg=`<p class='mfb good'>إجابة صحيحة! 🎉 +${mfmt(pts)}</p>`;msnd('ok');vib(40)}
-  else{msg=`<p class='mfb bad'>${i<0?'انتهى الوقت! ⏰':'إجابة غلط ❌'}</p>`;msnd(i<0?'time':'bad');vib([120,60,120])}
+  if(ok){const pts=Math.round(I.prize*(.6+.4*frac));MQ.sc[I.name]+=pts;MQ.ok[I.name]++;msg=`<p class='mfb good'>إجابة صحيحة +${mfmt(pts)}</p>`;msnd('ok')}
+  else{msg=`<p class='mfb bad'>${i<0?'انتهى الوقت!':'إجابة غلط ❌'}</p>`;msnd(i<0?'time':'bad')}
   const last=MQ.i+1>=MQ.P.length*MQ.R;
   const nx=document.getElementById('mnx');
   if(nx)nx.innerHTML=msg+btn(last?'النتيجة النهائية':'التالي',last?'milEnd()':'milNext()','bl');
@@ -2469,10 +2935,10 @@ function milEnd(){try{musDuck(false)}catch(e){}
   milStop();const first=MQ.scr!=='end';MQ.scr='end';
   const rows=[...MQ.P].sort((a,b)=>MQ.sc[b]-MQ.sc[a]),top=MQ.sc[rows[0]],winners=rows.filter(p=>MQ.sc[p]===top);
   const med=['🥇','🥈','🥉'];let rk=0,prev=null;
-  const lb=rows.map((p,i)=>{if(MQ.sc[p]!==prev){rk=i;prev=MQ.sc[p]}return `<div class='mlb ${MQ.sc[p]===top&&top>0?'w':''}'><span class='mrk'>${med[rk]||rk+1}</span><b>${pn(p)}</b><small>${MQ.ok[p]}/${MQ.R} ✔</small><em>💰 ${mfmt(MQ.sc[p])}</em></div>`}).join('');
+  const lb=rows.map((p,i)=>{if(MQ.sc[p]!==prev){rk=i;prev=MQ.sc[p]}return `<div class='mlb ${MQ.sc[p]===top&&top>0?'w':''}'><span class='mrk'>${med[rk]||rk+1}</span><b>${pn(p)}</b><small>${T4('صح '+MQ.ok[p]+' من '+MQ.R, MQ.ok[p]+' of '+MQ.R+' correct', MQ.ok[p]+' bonnes sur '+MQ.R, MQ.ok[p]+' von '+MQ.R+' richtig')}</small><em>💰 ${mfmt(MQ.sc[p])}</em></div>`}).join('');
   const head=top>0?`<div class='mtro'>🏆</div><h2>${winners.map(pn).join(' + ')} ${winners.length>1?'فازوا!':'فاز!'}</h2>`:`<div class='mtro'>😅</div><h2>محدش جاوب صح المرة دي</h2>`;
   V(`${head}<div class='mlbs'>${lb}</div>${btn('العب تاني','milStart()','bl')}${btn('تغيير الإعدادات','milSetup()')}${back('القائمة','toHome()')}`);
-  if(top>0){if(first)dchAdd('mil_win');if(first)winReward();msnd('win');vib([60,40,60,40,150]);milConfetti()}
+  if(top>0){if(first)dchAdd('mil_win');if(first)winReward();msnd('win');milConfetti()}
 }
 function milConfetti(){
   const c=document.createElement('div');c.className='mconf';c.setAttribute('aria-hidden','true');
@@ -2512,11 +2978,19 @@ function rexHello(){
   try{
     var en=(typeof LANG!=='undefined'&&LANG==='en');
     if(localStorage.getItem('isq_rexhello')==='1')return;
-    var ar=["أهلاً! أنا كاثرين، مساعدة اللعبة.","اللعبة بتتلعب بموبايل واحد بيعدي بينكم: كل واحد يشوف دوره في السر، وبعدين تسألوا بعض أسئلة وتصوّتوا مين الجاسوس.","ولو صحابك مش جانبك، فيه لعب أونلاين: اعمل روم وابعت الكود ليهم.","دوس Play ونبدأ."];
-    var eng=["Hey! I'm Catherine, the game's assistant.","You all play on one phone that gets passed around. Everyone sees their role in secret, then you ask each other questions and vote for the impostor.","And if your friends aren't next to you, there's online mode: create a room and send them the code.","Hit Play and let's go."];
-    var txt='<div dir="rtl">'+ar.join('<br>')+'</div><div dir="ltr" style="margin-top:10px;opacity:.92">'+eng.join('<br>')+'</div>';
+    /* one paragraph, in the language being read. It used to print the Arabic lines and
+       then the English lines together, which on French and German was neither. */
+    var TXT={
+      ar:["أهلاً! أنا كاثرين، مساعدة اللعبة.","اللعبة بتتلعب بموبايل واحد بيعدي بينكم: كل واحد يشوف دوره في السر، وبعدين تسألوا بعض أسئلة وتصوّتوا مين الجاسوس.","ولو صحابك مش جانبك، فيه لعب أونلاين: اعمل روم وابعت الكود ليهم.","دوس Play ونبدأ."],
+      en:["Hey! I'm Catherine, the game's assistant.","You all play on one phone that gets passed around. Everyone sees their role in secret, then you ask each other questions and vote for the impostor.","And if your friends aren't next to you, there's online mode: create a room and send them the code.","Hit Play and let's go."],
+      fr:["Salut ! Je suis Catherine, l’aide du jeu.","On joue tous sur un seul téléphone qui passe de main en main : chacun voit son rôle en secret, puis vous vous posez des questions et vous votez pour l’imposteur.","Et si tes amis ne sont pas à côté, il y a le jeu en ligne : ouvre un salon et envoie-leur le code.","Touche Play, on commence."],
+      de:["Hallo! Ich bin Catherine, die Spielhilfe.","Ihr spielt alle auf einem Handy, das herumgereicht wird: jeder sieht seine Rolle im Geheimen, dann stellt ihr euch Fragen und stimmt ab, wer der Imposter ist.","Und wenn deine Freunde nicht neben dir sind, gibt es das Online-Spiel: öffne einen Raum und schick ihnen den Code.","Tippe auf Play, dann geht es los."]
+    };
+    var lg4=(typeof LANG4!=='undefined')?LANG4:'ar';
+    var lines=TXT[lg4]||TXT.en;
+    var txt='<div dir="'+(lg4==='ar'?'rtl':'ltr')+'">'+lines.join('<br>')+'</div>';
     var d=document.createElement('div');d.className='rxn';d.id='rexhello';
-    d.innerHTML='<div class="rxnb"><div class="rxnt">'+txt+'</div><button class="b" style="margin-top:10px" onclick="rexHelloDone()">'+'تمام / Got it'+'</button></div>';
+    d.innerHTML='<div class="rxnb"><div class="rxnt">'+txt+'</div><button class="b" style="margin-top:10px" onclick="rexHelloDone()">'+(LANG4==='fr'?'Compris':LANG4==='de'?'Verstanden':LANG4==='ar'?'تمام':'Got it')+'</button></div>';
     document.body.appendChild(d);
     localStorage.setItem('isq_rexhello','1');
   }catch(e){}
@@ -2625,8 +3099,8 @@ function mlLadderHome(){
   const beaten=mlBeaten(cat);
   let tiles='';
   for(let lv=1;lv<=50;lv++){const boss=mlBoss(lv),open=lv<=beaten+1;
-    tiles+=`<button class='mlv ${boss?'boss':''} ${open?'':'lk'}' ${open?`onclick="mlStart('${cat}',${lv})"`:'disabled'}>${boss?'👑':''}${lv}</button>`}
-  V(`<h1>من سيربح المليون</h1><p class='m'>تحدي الكمبيوتر: 50 مرحلة في كل تصنيف، وزعيم كل 10 مراحل</p><div class='wrap'>${tabs}</div><div class='mlgrid'>${tiles}</div>${btn('اللعب مع الأصدقاء','milSetup()')}${back('رجوع','milChooser()')}`);
+    tiles+=`<button class='mlv ${boss?'boss':''} ${open?'':'lk'}' ${open?`onclick="mlStart('${cat}',${lv})"`:`onclick="mlLocked(${lv})"`}>${boss?'👑':''}${lv}</button>`}
+  V(`<h1>من سيربح المليون</h1><p class='m'>50 مرحلة في كل تصنيف، وزعيم كل 10 مراحل</p><div class='wrap'>${tabs}</div><div class='mlgrid'>${tiles}</div>${btn('اللعب مع الأصدقاء','milSetup()')}${back('رجوع','milChooser()')}`);
 }
 const ML_N=8; /* 8 questions per level, one mistake allowed */
 function mlPickQs(cat,lv){
@@ -2656,6 +3130,20 @@ function mlPickQs(cat,lv){
   }
   return shuf(out);
 }
+function mlLocked(lv){
+  const msg=LANG4==='fr'?'Niveau verrouillé : termine le niveau '+(lv-1)+" d'abord":
+            LANG4==='de'?'Level gesperrt: schaffe zuerst Level '+(lv-1):
+            LANG4==='ar'?'المستوى ده مقفول — خلّص المستوى '+(lv-1)+' الأول عشان يفتح':
+            'Level locked: finish level '+(lv-1)+' first';
+  try{
+    const old=document.getElementById('mltoast');if(old)old.remove();
+    const d=document.createElement('div');d.id='mltoast';d.textContent=msg;
+    d.style.cssText='position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:rgba(20,26,46,.95);color:#fff;font:800 13px/1.4 Cairo,system-ui,sans-serif;padding:10px 16px;border-radius:14px;z-index:9999;max-width:86vw;text-align:center;border:1px solid rgba(255,255,255,.18)';
+    document.body.appendChild(d);
+    try{obeep(320,.08)}catch(e){}
+    setTimeout(function(){try{d.remove()}catch(e){}},2200);
+  }catch(e){}
+}
 function mlStart(cat,lv){
   const qs=mlPickQs(cat,lv);if(!qs.length)return;
   ML={cat:cat,lv:lv,qs:qs,qi:0,wrong:0,q:qs[0],opts:[],lock:false,t:0,end:0,tot:0};
@@ -2667,7 +3155,7 @@ function mlShow(){
   ML.lock=false;
   const vis=q.flag&&FLAGS[q.flag]?`<div class='mfl'><svg viewBox='0 0 90 60' role='img' aria-label='علم دولة'>${FLAGS[q.flag]}</svg></div>`:q.emoji?`<div class='mem'>${esc(q.emoji)}</div>`:'';
   const life=ML.wrong?`<div style='text-align:center;font-weight:800;margin:2px 0 8px;color:#FF8A80'>💔 آخر فرصة</div>`:`<div style='text-align:center;font-weight:800;margin:2px 0 8px;color:#8AE39A'>❤️ غلطة واحدة مسموحة</div>`;
-  V(`<div class='mhd'><span class='mpill'>${boss?'👑 زعيم':'مرحلة'} ${lv}/50 · 📝 ${ML.qi+1}/${ML_N}</span><span class='mpill'>🖥️ الكمبيوتر</span></div><div class='mtm' id='mtm'><div class='mbar'><i id='mbi'></i></div><b id='mtn'>${sec}</b></div>${life}<div class='mq'>${vis}<p>${q.en&&q.en.q?esc(q.en.q):mtxt(q.q)}</p></div><div class='mopts'>${ML.opts.map(function(o,i){return `<button class='mo' id='mo${i}' onclick='mlAns(${i})'><b>${'أبجد'[i]}</b><span>${mopt(q.a,o.i,o.t,ML.eA,ML.allEN)}</span></button>`}).join('')}</div><div id='msk' style='margin-top:12px;text-align:center'>${lv>mlBeaten(ML.cat)?coinSkipBtn('mlSkip()'):''}</div><div id='mnx' class='mnx'></div>`);
+  V(`<div class='mhd'><span class='mpill'>${boss?'👑 زعيم':'مرحلة'} ${lv}/50 · 📝 <span dir="ltr">${ML.qi+1}/${ML_N}</span></span></div><div class='mtm' id='mtm'><div class='mbar'><i id='mbi'></i></div><b id='mtn'>${sec}</b></div>${life}<div class='mq'>${vis}<p>${qtr((LANG4==='en'&&q.en&&q.en.q)?esc(q.en.q):mtxt(q.q))}</p></div><div class='mopts'>${ML.opts.map(function(o,i){return `<button class='mo' id='mo${i}' onclick='mlAns(${i})'><b>${(LANG4==='ar'?'أبجد':'ABCD')[i]}</b><span>${qr(ctry(mopt(q.a,o.i,o.t,ML.eA,ML.allEN)))}</span></button>`}).join('')}</div><div id='msk' style='margin-top:12px;text-align:center'>${lv>mlBeaten(ML.cat)?coinSkipBtn('mlSkip()'):''}</div><div id='mnx' class='mnx'></div>`);
   ML.end=Date.now()+sec*1000;ML.tot=sec*1000;
   if(ML.t)clearInterval(ML.t);
   ML.t=setInterval(mlTick,100);
@@ -2712,3 +3200,59 @@ function mlAns(i){
   if(nx)nx.innerHTML=`<p class='mfb ${ok?'good':'bad'}'>${trT(ok?'صح ✔':(i<0?'انتهى الوقت! ⏰ — فاضل غلطة واحدة':'غلط ❌ — فاضل غلطة واحدة'))}</p>`+btn(trT('السؤال التالي'),'mlNext()','bl');
 }
 function mlNext(){if(ML.qi<ML_N-1){ML.qi++;mlShow()}}
+
+/* developer panel hook (live, not in the repo): defines window.__devImp */
+/* ---------------------------------------------------------------------------
+   Paste this at the very end of script.js, inside its top-level scope.
+
+   It exposes the current imposter to the page. It only reads state the page
+   already holds; it decides nothing. The developer panel is shown or hidden by
+   the server's answer, never by anything in this file, so a normal player gains
+   nothing from reading it.
+   --------------------------------------------------------------------------- */
+window.__devImp = function () {
+  try {
+    if (typeof OL !== 'undefined' && OL && OL.R && OL.R.ps && OL.R.odd != null) {
+      var o = OL.R.ps[OL.R.odd];
+      return { where: 'online', name: (o && (o.n || o.name)) || '' };
+    }
+    if (typeof G !== 'undefined' && G && G.P && G.odd != null) {
+      var p = G.P[G.odd];
+      return { where: 'local', name: (p && (p.n || p.name)) || '' };
+    }
+  } catch (e) {}
+  return null;
+};
+
+/* Set the coin balance from the developer panel, and make it stick in this browser too:
+   the local copy is updated with the same number the server just wrote, so the next open
+   reads the server value and agrees with it. */
+window.__devSetCoins = function (n) {
+  try {
+    n = Math.max(0, Math.min(9999999, Math.trunc(Number(n))));
+    if (!Number.isFinite(n)) return;
+    COINS = n;
+    coinSave();
+    if (typeof coinRefresh === 'function') coinRefresh();
+    if (typeof coinFloat === 'function') coinFloat();
+    if (typeof fbSave === 'function') fbSave();
+  } catch (e) {}
+};
+
+/* shop items and daily challenges carry their own Arabic/English pair, so French and German
+   screens showed English there. These entries let the translator hand them over too. */
+try{Object.assign(EN,{'ثيم سماوي':'Sky theme','ثيم غروب':'Sunset theme','ثيم غابة':'Forest theme','ثيم عنبي':'Grape theme','ثيم ذهبي':'Gold theme','ثيم نيون':'Neon theme','ثيم البحر':'Sea theme','ثيم رأس السنة':'New Year theme','اسمك بلون ذهبي':'Gold name','اسم وردي':'Rose name','اسم نعناعي':'Mint name','اسم سماوي':'Sky name','اسم بنفسجي':'Violet name','اسم نيون':'Neon name','اسم ذهبي لامع':'Shiny gold name','إطار ذهبي':'Gold frame','إطار وردي':'Rose frame','إطار نعناعي':'Mint frame','إطار نيون':'Neon frame','إطار رأس السنة':'New Year frame','ظهر كارت ليلي':'Night card back','ظهر كارت رملي':'Sand card back','ظهر كارت وردي':'Rose card back','ظهر كارت رأس السنة':'New Year card back','كونفيتي وقت الفوز':'Confetti on win','برق وقت الفوز':'Thunder on win','نجوم وقت الفوز':'Stars on win','ألعاب نارية وقت الفوز':'Fireworks on win','اكسب جولتين Oops':'Win 2 Oops rounds','اكسب جولة المليون':'Win a Millionaire round','اكسب جولة أونلاين':'Win an online round','اسأل كاثرين سؤالين':'Ask Catherine 2 questions'});Object.assign(FRM,{'ثيم سماوي':'Thème ciel','ثيم غروب':'Thème coucher de soleil','ثيم غابة':'Thème forêt','ثيم عنبي':'Thème raisin','ثيم ذهبي':'Thème or','ثيم نيون':'Thème néon','ثيم البحر':'Thème mer','ثيم رأس السنة':'Thème Nouvel An','اسمك بلون ذهبي':'Nom doré','اسم وردي':'Nom rose','اسم نعناعي':'Nom menthe','اسم سماوي':'Nom ciel','اسم بنفسجي':'Nom violet','اسم نيون':'Nom néon','اسم ذهبي لامع':'Nom or brillant','إطار ذهبي':'Cadre doré','إطار وردي':'Cadre rose','إطار نعناعي':'Cadre menthe','إطار نيون':'Cadre néon','إطار رأس السنة':'Cadre Nouvel An','ظهر كارت ليلي':'Dos de carte nuit','ظهر كارت رملي':'Dos de carte sable','ظهر كارت وردي':'Dos de carte rose','ظهر كارت رأس السنة':'Dos de carte Nouvel An','كونفيتي وقت الفوز':'Confettis à la victoire','برق وقت الفوز':'Tonnerre à la victoire','نجوم وقت الفوز':'Étoiles à la victoire','ألعاب نارية وقت الفوز':'Feux d’artifice à la victoire','اكسب جولتين Oops':'Gagne 2 manches Oops','اكسب جولة المليون':'Gagne une manche du Million','اكسب جولة أونلاين':'Gagne une manche en ligne','اسأل كاثرين سؤالين':'Pose 2 questions à Catherine'});Object.assign(DEM,{'ثيم سماوي':'Himmel-Design','ثيم غروب':'Sonnenuntergang-Design','ثيم غابة':'Wald-Design','ثيم عنبي':'Trauben-Design','ثيم ذهبي':'Gold-Design','ثيم نيون':'Neon-Design','ثيم البحر':'Meer-Design','ثيم رأس السنة':'Neujahrs-Design','اسمك بلون ذهبي':'Goldener Name','اسم وردي':'Roséner Name','اسم نعناعي':'Minzname','اسم سماوي':'Himmelsname','اسم بنفسجي':'Violetter Name','اسم نيون':'Neonname','اسم ذهبي لامع':'Glänzender Goldname','إطار ذهبي':'Goldrahmen','إطار وردي':'Rosérahmen','إطار نعناعي':'Minzrahmen','إطار نيون':'Neonrahmen','إطار رأس السنة':'Neujahrsrahmen','ظهر كارت ليلي':'Nacht-Kartenrücken','ظهر كارت رملي':'Sand-Kartenrücken','ظهر كارت وردي':'Rosé-Kartenrücken','ظهر كارت رأس السنة':'Neujahrs-Kartenrücken','كونفيتي وقت الفوز':'Konfetti beim Sieg','برق وقت الفوز':'Donner beim Sieg','نجوم وقت الفوز':'Sterne beim Sieg','ألعاب نارية وقت الفوز':'Feuerwerk beim Sieg','اكسب جولتين Oops':'Gewinne 2 Oops-Runden','اكسب جولة المليون':'Gewinne eine Millionär-Runde','اكسب جولة أونلاين':'Gewinne eine Online-Runde','اسأل كاثرين سؤالين':'Stelle Catherine 2 Fragen'});}catch(e){}try{__rev=null;__revRe=null;__revLang='';trRe=mkTrRe();}catch(e){}
+try{Object.assign(EN,{'__c1':'Win 2 Deviner the Character rounds','__c2':'Win 2 Guess the Character rounds'});Object.assign(FRM,{'__c1':'Gagne 2 manches Deviner le personnage','__c2':'Gagne 2 manches Deviner le personnage'});Object.assign(DEM,{'__c1':'Gewinne 2 Runden Wer ist es?','__c2':'Gewinne 2 Runden Wer ist es?'});__rev=null;__revRe=null;__revLang='';}catch(e){}
+
+
+/* the friends panel keeps its own Arabic/English map, so French and German screens fell back to
+   English there. These entries put it through the same dictionaries as everything else. */
+try{Object.assign(EN,{"ابدأ كضيف": "Start as guest", "تسجيل الدخول بجوجل": "Sign in with Google", "رجوع": "Back", "حفظ": "Save", "إضافة صديق": "Add friend", "أونلاين": "Online", "أوفلاين": "Offline", "العب معاه": "Play with them", "انضم": "Join", "لا": "No", "الأصحاب": "Friends", "اكتب اسم صاحبك": "Enter your friend's username", "اختار اسم مستخدم، وضيف صحابك بأسمائهم وشوف مين أونلاين وإلعب معاهم": "Pick a username, add your friends by name, see who is online and play with them", "اختار اسم مستخدم لك (حروف إنجليزي وأرقام، من 3 لـ 16)": "Choose your username (English letters and numbers, 3 to 16)", "لسه مفيش أصحاب. اكتب اسم صاحبك فوق.": "No friends yet. Type your friend's username above.", "مش قادر أبدأ دلوقتي، جرّب تاني": "Can't start right now, try again", "الاسم لازم حروف إنجليزي صغيرة وأرقام و _ من 3 لـ 16": "Name must be 3 to 16 letters, numbers or _", "الاسم ده مأخوذ، جرّب غيره": "That name is taken, try another", "مش قادر أحفظ الاسم دلوقتي، جرّب تاني": "Can't save the name right now, try again", "اكتب اسم صح (حروف إنجليزي وأرقام)": "Enter a valid username (English letters and numbers)", "ده اسمك انت 😄": "That's your own name 😄", "مفيش حد بالاسم ده": "No one with that name", "مش قادر أضيفه دلوقتي": "Can't add them right now", "تمت الإضافة ✔": "Friend added ✔", "اتبعتله الدعوة ✔": "Invite sent ✔", "مش قادر أبعت الدعوة": "Can't send the invite", "اسمك:": "Your name:", "صاحبك": "Your friend", "عزمك تلعب!": "invited you to play!", "اسم مستخدم": "username"});Object.assign(FRM,{"ابدأ كضيف": "Commencer en invité", "تسجيل الدخول بجوجل": "Se connecter avec Google", "رجوع": "Retour", "حفظ": "Enregistrer", "إضافة صديق": "Ajouter un ami", "أونلاين": "En ligne", "أوفلاين": "Hors ligne", "العب معاه": "Jouer avec lui", "انضم": "Rejoindre", "لا": "Non", "الأصحاب": "Amis", "اكتب اسم صاحبك": "Écris le nom d'utilisateur de ton ami", "اختار اسم مستخدم، وضيف صحابك بأسمائهم وشوف مين أونلاين وإلعب معاهم": "Choisis un nom d'utilisateur, ajoute tes amis par leur nom, vois qui est en ligne et joue avec eux", "اختار اسم مستخدم لك (حروف إنجليزي وأرقام، من 3 لـ 16)": "Choisis ton nom d'utilisateur (lettres anglaises et chiffres, de 3 à 16)", "لسه مفيش أصحاب. اكتب اسم صاحبك فوق.": "Aucun ami pour l'instant. Écris le nom de ton ami ci-dessus.", "مش قادر أبدأ دلوقتي، جرّب تاني": "Impossible de commencer là, réessaie", "الاسم لازم حروف إنجليزي صغيرة وأرقام و _ من 3 لـ 16": "Le nom doit faire de 3 à 16 lettres anglaises, chiffres ou _", "الاسم ده مأخوذ، جرّب غيره": "Ce nom est déjà pris, essaie un autre", "مش قادر أحفظ الاسم دلوقتي، جرّب تاني": "Impossible d'enregistrer le nom là, réessaie", "اكتب اسم صح (حروف إنجليزي وأرقام)": "Entre un nom valide (lettres anglaises et chiffres)", "ده اسمك انت 😄": "C'est ton propre nom 😄", "مفيش حد بالاسم ده": "Personne avec ce nom", "مش قادر أضيفه دلوقتي": "Impossible de l'ajouter là", "تمت الإضافة ✔": "Ami ajouté ✔", "اتبعتله الدعوة ✔": "Invitation envoyée ✔", "مش قادر أبعت الدعوة": "Impossible d'envoyer l'invitation", "اسمك:": "Ton nom :", "صاحبك": "Ton ami", "عزمك تلعب!": "t'a invité à jouer !", "اسم مستخدم": "nom d'utilisateur"});Object.assign(DEM,{"ابدأ كضيف": "Als Gast starten", "تسجيل الدخول بجوجل": "Mit Google anmelden", "رجوع": "Zurück", "حفظ": "Speichern", "إضافة صديق": "Freund hinzufügen", "أونلاين": "Online", "أوفلاين": "Offline", "العب معاه": "Mit ihm spielen", "انضم": "Beitreten", "لا": "Nein", "الأصحاب": "Freunde", "اكتب اسم صاحبك": "Gib den Namen deines Freundes ein", "اختار اسم مستخدم، وضيف صحابك بأسمائهم وشوف مين أونلاين وإلعب معاهم": "Wähle einen Benutzernamen, füge deine Freunde über ihren Namen hinzu, sieh wer online ist und spiele mit ihnen", "اختار اسم مستخدم لك (حروف إنجليزي وأرقام، من 3 لـ 16)": "Wähle deinen Benutzernamen (englische Buchstaben und Zahlen, 3 bis 16)", "لسه مفيش أصحاب. اكتب اسم صاحبك فوق.": "Noch keine Freunde. Gib oben den Namen deines Freundes ein.", "مش قادر أبدأ دلوقتي، جرّب تاني": "Kann gerade nicht starten, versuch es nochmal", "الاسم لازم حروف إنجليزي صغيرة وأرقام و _ من 3 لـ 16": "Der Name braucht 3 bis 16 englische Buchstaben, Zahlen oder _", "الاسم ده مأخوذ، جرّب غيره": "Dieser Name ist vergeben, versuch einen anderen", "مش قادر أحفظ الاسم دلوقتي، جرّب تاني": "Kann den Namen gerade nicht speichern, versuch es nochmal", "اكتب اسم صح (حروف إنجليزي وأرقام)": "Gib einen gültigen Namen ein (englische Buchstaben und Zahlen)", "ده اسمك انت 😄": "Das ist dein eigener Name 😄", "مفيش حد بالاسم ده": "Niemand mit diesem Namen", "مش قادر أضيفه دلوقتي": "Kann ihn gerade nicht hinzufügen", "تمت الإضافة ✔": "Freund hinzugefügt ✔", "اتبعتله الدعوة ✔": "Einladung gesendet ✔", "مش قادر أبعت الدعوة": "Kann die Einladung nicht senden", "اسمك:": "Dein Name:", "صاحبك": "Dein Freund", "عزمك تلعب!": "hat dich zum Spielen eingeladen!", "اسم مستخدم": "Benutzername"});}catch(e){}try{__rev=null;__revRe=null;__revLang='';trRe=mkTrRe();}catch(e){}
+
+/* the notifications list comes from changelog.json, which only carries Arabic and English,
+   so French and German screens showed it in English. These are its lines in both. */
+try{Object.assign(EN,{"مساعد اللعبة بقى اسمه كاثرين": "The game's helper is now called Catherine", "ريكس بقى بيتكلم عربي بصوت الجهاز لو صوته الأساسي مش شغال، والردود ما بتتداخلش، والتعرف على الصوت بيعرف اللغة": "Rex now speaks Arabic with the device voice when its main voice is unavailable, replies no longer overlap, and voice recognition knows the language", "لو الشبكة بتمنع الاتصال المباشر، الغرفة بتتوصل تلقائيًا عن طريق سيرفر وسيط مجاني بعد ثواني قليلة": "If your network blocks the direct connection, the room connects automatically through a free relay server after a few seconds", "الانضمام لغرفة بالكود: لو الشبكة بطيئة بيظهر تنبيه بعد ٧ ثواني بس اللعبة بتفضل بتحاول في الخلفية لحد ما توصل": "Joining a room by code: if the network is slow a notice appears after 7 seconds, but the game keeps trying in the background until it connects", "الانضمام لغرفة بالكود بيستنى ٧ ثواني، ولو الشبكة بطيئة تقدر تدوس \"استنى شوية كمان\"": "Joining a room by code waits 7 seconds, and on a slow network you can tap \"Wait a bit longer\"", "صور الأعلام بقت جوه اللعبة نفسها وبتظهر دايمًا، وزودنا أعلام صعبة جدًا في اكستريم": "Flag images are now built into the game so they always appear, and we added very hard flags to Extreme", "أسئلة المليون اتقسمت تاني على عادي وصعب واكستريم، ونزلت أسئلة اكستريم جديدة": "Millionaire questions re-graded into Normal, Hard and Extreme, with new Extreme questions", "مستويات المليون بقت: عادي، صعب، اكستريم": "Millionaire levels are now Normal, Hard and Extreme", "زرار جديد في الرئيسية: ابعت لصحابك واتساب باللعبة": "New button on the home screen: send the game to your friends on WhatsApp", "أصحابك اللي أونلاين بقوا يظهروا صح، ومن أول ما تفتح اللعبة": "Your friends now show online properly, from the moment you open the game", "شات ريكس فيه زرار مايك: دوس واتكلم، وريكس يرد عليك": "Rex chat has a mic button: tap it, talk, and Rex answers you", "لما تستنى رد ريكس بتشوف فقاعة صغيرة بتلمع لحد ما يرد": "While you wait for Rex you see a little bubble shimmering until it answers", "زرار ينزلك لآخر الرسايل في الشات": "A button jumps you to the newest messages in the chat", "ريكس بقى يعرف انت في أنهي لعبة وكام لاعب ومعاك كام كوين": "Rex now knows which game you are in, how many players there are and how many coins you have"});Object.assign(FRM,{"مساعد اللعبة بقى اسمه كاثرين": "L'assistant du jeu s'appelle maintenant Catherine", "ريكس بقى بيتكلم عربي بصوت الجهاز لو صوته الأساسي مش شغال، والردود ما بتتداخلش، والتعرف على الصوت بيعرف اللغة": "Rex parle maintenant arabe avec la voix de l'appareil quand sa voix principale n'est pas disponible, les réponses ne se chevauchent plus et la reconnaissance vocale connaît la langue", "لو الشبكة بتمنع الاتصال المباشر، الغرفة بتتوصل تلقائيًا عن طريق سيرفر وسيط مجاني بعد ثواني قليلة": "Si ton réseau bloque la connexion directe, le salon se connecte automatiquement via un serveur relais gratuit après quelques secondes", "الانضمام لغرفة بالكود: لو الشبكة بطيئة بيظهر تنبيه بعد ٧ ثواني بس اللعبة بتفضل بتحاول في الخلفية لحد ما توصل": "Rejoindre un salon par code : si le réseau est lent, un message apparaît après 7 secondes, mais le jeu continue d'essayer en arrière-plan jusqu'à la connexion", "الانضمام لغرفة بالكود بيستنى ٧ ثواني، ولو الشبكة بطيئة تقدر تدوس \"استنى شوية كمان\"": "Rejoindre un salon par code attend 7 secondes, et sur un réseau lent tu peux toucher « Attendre encore »", "صور الأعلام بقت جوه اللعبة نفسها وبتظهر دايمًا، وزودنا أعلام صعبة جدًا في اكستريم": "Les drapeaux sont maintenant intégrés au jeu et s'affichent toujours, et nous avons ajouté des drapeaux très difficiles en Extrême", "أسئلة المليون اتقسمت تاني على عادي وصعب واكستريم، ونزلت أسئلة اكستريم جديدة": "Les questions du Million ont été réparties en Normal, Difficile et Extrême, avec de nouvelles questions Extrême", "مستويات المليون بقت: عادي، صعب، اكستريم": "Les niveaux du Million sont maintenant Normal, Difficile et Extrême", "زرار جديد في الرئيسية: ابعت لصحابك واتساب باللعبة": "Nouveau bouton sur l'accueil : envoie le jeu à tes amis sur WhatsApp", "أصحابك اللي أونلاين بقوا يظهروا صح، ومن أول ما تفتح اللعبة": "Tes amis apparaissent maintenant en ligne correctement, dès l'ouverture du jeu", "شات ريكس فيه زرار مايك: دوس واتكلم، وريكس يرد عليك": "Le chat de Rex a un bouton micro : touche-le, parle, et Rex te répond", "لما تستنى رد ريكس بتشوف فقاعة صغيرة بتلمع لحد ما يرد": "Pendant que tu attends Rex, une petite bulle scintille jusqu'à sa réponse", "زرار ينزلك لآخر الرسايل في الشات": "Un bouton t'amène aux derniers messages du chat", "ريكس بقى يعرف انت في أنهي لعبة وكام لاعب ومعاك كام كوين": "Rex sait maintenant dans quel jeu tu es, combien il y a de joueurs et combien tu as de pièces"});Object.assign(DEM,{"مساعد اللعبة بقى اسمه كاثرين": "Der Helfer im Spiel heißt jetzt Catherine", "ريكس بقى بيتكلم عربي بصوت الجهاز لو صوته الأساسي مش شغال، والردود ما بتتداخلش، والتعرف على الصوت بيعرف اللغة": "Rex spricht jetzt Arabisch mit der Gerätestimme, wenn seine Hauptstimme fehlt, Antworten überlappen nicht mehr und die Spracherkennung kennt die Sprache", "لو الشبكة بتمنع الاتصال المباشر، الغرفة بتتوصل تلقائيًا عن طريق سيرفر وسيط مجاني بعد ثواني قليلة": "Wenn dein Netz die direkte Verbindung blockiert, verbindet sich der Raum nach einigen Sekunden automatisch über einen kostenlosen Relay-Server", "الانضمام لغرفة بالكود: لو الشبكة بطيئة بيظهر تنبيه بعد ٧ ثواني بس اللعبة بتفضل بتحاول في الخلفية لحد ما توصل": "Raum per Code beitreten: bei langsamem Netz erscheint nach 7 Sekunden ein Hinweis, das Spiel versucht es im Hintergrund weiter, bis es verbindet", "الانضمام لغرفة بالكود بيستنى ٧ ثواني، ولو الشبكة بطيئة تقدر تدوس \"استنى شوية كمان\"": "Raum per Code beitreten wartet 7 Sekunden, bei langsamem Netz kannst du auf „Noch etwas warten“ tippen", "صور الأعلام بقت جوه اللعبة نفسها وبتظهر دايمًا، وزودنا أعلام صعبة جدًا في اكستريم": "Flaggen sind jetzt im Spiel eingebaut und erscheinen immer, und wir haben sehr schwere Flaggen für Extrem hinzugefügt", "أسئلة المليون اتقسمت تاني على عادي وصعب واكستريم، ونزلت أسئلة اكستريم جديدة": "Millionär-Fragen neu verteilt auf Normal, Schwer und Extrem, mit neuen Extrem-Fragen", "مستويات المليون بقت: عادي، صعب، اكستريم": "Die Millionär-Stufen sind jetzt Normal, Schwer und Extrem", "زرار جديد في الرئيسية: ابعت لصحابك واتساب باللعبة": "Neuer Knopf auf der Startseite: schicke das Spiel per WhatsApp an deine Freunde", "أصحابك اللي أونلاين بقوا يظهروا صح، ومن أول ما تفتح اللعبة": "Deine Freunde erscheinen jetzt richtig online, sobald du das Spiel öffnest", "شات ريكس فيه زرار مايك: دوس واتكلم، وريكس يرد عليك": "Der Rex-Chat hat einen Mikrofonknopf: tippen, sprechen, und Rex antwortet", "لما تستنى رد ريكس بتشوف فقاعة صغيرة بتلمع لحد ما يرد": "Während du auf Rex wartest, schimmert eine kleine Blase bis zur Antwort", "زرار ينزلك لآخر الرسايل في الشات": "Ein Knopf springt zu den neuesten Nachrichten im Chat", "ريكس بقى يعرف انت في أنهي لعبة وكام لاعب ومعاك كام كوين": "Rex weiß jetzt, in welchem Spiel du bist, wie viele Spieler dabei sind und wie viele Münzen du hast"});}catch(e){}try{__rev=null;__revRe=null;__revLang='';trRe=mkTrRe();}catch(e){}
+
+/* World path: these strings only existed in Arabic and English, so French and German
+   screens fell back to English. */
+try{Object.assign(EN,{"عالمي — العب مع حد": "World - play with someone", "عالمي": "World", "حدّث القائمة": "Refresh", "أنا جاهز": "I am ready", "لاعب (أنت)": "Player (you)", "غرفة عامة": "Public room", "مفتوحة": "Open", "مقفولة": "Private", "بتقفل بعد": "closes in", "دقيقة": "min", "المود ده لسه مش متوصل في المعاينة — اختار الإمبوستر، خمّن الشخصية أو Oops!": "This mode is not wired into the preview yet - pick the imposter, Guess Who or Oops!"});Object.assign(FRM,{"عالمي — العب مع حد": "Monde - joue avec quelqu'un", "عالمي": "Monde", "حدّث القائمة": "Actualiser", "أنا جاهز": "Je suis prêt", "لاعب (أنت)": "Joueur (toi)", "غرفة عامة": "Salon public", "مفتوحة": "Ouvert", "مقفولة": "Privé", "بتقفل بعد": "ferme dans", "دقيقة": "min", "المود ده لسه مش متوصل في المعاينة — اختار الإمبوستر، خمّن الشخصية أو Oops!": "Ce mode n'est pas encore branché dans l'aperçu - choisis l'imposteur, Devine le personnage ou Oops !"});Object.assign(DEM,{"عالمي — العب مع حد": "Welt - spiele mit jemandem", "عالمي": "Welt", "حدّث القائمة": "Aktualisieren", "أنا جاهز": "Ich bin bereit", "لاعب (أنت)": "Spieler (du)", "غرفة عامة": "Öffentlicher Raum", "مفتوحة": "Offen", "مقفولة": "Privat", "بتقفل بعد": "schließt in", "دقيقة": "Min.", "المود ده لسه مش متوصل في المعاينة — اختار الإمبوستر، خمّن الشخصية أو Oops!": "Dieser Modus ist noch nicht angebunden - wähle den Imposter, Wer ist es? oder Oops!"});}catch(e){}try{__rev=null;__revRe=null;__revLang='';trRe=mkTrRe();}catch(e){}

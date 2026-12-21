@@ -19,7 +19,7 @@
       wrap.setAttribute('dir',isAr?'rtl':'ltr');
       var adEl=document.getElementById('ad-slot-bottom');var adH=adEl?Math.round(adEl.getBoundingClientRect().height):0;wrap.style.cssText='position:fixed;left:0;right:0;bottom:'+adH+'px;z-index:9998;padding:16px 14px 18px;background:linear-gradient(180deg,#1b2340,#12172B);border-top-left-radius:22px;border-top-right-radius:22px;box-shadow:0 -12px 40px rgba(0,0,0,.55);font-family:Cairo,system-ui,sans-serif;color:#EAF0FF;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,1,.3,1)';
       var stars='';
-      for(var i=1;i<=5;i++)stars+='<button data-s="'+i+'" style="background:none;border:0;font-size:30px;line-height:1;padding:2px 4px;cursor:pointer;color:#3a4468">★</button>';
+      for(var i=1;i<=5;i++)stars+='<button data-s="'+i+'" aria-label="'+(isAr?(i+' من ٥ نجوم'):(i+' of 5 stars'))+'" style="background:none;border:0;font-size:30px;line-height:1;padding:2px 4px;cursor:pointer;color:#3a4468">★</button>';
       wrap.innerHTML=
         '<div style="display:flex;gap:10px;align-items:flex-start">'+
           '<div style="font-size:24px">🕵️</div>'+
@@ -32,8 +32,10 @@
         '<div id="isqStars" style="display:flex;justify-content:center;gap:6px;margin:10px 0 4px">'+stars+'</div>'+
         '<div id="isqThanks" style="text-align:center;font-size:13px;color:#8fe3a8;min-height:18px"></div>';
       document.body.appendChild(wrap);
+      try{document.documentElement.classList.add('isqrate')}catch(e){}
       requestAnimationFrame(function(){wrap.style.transform='translateY(0)'});
       function close(){
+        try{document.documentElement.classList.remove('isqrate')}catch(e){}
         wrap.style.transform='translateY(105%)';
         setTimeout(function(){try{wrap.remove()}catch(e){}},380);
       }

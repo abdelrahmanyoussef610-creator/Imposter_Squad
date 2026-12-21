@@ -1,0 +1,320 @@
+/* ============================================================
+   Imposter Squad - design pass (preview)
+   One stylesheet, loaded last, that tightens the UI on every
+   screen EXCEPT the home screen. No markup or gameplay change.
+
+   Scope: every rule is limited to a body that does not contain
+   the home screen (body:not(:has(#app .hm))), so the home
+   screen - its hero, its mode cards, its footer, its type and
+   its motion - keeps exactly the look it has today, and the
+   desktop layout stays the current centred column.
+   ============================================================ */
+
+/* ---- 1. Tokens ------------------------------------------------
+   The game's own variables are re-mapped, so every screen that
+   already reads var(--surf)/var(--line)/var(--ink) inherits the
+   new palette instead of being patched one selector at a time. */
+body:not(:has(#app .hm)){
+  --bg:#0B0F1A;
+  --surf:#141A28;
+  --surf-2:#1A2131;
+  --line:rgba(255,255,255,.075);
+  --line-2:rgba(255,255,255,.14);
+  --ink:#EDF0F7;
+  --ink-2:#A8B0C2;
+  --ink-3:#7A8397;
+  --mute:#8A93A8;
+  --navy:#1A2131;
+  --accent:#F5C24B;
+  --accent-ink:#1A1408;
+  --accent-soft:rgba(245,194,75,.12);
+  --accent-line:rgba(245,194,75,.38);
+  --blue:#4B8DF8;
+  --green:#3FB950;
+  --red:#E5533D;
+  --r-s:10px;   /* controls: buttons, inputs, chips */
+  --r-m:14px;   /* cards, rows */
+  --r-l:20px;   /* hero / panels */
+  --sh:0 1px 2px rgba(0,0,0,.35);
+}
+
+/* ---- 2. Base ------------------------------------------------ */
+body:not(:has(#app .hm)){
+  background:var(--bg);
+  color:var(--ink);
+  font-size:15px;
+  font-weight:500;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body:not(:has(#app .hm)) #scroll{
+  background:radial-gradient(1100px 520px at 50% -8%, #16203A 0%, rgba(22,32,58,0) 62%);
+}
+body:not(:has(#app .hm)) #app{
+  max-width:440px;
+  padding-block:18px 32px;
+  gap:12px;
+}
+body:not(:has(#app .hm)) h1{font-size:22px;font-weight:800;line-height:1.3;letter-spacing:-.01em}
+body:not(:has(#app .hm)) h2{font-size:17px;font-weight:700}
+body:not(:has(#app .hm)) .big{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+body:not(:has(#app .hm)) .m,body:not(:has(#app .hm)) p.m{font-size:13px;line-height:1.55;color:var(--ink-2)}
+body:not(:has(#app .hm)) .s,body:not(:has(#app .hm)) .p.s{font-size:11.5px;line-height:1.5;color:var(--ink-3)}
+body:not(:has(#app .hm)) .e{color:#F08A78;font-size:13px}
+
+/* ---- 3. Controls -------------------------------------------- */
+body:not(:has(#app .hm)) .b{
+  font:inherit;font-size:14.5px;font-weight:700;
+  min-height:44px;padding:0 20px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:0;border-radius:var(--r-s);
+  background:var(--surf-2);color:var(--ink);
+  box-shadow:inset 0 0 0 1px var(--line);
+  animation:none!important;
+  transition:background .15s ease,border-color .15s ease,color .15s ease,opacity .15s ease;
+}
+body:not(:has(#app .hm)) .b:active{transform:none!important;background:rgba(255,255,255,.07)}
+body:not(:has(#app .hm)) .b:disabled{opacity:.45}
+/* one accent, used for the single primary action on a screen */
+body:not(:has(#app .hm)) .b.g{background:var(--accent);color:var(--accent-ink);box-shadow:none;font-weight:800}
+body:not(:has(#app .hm)) .b.g:active{background:#E7B33C}
+/* .b.bl is the game's "main action" button (Show my word, Start,
+   Join with code); it is the primary, so it carries the accent */
+body:not(:has(#app .hm)) .b.bl{background:var(--accent);color:var(--accent-ink);box-shadow:none;font-weight:800}
+body:not(:has(#app .hm)) .b.bl:active{background:#E7B33C}
+/* except on the private-room screen, where "Create a room" is already
+   the accent: there, joining is the secondary path */
+body:not(:has(#app .hm)) #app:has(> #r2nm)>.b.bl{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-2)}
+body:not(:has(#app .hm)) .b.g::after,body:not(:has(#app .hm)) .b.bl::after{display:none!important}
+
+body:not(:has(#app .hm)) .t{
+  font:inherit;font-size:13px;font-weight:700;
+  color:var(--ink-2);background:none;border:0;
+  padding:8px 10px;border-radius:8px;cursor:pointer;
+  transition:color .15s ease,background .15s ease;
+}
+body:not(:has(#app .hm)) .t:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+body:not(:has(#app .hm)) .t:active{transform:none}
+
+body:not(:has(#app .hm)) .chip2{
+  font:inherit;font-size:13.5px;font-weight:700;
+  min-height:40px;padding:0 14px;
+  border-radius:var(--r-s);
+  border:1px solid var(--line);
+  background:var(--surf);color:var(--ink);
+  transition:background .15s ease,border-color .15s ease,color .15s ease;
+}
+body:not(:has(#app .hm)) .chip2:hover{background:var(--surf-2)}
+body:not(:has(#app .hm)) .chip2.on{
+  background:var(--accent-soft);
+  border-color:var(--accent-line);
+  color:var(--accent);
+}
+/* the injected "check" prefix doubled the selected state; the tint says it */
+body:not(:has(#app .hm)) .chip2.on::before{content:none!important}
+
+body:not(:has(#app .hm)) .up{
+  width:38px;height:38px;min-width:38px;
+  border-radius:var(--r-s);
+  border:1px solid var(--line);
+  background:var(--surf);color:var(--ink);
+  font-size:18px;line-height:1;
+}
+body:not(:has(#app .hm)) .up:active{transform:none;background:var(--surf-2)}
+
+body:not(:has(#app .hm)) .wrap{gap:8px}
+body:not(:has(#app .hm)) .row{
+  max-width:360px;
+  border-radius:var(--r-s);
+  padding:11px 14px;
+  font-size:14.5px;
+  background:var(--surf);
+  box-shadow:inset 0 0 0 1px var(--line);
+}
+body:not(:has(#app .hm)) .row .t{padding:6px 8px}
+body:not(:has(#app .hm)) .row .t:last-child{color:#E5826F}
+
+body:not(:has(#app .hm)) input[type=text]{
+  font:inherit;font-size:15px;font-weight:500;
+  min-height:44px;padding:0 14px;
+  border-radius:var(--r-s);
+  border:1px solid var(--line-2);
+  background:var(--surf);color:var(--ink);
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+body:not(:has(#app .hm)) input[type=text]:focus{
+  outline:none;border-color:var(--accent-line);
+  box-shadow:0 0 0 3px rgba(245,194,75,.14);
+}
+body:not(:has(#app .hm)) :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* ---- 4. Footer --------------------------------------------- */
+/* the footer and the legal block repeated on every screen is the
+   loudest "template" tell; keep them on the home screen only */
+body:not(:has(#app .hm)) #sitefoot{display:none}
+body:not(:has(#app .hm)) #sitefoot{
+  max-width:460px;margin:4px auto 0;
+  padding:16px 8px 28px!important;
+  font-size:11.5px!important;
+  border-top:1px solid var(--line);
+  line-height:1.9;
+}
+body:not(:has(#app .hm)) #sitefoot a{color:var(--ink-2);font-weight:500;text-decoration:none}
+body:not(:has(#app .hm)) #sitefoot a:hover{color:var(--ink);text-decoration:underline}
+body:not(:has(#app .hm)) #sitefoot p{
+  font-size:10.5px!important;color:var(--ink-3)!important;opacity:1!important;
+  margin-top:12px!important;line-height:1.6;
+}
+
+/* ---- 5. Settings ------------------------------------------- */
+body:not(:has(#app .hm)) #app>.srow{
+  border-radius:var(--r-m);
+  padding:12px 14px;gap:10px;
+  background:var(--surf);
+  box-shadow:inset 0 0 0 1px var(--line);
+  text-align:start;
+}
+body:not(:has(#app .hm)) .srow b{font-size:13px;font-weight:700;color:var(--ink-2);letter-spacing:.01em}
+body:not(:has(#app .hm)) .sw{gap:12px;font-size:13px}
+body:not(:has(#app .hm)) .sw-track{flex:1;height:32px;border-radius:var(--r-s);background:rgba(255,255,255,.07)}
+body:not(:has(#app .hm)) .sw-wave i{opacity:.45}
+/* the fill was a blue-to-gold gradient behind the wave: two effects in
+   one control; keep the wave, make the fill one flat accent */
+body:not(:has(#app .hm)) .sw-fill{background:var(--accent)!important;opacity:.5}
+body:not(:has(#app .hm)) .sw-val{
+  font-size:12px;font-weight:800;color:var(--ink);
+  font-variant-numeric:tabular-nums;
+  min-width:22px;text-align:end;
+}
+/* Quality / Motion are three-way choices: lay them out evenly so
+   "None" stops wrapping onto a line of its own */
+body:not(:has(#app .hm)) #app>.srow .wrap{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:8px;width:100%;
+}
+body:not(:has(#app .hm)) #app>.srow .wrap>.chip2{width:100%;min-height:38px;padding:0 6px;font-size:12.5px}
+/* toggle switches follow the same accent as the chips */
+body:not(:has(#app .hm)) .ink{background:rgba(255,255,255,.12)}
+body:not(:has(#app .hm)) .ink.on{background:var(--accent)}
+body:not(:has(#app .hm)) .soc{gap:8px}
+body:not(:has(#app .hm)) .soc a{
+  font-size:13px;font-weight:700;padding:8px 14px;
+  border-radius:var(--r-s);
+  background:var(--surf);color:var(--ink);
+  box-shadow:inset 0 0 0 1px var(--line);
+}
+body:not(:has(#app .hm)) .soc svg{width:18px;height:18px}
+
+/* ---- 5b. Mode intro screens -------------------------------- */
+/* the big "Play vs a friend / Computer" buttons were blue gradients
+   sitting on a hard 3D shadow (0 5px 0); they follow the same shell
+   as every other control now */
+body:not(:has(#app .hm)) .ob{
+  max-width:360px;padding:12px 16px;
+  border-radius:var(--r-m);
+  background:var(--surf);color:var(--ink);
+  box-shadow:inset 0 0 0 1px var(--line);
+  font-size:14.5px;font-weight:700;
+}
+body:not(:has(#app .hm)) .ob small{font-size:11.5px;font-weight:500;color:var(--ink-3)}
+body:not(:has(#app .hm)) .ob b{font-size:18px;font-weight:800}
+body:not(:has(#app .hm)) .ob i{font-size:20px;width:26px;color:var(--ink-2)}
+body:not(:has(#app .hm)) .ob:active{transform:none;box-shadow:inset 0 0 0 1px var(--line-2)}
+body:not(:has(#app .hm)) .ob.gr{
+  background:transparent;width:auto;padding:8px 16px;
+  box-shadow:inset 0 0 0 1px var(--line-2);
+}
+
+/* ---- 6. Shop ----------------------------------------------- */
+body:not(:has(#app .hm)) #dchbox{background:var(--surf);box-shadow:inset 0 0 0 1px var(--line)}
+body:not(:has(#app .hm)) .dchc{
+  border-radius:var(--r-m);padding:10px 14px;
+  border:1px solid var(--line);
+  background:var(--surf);
+  margin-bottom:8px;
+}
+body:not(:has(#app .hm)) .dchh{
+  font-size:11.5px;font-weight:800;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-3);
+  margin-bottom:2px;
+}
+body:not(:has(#app .hm)) .dchh small{font-size:10.5px;font-weight:500;color:var(--ink-3);letter-spacing:0}
+body:not(:has(#app .hm)) .dchr{
+  border-top:1px solid var(--line);
+  font-size:13.5px;padding:9px 0;
+  align-items:center;
+}
+body:not(:has(#app .hm)) .dchn{color:var(--ink)}
+body:not(:has(#app .hm)) .dchp{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+/* the price pills: 15 solid green buttons read as a template store.
+   One outlined accent pill per row keeps the list scannable. */
+body:not(:has(#app .hm)) .dchr .b,body:not(:has(#app .hm)) .dchr .b.g{
+  min-height:30px;width:auto;padding:0 11px;
+  font-size:12px;font-weight:800;
+  border-radius:8px;
+  background:transparent!important;color:var(--accent)!important;
+  box-shadow:inset 0 0 0 1px var(--accent-line)!important;
+  gap:4px;
+}
+body:not(:has(#app .hm)) .dchr .b:active{background:var(--accent-soft)!important}
+body:not(:has(#app .hm)) .nc{font-weight:700}
+
+/* ---- 7. Lobby / room -------------------------------------- */
+/* the back button sat at the inline-end on lobby screens and at the
+   inline-start everywhere else; pin it to the start on every screen */
+body:not(:has(#app .hm)) #app:has(> .mpill){position:relative;padding-top:46px}
+body:not(:has(#app .hm)) #app:has(> .mpill)>.up{
+  position:absolute;top:0;inset-inline-start:0;inset-inline-end:auto;margin:0;
+}
+body:not(:has(#app .hm)) .mpill{
+  background:var(--surf);
+  box-shadow:inset 0 0 0 1px var(--line);
+  border-radius:8px;
+  font-size:12px;font-weight:700;color:var(--ink-2);
+  padding:6px 12px;
+}
+/* the mode buttons and the category chips were wrapping 1-2-1 and
+   3-2-1; an even grid removes the ragged edges */
+body:not(:has(#app .hm)) #app>.wrap{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:8px;width:100%;max-width:360px;
+}
+body:not(:has(#app .hm)) #app>.wrap>*{width:100%;min-width:0;padding-inline:8px}
+/* the two setting chips (different word, roles) are rows, not
+   choices: full width, one per line (beats the #app>.wrap grid) */
+body:not(:has(#app .hm)) #app>.wrap.r2set{
+  display:flex;flex-direction:column;
+  gap:8px;width:100%;max-width:360px;
+}
+body:not(:has(#app .hm)) .r2chip{
+  background:var(--surf);
+  border:1px solid var(--line);
+  border-radius:var(--r-s);
+  min-height:44px;padding:0 12px;
+  justify-content:flex-start;gap:8px;
+  font-size:13px;font-weight:700;
+}
+body:not(:has(#app .hm)) .r2chip .ic{font-size:15px;opacity:.9;width:20px;text-align:center}
+body:not(:has(#app .hm)) .r2chip .st{
+  background:rgba(255,255,255,.07);
+  color:var(--ink-3);
+  font-size:10.5px;font-weight:800;
+  padding:2px 7px;border-radius:999px;
+}
+body:not(:has(#app .hm)) .r2chip.on{
+  background:var(--accent-soft);
+  border-color:var(--accent-line);
+  color:var(--accent);
+}
+/* the room code gets its own tracking; names stay normally spaced */
+body:not(:has(#app .hm)) #app:has(>.mpill) h1.big{letter-spacing:.14em}
+body:not(:has(#app .hm)) #app>.b.bl{width:100%;max-width:360px}
+body:not(:has(#app .hm)) #app>.row{max-width:360px}
+body:not(:has(#app .hm)) #app>p.m.s{font-size:11.5px;color:var(--ink-3)}
+
+/* ---- 8. Motion -------------------------------------------- */
+/* the bouncy entrance, the shine sweep and the scale-on-press are
+   what made it feel like a toy; keep transitions, drop the bounce */
+body:not(:has(#app .hm)) .b,body:not(:has(#app .hm)) .ob,body:not(:has(#app .hm)) .lv{animation:none!important}
+body:not(:has(#app .hm)) .chip2:active,body:not(:has(#app .hm)) .r2chip:active,body:not(:has(#app .hm)) .up:active{transform:none!important}
+body:not(:has(#app .hm)) button,body:not(:has(#app .hm)) .b,body:not(:has(#app .hm)) .chip2,body:not(:has(#app .hm)) .r2chip{transition:background .15s ease,border-color .15s ease,color .15s ease,opacity .15s ease}

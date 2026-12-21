@@ -10,22 +10,126 @@
   var PUB_MAX = 20 * 60 * 1000;   // a public room cannot sit open longer than this
 
   /* preset phrases only: a public room has no free text anywhere */
-  var PRESETS = ['أهلاً 👋', 'دورك', 'استنى شوية', 'جت في دماغي 😂', 'أنا بريء', 'يلا نبدأ',
-                 'Hi 👋', 'Your turn', 'One sec', 'Nice one 😂', 'I am innocent', 'Let us start'];
+  var PRESET_AR = ['أهلاً 👋', 'دورك', 'استنى شوية', 'جت في دماغي 😂', 'أنا بريء', 'يلا نبدأ'];
+  var PRESET_EN = ['Hi 👋', 'Your turn', 'One sec', 'Nice one 😂', 'I am innocent', 'Let us start'];
+  var PRESET_FR = ['Salut 👋', 'À toi', 'Un instant', 'Bien joué 😂', 'Je suis innocent', 'On commence'];
+  var PRESET_DE = ['Hallo 👋', 'Du bist dran', 'Einen Moment', 'Gut gespielt 😂', 'Ich bin unschuldig', 'Los geht’s'];
+  var PRESETS = PRESET_AR.concat(PRESET_EN, PRESET_FR, PRESET_DE);
+  /* a phrase relayed from another player comes in their language; show the same phrase
+     in the reader's language instead of translating it word by word */
+  function presetShow(txt) {
+    var i = PRESET_AR.indexOf(txt);
+    if (i < 0) i = PRESET_EN.indexOf(txt);
+    if (i < 0) i = PRESET_FR.indexOf(txt);
+    if (i < 0) i = PRESET_DE.indexOf(txt);
+    if (i < 0) return txt;
+    var l = presetList();
+    return l[i] || txt;
+  }
+  /* the lobby shows the six phrases of the language the player is reading */
+  function presetList() {
+    try {
+      if (LANG4 === 'ar') return PRESET_AR;
+      if (LANG4 === 'fr') return PRESET_FR;
+      if (LANG4 === 'de') return PRESET_DE;
+    } catch (e) {}
+    return PRESET_EN;
+  }
 
   function ar() { try { return LANG4 === 'ar'; } catch (e) { return true; } }
   var RFR = {
+    "Open": "Ouvert", "Private": "Privé", "Bad language": "Mauvais langage", "Bullying": "Harcèlement", "Cheating": "Triche", "Other": "Autre",
+    "Imposter gets a different word": "L'imposteur reçoit un mot différent", "The imposter sees \"you are out\"": "L'imposteur voit « Tu es éliminé »", "The imposter sees a different, close word": "L'imposteur voit un autre mot, proche",
     "Private room": "Salon privé", "A room with a code. Everyone sees their word on their own phone.": "Un salon avec un code. Chacun voit son mot sur son propre téléphone.",
     "Create a room": "Créer un salon", "Join with code": "Rejoindre avec un code", "Players": "Joueurs",
     "Public room": "Salon public", "closes in": "ferme dans", "min": "min", "Leave room": "Quitter le salon",
     "Send the code to your friends": "Envoie le code à tes amis", "Share link": "Partager le lien", "Copy code": "Copier le code",
-    "Waiting for the host": "En attente de l hôte", "Ready": "Prêt", "Start": "Commencer", "Game": "Jeu",
+    "Waiting for the host": "En attente de l'hôte", "Ready": "Prêt", "Start": "Commencer", "Game": "Jeu",
     "Category": "Catégorie", "Roles": "Rôles", "Needs at least 3 players": "Il faut au moins 3 joueurs",
-    "World - play with someone": "Monde - joue avec quelqu un", "Open rooms right now - a room name and a player count only.": "Salons ouverts maintenant - un nom de salon et un nombre de joueurs, rien de plus.",
+    "World - play with someone": "Monde - joue avec quelqu’un", "Open rooms right now - a room name and a player count only.": "Salons ouverts maintenant - un nom de salon et un nombre de joueurs, rien de plus.",
     "Nobody available right now.": "Personne de disponible pour le moment.", "Refresh": "Actualiser", "Back": "Retour",
-    "Every public room has a time limit and closes when the host leaves. Talking is preset phrases only.": "Chaque salon public a une durée limitée et ferme quand l hôte part. On parle uniquement avec des phrases prêtes."
+    "Every public room has a time limit and closes when the host leaves. Talking is preset phrases only.": "Chaque salon public a une durée limitée et ferme quand l'hôte part. On parle uniquement avec des phrases prêtes.",
+    "Could not open a room": "Je n’arrive pas à ouvrir un salon",
+    "Lost the server connection": "La connexion au serveur a été coupée",
+    "A player left, back to the lobby": "Un joueur est sorti — retour au salon",
+    "Guess Who needs exactly 2 players": "Devine le personnage se joue à deux",
+    "Needs at least one player": "Il faut au moins un joueur",
+    "Could not start Millionaire": "Je n’arrive pas à lancer le Million",
+    "Oops! needs at least 2 players": "Oups ! il faut au moins 2 joueurs",
+    "Could not start Oops!": "Je n’arrive pas à lancer Oups !",
+    "This mode is not wired into the preview yet - pick the imposter, Guess Who or Oops!": "Ce mode n’est pas encore branché dans l’aperçu — choisis l’Imposteur, Devine le personnage ou Oups !",
+    "The Joker needs at least 4 players": "Il faut au moins 4 joueurs pour le Joker",
+    "Twins need at least 6 players": "Il faut au moins 6 joueurs pour le jumeau",
+    "Could not connect": "Je n’arrive pas à me connecter",
+    "You cannot join this room": "Tu ne peux pas entrer dans ce salon",
+    "Connection lost": "La connexion a été coupée",
+    "Cannot reach the room": "Je n’arrive pas à rejoindre le salon",
+    "Joker needs 4 players": "Le Joker demande 4 joueurs",
+    "Twins need 6 players": "Le jumeau demande 6 joueurs",
+    "The Joker wants to be voted out, the Twins win with the crew.": "Le Joker veut être éliminé au vote, les jumeaux gagnent avec l’équipe.",
+    "Host": "L’hôte",
+    "I am ready": "Je suis prêt",
+    "The imposter sees \"you are out\"": "L’imposteur voit « tu es dehors »",
+    "Host settings": "Réglages de l’hôte",
+    "Millionaire runs one player at a time - everyone else waits their turn": "Au Million, on joue un par un — les autres attendent leur tour",
+    "Waiting for the host to start": "En attente du lancement par l’hôte",
+    "You do not see the word. Listen and bluff.": "Tu ne vois pas le mot. Écoute les questions et bluffe.",
+    "You are the Joker": "Tu es le Joker",
+    "Get yourself voted out and you win.": "Ton but : te faire éliminer au vote — si tu sors, c’est toi qui gagnes.",
+    "You are a Twin": "Tu es le jumeau",
+    "Tap to see your word, alone": "Appuie pour voir ton mot — tout seul",
+    "Round": "Manche",
+    "Seen": "ont vu leur mot",
+    "Seen it ✔": "vu ✔",
+    "Do not look at anyone else’s phone": "Ne regarde pas le téléphone des autres",
+    "Ask in this order": "Posez vos questions dans l’ordre",
+    "Start voting": "On vote",
+    "votes": "vote",
+    "A tie! Re-vote between the tied players only.": "Égalité ! nouveau vote entre les ex æquo seulement",
+    "Vote": "Vote",
+    "Your vote is in ✔": "Ton vote est enregistré ✔",
+    "Millionaire already started": "Le Million a commencé sans toi",
+    "Wait for the next round, or leave and come back.": "Attends la prochaine manche, ou sors et reviens.",
+    "Draw a card": "Pioche une carte",
+    "Your character": "Ton personnage",
+    "against": "tu joues contre",
+    "You win! 🏆": "Gagné ! 🏆",
+    "You lost": "tu as perdu",
+    "The other character was": "Le personnage de ton adversaire était",
+    "New round": "Nouvelle manche",
+    "asked": "a demandé",
+    "No ✘": "Non ✘",
+    "asks": "pose une question",
+    "Yes": "Oui",
+    "is thinking… 🤔": "réfléchit… 🤔",
+    "You asked": "tu as demandé",
+    "Your turn - ask a question": "À toi — pose une question",
+    "Guess it is ": "tu devines que c’est ",
+    "Tap the character you think is theirs": "Appuie sur le personnage que tu crois être celui de ton adversaire",
+    "Guess 🎯": "Devine 🎯",
+    "Faces you still have": "Visages qu’il te reste",
+    "Tap a face to cross it out, tap again to bring it back": "Appuie sur un visage pour le barrer, appuie encore pour le remettre",
+    "The imposter was": "L’imposteur était",
+    "Word": "Mot",
+    "Type your name": "Écris ton nom",
+    "The code is 5 characters": "Le code fait 5 lettres",
+    "Come play Imposter Squad — room code: ": "Viens jouer à Imposter Squad — code du salon : ",
+    "The imposter sees \"you are out\"": "L’imposteur voit « tu es dehors »",
+    "Player": "Joueur", "you": "toi", "You": "Toi", "You are the imposter 🕵️": "Tu es l’imposteur 🕵️", "Your name": "Ton nom", "Room code": "Code du salon",
+    "Room not found, check the code": "Salon introuvable — vérifie le code", "Connecting to the room…": "Connexion au salon…",
+    "Joker": "Joker", "Twin": "Jumeau", "none": "aucun", "All": "Tous", "Done": "Terminé", "On": "Activé", "Off": "Désactivé",
+    "Roles dealt this round": "Rôles distribués cette manche",
+    "Ready ✔": "Prêt ✔", "Show my word": "Montre mon mot", "Who do you suspect?": "Qui soupçonnes-tu ?",
+    "Guess Who": "Devine le personnage", "wins! 🏆": "gagne ! 🏆", "guessed": "a deviné",
+    "correct guess ✔": "bonne réponse ✔", "wrong guess ✘": "mauvaise réponse ✘", "Guessed": "Deviné",
+    "Yes ✔": "Oui ✔", "No": "Non", "Turn": "Tour", "Turn ": "Tour ", "Your turn": "À toi", "waiting": "en attente",
+    "Confirm guess": "Confirmer la réponse", "Cancel": "Annuler", "Votes": "Votes",
+    "Tie - nobody is out, the imposter survives": "Égalité — personne n’est éliminé, l’imposteur survit",
+    "The Joker wins!": "Le Joker gagne !"
   };
   var RDE = {
+    "Open": "Offen", "Private": "Privat", "Bad language": "Schlechte Sprache", "Bullying": "Mobbing", "Cheating": "Betrug", "Other": "Andere",
+    "Imposter gets a different word": "Der Imposter bekommt ein anderes Wort", "The imposter sees \"you are out\"": "Der Imposter sieht \"Du bist raus\"", "The imposter sees a different, close word": "Der Imposter sieht ein anderes, ähnliches Wort",
     "Private room": "Privater Raum", "A room with a code. Everyone sees their word on their own phone.": "Ein Raum mit Code. Jeder sieht sein Wort auf dem eigenen Handy.",
     "Create a room": "Raum erstellen", "Join with code": "Mit Code beitreten", "Players": "Spieler",
     "Public room": "Öffentlicher Raum", "closes in": "schließt in", "min": "Min", "Leave room": "Raum verlassen",
@@ -34,7 +138,84 @@
     "Category": "Kategorie", "Roles": "Rollen", "Needs at least 3 players": "Mindestens 3 Spieler nötig",
     "World - play with someone": "Welt - spiele mit jemandem", "Open rooms right now - a room name and a player count only.": "Offene Räume gerade - ein Raumname und eine Spielerzahl, mehr nicht.",
     "Nobody available right now.": "Gerade ist niemand da.", "Refresh": "Aktualisieren", "Back": "Zurück",
-    "Every public room has a time limit and closes when the host leaves. Talking is preset phrases only.": "Jeder öffentliche Raum hat ein Zeitlimit und schließt, wenn der Host geht. Geredet wird nur mit fertigen Sätzen."
+    "Every public room has a time limit and closes when the host leaves. Talking is preset phrases only.": "Jeder öffentliche Raum hat ein Zeitlimit und schließt, wenn der Host geht. Geredet wird nur mit fertigen Sätzen.",
+    "The imposter sees \"you are out\"": "Der Imposter sieht „du bist raus“",
+    "Could not open a room": "Ich kann keinen Raum öffnen",
+    "Lost the server connection": "Die Serververbindung ist weg",
+    "A player left, back to the lobby": "Ein Spieler ist raus — zurück zur Lobby",
+    "Guess Who needs exactly 2 players": "Wer ist es? ist ein Spiel für zwei",
+    "Needs at least one player": "Mindestens ein Spieler nötig",
+    "Could not start Millionaire": "Millionär lässt sich nicht starten",
+    "Oops! needs at least 2 players": "Ups! mindestens 2 Spieler nötig",
+    "Could not start Oops!": "Ups! lässt sich nicht starten",
+    "This mode is not wired into the preview yet - pick the imposter, Guess Who or Oops!": "Dieser Modus ist in der Vorschau noch nicht angeschlossen — wähle Imposter, Wer ist es? oder Ups!",
+    "The Joker needs at least 4 players": "Für den Joker braucht es mindestens 4 Spieler",
+    "Twins need at least 6 players": "Für den Zwilling braucht es mindestens 6 Spieler",
+    "Could not connect": "Ich kann mich nicht verbinden",
+    "You cannot join this room": "Du darfst diesen Raum nicht betreten",
+    "Connection lost": "Die Verbindung ist weg",
+    "Cannot reach the room": "Ich komme nicht in den Raum",
+    "Joker needs 4 players": "Joker braucht 4 Spieler",
+    "Twins need 6 players": "Zwilling braucht 6 Spieler",
+    "The Joker wants to be voted out, the Twins win with the crew.": "Der Joker will rausgewählt werden, die Zwillinge gewinnen mit der Crew.",
+    "Host": "Host",
+    "I am ready": "Ich bin bereit",
+    "The imposter sees \"you are out\"": "Der Imposter sieht „du bist raus“",
+    "Host settings": "Host-Einstellungen",
+    "Millionaire runs one player at a time - everyone else waits their turn": "Beim Millionär spielt man einer nach dem anderen — die anderen warten",
+    "Waiting for the host to start": "Warte, bis der Host startet",
+    "You do not see the word. Listen and bluff.": "Du siehst das Wort nicht. Hör zu und bluffe.",
+    "You are the Joker": "Du bist der Joker",
+    "Get yourself voted out and you win.": "Dein Ziel: rausgewählt werden — fliegst du raus, gewinnst du.",
+    "You are a Twin": "Du bist der Zwilling",
+    "Tap to see your word, alone": "Tippe, um dein Wort zu sehen — allein",
+    "Round": "Runde",
+    "Seen": "haben ihr Wort gesehen",
+    "Seen it ✔": "gesehen ✔",
+    "Do not look at anyone else’s phone": "Schau nicht auf das Handy der anderen",
+    "Ask in this order": "Fragt der Reihe nach",
+    "Start voting": "Abstimmung starten",
+    "votes": "Stimme",
+    "A tie! Re-vote between the tied players only.": "Gleichstand! nur die Gleichauf liegenden stimmen neu ab",
+    "Vote": "Abstimmen",
+    "Your vote is in ✔": "Deine Stimme ist gespeichert ✔",
+    "Millionaire already started": "Das Millionärsspiel hat ohne dich begonnen",
+    "Wait for the next round, or leave and come back.": "Warte auf die nächste Runde oder geh raus und komm wieder.",
+    "Draw a card": "Zieh eine Karte",
+    "Your character": "Deine Figur",
+    "against": "du spielst gegen",
+    "You win! 🏆": "Gewonnen! 🏆",
+    "You lost": "du hast verloren",
+    "The other character was": "Die Figur deines Gegners war",
+    "New round": "Neue Runde",
+    "asked": "hat gefragt",
+    "No ✘": "Nein ✘",
+    "asks": "fragt",
+    "Yes": "Ja",
+    "is thinking… 🤔": "denkt nach… 🤔",
+    "You asked": "du hast gefragt",
+    "Your turn - ask a question": "Du bist dran — stell eine Frage",
+    "Guess it is ": "du rätst: ",
+    "Tap the character you think is theirs": "Tippe auf die Figur, die dein Gegner hat",
+    "Guess 🎯": "Raten 🎯",
+    "Faces you still have": "Gesichter, die du noch hast",
+    "Tap a face to cross it out, tap again to bring it back": "Tippe auf ein Gesicht, um es zu streichen, nochmal tippen macht es rückgängig",
+    "The imposter was": "Der Imposter war",
+    "Word": "Wort",
+    "Type your name": "Schreib deinen Namen",
+    "The code is 5 characters": "Der Code hat 5 Buchstaben",
+    "Come play Imposter Squad — room code: ": "Spiel mit bei Imposter Squad — Raumcode: ",
+    "Player": "Spieler", "you": "du", "You": "Du", "You are the imposter 🕵️": "Du bist der Imposter 🕵️", "Your name": "Dein Name", "Room code": "Raumcode",
+    "Room not found, check the code": "Raum nicht gefunden — prüfe den Code", "Connecting to the room…": "Verbinde mit dem Raum…",
+    "Joker": "Joker", "Twin": "Zwilling", "none": "keine", "All": "Alle", "Done": "Fertig", "On": "An", "Off": "Aus",
+    "Roles dealt this round": "Rollen in dieser Runde",
+    "Ready ✔": "Bereit ✔", "Show my word": "Mein Wort zeigen", "Who do you suspect?": "Wen verdächtigst du?",
+    "Guess Who": "Wer ist es?", "wins! 🏆": "gewinnt! 🏆", "guessed": "hat geraten",
+    "correct guess ✔": "richtig geraten ✔", "wrong guess ✘": "falsch geraten ✘", "Guessed": "Geraten",
+    "Yes ✔": "Ja ✔", "No": "Nein", "Turn": "Zug", "Turn ": "Zug ", "Your turn": "Du bist dran", "waiting": "wartet",
+    "Confirm guess": "Tipp bestätigen", "Cancel": "Abbrechen", "Votes": "Stimmen",
+    "Tie - nobody is out, the imposter survives": "Gleichstand — niemand fliegt raus, der Imposter überlebt",
+    "The Joker wins!": "Der Joker gewinnt!"
   };
   function L(a, e) {
     try {
@@ -85,6 +266,10 @@
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (!m) return;
       try { N.lastMsgAt = Date.now(); } catch (e) {}
+      /* any traffic proves the socket is alive, so drop a stale "lost connection" note */
+      try {
+        if (N.err === L('الاتصال بالسيرفر انقطع', 'Lost the server connection')) { N.err = ''; render(); }
+      } catch (e) {}
       if (m.t === 'open') {
         var id = m.id;
         N.conns[id] = { send: function (d) { try { if (N.ws.readyState === 1) N.ws.send(JSON.stringify({ t: 'm', id: id, d: d })); } catch (e) {} } };
@@ -102,8 +287,12 @@
       setTimeout(function () {
         try {
           if (N.role !== 'host' || N.ph === 'idle') return;
+          if (N.open) return;
           if (N.ws && N.ws.readyState === 1) return;
           if (N.lastMsgAt && N.lastMsgAt > (N.wsClosedAt || 0)) return;
+          /* a room that is still receiving player traffic is not offline, whatever the
+             socket did for a moment */
+          if (N.lastMsgAt && Date.now() - N.lastMsgAt < 30000) return;
           N.err = L('الاتصال بالسيرفر انقطع', 'Lost the server connection');
           render();
         } catch (e) {}
@@ -123,6 +312,59 @@
   }
   function activePs() {
     return N.ps.filter(function (x) { return !x.gone; });
+  }
+
+  /* a player's device keeps one id, so a refresh is recognised as the same person even
+     when the new connection arrives before the old one is reported closed */
+  function guestPid() {
+    var p = '';
+    try { p = store('r2pid') || ''; } catch (e) {}
+    if (!p) { p = 'p' + uid() + uid(); try { store('r2pid', p); } catch (e) {} }
+    return p;
+  }
+
+  /* the seat changes id on a reconnect, so carry the old id over everywhere the round
+     remembers a player: their role, the vote, whose turn it is, their character */
+  function rekey(oldId, newId) {
+    if (!oldId || !newId || oldId === newId) return;
+    function mv(o) {
+      try {
+        if (!o || typeof o !== 'object') return;
+        if (Object.prototype.hasOwnProperty.call(o, oldId)) { o[newId] = o[oldId]; try { delete o[oldId]; } catch (e) {} }
+      } catch (e) {}
+    }
+    function sw(x) { return x === oldId ? newId : x; }
+    mv(N.roleOf); mv(N.twinOf); mv(N.votes); mv(N.seen);
+    if (N.impId === oldId) N.impId = newId;
+    if (N.outId === oldId) N.outId = newId;
+    N.order = (N.order || []).map(sw);
+    if (N.tieIds) N.tieIds = N.tieIds.map(sw);
+    var g = N.gw;
+    if (g) {
+      if (g.turn === oldId) g.turn = newId;
+      if (g.winner === oldId) g.winner = newId;
+      if (g.revealed === oldId) g.revealed = newId;
+      if (g.pending && g.pending.asker === oldId) g.pending.asker = newId;
+      mv(g.secrets); mv(g.boards); mv(g.asked);
+    }
+    try {
+      var op = window.OOPSROOM && window.OOPSROOM.state();
+      if (op && op.ids) {
+        op.ids = op.ids.map(sw);
+        if (op.pawns && typeof op.pawns === 'object' && !Array.isArray(op.pawns)) {
+          if (Object.prototype.hasOwnProperty.call(op.pawns, oldId)) { op.pawns[newId] = op.pawns[oldId]; try { delete op.pawns[oldId]; } catch (e) {} }
+        }
+        window.OOPSROOM.load(op);
+      }
+    } catch (e) {}
+    try {
+      var mi = window.MILROOM && window.MILROOM.state();
+      if (mi && mi.ids) {
+        mi.ids = mi.ids.map(sw);
+        ['scores', 'ok', 'answers'].forEach(function (k) { mv(mi[k]); });
+        window.MILROOM.load(mi);
+      }
+    } catch (e) {}
   }
 
   function dropGuest(id) {
@@ -151,14 +393,41 @@
     if (!m || typeof m !== 'object') return;
     if (m.t === 'join') {
       var nm = String(m.name || '').slice(0, 20).trim();
-      if (!nm) return;
+      var base = ar() ? 'لاعب' : 'Player';
+      var generic = !nm || nm === 'لاعب' || nm === 'Player';
       if (blockedHere(id)) { sendTo(id, { t: 'deny' }); try { delete N.conns[id]; } catch (e) {} return; }
-      var back = null;
-      for (var qi = 0; qi < N.ps.length; qi++) { if (N.ps[qi].gone && N.ps[qi].name === nm) back = N.ps[qi]; }
-      if (back) { back.id = id; back.gone = 0; back.ready = false; }
-      else if (!N.ps.some(function (p) { return p.id === id; })) N.ps.push({ id: id, name: nm, ready: false, score: 0 });
+      var pid = String(m.pid || '').slice(0, 24);
+      var back = null, qi;
+      /* 1) the same device: a refresh reconnects with the id it kept in the browser */
+      if (pid) for (qi = 0; qi < N.ps.length; qi++) { if (N.ps[qi].pid && N.ps[qi].pid === pid) back = N.ps[qi]; }
+      /* 2) an older client with no stored id: same name on a seat whose connection is dead */
+      if (!back) for (qi = 0; qi < N.ps.length; qi++) {
+        var cand = N.ps[qi];
+        if (cand.id === 'h' || cand.name !== nm) continue;
+        if (cand.gone || !N.conns[cand.id]) back = cand;
+      }
+      if (back) {
+        var oldId = back.id;
+        rekey(oldId, id);
+        back.id = id; back.gone = 0; back.ready = back.ready || false; if (pid) back.pid = pid;
+        /* the name this device carries wins on a reconnect, so a seat that came back with
+           a typed name stops showing the generic one; a client that sends no name at all
+           still keeps the name the seat already has */
+        if (nm) back.name = nm;
+        /* the same device must not keep two seats */
+        if (pid) N.ps = N.ps.filter(function (p) { return p === back || p.pid !== pid; });
+      } else if (!N.ps.some(function (p) { return p.id === id; })) {
+        N.ps.push({ id: id, name: freeName(generic ? base : nm), ready: false, score: 0, pid: pid });
+      }
       sendTo(id, { t: 'welcome', id: id, code: N.code });
-      if (N.ph === 'deal' && N.mySecret) sendTo(id, { t: 'secret', word: N.word, imp: id === N.impId });
+      /* hand a returning player the round that is already running */
+      if (N.word && (N.ph === 'deal' || N.ph === 'ask' || N.ph === 'vote')) sendTo(id, secretFor(id));
+      bcast();
+      if (N.gw && N.ph === 'gwplay') gwPush();
+    } else if (m.t === 'name') {
+      var nn = String(m.name || '').slice(0, 20).trim();
+      if (!nn) return;
+      for (var qi2 = 0; qi2 < N.ps.length; qi2++) { if (N.ps[qi2].id === id) { N.ps[qi2].name = nn; break; } }
       bcast();
     } else if (m.t === 'ready') {
       N.ps.forEach(function (p) { if (p.id === id) p.ready = !!m.v; });
@@ -212,9 +481,23 @@
 
   function modes() {
     try { if (typeof OLGM !== 'undefined' && OLGM && OLGM.length) return OLGM; } catch (e) {}
-    return [['imp', '\ud83d\udd75\ufe0f \u0627\u0644\u0625\u0645\u0628\u0648\u0633\u062a\u0631'], ['gw', '\ud83c\udfad \u062e\u0645\u0651\u0646 \u0627\u0644\u0634\u062e\u0635\u064a\u0629'], ['oops', '\ud83c\udccf Oops!'], ['mil', '\ud83d\udcb0 \u0627\u0644\u0645\u0644\u064a\u0648\u0646']];
+    return [['imp', '\ud83d\udd75\ufe0f \u0627\u0644\u0625\u0645\u0628\u0648\u0633\u062a\u0631'], ['gw', '\ud83c\udfad \u062e\u0645\u0651\u0646 \u0627\u0644\u0634\u062e\u0635\u064a\u0629'], ['oops', '\ud83c\udccf \u0623\u0648\u0628\u0633'], ['mil', '\ud83d\udcb0 \u0627\u0644\u0645\u0644\u064a\u0648\u0646']];
   }
   function modeLabel(k) { var out = k; modes().forEach(function (x) { if (x[0] === k) out = x[1]; }); return out; }
+  /* the chips used to take their words from the Arabic-only mode list, so a French or
+     German room showed "أوبس" beside translated chips. Each mode now has its own name in
+     every language, the same ones the World screen uses. */
+  var MODE_NAME = {
+    imp: { ar: 'الإمبوستر', en: 'Imposter', fr: 'Imposteur', de: 'Imposter' },
+    gw: { ar: 'خمّن الشخصية', en: 'Guess Who', fr: 'Devine le personnage', de: 'Wer ist es?' },
+    oops: { ar: 'أوبس', en: 'Oops!', fr: 'Oups !', de: 'Ups!' },
+    mil: { ar: 'المليون', en: 'Millionaire', fr: 'Le Million', de: 'Millionär' }
+  };
+  function modeName(k) {
+    var e = MODE_NAME[k];
+    if (!e) return modeLabelClean(k);
+    try { return e[LANG4] || e.en; } catch (x) { return e.en; }
+  }
   function cats() {
     try { if (typeof WORDS === 'object' && WORDS) return [MIX].concat(Object.keys(WORDS)); } catch (e) {}
     return ['\u0645\u064a\u0643\u0633'];
@@ -250,6 +533,20 @@
       '<path d="M12 10.6v8.2M13.9 12.4c-.6-.6-1.3-.9-2-.9-1.1 0-1.9.6-1.9 1.5 0 2 4 1 4 3 0 .9-.9 1.6-2.1 1.6-.8 0-1.6-.3-2.2-.9" stroke="#7A4A18" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>';
   }
   function modeLabelClean(k) { return String(modeLabel(k)).replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, ''); }
+  /* World lists Guess Who and Oops. A room in any other mode has nowhere to be
+     found, so it offers no public switch instead of a switch that publishes a
+     room nobody can ever see. */
+  function pubOk(k) { return k === 'gw' || k === 'oops' || k === 'mil'; }
+  /* how many players each mode is built for, so the online screen says the right
+     number instead of asking every mode for the same three players */
+  function minP(k) {
+    try { if (typeof OLLIM !== 'undefined' && OLLIM && OLLIM[k]) return OLLIM[k][0]; } catch (e) {}
+    return 3;
+  }
+  function maxP(k) {
+    try { if (typeof OLLIM !== 'undefined' && OLLIM && OLLIM[k]) return OLLIM[k][1]; } catch (e) {}
+    return 10;
+  }
 
   function pub() {
     return {
@@ -279,16 +576,14 @@
     if (!allVoted()) return bcast();
     var max = 0, top = [];
     for (var p in counts) { if (counts[p] > max) { max = counts[p]; top = [p]; } else if (counts[p] === max) top.push(p); }
-    /* a tied vote sends the tied players to one re-vote; a second tie leaves nobody
-       out and the imposter survives (his call, Dec 2) */
+    /* his rule (Dec 16, "صلح"): a tie goes to one more vote between the tied players
+       only, and only a second tie ends the round with nobody out */
     if (top.length > 1 && !N.revoted) {
       N.revoted = true;
-      N.tied = true;
       N.tieIds = top.slice();
       N.votes = {};
       N.ph = 'vote';
-      bcast();
-      return;
+      return bcast();
     }
     N.ph = 'reveal';
     var tied = top.length > 1;
@@ -318,7 +613,7 @@
     if (activePs().length !== 2) { N.err = L('خمّن الشخصية محتاجة لاعبين بس', 'Guess Who needs exactly 2 players'); return bcast(); }
     var pool = gwChars().map(function (_, i) { return i; });
     try { pool = shuf(pool); } catch (e) {}
-    var g = { turn: ps[0], secrets: {}, boards: {}, asked: {}, pending: null, winner: null, over: false, revealed: null };
+    var g = { turn: ps[0], secrets: {}, boards: {}, asked: {}, last: {}, pending: null, winner: null, over: false, revealed: null };
     ps.forEach(function (id) { g.boards[id] = []; g.asked[id] = []; });
     g.secrets[ps[0]] = pool[0];
     g.secrets[ps[1]] = pool[1];
@@ -341,12 +636,17 @@
         over: !!N.gw.over,
         winner: N.gw.winner || null,
         oppSecret: N.gw.over ? N.gw.secrets[gwOther(p.id)] : null,
+        lastMine: (N.gw.last && N.gw.last[p.id]) || null,
+        lastOpp: (N.gw.last && N.gw.last[gwOther(p.id)]) || null,
+        revealed: N.gw.over ? (N.gw.revealed || null) : null,
         names: N.ps.map(function (x) { return { id: x.id, name: x.name }; })
       };
       if (p.id === 'h') { N.gwv = view; render(); }
+      else if (p.bot) { /* nothing to send: the bot has no device */ }
       else sendTo(p.id, { t: 'gwstate', s: view });
     });
     render();
+    botStep();
   }
   function gwAsk(asker, qid) {
     if (!N.gw || N.gw.over || N.gw.turn !== asker) return;
@@ -370,6 +670,9 @@
     }
     g.boards[asker] = board;
     g.asked[asker].push(qid);
+    /* keep the question and its answer on screen, the way the offline round does */
+    if (!g.last) g.last = {};
+    g.last[asker] = { qid: qid, v: !!v };
     g.pending = null;
     g.turn = gwOther(asker);
     gwPush();
@@ -381,19 +684,183 @@
     var ok = g.secrets[opp] === idx;
     g.over = true;
     g.winner = ok ? guesser : opp;
-    g.revealed = { guess: idx, correct: ok };
+    g.revealed = { guess: idx, correct: ok, by: guesser };
     gwPush();
     try { if (ok) JZ.play('sparkle'); else JZ.play('roundend'); } catch (e) {}
   }
 
+  /* ---------------- the bot opponent (World fallback) ----------------
+     No label on screen: his call, after he was told it would carry one. What stays is
+     that the bot never claims to be a person, and the simplest way to guarantee that is
+     that it never types a single chat line. It plays its turns and answers questions. */
+  var BOT_NAMES = ['سلمى', 'يوسف', 'نور', 'كريم', 'مريم', 'عمر', 'هنا', 'زياد'];
+  function botSeat() {
+    if (!N.ps || N.ps.length !== 1) return;
+    var nm = BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)];
+    N.ps.push({ id: 'bot', name: nm, ready: true, score: 0, bot: 1 });
+  }
+  function botLater(fn, ms) { setTimeout(function () { try { fn(); } catch (e) {} }, ms); }
+  function botStep() {
+    var g = N.gw;
+    if (!g || g.over) return;
+    /* the human asked something: answer it honestly about the bot's own character */
+    if (g.pending && g.pending.asker !== 'bot') {
+      botLater(function () {
+        var gg = N.gw;
+        if (!gg || gg.over || !gg.pending || gg.pending.asker === 'bot') return;
+        var q = gwQs()[gg.pending.qid];
+        var ch = gwChars()[gg.secrets['bot']];
+        var v = false;
+        try { v = !!(q && ch && q[2](ch)); } catch (e) { v = false; }
+        gwAnswer('bot', v);
+      }, 1100 + Math.random() * 1200);
+      return;
+    }
+    if (g.turn !== 'bot' || g.pending) return;
+    botLater(function () {
+      var gg = N.gw;
+      if (!gg || gg.over || gg.turn !== 'bot' || gg.pending) return;
+      var chars = gwChars(), qs = gwQs();
+      var board = gg.boards['bot'] || [];
+      var left = [];
+      for (var i = 0; i < chars.length; i++) if (board.indexOf(i) < 0) left.push(i);
+      if (left.length <= 1) { gwGuess('bot', left.length ? left[0] : 0); return; }
+      var asked = gg.asked['bot'] || [];
+      var pickQ = -1, k, j, yes;
+      /* a question is only worth asking if it splits what the bot still has left */
+      for (k = 0; k < qs.length && pickQ < 0; k++) {
+        if (asked.indexOf(k) >= 0) continue;
+        yes = 0;
+        for (j = 0; j < left.length; j++) { try { if (qs[k][2](chars[left[j]])) yes++; } catch (e) {} }
+        if (yes > 0 && yes < left.length) pickQ = k;
+      }
+      if (pickQ < 0) { for (k = 0; k < qs.length; k++) if (asked.indexOf(k) < 0) { pickQ = k; break; } }
+      if (pickQ < 0) { gwGuess('bot', left[0]); return; }
+      gwAsk('bot', pickQ);
+    }, 1500 + Math.random() * 1400);
+  }
+  /* Oops: the host holds the board, so the bot's turn is played here. It draws like
+     anybody, then takes the best of the legal moves the engine offers it. */
+  function botOopsStep() {
+    try {
+      if (N.game !== 'oops' || N.ph !== 'oopsplay') return;
+      /* a stuck flag used to leave the bot's turn frozen on the board; it now expires */
+      if (N.botBusy && (Date.now() - (N.botBusyAt || 0)) < 6000) return;
+      var st = window.OOPSROOM && window.OOPSROOM.state ? window.OOPSROOM.state() : null;
+      if (!st || st.winner) return;
+      if (st.ids[st.turn] !== 'bot') return;
+      N.botBusy = true; N.botBusyAt = Date.now();
+      botLater(function () {
+        try {
+          var s2 = window.OOPSROOM.state();
+          if (!s2 || s2.winner || s2.ids[s2.turn] !== 'bot') { N.botBusy = false; return; }
+          if (s2.phase === 'draw') { window.OOPSROOM.draw(); bcast(); }
+          botLater(function () {
+            try {
+              var s3 = window.OOPSROOM.state();
+              if (!s3 || s3.winner || s3.ids[s3.turn] !== 'bot') { N.botBusy = false; return; }
+              if (s3.phase === 'pick') {
+                var mv = window.OOPSROOM.moves('bot', s3.card) || [];
+                var best = 0, bestScore = -1e9;
+                for (var i = 0; i < mv.length; i++) {
+                  var m = mv[i], sc;
+                  if (m.k === 'oo') sc = 60;
+                  else if (m.k === 'sw') sc = 25;
+                  else sc = (m.np < 0) ? -20 : m.np;
+                  if (sc > bestScore) { bestScore = sc; best = i; }
+                }
+                if (mv.length) { window.OOPSROOM.pick(best); bcast(); }
+              }
+            } catch (e) {}
+            N.botBusy = false;
+          }, 800 + Math.random() * 700);
+        } catch (e) { N.botBusy = false; }
+      }, 1100 + Math.random() * 800);
+    } catch (e) { N.botBusy = false; }
+  }
+
+  /* Millionaire: the engine already plays everybody on the same question, so the bot
+     just takes its turn on its own clock. 60 percent right: a decent player usually
+     wins, and a bad round still loses. */
+  var BOT_MIL_P = 0.6;
+  function botMilStep() {
+    try {
+      if (N.game !== 'mil' || N.ph !== 'milplay') return;
+      if (N.botBusy && (Date.now() - (N.botBusyAt || 0)) < 6000) return;
+      var st = window.MILROOM && window.MILROOM.state ? window.MILROOM.state() : null;
+      if (!st || st.phase !== 'q' || st.winner) return;
+      if (!st.ids || st.ids.indexOf('bot') < 0) return;
+      if (st.answers && st.answers['bot'] != null) return;
+      var qIndex = st.i;
+      N.botBusy = true; N.botBusyAt = Date.now();
+      botLater(function () {
+        try {
+          var s2 = window.MILROOM.state();
+          if (!s2 || s2.phase !== 'q' || s2.i !== qIndex) { N.botBusy = false; return; }
+          if (s2.answers && s2.answers['bot'] != null) { N.botBusy = false; return; }
+          var opts = s2.opts || [], right = [], wrong = [];
+          for (var i = 0; i < opts.length; i++) { (opts[i].ok ? right : wrong).push(i); }
+          var pickI;
+          if (right.length && Math.random() < BOT_MIL_P) pickI = right[Math.floor(Math.random() * right.length)];
+          else if (wrong.length) pickI = wrong[Math.floor(Math.random() * wrong.length)];
+          else pickI = 0;
+          window.MILROOM.answer('bot', pickI);
+          try { window.MILROOM.tick(); } catch (e) {}
+          bcast();
+        } catch (e) {}
+        N.botBusy = false;
+      }, 2000 + Math.random() * 4000);
+    } catch (e) { N.botBusy = false; }
+  }
+
+  /* World found nobody: open a private room with one bot and start at once */
+  window.r2bot = function (game) {
+    game = (game === 'oops') ? 'oops' : (game === 'mil' ? 'mil' : 'gw');
+    var n = '';
+    try { n = (JSON.parse(localStorage.getItem('isq_name') || '""') || '') || store('r2name') || ''; } catch (e) {}
+    if (!n) n = L('لاعب', 'Player');
+    reset();
+    N.me = { id: 'h', name: n };
+    N.holdRender = true;      /* no room screen, no lobby flash: the search stays on screen */
+    hostOpen();
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      if (N.open || tries > 40) {
+        clearInterval(iv);
+        N.game = game;
+        botSeat();
+        N.holdRender = false;
+        hostStart();
+        try { if (N.botWatch) clearInterval(N.botWatch); } catch (e) {}
+        /* a watchdog: if a render is ever missed the bot still takes its turn */
+        N.botWatch = setInterval(function () {
+          try {
+            if (N.game === 'oops') botOopsStep();
+            else if (N.game === 'mil') botMilStep();
+          } catch (e) {}
+        }, 1600);
+      }
+    }, 200);
+    return true;
+  };
+
   function secretFor(id) {
-    var w = (id === N.impId && N.oddWord) ? N.oddWord : N.word;
+    var isImp = id === N.impId;
+    /* the imposter's payload carries no crew word: with "different word" on he gets his own
+       word, otherwise nothing at all. The card hid it either way, but the payload still
+       shipped the crew word to his device where devtools could read it. */
+    var w = isImp ? (N.oddWord || '') : N.word;
     var role = (N.roleOf && N.roleOf[id]) || 'crew';
     var tw = (N.twinOf && N.twinOf[id]) ? nameOf(N.twinOf[id]) : '';
-    return { t: 'secret', word: w, imp: id === N.impId, role: role, twin: tw };
+    return { t: 'secret', word: w, imp: isImp, role: role, twin: tw };
   }
   function hostStart() {
-    if (N.ph !== 'lobby' && N.ph !== 'reveal') return;
+    /* "New round" on a finished Guess Who board used to do nothing at all: the phase was
+       still gwplay, so the start was refused and the button looked dead. */
+    var milOver = false;
+    try { var ms = window.MILROOM && window.MILROOM.state ? window.MILROOM.state() : null; milOver = !!(ms && ms.phase === 'over'); } catch (e) {}
+    if (N.ph !== 'lobby' && N.ph !== 'reveal' && !(N.ph === 'gwplay' && N.gw && N.gw.over) && !(N.ph === 'milplay' && milOver)) return;
     if (N.game === 'gw') { return gwStartRound(); }
     if (N.game === 'mil') {
       if (activePs().length < 1) { N.err = L('محتاج لاعب على الأقل', 'Needs at least one player'); return bcast(); }
@@ -445,11 +912,12 @@
   function guestJoin(code, name) {
     N.role = 'guest'; N.code = String(code).toUpperCase(); N.me.name = name; N.err = '';
     N.me.id = 'g' + uid();
+    N.me.pid = guestPid();
     try { N.ws = new WebSocket(RELAY + '/room/' + N.code + '?role=join&id=' + encodeURIComponent(N.me.id)); } catch (e) { N.err = L('مش قادر أتصل', 'Could not connect'); return render(); }
     var joined = false;
     N.ws.onopen = function () {
       N.open = true;
-      try { N.ws.send(JSON.stringify({ t: 'join', name: name })); } catch (e) {}
+      try { N.ws.send(JSON.stringify({ t: 'join', name: name, pid: N.me.pid })); } catch (e) {}
       N.hk = setInterval(function () { try { if (N.ws.readyState === 1) N.ws.send('{"t":"ping"}'); } catch (e) {} }, 25000);
     };
     N.ws.onmessage = function (ev) {
@@ -458,7 +926,7 @@
       var d = (m.t === 'm' && m.d) ? m.d : m;
       if (d.t === 'welcome') { joined = true; N.me.id = d.id; N.err = ''; render(); }
       else if (d.t === 'state') { joined = true; applyState(d.s); }
-      else if (d.t === 'secret') { N.mySecret = { word: d.word, imp: !!d.imp }; render(); }
+      else if (d.t === 'secret') { N.mySecret = { word: d.word, imp: !!d.imp, role: d.role || (d.imp ? 'imp' : 'crew'), twin: d.twin || '' }; render(); }
       else if (d.t === 'gwstate') { N.gwv = d.s; N.ph = 'gwplay'; render(); }
       else if (d.t === 'said') { N.says.push({ from: d.from, text: d.text }); if (N.says.length > 5) N.says.shift(); render(); }
       else if (d.t === 'deny') { N.err = L('مش مسموح تدخل الغرفة دي', 'You cannot join this room'); try { N.ws.close(); } catch (e) {} render(); }
@@ -470,7 +938,21 @@
       render();
     };
     N.ws.onerror = function () {};
-    setTimeout(function () { if (!joined && N.role === 'guest' && !N.err) { N.err = L('لسه بنحاول نوصل…', 'Still connecting…'); render(); } }, 6000);
+    /* if the room never answers, ask again instead of sitting on the connecting screen */
+    N.tries = (N.tries || 0) + 1;
+    var tries = N.tries;
+    setTimeout(function () {
+      try {
+        if (joined || N.role !== 'guest') return;
+        if (tries < 4) {
+          try { N.ws.onclose = null; N.ws.onerror = null; if (N.hk) clearInterval(N.hk); N.ws.close(); } catch (e) {}
+          guestJoin(N.code, N.me.name);
+          return;
+        }
+        N.err = L('مش قادر أوصل للغرفة', 'Cannot reach the room');
+        render();
+      } catch (e) {}
+    }, 2500);
     render();
   }
 
@@ -508,6 +990,7 @@
     return document.scrollingElement || document.documentElement;
   }
   function render() {
+    if (N.holdRender) return;   /* the bot room sets itself up behind the searching screen */
     var bx = null, keepY = 0, keepW = 0;
     try { bx = r2box(); keepY = bx ? bx.scrollTop : 0; keepW = window.scrollY || 0; } catch (e) {}
     try { renderBody(); } finally {
@@ -537,6 +1020,16 @@
     return '<div class="mpill" style="margin-bottom:2px">' + icon + label + ' · <b dir="ltr">' + esc2(N.code || '·····') + '</b></div>';
   }
   function nameOf(id) { var p = N.ps.filter(function (x) { return x.id === id; })[0]; return p ? p.name : '?'; }
+  /* a joiner with no name of their own gets a distinct one: "لاعب", then "لاعب 2",
+     "لاعب 3" ... so the lobby, the ask order, the vote and the reveal never show two
+     identical names */
+  function freeName(base) {
+    var used = N.ps.map(function (p) { return String(p.name || ''); });
+    if (used.indexOf(base) < 0) return base;
+    var i = 2;
+    while (used.indexOf(base + ' ' + i) >= 0) i++;
+    return base + ' ' + i;
+  }
 
   function playerRows() {
     return N.ps.map(function (p) {
@@ -546,6 +1039,22 @@
     }).join('');
   }
 
+  /* typing a name in the lobby renames your own seat, host or guest */
+  window.r2rename = function () {
+    var f = document.getElementById('r2my');
+    var n = f ? String(f.value || '').slice(0, 20).trim() : '';
+    if (!n) return;
+    try { store('r2name', n); } catch (e) {}
+    N.me.name = n;
+    if (N.role === 'host') {
+      for (var i = 0; i < N.ps.length; i++) { if (N.ps[i].id === N.me.id) N.ps[i].name = n; }
+      try { bcast(); } catch (e) {}
+      try { render(); } catch (e) {}
+    } else {
+      try { N.ws.send(JSON.stringify({ t: 'name', name: n })); } catch (e) {}
+      try { render(); } catch (e) {}
+    }
+  };
   function rolesOn() { return !!(N.roles && (N.roles.joker || N.roles.twin)); }
   function rolesSummary() {
     var a = [];
@@ -573,6 +1082,10 @@
   function pubBox() {
     var isHost = N.role === 'host';
     var on = !!N.pub.on;
+    /* World lists Millionaire, Guess Who and Oops rooms only, so an Imposter room has
+       nowhere to be found: no public toggle there, rather than a switch that publishes
+       a room nobody can ever see */
+    if (!pubOk(N.game)) return '';
     var out = '<div class="wrap r2set">' +
       (isHost ? '<button class="r2chip ' + (on ? 'on' : '') + '" onclick="r2pubToggle()">' +
         '<span class="ic">🌍</span><span class="tx">' + L('غرفة عامة', 'Public room') + '</span>' +
@@ -581,17 +1094,17 @@
     var mins = Math.max(0, Math.round((N.pub.until - Date.now()) / 60000));
     out += '<p class="m s">' + L('غرفة عامة', 'Public room') + ': ' + esc2(N.pub.name) + ' · ' +
       L('بتقفل بعد', 'closes in') + ' ' + mins + ' ' + L('دقيقة', 'min') + '</p>';
-    out += '<div class="wrap">' + PRESETS.slice(0, 6).map(function (p2) {
+    out += '<div class="wrap">' + presetList().map(function (p2) {
       return '<button class="chip2" onclick="r2pubSay(\'' + p2 + '\')">' + p2 + '</button>';
     }).join('') + '</div>';
     if (N.says && N.says.length) {
       out += '<div class="wrap">' + N.says.map(function (m) {
         var who = (m.from === 'h') ? L('الهوست', 'Host') : (nameOf(m.from) || '');
-        return '<span class="chip2">' + esc2(who) + ': ' + esc2(m.text) + '</span>';
+        return '<span class="chip2">' + esc2(who) + ': ' + esc2(presetShow(m.text)) + '</span>';
       }).join('') + '</div>';
     }
     out += '<div class="wrap">' +
-      [['bad', '🚩 لغة وحشة'], ['bully', '🚩 تنمر'], ['cheat', '🚩 غش'], ['other', '🚩 تاني']].map(function (r) {
+      [['bad', T4('لغة وحشة','Bad language','Langage grossier','Beleidigungen')], ['bully', T4('تنمر','Bullying','Harcèlement','Mobbing')], ['cheat', T4('غش','Cheating','Triche','Cheat')], ['other', T4('تاني','Other','Autre','Andere')]].map(function (r) {
         return '<button class="chip2" onclick="r2pubRep(\'' + r[0] + '\')">' + r[1] + '</button>';
       }).join('') + '</div>';
     var others = N.ps.filter(function (p3) { return p3.id !== N.me.id; });
@@ -608,43 +1121,57 @@
     var mine = N.ps.filter(function (p) { return p.id === N.me.id; })[0] || {};
     var readyCount = N.ps.filter(function (p) { return p.ready; }).length;
     V(head() +
-      '<p class="m">' + L('ابعت الكود لصحابك', 'Send the code to your friends') + '</p>' +
+      (isHost ? '<p class="m">' + L('ابعت الكود لصحابك', 'Send the code to your friends') + '</p>' : '') +
       '<h1 class="big" dir="ltr" style="letter-spacing:6px">' + esc2(N.code || '·····') + '</h1>' +
       '<div class="wrap">' +
-      '<button class="b g" onclick="r2share()">📲 ' + L('ابعت اللينك', 'Share link') + '</button>' +
-      '<button class="b" onclick="r2copy()">📋 ' + L('نسخ الكود', 'Copy code') + '</button>' +
-      (isHost ? '' : '<button class="b ' + (mine.ready ? '' : 'bl') + '" onclick="r2ready()">' + (mine.ready ? L('جاهز ✔', 'Ready ✔') : L('أنا جاهز', 'I am ready')) + '</button>') +
+      /* the invite is the host's: a guest gets the code to read and one thing to do */
+      (isHost
+        ? '<button class="b g" onclick="r2share()">' + (typeof ICO!=='undefined'?ICO.phone:'📲') + ' ' + L('ابعت اللينك', 'Share link') + '</button>' +
+          '<button class="b" onclick="r2copy()">📋 ' + L('نسخ الكود', 'Copy code') + '</button>'
+        : '<button class="b ' + (mine.ready ? '' : 'bl') + '" onclick="r2ready()">' + (mine.ready ? L('جاهز ✔', 'Ready ✔') : L('أنا جاهز', 'I am ready')) + '</button>') +
       '</div>' +
       '<p class="m">' + L('اللعبة', 'Game') + '</p>' +
       (isHost
         ? '<div class="wrap">' + modes().map(function (m) {
-            return '<button class="chip2 ' + (N.game === m[0] ? 'on' : '') + '" onclick="r2game(\'' + m[0] + '\')">' + modeIcon(m[0]) + modeLabelClean(m[0]) + '</button>';
+            return '<button class="chip2 ' + (N.game === m[0] ? 'on' : '') + '" onclick="r2game(\'' + m[0] + '\')">' + modeIcon(m[0]) + modeName(m[0]) + '</button>';
           }).join('') + '</div>'
-        : '<p style="font-weight:800">' + modeIcon(N.game) + modeLabelClean(N.game) + '</p>') +
+        : '<p style="font-weight:800">' + modeIcon(N.game) + modeName(N.game) + '</p>') +
       (isHost
         ? '<div class="wrap">' + cats().map(function (c) {
             return '<button class="chip2 ' + (N.cat === c ? 'on' : '') + '" onclick="r2cat(\'' + c + '\')">' + c + '</button>';
           }).join('') + '</div>' +
           '<div class="wrap r2set">' +
-            '<button class="r2chip ' + (N.diff ? 'on' : '') + '" onclick="r2diff(' + (N.diff ? 'false' : 'true') + ')">' +
-              '<span class="ic">🔀</span><span class="tx">' + L('الامبوستر ياخد كلمة مختلفة', 'Imposter gets a different word') + '</span>' +
-              '<b class="st">' + (N.diff ? L('شغال', 'On') : L('مقفول', 'Off')) + '</b></button>' +
+            (N.game === 'imp'
+              ? '<button class="r2chip ' + (N.diff ? 'on' : '') + '" onclick="r2diff(' + (N.diff ? 'false' : 'true') + ')">' +
+                  '<span class="ic">🔀</span><span class="tx">' + L('الامبوستر ياخد كلمة مختلفة', 'Imposter gets a different word') + '</span>' +
+                  '<b class="st">' + (N.diff ? L('شغال', 'On') : L('مقفول', 'Off')) + '</b></button>'
+              : '') +
             '<button class="r2chip ' + (rolesOn() ? 'on' : '') + '" onclick="r2rolesOpen()">' +
-              '<span class="ic">🎭</span><span class="tx">' + L('الأدوار', 'Roles') + '</span>' +
+              '<span class="ic">🎭</span><span class="tx">' + T4('الأدوار','Roles','Rôles','Rollen') + '</span>' +
               '<b class="st">' + rolesSummary() + '</b></button>' +
           '</div>' +
           (N.roleMenu ? rolesMenu() : '') +
-          '<p class="m s">' + (N.diff ? L('الامبوستر بيشوف كلمة تانية قريبة', 'The imposter sees a different, close word') : L('الامبوستر بيشوف «أنت برّه»', 'The imposter sees "you are out"')) + '</p>'
+          (N.game === 'imp' ? '<p class="m s">' + (N.diff ? L('الامبوستر بيشوف كلمة تانية قريبة', 'The imposter sees a different, close word') : L('الامبوستر بيشوف «أنت برّه»', 'The imposter sees "you are out"')) + '</p>' : '')
         : '<p class="m">' + L('الفئة', 'Category') + ': ' + esc2(N.cat) + '</p>' +
-          '<p class="m s">' + L('إعدادات الهوست', 'Host settings') + ': ' +
-          (N.diff ? L('كلمة مختلفة للامبوستر', 'different word for the imposter') : L('الامبوستر من غير كلمة', 'no word for the imposter')) +
-          (rolesOn() ? ' · ' + L('الأدوار', 'Roles') + ': ' + rolesSummary() : '') + '</p>') +
-      '<p class="m s">' + L('جاهزين', 'Ready') + ': ' + readyCount + ' / ' + N.ps.length + '</p>' +
+          (rolesOn() && N.game !== 'gw' ? '<p class="m s">' + L('إعدادات الهوست', 'Host settings') + ': ' + L('الأدوار', 'Roles') + ': ' + rolesSummary() + '</p>' : '')) +
+      '<div class="wrap" style="gap:6px;align-items:center"><input type="text" id="r2my" maxlength="20" value="' + esc2(N.me.name || '') + '" style="max-width:200px;text-align:center"><button class="t" onclick="r2rename()">' + T4('غيّر الاسم', 'Change name', 'Changer de nom', 'Namen ändern') + '</button></div>' +
+      '<p class="m s">' + L('جاهزين', 'Ready') + ': <span dir="ltr" style="unicode-bidi:isolate">' + readyCount + ' / ' + N.ps.length + '</span></p>' +
       pubBox() +
       playerRows() +
       (N.err ? '<p class="e">' + esc2(N.err) + '</p>' : '') +
+      (N.game === 'mil' && N.ps.length > 1
+        ? '<p class="m s">' + L('المليون بتتلعب واحد واحد — اللي مش دوره بيستنى الجولة',
+            'Millionaire runs one player at a time - everyone else waits their turn') + '</p>'
+        : '') +
+      (N.ps.length > maxP(N.game)
+        ? '<p class="m s">' + L('المود ده لـ ' + maxP(N.game) + ' لاعبين — اللي زيادة بيتفرج الجولة دي',
+            'This mode is for ' + maxP(N.game) + ' players - anyone extra watches this round') + '</p>'
+        : '') +
       (isHost ? (typeof btn === 'function' ? btn(L('ابدأ', 'Start'), 'r2start()', 'bl') : '') +
-        '<p class="m s">' + L('محتاج 3 لاعبين على الأقل', 'Needs at least 3 players') + '</p>'
+        (N.ps.length < minP(N.game)
+          ? '<p class="m s">' + L('محتاج ' + minP(N.game) + ' لاعبين على الأقل',
+              'Needs at least ' + minP(N.game) + ' players') + '</p>'
+          : '')
         : '<p class="m s">' + L('مستني الهوست يبدأ', 'Waiting for the host to start') + '</p>') +
       '<button class="t" onclick="r2leave()">' + L('خروج من الغرفة', 'Leave room') + '</button>');
   }
@@ -669,12 +1196,12 @@
     var body = seen ? cardHtml
       : '<div class="card" style="font-size:22px">' + L('دوس عشان تشوف كلمتك — وحدك', 'Tap to see your word, alone') + '</div>';
     V(head() +
-      '<p class="m">' + L('الجولة', 'Round') + ' ' + N.round + ' · ' + L('شافوا كلمتهم', 'Seen') + ': ' + (N.seenCount || 0) + ' / ' + N.ps.length + '</p>' +
+      '<p class="m">' + L('الجولة', 'Round') + ' ' + N.round + ' · ' + L('شافوا كلمتهم', 'Seen') + ': <span dir="ltr" style="unicode-bidi:isolate">' + (N.seenCount || 0) + ' / ' + N.ps.length + '</span>' + '</p>' +
       body +
       (seen && tip ? '<p class="m s" style="max-width:340px">' + tip + '</p>' : '') +
       (!seen ? '<button class="b bl" onclick="r2reveal()">' + L('اعرض كلمتي', 'Show my word') + '</button>'
         : '<button class="b" onclick="r2seen()">' + L('شفتها ✔', 'Seen it ✔') + '</button>') +
-      '<p class="m s">' + L('متبصش على موبايل حد تاني', 'Do not look at anyone else\'s phone') + '</p>');
+      '<p class="m s">' + L('متبصش على موبايل حد تاني', 'Do not look at anyone else’s phone') + '</p>');
   }
 
   function viewAsk() {
@@ -700,7 +1227,7 @@
     }).join('');
     V(head() +
       (N.tieIds ? '<p class="m">' + L('تعادل! إعادة تصويت بين المتعادلين بس', 'A tie! Re-vote between the tied players only.') + '</p>' : '') +
-      '<p class="m">' + L('صوّت', 'Vote') + ' · ' + Object.keys(N.votes).length + ' / ' + N.ps.length + '</p>' +
+      '<p class="m">' + L('صوّت', 'Vote') + ' · <span dir="ltr" style="unicode-bidi:isolate">' + Object.keys(N.votes).length + ' / ' + N.ps.length + '</span></p>' +
       '<h2 style="color:var(--red)">' + L('شاكك في مين؟', 'Who do you suspect?') + '</h2>' +
       '<div class="wrap">' + picks + '</div>' +
       (mine ? '<p class="m s">' + L('صوتك اتسجل ✔', 'Your vote is in ✔') + '</p>' : '') + rows);
@@ -719,10 +1246,24 @@
     }, 700);
   }
   function viewMil() {
+    botLater(botMilStep, 250);
     var st = null;
     try { st = window.MILROOM.state(); } catch (e) {}
     if (!st) return viewLobby();
-    var me = (N.role === 'host') ? 'h' : N.id;
+    /* a guest's id lives on N.me, not on N.id, so this used to look up undefined and
+       tell a player who was really in the round that it had started without him */
+    var me = (N.role === 'host') ? 'h' : (N.id || N.me.id);
+    /* the reveal sounds the offline screen makes: a rising one for a right answer, a
+       falling one for a wrong one. Once per question. */
+    try {
+      if (st.phase === 'rev' && N.milRev !== st.i) {
+        N.milRev = st.i;
+        var myA = st.answers ? st.answers[me] : null;
+        var right = (myA != null) && st.opts && st.opts[myA] && st.opts[myA].ok;
+        if (typeof msnd === 'function') msnd(right ? 'ok' : 'bad');
+      }
+      if (st.phase === 'q' && N.milRev !== st.i) N.milRev = -1;
+    } catch (e) {}
     if (st.phase !== 'over' && st.ids && st.ids.indexOf(me) < 0) {
       V('<div class="h">💰 ' + L('المليون بدأت من غيرك', 'Millionaire already started') + '</div>' +
         '<p class="m s">' + L('استنى الجولة الجاية، أو اطلع وارجع تاني.', 'Wait for the next round, or leave and come back.') + '</p>' +
@@ -743,6 +1284,7 @@
     bcast();
   }
   function viewOops() {
+    botLater(botOopsStep, 200);
     var st = null;
     try { st = window.OOPSROOM.state(); } catch (e) {}
     if (!st) return viewLobby();
@@ -773,17 +1315,38 @@
     (v.names || []).forEach(function (n) { if (n.id !== me) oppName = n.name; });
     var mine = chars[v.secret] ? chars[v.secret].n : '';
     var head = '<div class="mpill" style="margin-bottom:2px">🎭 ' + L('خمّن الشخصية', 'Guess Who') + ' · <b dir="ltr">' + esc2(N.code) + '</b></div>';
-    var who = '<p class="m">' + L('شخصيتك', 'Your character') + ': <b>' + esc2(mine) + '</b></p>';
+    /* the round says who it is against: the opponent's name was only visible while they
+       were asking, so at the start of a round there was no name on screen at all */
+    var who = '<p class="m">' + L('شخصيتك', 'Your character') + ': <b>' + esc2(mine) + '</b>' +
+      (oppName ? ' · ' + L('بتلعب ضد', 'against') + ' <b>' + esc2(oppName) + '</b>' : '') + '</p>';
 
     if (v.over) {
+      /* the offline trophy screen: the winner, the guess that ended it, then the two
+         characters side by side */
       var won = v.winner === me;
-      var oppChar = v.oppSecret !== null && chars[v.oppSecret] ? chars[v.oppSecret].n : '';
-      V(head + '<h1 style="color:var(--' + (won ? 'green' : 'red') + ')">' + (won ? L('كسبت! 🏆', 'You win! 🏆') : L('خسرت', 'You lost')) + '</h1>' +
-        '<p class="m">' + L('شخصية الخصم كانت', 'The other character was') + ': <b>' + esc2(oppChar) + '</b></p>' +
-        (N.role === 'host' ? (typeof btn === 'function' ? btn(L('جولة جديدة', 'New round'), 'r2start()', 'bl') : '') : '<p class="m s">' + L('مستني الهوست', 'Waiting for the host') + '</p>'));
+      var oppChar = (v.oppSecret !== null && chars[v.oppSecret]) ? chars[v.oppSecret].n : '';
+      var rev = v.revealed || {};
+      var gName = (rev.guess !== null && rev.guess !== undefined && chars[rev.guess]) ? chars[rev.guess].n : '';
+      var guesser = rev.by ? (rev.by === me ? L('انت', 'You') : esc2(nameOf(rev.by))) : '';
+      var winLine = won ? L('كسبت! 🏆', 'You win! 🏆') : (esc2(nameOf(v.winner)) + ' ' + L('كسب! 🏆', 'wins! 🏆'));
+      V('<div class="og" style="--oc:#8B5CF6;color:#fff;padding:22px 12px">' +
+        '<h1 class="big bn">🏆</h1><h2>' + winLine + '</h2>' +
+        (gName ? '<p style="font-size:14px">' + guesser + ' ' + L('خمّن', 'guessed') + ' ' + esc2(gName) + ' — ' +
+          (rev.correct ? L('تخمين صح ✔', 'correct guess ✔') : L('تخمين غلط ✘', 'wrong guess ✘')) + '</p>' : '') +
+        '</div>' +
+        '<div class="gwgs">' +
+        (gName ? '<div><small>' + L('اللي اتخمّن', 'Guessed') + '</small><div class="gwt big"><div class="f">' + gwAv(rev.guess) + '<span>' + esc2(gName) + '</span></div></div></div>' : '') +
+        '<div><small>' + T4('شخصية الخصم', 'Their character', 'Son personnage', 'Seine Figur') + '</small><div class="gwt big"><div class="f">' + gwAv(v.oppSecret) + '<span>' + esc2(oppChar) + '</span></div></div></div>' +
+        '</div>' +
+        '<div class="wrap">' + (N.role === 'host' ? (typeof btn === 'function' ? btn(L('جولة جديدة', 'New round'), 'r2start()', 'bl') : '') : '<p class="m s">' + L('مستني الهوست', 'Waiting for the host') + '</p>') + '</div>');
       return;
     }
 
+    var kept = '';
+    if (v.lastOpp && qs[v.lastOpp.qid]) {
+      kept = '<div class="gwqb">' + esc2(oppName) + ' ' + L('سأل', 'asked') + ': ' + esc2(qs[v.lastOpp.qid][1]) +
+        '<b class="' + (v.lastOpp.v ? 'y' : 'n') + '">' + (v.lastOpp.v ? L('أيوه ✔', 'Yes ✔') : L('لأ ✘', 'No ✘')) + '</b></div>';
+    }
     var body = '';
     if (v.pending && v.pending.asker !== me) {
       var q = qs[v.pending.qid];
@@ -793,25 +1356,87 @@
         '<button class="b g" onclick="r2gwAnswer(true)">' + L('نعم', 'Yes') + '</button>' +
         '<button class="b" onclick="r2gwAnswer(false)">' + L('لا', 'No') + '</button></div>';
     } else if (v.pending && v.pending.asker === me) {
-      body = '<p class="m">' + L('مستني رد', 'Waiting for the answer to') + ': <b>' + esc2(qs[v.pending.qid] ? qs[v.pending.qid][1] : '') + '</b></p>';
+      body = '<p class="m">' + esc2(oppName) + ' ' + L('بيفكر… 🤔', 'is thinking… 🤔') + '</p>' +
+        '<p class="m s">' + L('سألت', 'You asked') + ': <b>' + esc2(qs[v.pending.qid] ? qs[v.pending.qid][1] : '') + '</b></p>';
     } else if (myTurn) {
       var asked = v.asked || [];
-      var chips = qs.map(function (q, i) {
+      /* the questions come grouped by category, like the offline sheet */
+      var cats = [], byCat = {};
+      qs.forEach(function (q, i) {
+        var key = String(q[0]).split('.')[0];
+        if (!byCat[key]) { byCat[key] = []; cats.push(key); }
+        byCat[key].push(i);
+      });
+      if (!N.gwCat || !byCat[N.gwCat]) N.gwCat = cats[0];
+      var catLabel = function (key) {
+        try {
+          var c = (typeof GWC !== 'undefined' ? GWC : []).filter(function (x) { return x.id === key; })[0];
+          if (c && c.l) return c.l;
+        } catch (e) {}
+        var q0 = qs[byCat[key][0]];
+        return q0 ? String(q0[1]).split(':')[0] : key;
+      };
+      var catChips = cats.map(function (key) {
+        return '<button class="chip2 ' + (N.gwCat === key ? 'on' : '') + '" style="font-size:13px" onclick="r2gwCat(\'' + key + '\')">' + esc2(catLabel(key)) + '</button>';
+      }).join('');
+      var chips = (byCat[N.gwCat] || []).map(function (i) {
         if (asked.indexOf(i) >= 0) return '';
-        return '<button class="chip2" style="font-size:14px" onclick="r2gwAsk(' + i + ')">' + esc2(q[1]) + '</button>';
+        return '<button class="chip2" style="font-size:14px" onclick="r2gwAsk(' + i + ')">' + esc2(qs[i][1]) + '</button>';
       }).join('');
       body = '<h2>' + L('دورك — اسأل سؤال', 'Your turn - ask a question') + '</h2>' +
-        '<div class="wrap" style="max-height:38vh;overflow:auto">' + chips + '</div>';
+        '<div class="wrap" style="max-height:8vh;overflow:auto">' + catChips + '</div>' +
+        '<div class="wrap" style="max-height:30vh;overflow:auto">' + chips + '</div>';
     } else {
       body = '<p class="m">' + L('دور', 'Turn') + ': ' + esc2(oppName) + ' — ' + L('مستني', 'waiting') + '</p>';
     }
 
     var board = v.board || [];
-    var left = chars.map(function (c, i) { return board.indexOf(i) >= 0 ? '' : '<button class="chip2" style="font-size:13px;padding:6px 10px" onclick="r2gwGuess(' + i + ')">' + esc2(c.n) + '</button>'; }).join('');
-    V(head + who + body +
-      '<p class="m s">' + L('الوجوه اللي فاضلة عندك', 'Faces you still have') + ': ' + (chars.length - board.length) + '</p>' +
-      '<div class="wrap" style="max-height:26vh;overflow:auto">' + left + '</div>' +
-      '<p class="m s">' + L('دوس على شخصية لما تكون متأكد — الغلط بيخسّرك', 'Tap a character when you are sure - a wrong guess loses') + '</p>');
+    /* the same face grid the offline game draws: same art, same names, same dimming */
+    var grid = '';
+    try { grid = gwGrid('gwgrid', '').replace(/gwTap\(/g, 'r2gwTap('); } catch (e) { grid = ''; }
+    if (!grid) {
+      grid = '<div class="wrap" style="max-height:26vh;overflow:auto">' + chars.map(function (c, i) {
+        return board.indexOf(i) >= 0 ? '' : '<button class="chip2" style="font-size:13px;padding:6px 10px" onclick="r2gwTap(' + i + ')">' + esc2(c.n) + '</button>';
+      }).join('') + '</div>';
+    }
+    var offCount = 0;
+    var offs = {};
+    for (var bi = 0; bi < board.length; bi++) offs[board[bi]] = 1;
+    for (var oi in offs) { if (offs[oi]) offCount++; }
+    for (var mi in (N.gwOff || {})) { if (N.gwOff[mi] && !offs[mi]) offCount++; }
+    var bar = '';
+    if (N.gwConf != null && chars[N.gwConf]) {
+      bar = '<p style="width:100%;font-weight:800">' + L('تخمّن إنها ', 'Guess it is ') + esc2(chars[N.gwConf].n) + '؟</p>' +
+        '<button class="b g" onclick="r2gwConfirm()">' + L('تأكيد التخمين', 'Confirm guess') + '</button>' +
+        '<button class="t" onclick="r2gwGuessMode(false)">' + L('إلغاء', 'Cancel') + '</button>';
+    } else if (N.gwGuess) {
+      bar = '<p class="m s">' + L('دوس على الشخصية اللي تظن إنها شخصية خصمك', 'Tap the character you think is theirs') + '</p>' +
+        '<button class="t" onclick="r2gwGuessMode(false)">' + L('رجوع', 'Back') + '</button>';
+    } else if (myTurn) {
+      bar = '<button class="b bl" onclick="r2gwGuessMode(true)">' + L('خمّن 🎯', 'Guess 🎯') + '</button>';
+    }
+    /* the offline board, piece for piece: the coloured board, the top bar with whose turn it
+       is and your own character, the question bubble, then the full face grid */
+    var barTxt = v.over ? '' : (myTurn ? L('دورك', 'Your turn') : L('دور ', 'Turn ') + esc2(oppName));
+    V('<div class="gwb" style="background:var(--card)">' +
+      '<div class="gwh"><b>' + barTxt + '</b>' +
+      '<span class="gwme"><span class="gwmf">' + (v.secret != null ? gwAv(v.secret) : '') + '</span>' + esc2(mine) + '</span></div>' +
+      '<div id="gwq" class="gwq">' + kept + '</div>' +
+      grid +
+      '<p class="m s">' + L('الوجوه اللي فاضلة عندك', 'Faces you still have') + ': ' + (chars.length - offCount) + '</p>' +
+      (N.gwGuess ? '' : '<p class="m s">' + L('دوس على وش عشان تشيله، ودوس تاني عشان يرجعه', 'Tap a face to cross it out, tap again to bring it back') + '</p>') +
+      body + bar + '</div>' +
+      '<p class="m s">🎭 ' + L('خمّن الشخصية', 'Guess Who') + ' · <b dir="ltr">' + esc2(N.code) + '</b></p>');
+    try {
+      var mineOff = N.gwOff || {};
+      var gridEl = document.getElementById('gwgrid');
+      [].slice.call(document.querySelectorAll('#gwgrid .gwt')).forEach(function (e, k) {
+        if (offs[k] || mineOff[k]) e.classList.add('off');
+        if (N.gwGuess) e.classList.add('gs');
+      });
+      /* whose turn it is, on the board itself: the offline round tints the board per player */
+      if (gridEl) gridEl.classList.toggle('theirturn', !myTurn && !v.over);
+    } catch (e) {}
   }
 
   function viewReveal() {
@@ -840,8 +1465,8 @@
   }
 
   function viewWait() {
-    V(head() + '<p class="m">' + L('بنحاول نوصل للغرفة…', 'Connecting to the room…') + '</p>' +
-      (N.err ? '<p class="e">' + esc2(N.err) + '</p>' : '') +
+    V(head() +
+      (N.err ? '<p class="e">' + esc2(N.err) + '</p>' : '<p class="m">' + L('بنحاول نوصل للغرفة…', 'Connecting to the room…') + '</p>') +
       '<button class="b" onclick="r2Home()">' + L('رجوع', 'Back') + '</button>');
   }
 
@@ -903,7 +1528,18 @@
   function r2game(k) {
     if (N.role !== 'host') return;
     N.game = k;
-    N.err = (k === 'imp' || k === 'gw') ? '' : L('المود ده لسه مش متوصل في المعاينة — اختار الإمبوستر أو خمّن الشخصية', 'This mode is not wired into the preview yet - pick the imposter or Guess Who');
+    /* all four modes start a round; the old "not wired into the preview" line was
+       still telling hosts that Oops and Millionaire do not work */
+    N.err = '';
+    /* a public room is listed under the game it is playing: re-publish on every change,
+       or the World filter keeps hiding it under the tag it was first opened with.
+       Imposter has no World, so switching to it takes the room off the list. */
+    try {
+      if (N.pub && N.pub.on) {
+        if (N.game === 'imp') pubSet(false, '');
+        else lobbyOpen(N.code, N.pub.name, N.ps.length, N.game);
+      }
+    } catch (e) {}
     beep(520, 0.05); buzz(8); bcast();
   }
   function r2cat(c) { if (N.role !== 'host') return; N.cat = c; beep(500, 0.05); buzz(8); bcast(); }
@@ -923,6 +1559,27 @@
     N.err = '';
     beep(540, 0.05); buzz(8); bcast();
   }
+  /* tapping a face: cross it out (the player's own marks, never the result), or in
+     guess mode pick it and ask for confirmation, the way the offline round does */
+  window.r2gwTap = function (i) {
+    if (!N.gw || N.gw.over) return;
+    if (N.gwGuess) { N.gwConf = i; render(); return; }
+    if (!N.gwOff) N.gwOff = {};
+    if (N.gwOff[i]) delete N.gwOff[i]; else N.gwOff[i] = 1;
+    beep(520, 0.03); buzz(6);
+    render();
+  };
+  window.r2gwCat = function (k) { N.gwCat = k; render(); };
+  window.r2gwGuessMode = function (on) {
+    N.gwGuess = !!on;
+    if (!on) N.gwConf = null;
+    render();
+  };
+  window.r2gwConfirm = function () {
+    var i = N.gwConf;
+    N.gwGuess = false; N.gwConf = null;
+    if (i != null) r2gwGuess(i);
+  };
   function r2gwAsk(qid) {
     if (N.role === 'host') gwAsk('h', qid); else guestSend({ t: 'gwq', qid: qid });
   }
@@ -943,6 +1600,7 @@
   function r2leave() {
     try { if (N.pub.on) { lobbyClose(N.code); N.pub = { on: false, name: '', until: 0 }; } } catch (e) {}
     try { if (N.pubT) { clearInterval(N.pubT); N.pubT = null; } } catch (e) {}
+    try { if (N.botWatch) { clearInterval(N.botWatch); N.botWatch = null; } } catch (e) {}
     r2Home();
   }
   function r2Home() {
@@ -959,7 +1617,18 @@
   window.r2game = r2game; window.r2cat = r2cat; window.r2diff = r2diff;
   window.r2rolesOpen = r2rolesOpen; window.r2role = r2role; window.r2rolesAll = r2rolesAll;
   window.r2copy = r2copy; window.r2share = r2share; window.r2leave = r2leave; window.r2Home = r2Home;
-  window.r2pubToggle = function () { if (N.role !== 'host') return; var names = ['غرفة الشلة', 'غرفة سريعة', 'غرفة الضحك', 'غرفة التحدي', 'غرفة الأصحاب', 'غرفة الليل']; pubSet(!N.pub.on, N.pub.name || names[Math.floor(Math.random() * names.length)]); };
+  window.r2pubToggle = function () {
+    if (N.role !== 'host') return;
+    var names = (function () {
+      try {
+        if (LANG4 === 'fr') return ['Salon de la bande', 'Salon rapide', 'Salon des rires', 'Salon défi', 'Salon des amis', 'Salon de nuit'];
+        if (LANG4 === 'de') return ['Crew-Raum', 'Schneller Raum', 'Lachraum', 'Herausforderungs-Raum', 'Freundes-Raum', 'Nachtraum'];
+        if (LANG4 !== 'ar') return ['Squad room', 'Quick room', 'Laugh room', 'Challenge room', 'Friends room', 'Night room'];
+      } catch (e) {}
+      return ['غرفة الشلة', 'غرفة سريعة', 'غرفة الضحك', 'غرفة التحدي', 'غرفة الأصحاب', 'غرفة الليل'];
+    })();
+    pubSet(!N.pub.on, N.pub.name || names[Math.floor(Math.random() * names.length)]);
+  };
   window.r2pubSay = function (t2) { pubSay(t2); };
   window.r2pubRep = function (r) { pubReport(r); try { if (window.JZ2) JZ2.cue('coin'); } catch (e) {} };
   window.r2pubBlock = function (id) { pubBlock(id); };
@@ -967,7 +1636,7 @@
 
   /* ------------------------------------------------------------ public rooms */
   function lobbyOpen(code, name, count, game) {
-    try { fetch(LOBBY + '/lobby/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code, name: name, count: count, game: game || 'mil' }) }).catch(function () {}); } catch (e) {}
+    try { fetch(LOBBY + '/lobby/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code, name: name, count: count, game: game || N.game || 'imp' }) }).catch(function () {}); } catch (e) {}
   }
   function lobbyBeat(code, count) {
     try { fetch(LOBBY + '/lobby/beat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code, name: '', count: count }) }).catch(function () {}); } catch (e) {}
@@ -975,6 +1644,30 @@
   function lobbyClose(code) {
     try { fetch(LOBBY + '/lobby/close', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code }) }).catch(function () {}); } catch (e) {}
   }
+  /* Register the room in the lobby and confirm it is actually listed. A write the
+     relay drops on the first press would otherwise leave a room that looks public
+     but is invisible to everybody else, so the press retries on its own instead of
+     asking the host to toggle twice. */
+  function lobbyHas(rooms, code) {
+    for (var i = 0; i < rooms.length; i++) { if (rooms[i] && rooms[i].code === code) return true; }
+    return false;
+  }
+  function pubOpenNow(tries) {
+    tries = tries || 0;
+    if (!N.pub || !N.pub.on || N.role !== 'host') return;
+    lobbyOpen(N.code, N.pub.name, N.ps.length, N.game);
+    setTimeout(function () {
+      if (!N.pub || !N.pub.on || N.role !== 'host') return;
+      lobbyList(function (rooms) {
+        if (!N.pub || !N.pub.on || N.role !== 'host') return;
+        if (lobbyHas(rooms, N.code)) return;
+        if (tries < 2) { pubOpenNow(tries + 1); return; }
+        /* still not listed: the relay is not taking writes right now. The 20s
+           heartbeat re-registers on its own, so the host does nothing. */
+      });
+    }, 900 + tries * 500);
+  }
+
   function lobbyReport(code, reason) {
     try { fetch(LOBBY + '/lobby/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code, reason: reason }) }).catch(function () {}); } catch (e) {}
   }
@@ -1003,6 +1696,15 @@
       try {
         if (!N.pub.on) return;
         if (Date.now() > N.pub.until) { N.pub.on = false; try { lobbyClose(N.code); } catch (e) {} try { r2leave(); } catch (e) {} return; }
+        /* every third beat, make sure the room is still in the listing: a dropped
+           registration heals without the host noticing anything */
+        N.beatN = (N.beatN || 0) + 1;
+        if (N.beatN % 3 === 0) {
+          lobbyList(function (rooms) {
+            if (!N.pub.on || N.role !== 'host') return;
+            if (!lobbyHas(rooms, N.code)) lobbyOpen(N.code, N.pub.name, N.ps.length, N.game);
+          });
+        }
         lobbyBeat(N.code, N.ps.length);
       } catch (e) {}
     }, 20000);
@@ -1011,9 +1713,10 @@
   /* the host makes the room public, or takes it back to private */
   function pubSet(on, name) {
     if (N.role !== 'host') return;
+    if (on && !pubOk(N.game)) return;
     if (!N.pub) N.pub = { on: false, name: '', until: 0 };
     N.pub = { on: !!on, name: on ? (name || N.pub.name || 'غرفة') : '', until: on ? (Date.now() + PUB_MAX) : 0 };
-    if (on) lobbyOpen(N.code, N.pub.name, N.ps.length, N.game); else lobbyClose(N.code);
+    if (on) pubOpenNow(0); else lobbyClose(N.code);
     pubTick();
     bcast();
   }
@@ -1064,10 +1767,13 @@
   try {
     var q = new URLSearchParams(location.search).get('room');
     if (q) setTimeout(function () {
-      // a link with a code joins straight away instead of pre-filling and waiting for a tap
+      // a link with a code joins straight away, but only with a name this device typed
       var nm = '';
-      try { nm = JSON.parse(localStorage.getItem('isq_name') || '""') || ''; } catch (e) {}
-      if (!nm) nm = ar() ? 'لاعب' : 'Player';
+      try { nm = store('r2name') || JSON.parse(localStorage.getItem('isq_name') || '""') || ''; } catch (e) {}
+      /* with no name saved here, the room screen opens with the code already filled so the
+         player types a name first: auto-joining with nothing put every link guest in the
+         room as "لاعب"/"Player" and the seat kept that name for the rest of the round */
+      if (!nm) { try { roomsHome(); } catch (e) {} return; }
       try { guestJoin(q, nm); } catch (e) { roomsHome(); }
     }, 700);
   } catch (e) {}

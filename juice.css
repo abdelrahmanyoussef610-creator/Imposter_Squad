@@ -2,7 +2,7 @@
    Loaded after anim.css. Everything here is decorative and short (<= .6s) so rounds stay fast. */
 
 /* ---------- screen transition ---------- */
-@keyframes jzFade{from{opacity:.25}to{opacity:1}}
+@keyframes jzFade{from{transform:translateY(4px)}to{transform:none}}
 #app.jz-in>*{animation:jzFade .18s ease-out both}
 
 /* ---------- card flip on word reveal ---------- */
@@ -12,7 +12,7 @@
   100%{transform:none;opacity:1}
 }
 @keyframes jzSheen{from{transform:translateX(-130%)}to{transform:translateX(130%)}}
-.card.jz-flip{position:relative;overflow:hidden;transform-origin:50% 50%;animation:jzFlip .42s cubic-bezier(.2,.85,.25,1) both;will-change:transform,opacity}
+.card.jz-flip{position:relative;overflow:hidden;transform-origin:50% 50%;animation:jzFlip .42s cubic-bezier(.2,.85,.25,1) both}
 .card.jz-flip::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(100deg,transparent 32%,rgba(255,255,255,.42) 50%,transparent 68%);
   transform:translateX(-130%);animation:jzSheen .58s ease-out .05s both}
@@ -65,7 +65,7 @@
   75%{transform:translate(-1px,-1px) rotate(-1deg)}
 }
 #app .bomb.jz-hot{animation:jzShake .16s linear infinite}
-#app .bomb.jz-hot svg{filter:drop-shadow(0 0 10px rgba(216,67,43,.85))}
+#app .bomb.jz-hot svg{}
 
 /* ---------- confetti ---------- */
 .jzc{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:65}

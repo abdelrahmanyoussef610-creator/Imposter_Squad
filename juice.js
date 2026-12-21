@@ -171,7 +171,34 @@
   }
 
   try {
-    new MutationObserver(function () { enter(); }).observe(app, { childList: true });
+    /* A render of the same screen replaces the app's blocks but keeps them the same kind;
+       a real screen change swaps them. Compare that block list, so a toast, a timer tick,
+       a vote count or a chat line never replays the entrance fade, and only moving to a
+       different screen does. The 120ms guard is a second line of defence. */
+    function screenSig() {
+      try {
+        var a = document.getElementById('app');
+        if (!a) return '';
+        var out = [];
+        for (var i = 0; i < a.children.length; i++) {
+          var c = a.children[i];
+          var cn = String(c.className || '');
+          if (cn === 'pvtag' || cn === 'up' || cn.indexOf('jz2-') === 0) continue;
+          out.push(c.tagName + '.' + cn);
+        }
+        return out.join('>');
+      } catch (e) { return ''; }
+    }
+    var lastSig = screenSig(), lastEnter = 0;
+    new MutationObserver(function () {
+      var sig = screenSig();
+      if (sig === lastSig) return;
+      var now = Date.now();
+      lastSig = sig;
+      if (now - lastEnter < 120) return;
+      lastEnter = now;
+      enter();
+    }).observe(app, { childList: true });
   } catch (e) {}
 
   /* ------------------------------------------------------------------ vote tally */

@@ -3,7 +3,18 @@
    the prize grows with the round and the highest total wins. */
 (function () {
   'use strict';
-  function L(a, e) { try { return (typeof LANG4 !== 'undefined' && LANG4 !== 'ar') ? e : a; } catch (x) { return a; } }
+  /* French and German come from the game dictionary when it has the Arabic string; the
+     English fallback is only for a string the dictionary does not carry yet */
+  function L(a, e) {
+    try {
+      if (LANG4 === 'ar') return a;
+      var m = (typeof MAPSEL === 'function') ? MAPSEL() : null;
+      if (m && m[a] !== undefined && m[a] !== '') return m[a];
+      return e;
+    } catch (x) { return a; }
+  }
+  /* same shape as the global T4, kept local so this file never depends on load order */
+  function TL4(a, e, f, d) { try { return LANG4 === 'ar' ? a : (LANG4 === 'fr' ? (f || e) : (LANG4 === 'de' ? (d || e) : e)); } catch (x) { return a; } }
   function RN() { try { return window.R2DEBUG || {}; } catch (e) { return {}; } }
   function nameOf(id) { try { return (RN().ps || []).filter(function (p) { return p.id === id; })[0].name; } catch (e) { return '?'; } }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -43,7 +54,7 @@
     M.answers = {};
     M.phase = 'q';
     M.deadline = Date.now() + 25000;
-    M.msg = L('السؤال ', 'Question ') + (M.i + 1) + ' / ' + M.qs.length;
+    M.msg = TL4('السؤال ', 'Question ', 'Question ', 'Frage ') + '<span dir="ltr" style="unicode-bidi:isolate">' + (M.i + 1) + ' / ' + M.qs.length + '</span>';
   }
   function answer(id, i) {
     if (!M || M.phase !== 'q') return false;
@@ -90,10 +101,18 @@
     var q = (M.qs || [])[M.i] || {};
     var meId = RN().role === 'host' ? 'h' : (RN().me || {}).id;
     var answered = M.answers[meId] != null;
-    var head = '<div class="mpill" style="margin-bottom:6px">💰 ' + L('المليون', 'Millionaire') + ' · <b dir="ltr">' + String(RN().code || '') + '</b></div>';
+    /* the offline question screen: a header of pills, the draining clock, then the question
+       card with its picture inside. The room screen now uses the same pieces. */
+    var head = '<div class="mhd"><span class="mpill">' + String(nameOf(meId) || '') + '</span>' +
+      '<span class="mpill">💰 ' + fmt(PRIZE[Math.min(PRIZE.length - 1, M.i)]) + '</span></div>' +
+      '<p class="m s" style="margin:-4px 0 8px">💰 ' + L('المليون', 'Millionaire') + ' · <b dir="ltr">' + String(RN().code || '') + '</b></p>';
     if (M.phase === 'over') {
-      var rows = M.ids.slice().sort(function (a, b) { return M.scores[b] - M.scores[a]; }).map(function (id) {
-        return '<div class="row" style="font-size:15px"><b>' + nameOf(id) + '</b><span>' + fmt(M.scores[id]) + ' · ' + M.ok[id] + '/' + M.qs.length + '</span></div>';
+      var sorted = M.ids.slice().sort(function (a, b) { return M.scores[b] - M.scores[a]; });
+      var top = sorted.length ? M.scores[sorted[0]] : 0;
+      var medals = ['🥇', '🥈', '🥉'];
+      var rows = sorted.map(function (id, i) {
+        var med = (top > 0 && (i < 3 || M.scores[id] === top)) ? (M.scores[id] === top ? medals[0] : (medals[i] || '')) : '';
+        return '<div class="row" style="font-size:15px"><b>' + (med ? med + ' ' : '') + nameOf(id) + '</b><span>' + fmt(M.scores[id]) + ' · ' + TL4('صح ', 'correct ', 'bonnes ', 'richtig ') + M.ok[id] + ' / ' + M.qs.length + '</span></div>';
       }).join('');
       return head + '<h1 style="color:var(--green)">' + M.msg + '</h1>' + rows +
         (RN().role === 'host' ? (typeof btn === 'function' ? btn(L('جولة جديدة', 'New round'), 'r2start()', 'bl') : '') : '<p class="m s">' + L('مستني الهوست', 'Waiting for the host') + '</p>');
@@ -106,13 +125,24 @@
         if (o.ok) cls += ' ok';
         else if (M.answers[meId] === k) cls += ' no';
       } else if (answered) dis = ' disabled';
-      return '<button class="' + cls + '"' + dis + ' onclick="r2mAns(' + k + ')"><b>' + 'أبجد'[k] + '</b><span>' + String(o.t) + '</span></button>';
+      return '<button class="' + cls + '"' + dis + ' onclick="r2mAns(' + k + ')"><b>' + 'أبجد'[k] + '</b><span>' + ((typeof qr === 'function') ? qr((typeof ctry === 'function') ? ctry(String(o.t)) : String(o.t)) : String(o.t)) + '</span></button>';
     }).join('');
-    var tm = M.phase === 'q' ? '<p class="m">⏱ ' + left() + 's · 💰 ' + fmt(PRIZE[Math.min(PRIZE.length - 1, M.i)]) + '</p>' : '';
-    var who = '<p class="m s">' + M.ids.filter(function (id) { return M.answers[id] != null; }).length + ' / ' + M.ids.length + ' ' + L('جاوبوا', 'answered') + '</p>';
-    return head + '<p class="m">' + M.msg + '</p>' + tm +
-      '<div class="mq"><p>' + String(q.q || '') + '</p></div>' +
-      '<div class="mopts">' + opts + '</div>' + who +
+    /* the clock is a bar that drains, the way the offline question screen shows it */
+    var tm = '';
+    if (M.phase === 'q') {
+      var lf = left();
+      var pct = Math.max(0, Math.min(100, Math.round(lf / 25 * 100)));
+      /* the prize already sits in the header pill, exactly as the offline screen shows it */
+      tm = '<div class="mtm' + (lf <= 7 ? ' hot' : '') + '"><div class="mbar"><i id="mbi" style="width:' + pct + '%"></i></div><b id="mtn">' + lf + '</b></div>';
+    }
+    var who = '<p class="m s"><span dir="ltr" style="unicode-bidi:isolate">' + M.ids.filter(function (id) { return M.answers[id] != null; }).length + ' / ' + M.ids.length + '</span> ' + TL4('جاوبوا', 'answered', 'ont répondu', 'haben geantwortet') + '</p>';
+    return head + tm +
+      '<div class="mq">' +
+      ((q.flag && typeof FLAGS !== 'undefined' && FLAGS[q.flag]) ? '<div class="mfl"><svg viewBox="0 0 90 60">' + FLAGS[q.flag] + '</svg></div>' : (q.emoji ? '<div class="mem">' + String(q.emoji) + '</div>' : '')) +
+      '<p>' + ((typeof qr === 'function') ? qr(String(q.q || '')) : String(q.q || '')) + '</p></div>' +
+      /* the letter circle sits at the right edge on Arabic, exactly like the offline screen:
+         the room wrapper is not RTL, so the options say it themselves */
+      '<div class="mopts" dir="' + (LANG4 === 'ar' ? 'rtl' : 'ltr') + '">' + opts + '</div>' + who +
       (M.phase === 'rev' ? (RN().role === 'host' ? (typeof btn === 'function' ? btn(L('التالي', 'Next'), 'r2mNext()', 'bl') : '') : '<p class="m s">' + L('مستني الهوست', 'Waiting for the host') + '</p>') : '');
   }
 

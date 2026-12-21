@@ -5,14 +5,10 @@
 #app.jz2-lite{animation-duration:.12s}
 #app.jz-in{animation:none!important}
 @keyframes jz2inF{
-  from{opacity:.25;transform:translate3d(14px,0,0) scale(.994)}
-  60%{opacity:1}
-  to{opacity:1;transform:none}
+  from{transform:translate3d(14px,0,0) scale(.994)}to{transform:none}
 }
 @keyframes jz2inB{
-  from{opacity:.25;transform:translate3d(-14px,0,0) scale(.994)}
-  60%{opacity:1}
-  to{opacity:1;transform:none}
+  from{transform:translate3d(-14px,0,0) scale(.994)}to{transform:none}
 }
 /* the thin accent line that sweeps once per screen change */
 #app .jz2-line,.jz2-line{position:fixed;left:0;right:0;top:0;z-index:9997;height:2px;border-radius:2px;
@@ -21,8 +17,8 @@
 @keyframes jz2line{0%{transform:scaleX(0);opacity:0}25%{opacity:.9}100%{transform:scaleX(1);opacity:0}}
 
 /* every control answers a touch */
-.jz2-press{animation:jz2press .22s ease-out both}
-@keyframes jz2press{0%{transform:scale(1)}35%{transform:scale(.955)}100%{transform:scale(1)}}
+.jz2-press{animation:jz2press .13s ease-out both}
+@keyframes jz2press{0%{transform:scale(1)}45%{transform:scale(.96)}100%{transform:scale(1)}}
 
 /* a drawn card lifts off the pile and settles */
 .card.jz2-lift{animation:jz2lift .5s cubic-bezier(.2,.9,.25,1) both}

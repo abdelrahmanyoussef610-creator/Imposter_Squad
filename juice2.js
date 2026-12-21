@@ -139,14 +139,26 @@
     } catch (e) {}
   }
 
-  var lastFirst = null;
+  var lastSig = null;
+  function screenSig2() {
+    try {
+      var a = document.getElementById('app'); if (!a) return '';
+      var out = [];
+      for (var i = 0; i < a.children.length; i++) {
+        var c = a.children[i], cn = String(c.className || '');
+        if (cn === 'pvtag' || cn === 'up' || cn.indexOf('jz2-') === 0) continue;
+        out.push(c.tagName + '.' + cn);
+      }
+      return out.join('>');
+    } catch (e) { return ''; }
+  }
   function screenIn() {
     if (!app) return;
-    // a child inserted into the same screen (a tally, a toast row) is not a new screen
+    /* only a real screen change fades: a tally, a toast or a dev-panel line is not one */
     try {
-      var f = app.firstElementChild;
-      if (f && f === lastFirst) return;
-      lastFirst = f;
+      var sig = screenSig2();
+      if (sig === lastSig) return;
+      lastSig = sig;
     } catch (e) {}
     try { app.classList.remove('jz-in'); } catch (e) {}
     if (animOff()) return;
@@ -338,19 +350,25 @@
      from the same links in the chosen language instead of regex-translating it. */
   function syncFooter() {
     try {
+      /* the game already knows every language the footer needs (Arabic, English, French,
+         German). This used to treat "not Arabic" as English, so French and German pages
+         got the English links. Use the game's own footer when it is there. */
+      if (typeof footLang === 'function') { footLang(); return; }
       var f = document.querySelector('footer');
       if (!f) return;
       var en = true;
       try { en = (typeof LANG4 !== 'undefined') ? (LANG4 !== 'ar') : true; } catch (e) { en = true; }
       var html = en
-        ? '<a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a> · ' +
+        ? '<a href="privacy.html">Privacy Policy</a>&nbsp;· <a href="terms.html">Terms of Use</a> · ' +
           '<a href="https://abdelrahmanyoussef610-creator.github.io/" rel="me">Abdelrahman Youssef</a> · ' +
-          '<a href="https://www.tiktok.com/@imposter_squad" rel="me">TikTok</a>' +
+          '<a href="https://www.tiktok.com/@imposter_squad" rel="me">TikTok</a>&nbsp;· ' +
+          '<a href="https://last-site-check.pages.dev/abdelrahmanyoussef610/">Browser tools</a>' +
           '<p style="font-size:12px;line-height:1.6;opacity:.7;margin:10px 0 0">© 2026 Abdelrahman Youssef — All rights reserved. ' +
           'The game and its code are the property of Abdelrahman Youssef.</p>'
-        : '<a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">الشروط والأحكام</a> · ' +
+        : '<a href="privacy.html">سياسة الخصوصية</a>&nbsp;· <a href="terms.html">الشروط والأحكام</a> · ' +
           '<a href="https://abdelrahmanyoussef610-creator.github.io/" rel="me">عبد الرحمن يوسف</a> · ' +
-          '<a href="https://www.tiktok.com/@imposter_squad" rel="me">TikTok</a>' +
+          '<a href="https://www.tiktok.com/@imposter_squad" rel="me">TikTok</a>&nbsp;· ' +
+          '<a href="https://last-site-check.pages.dev/abdelrahmanyoussef610/">أدوات تعمل في المتصفح</a>' +
           '<p style="font-size:12px;line-height:1.6;opacity:.7;margin:10px 0 0">© 2026 عبد الرحمن يوسف — جميع الحقوق محفوظة. ' +
           'اللعبة وكودها ملك عبد الرحمن يوسف.</p>';
       if (f.innerHTML !== html) f.innerHTML = html;

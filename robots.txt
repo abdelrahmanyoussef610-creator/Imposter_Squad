@@ -37,4 +37,4 @@ Allow: /
 User-agent: YouBot
 Allow: /
 
-Sitemap: https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/sitemap.xml
+Sitemap: https://impostersquad.pages.dev/sitemap.xml

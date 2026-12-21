@@ -5,8 +5,8 @@ window.ME=ME;
 const tr=s=>ME[s]||s;window.MILTR=tr;
 const _q=window.milQ;
 window.milQ=function(){_q.apply(this,arguments);if(!E())return;try{
- const p=document.querySelector('.mq p');if(p&&MQ.cur)p.textContent=tr(MQ.cur.q.q);
- MQ.opts.forEach((o,i)=>{const b=document.getElementById('mo'+i);if(!b)return;const s=b.querySelector('span');if(s)s.textContent=tr(o.t);const l=b.querySelector('b');if(l)l.textContent='ABCD'[i]});
+ const p=document.querySelector('.mq p');if(p&&MQ.cur)p.textContent=(typeof qtr==='function'?qtr(tr(MQ.cur.q.q)):tr(MQ.cur.q.q));
+ MQ.opts.forEach((o,i)=>{const b=document.getElementById('mo'+i);if(!b)return;const s=b.querySelector('span');if(s)s.textContent=(typeof ctry==='function'?ctry(tr(o.t)):tr(o.t));const l=b.querySelector('b');if(l)l.textContent='ABCD'[i]});
  document.querySelectorAll('.mfl svg').forEach(s=>s.setAttribute('aria-label','Country flag'));
 }catch(e){}};
 const _s=window.milSetup;
