@@ -3,7 +3,11 @@ button,.b,.ob,.mo,.lv,.hm-cta,.hm-card,.hm-acct,.hmw-g,.hmw-guest{transition:tra
 @media (hover:hover){
 button:not(:disabled):hover,.b:not(:disabled):hover,.ob:hover,.mo:hover,.hm-cta:hover,.hm-card:hover,.hm-acct:hover,.hmw-g:hover,.hmw-guest:hover{transform:translateY(-3px) scale(1.03);filter:brightness(1.08)}
 }
-button:not(:disabled):active,.b:not(:disabled):active,.ob:active,.mo:active,.hm-cta:active,.hm-card:active,.hm-acct:active,.hmw-g:active,.hmw-guest:active{transform:scale(.94);filter:brightness(.95);transition-duration:.07s}
+/* The press state used to change transform AND filter at once. On Android a filter on a
+   transformed element forces the inline SVG inside it to be re-rasterised mid-gesture, and
+   the icon under the finger drops out for a frame while you drag across the home icons.
+   The press keeps the scale, which is the feedback, and drops the filter. */
+button:not(:disabled):active,.b:not(:disabled):active,.ob:active,.mo:active,.hm-cta:active,.hm-card:active,.hm-acct:active,.hmw-g:active,.hmw-guest:active{transform:scale(.94);transition-duration:.07s}
 .b.g,.b.bl,.hm-cta{position:relative;overflow:hidden}
 .b.g::after,.b.bl::after,.hm-cta::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);pointer-events:none;animation:btnshine 3.5s ease-in-out 2}
 @keyframes btnshine{0%,60%{left:-70%}100%{left:130%}}

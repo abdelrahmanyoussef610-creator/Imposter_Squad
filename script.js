@@ -704,7 +704,7 @@ function adReward(name,onReward){
 const EN={
 'جغرافيا':'Geography','من سيربح المليون':'Who Wants to Be a Millionaire','المليون':'Millionaire','جاوب صح، اجمع أكتر، واوصل للمليون!':'Answer right, earn more, and reach the million!','المواضيع':'Topics','الصعوبة':'Difficulty','عدد الأسئلة لكل لاعب':'Questions per player','📈 متدرج (من عادي لاكستريم)':'📈 Ladder (normal to extreme)','🟢 عادي':'🟢 Normal','🟡 صعب':'🟡 Hard','🔴 اكستريم':'🔴 Extreme','ثقافة عامة':'General knowledge','كورة':'Football','أعلام الدول':'Country flags','أضف لاعب واحد على الأقل':'Add at least one player','جاهز':'Ready','التالي':'Next','النتيجة النهائية':'Final results','إجابة صحيحة!':'Correct!','إجابة غلط':'Wrong answer','انتهى الوقت!':"Time's up!",'خمّن الدولة من العلم':'Guess the country from the flag','محدش جاوب صح المرة دي':'Nobody got one right this time','فازوا!':'win!','فاز!':'wins!','تغيير الإعدادات':'Change settings','أعطِ الهاتف إلى':'Hand the phone to',
 'في دورك اسحب كارت، وبعدين اضغط على البيدق المضيء اللي عايز تحرّكه. لو فيه حركة واحدة بس بتتنفذ لوحدها.':'On your turn draw a card, then tap the glowing pawn you want to move. If only one move is possible it plays by itself.',
-'اختار شخصية، واسأل أسئلة عن شخصية خصمك، وشيل الوجوه اللي مش مطابقة. أول واحد يخمّن شخصية خصمه يكسب!':"Pick a character, ask about your opponent's character, and flip away the faces that don't match. First to guess it wins!",
+'اختار شخصية، واسأل أسئلة عن شخصية خصمك، وشيل الوجوه اللي مش مطابقة. أول واحد يخمّن شخصية خصمه يكسب!':"Pick a character, ask questions about your opponent's character, and tap the faces that don't match to cross them out. First to guess wins!",
 'اسحب كروت وحرّك بيادقك حول اللوحة. رجّع بيادق الخصوم للبيت، وأول واحد يوصّل كل بيادقه للقلعة يفوز!':"Draw cards and move your pawns around the board. Send opponents' pawns home. First to get every pawn into the castle wins!",
 'الزحاليق: لو وقفت على أول زحليقة لونها مش لونك بتنزلق لآخرها، وأي بيدق عليها بيرجع للبيت':"Slides: land on the first tile of a slide that isn't your color and you slide to its end; any pawn on it goes home",
 'بدّل مكان بيدقك مع بيدق لخصم على المسار':"Swap your pawn's place with an opponent's pawn on the track",
@@ -856,9 +856,13 @@ const qt=s=>{const k=String(s);const e=EN[k];return '\u0001'+esc(e||k)+'\u0002'}
    must not be added at all or they show up as little bracket glyphs around the text */
 const qr=s=>TRON()?('\u0001'+esc(String(s))+'\u0002'):esc(String(s));
 const MEN=()=>window.ME||{};
-const mtxt=s=>{const e=MEN()[String(s)];return e?'\u0001'+esc(e)+'\u0002':qt(s)};
+/* Arabic is the language the quiz banks are written in. These two helpers used to swap in
+   the English dictionary entry whenever one existed, in every language, which is why the
+   football, flags and film packs showed English questions and English answers inside an
+   Arabic screen while the general pack (no English entries) stayed Arabic. */
+const mtxt=s=>{if(LANG4==='ar')return esc(String(s));const e=MEN()[String(s)];return e?'\u0001'+esc(e)+'\u0002':qt(s)};
 const mall=a=>a.every(function(t){return !!MEN()[t]});
-const mopt=(a,i,t,enA,allEN)=>enA?esc(enA[i]):(mall(a)?esc(MEN()[t]):(allEN?qt(t):qr(t)));
+const mopt=(a,i,t,enA,allEN)=>{if(LANG4==='ar')return esc(String(t));return enA?esc(enA[i]):(mall(a)?esc(MEN()[t]):(allEN?qt(t):qr(t)))};
 const trP=t=>t.split(/(\u0001[^\u0002]*\u0002)/).map(x=>x[0]==='\u0001'?x:trT(x)).join('');
 Object.assign(EN,{'__x':'__x'});
 const TRH=h=>{h=TRH0(h);return h.replace(/[\u0001\u0002]/g,'')};
@@ -1063,13 +1067,13 @@ const ICO=(function(){
    same so the translation lookups keep working, only the leading emoji is swapped */
 const ICO_DOT=function(c){return '<span style="display:inline-block;width:.62em;height:.62em;border-radius:50%;background:'+c+';vertical-align:-0.02em"></span>';};
 const icoText=function(t){return String(t==null?'':t).replace(/^(\u{1F4C8}|\u{1F7E2}|\u{1F7E1}|\u{1F534})\s*/u,function(m,e){return ICO.of(e)+' ';});};
-const BOTI='<svg class="bi viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5V6"/><circle cx="12" cy="2.6" r="1.1" fill="currentColor" stroke="none"/><rect x="4.5" y="7" width="15" height="12" rx="5"/><circle cx="9.3" cy="12.2" r="1.15" fill="currentColor" stroke="none"/><circle cx="14.7" cy="12.2" r="1.15" fill="currentColor" stroke="none"/><path d="M9.5 15.6c.8.7 1.6 1 2.5 1s1.7-.3 2.5-1"/></svg>';
+const BOTI='<svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5V6"/><circle cx="12" cy="2.6" r="1.1" fill="currentColor" stroke="none"/><rect x="4.5" y="7" width="15" height="12" rx="5"/><circle cx="9.3" cy="12.2" r="1.15" fill="currentColor" stroke="none"/><circle cx="14.7" cy="12.2" r="1.15" fill="currentColor" stroke="none"/><path d="M9.5 15.6c.8.7 1.6 1 2.5 1s1.7-.3 2.5-1"/></svg>';
 let HB=[],HBT=0;
 const HBQ=[['قواعد الامبوستر','Imposter rules'],['النقاط','Scoring'],['الكوينز','Coins'],['الأصحاب','Friends'],['خمّن الشخصية','Guess the Character'],['مين عمل اللعبة؟','Who made the game?']];
 function helpBot(){
   V.h=1;HB=[];clearTimeout(HBT);try{HELPBOT&&HELPBOT.reset&&HELPBOT.reset()}catch(e){}
   const en=LANG==='en';
-  V(`<div class="hbw"><div class="hbh"><span class="hba">${BOTI}</span><div><b>كاثرين 🤖</b><small>اسألني عن اللعبة أو أي حاجة تانية</small></div></div><div class="hbl" id="chat"></div><button class="hbdn" id="hbdn" onclick="hbDown()" aria-label="رسائل جديدة"><span class="hbdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="hbdnl">رسائل جديدة</span></button><div class="hbq" id="hbq">${HBQ.map(q=>`<button class="hbchip" data-q="${esc(q[en?1:0])}">${esc(q[en?1:0])}</button>`).join('')}</div><div class="hbc"><textarea id="hbin" rows="1" maxlength="120" placeholder="اسأل عن اللعبة…"></textarea><button class="hbs hbdict" id="hbv" type="button" onclick="hbVoice()" aria-label="رسالة صوتية" aria-pressed="false"><span class="hbmic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><span class="hbbars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><button class="hbs" onclick="hbSend()" aria-label="أرسل">↑</button></div></div>`+back('رجوع','home()'));
+  V(`<div class="hbw"><div class="hbh"><button class="up hbbk" onclick="home()" aria-label="رجوع">${TRON()?'←':'→'}</button><b>كاثرين</b></div><div class="hbl" id="chat"></div><button class="hbdn" id="hbdn" onclick="hbDown()" aria-label="رسائل جديدة"><span class="hbdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="hbdnl">رسائل جديدة</span></button><div class="hbq" id="hbq">${HBQ.map(q=>`<button class="hbchip" data-q="${esc(q[en?1:0])}">${esc(q[en?1:0])}</button>`).join('')}</div><div class="hbc"><textarea id="hbin" rows="1" maxlength="120" placeholder="اسأل عن اللعبة…"></textarea><button class="hbs hbdict" id="hbv" type="button" onclick="hbVoice()" aria-label="رسالة صوتية" aria-pressed="false"><span class="hbmic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><span class="hbbars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><button class="hbs" onclick="hbSend()" aria-label="أرسل">↑</button></div></div>`+back('رجوع','home()'));
   const l=$('#chat');l.onscroll=hbScr;
   $('#hbq').onclick=e=>{const b=e.target.closest('.hbchip');if(b)hbSend(b.dataset.q)};
   hbMsg(HELPBOT.greet(),0);
@@ -1361,24 +1365,28 @@ function imp(){
      line under the imposter's name used to say he survived the vote instead */
   const jOut=!tie&&G.roles&&G.roles[t[0]]==='joker';
   const st=jOut?'🃏 الجوكر كسب!':(tie?'تعادل — محدش خرج، والجاسوس نجا':(c?'اتكشف بالتصويت':'نجا من التصويت'));
-  V(`<p class="m">الامبوستر هو</p><h1 class="big" style="color:var(--red)">${pn(G.P[G.odd])}</h1><b>${st}</b>`+btn('التالي',(c&&!tie)?'guess()':'fin(null)','bl'));
+  V(`<p class="m">الامبوستر هو</p><h1 class="big" style="color:var(--red)">${pn(G.P[G.odd])}</h1><b>${st}</b>`+btn('التالي',(c&&!tie)?'try{guess()}catch(e){fin(null)}':'try{fin(null)}catch(e){}','bl'));
 }
 function guess(){
-  V(`<h2>الامبوستر يختار الكلمة</h2><div class="wrap">${G.options.map((w,i)=>btn(esc(wtr(w)),`fin(G.options[${i}]===G.main)`)).join('')}</div>`);
+  V(`<h2>${T4('الامبوستر يختار الكلمة','The imposter picks a word','L’imposteur choisit un mot','Der Imposter wählt ein Wort')}</h2><div class="wrap">${G.options.map((w,i)=>btn(esc(wtr(w)),`try{fin(G.options[${i}]===G.main)}catch(e){fin(null)}`)).join('')}</div>`);
 }
 function fin(r){
-  dchAdd('imp');
-  if(!G.paid){G.paid=1;winReward()}
+  /* the reward and the challenge counter are side effects: if either throws, the result
+     screen must still appear (a throw here used to leave the round with no ending) */
+  try{dchAdd('imp')}catch(e){}
+  try{if(!G.paid){G.paid=1;winReward()}}catch(e){}
   const odd=G.P[G.odd],c=caught(),win=!c||r===true;
   if(win)S.scores[odd]=(S.scores[odd]||0)+2;
   else G.P.forEach(p=>{if(p!==odd)S.scores[p]=(S.scores[p]||0)+1});
-  const [msg,col]=r===null?['الامبوستر نجا من التصويت','red']:r?['الامبوستر عرف الكلمة ✔','red']:['خطأ ✘ الامبوستر مخمّنش صح','green'];
+  const [msg,col]=r===null?[T4('الامبوستر نجا من التصويت','The imposter survived the vote','L’imposteur a survécu au vote','Der Imposter hat die Abstimmung überlebt'),'red']
+    :r?[T4('الامبوستر عرف الكلمة ✔','The imposter guessed the word ✔','L’imposteur a trouvé le mot ✔','Der Imposter hat das Wort erraten ✔'),'red']
+    :[T4('خطأ ✘ الامبوستر مخمّنش صح','Wrong ✘ the imposter did not guess','Faux ✘ l’imposteur n’a pas trouvé','Falsch ✘ der Imposter hat nicht getroffen'),'green'];
   if(win)obeep(200,.25);else obeep(880,.3);
   scores(msg,col);
 }
 function scores(msg,col){
   const rows=[...S.players].sort((a,b)=>(S.scores[b]||0)-(S.scores[a]||0)).map(p=>`<div class="sc"><span>${pn(p)}</span><span>${S.scores[p]||0}</span></div>`).join('');
-  V(`<h1 style="color:var(--${col})">${msg}</h1><p>الكلمة: <b>${esc(G.main)}</b> · الفئة: ${G.cat}</p>${G.oddWord?`<p class="m">كلمة الامبوستر كانت: ${esc(G.oddWord)}</p>`:''}<p class="m">النقاط</p>${rows}<div class="wrap">${btn('دور جديد','start()','bl')}${btn('تعديل','players()')}</div>`);
+  V(`<h1 style="color:var(--${col})">${msg}</h1><p>${T4('الكلمة','Word','Mot','Wort')}: <b>${esc(G.main)}</b> · ${T4('الفئة','Category','Catégorie','Kategorie')}: ${G.cat}</p>${G.oddWord?`<p class="m">${T4('كلمة الامبوستر كانت','The imposter’s word was','Le mot de l’imposteur était','Das Wort des Imposters war')}: ${esc(G.oddWord)}</p>`:''}<p class="m">${T4('النقاط','Scores','Points','Punkte')}</p>${rows}<div class="wrap">${btn(T4('دور جديد','New round','Nouvelle manche','Neue Runde'),'start()','bl')}${btn(T4('تعديل','Edit','Modifier','Ändern'),'players()')}</div>`);
 }
 /* ===== لعبة القنبلة ===== */
 const star=(cx,cy,ro,ri,n,rot=0)=>Array.from({length:n*2},(_,i)=>{const r=i%2?ri:ro,a=Math.PI*i/n+rot;return (cx+r*Math.cos(a)).toFixed(0)+','+(cy+r*Math.sin(a)).toFixed(0)}).join(' ');

@@ -276,13 +276,13 @@
     var MR = window.MILROOM;
     if (MR && typeof MR.answer === 'function') {
       var oa = MR.answer;
+      /* The room's ok counters only move at the reveal, so comparing them here always
+         said "wrong": every answer tap fired the red flash and the wrong-answer haptic
+         before the result existed (and the reveal then fired it a second time).
+         Answering now just gives the short tap; correct/wrong comes from the reveal. */
       MR.answer = function (id, i) {
-        var before = 0;
-        try { before = ((MR.state() || {}).ok || {})[id] || 0; } catch (e) {}
         var out = oa.apply(this, arguments);
-        var after = 0;
-        try { after = ((MR.state() || {}).ok || {})[id] || 0; } catch (e) {}
-        if (after > before) right(); else wrong();
+        if (out) { try { cue('tap'); } catch (e) {} }
         return out;
       };
     }
@@ -301,7 +301,9 @@
         var ok = app.querySelector('.ok,.good,.right');
         var no = app.querySelector('.no,.bad,.wrong');
         var now = !!(ok || no);
-        if (now && !hadMark && Date.now() - lastCueAt > 260) {
+        /* hadMark already makes this once per reveal; the extra 260ms throttle could
+           swallow the reveal cue when a player answers just before it */
+        if (now && !hadMark) {
           if (ok && !no) right(); else if (no && !ok) wrong();
         }
         hadMark = now;

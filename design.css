@@ -55,6 +55,14 @@ body:not(:has(#app .hm)) #app{
   padding-block:18px 32px;
   gap:12px;
 }
+/* on a desktop the 440px column left about a thousand pixels empty on each side,
+   while /store runs the full width; widen the column and the wide rows with it */
+@media (min-width:900px){
+  body:not(:has(#app .hm)) #app{max-width:760px;padding-block:26px 44px;gap:14px}
+  body:not(:has(#app .hm)) .row{max-width:100%}
+  body:not(:has(#app .hm)) .hbw{max-width:640px}
+  body:not(:has(#app .hm)) #sitefoot{max-width:760px}
+}
 body:not(:has(#app .hm)) h1{font-size:22px;font-weight:800;line-height:1.3;letter-spacing:-.01em}
 body:not(:has(#app .hm)) h2{font-size:17px;font-weight:700}
 body:not(:has(#app .hm)) .big{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
@@ -86,6 +94,11 @@ body:not(:has(#app .hm)) .b.bl:active{background:#E7B33C}
    the accent: there, joining is the secondary path */
 body:not(:has(#app .hm)) #app:has(> #r2nm)>.b.bl{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-2)}
 body:not(:has(#app .hm)) .b.g::after,body:not(:has(#app .hm)) .b.bl::after{display:none!important}
+/* The Guess Who card is <div class="b"> on its back face. The control rule above gives
+   every .b a surface and a display, which painted that face over the portrait, so all
+   twenty cards showed "؟". The back stays hidden until the card is crossed out. */
+body:not(:has(#app .hm)) .gwt .b{display:none;min-height:0;padding:0;border-radius:9px;background:#5B4636;color:rgba(255,255,255,.3);box-shadow:none;font-size:22px;font-weight:800}
+body:not(:has(#app .hm)) .gwt.off .b{display:flex;align-items:center;justify-content:center}
 
 body:not(:has(#app .hm)) .t{
   font:inherit;font-size:13px;font-weight:700;
@@ -246,20 +259,43 @@ body:not(:has(#app .hm)) .dchr{
 }
 body:not(:has(#app .hm)) .dchn{color:var(--ink)}
 body:not(:has(#app .hm)) .dchp{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
-/* the price pills: 15 solid green buttons read as a template store.
-   One outlined accent pill per row keeps the list scannable. */
-body:not(:has(#app .hm)) .dchr .b,body:not(:has(#app .hm)) .dchr .b.g{
+/* the row's icon buttons (preview, equip) stay quiet, but the price is the buy action:
+   as an outlined pill it read as a badge and nobody knew it was tappable */
+body:not(:has(#app .hm)) .dchr .b:not(.g){
   min-height:30px;width:auto;padding:0 11px;
   font-size:12px;font-weight:800;
   border-radius:8px;
-  background:transparent!important;color:var(--accent)!important;
-  box-shadow:inset 0 0 0 1px var(--accent-line)!important;
+  background:transparent;color:var(--accent);
+  box-shadow:inset 0 0 0 1px var(--accent-line);
   gap:4px;
 }
-body:not(:has(#app .hm)) .dchr .b:active{background:var(--accent-soft)!important}
+body:not(:has(#app .hm)) .dchr .b:not(.g):active{background:var(--accent-soft)}
+body:not(:has(#app .hm)) .dchr .b.g{
+  min-height:36px;padding:0 15px;
+  font-size:13.5px;font-weight:800;gap:5px;
+  border-radius:10px;
+  box-shadow:0 1px 0 rgba(0,0,0,.25);
+}
+body:not(:has(#app .hm)) .dchr .b.g:active{background:#E7B33C}
 body:not(:has(#app .hm)) .nc{font-weight:700}
 
+/* ---- 6b. Catherine's page ---------------------------------- */
+/* the suggestion chips wrapped into three staggered rows on a 360px screen;
+   one row that scrolls sideways keeps them in a single line */
+body:not(:has(#app .hm)) .hbq{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:6px;padding-bottom:10px;scrollbar-width:none}
+body:not(:has(#app .hm)) .hbq::-webkit-scrollbar{display:none}
+body:not(:has(#app .hm)) .hbchip{flex:0 0 auto;white-space:nowrap}
+/* the header is the arrow and the name, nothing else */
+body:not(:has(#app .hm)) .hbh{gap:8px;padding:10px 12px}
+body:not(:has(#app .hm)) .hbh .hbbk{flex:0 0 auto;margin:0}
+body:not(:has(#app .hm)) .hbh b{font-size:16px;font-weight:800}
+
 /* ---- 7. Lobby / room -------------------------------------- */
+/* the Start button rides the bottom of the screen, so it is always in reach */
+body:not(:has(#app .hm)) #app:has(> .mpill)>.b.bl{
+  position:sticky;bottom:6px;z-index:6;
+  box-shadow:0 6px 18px rgba(0,0,0,.45);
+}
 /* the back button sat at the inline-end on lobby screens and at the
    inline-start everywhere else; pin it to the start on every screen */
 body:not(:has(#app .hm)) #app:has(> .mpill){position:relative;padding-top:46px}
@@ -318,3 +354,4 @@ body:not(:has(#app .hm)) #app>p.m.s{font-size:11.5px;color:var(--ink-3)}
 body:not(:has(#app .hm)) .b,body:not(:has(#app .hm)) .ob,body:not(:has(#app .hm)) .lv{animation:none!important}
 body:not(:has(#app .hm)) .chip2:active,body:not(:has(#app .hm)) .r2chip:active,body:not(:has(#app .hm)) .up:active{transform:none!important}
 body:not(:has(#app .hm)) button,body:not(:has(#app .hm)) .b,body:not(:has(#app .hm)) .chip2,body:not(:has(#app .hm)) .r2chip{transition:background .15s ease,border-color .15s ease,color .15s ease,opacity .15s ease}
+

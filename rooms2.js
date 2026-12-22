@@ -1130,6 +1130,16 @@
           '<button class="b" onclick="r2copy()">📋 ' + L('نسخ الكود', 'Copy code') + '</button>'
         : '<button class="b ' + (mine.ready ? '' : 'bl') + '" onclick="r2ready()">' + (mine.ready ? L('جاهز ✔', 'Ready ✔') : L('أنا جاهز', 'I am ready')) + '</button>') +
       '</div>' +
+      /* players and Start sit above the settings: on a 360px screen the room used to
+         open with the list and the Start button both below the fold */
+      '<p class="m s">' + L('جاهزين', 'Ready') + ': <span dir="ltr" style="unicode-bidi:isolate">' + readyCount + ' / ' + N.ps.length + '</span></p>' +
+      playerRows() +
+      (isHost ? (typeof btn === 'function' ? btn(L('ابدأ', 'Start'), 'r2start()', 'bl') : '') +
+        (N.ps.length < minP(N.game)
+          ? '<p class="m s">' + L('محتاج ' + minP(N.game) + ' لاعبين على الأقل',
+              'Needs at least ' + minP(N.game) + ' players') + '</p>'
+          : '')
+        : '<p class="m s">' + L('مستني الهوست يبدأ', 'Waiting for the host to start') + '</p>') +
       '<p class="m">' + L('اللعبة', 'Game') + '</p>' +
       (isHost
         ? '<div class="wrap">' + modes().map(function (m) {
@@ -1155,9 +1165,7 @@
         : '<p class="m">' + L('الفئة', 'Category') + ': ' + esc2(N.cat) + '</p>' +
           (rolesOn() && N.game !== 'gw' ? '<p class="m s">' + L('إعدادات الهوست', 'Host settings') + ': ' + L('الأدوار', 'Roles') + ': ' + rolesSummary() + '</p>' : '')) +
       '<div class="wrap" style="gap:6px;align-items:center"><input type="text" id="r2my" maxlength="20" value="' + esc2(N.me.name || '') + '" style="max-width:200px;text-align:center"><button class="t" onclick="r2rename()">' + T4('غيّر الاسم', 'Change name', 'Changer de nom', 'Namen ändern') + '</button></div>' +
-      '<p class="m s">' + L('جاهزين', 'Ready') + ': <span dir="ltr" style="unicode-bidi:isolate">' + readyCount + ' / ' + N.ps.length + '</span></p>' +
       pubBox() +
-      playerRows() +
       (N.err ? '<p class="e">' + esc2(N.err) + '</p>' : '') +
       (N.game === 'mil' && N.ps.length > 1
         ? '<p class="m s">' + L('المليون بتتلعب واحد واحد — اللي مش دوره بيستنى الجولة',
@@ -1167,12 +1175,6 @@
         ? '<p class="m s">' + L('المود ده لـ ' + maxP(N.game) + ' لاعبين — اللي زيادة بيتفرج الجولة دي',
             'This mode is for ' + maxP(N.game) + ' players - anyone extra watches this round') + '</p>'
         : '') +
-      (isHost ? (typeof btn === 'function' ? btn(L('ابدأ', 'Start'), 'r2start()', 'bl') : '') +
-        (N.ps.length < minP(N.game)
-          ? '<p class="m s">' + L('محتاج ' + minP(N.game) + ' لاعبين على الأقل',
-              'Needs at least ' + minP(N.game) + ' players') + '</p>'
-          : '')
-        : '<p class="m s">' + L('مستني الهوست يبدأ', 'Waiting for the host to start') + '</p>') +
       '<button class="t" onclick="r2leave()">' + L('خروج من الغرفة', 'Leave room') + '</button>');
   }
 

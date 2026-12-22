@@ -9,6 +9,19 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior-y:contain}
    gesture to Chrome's pull-to-refresh, which reloaded the game and made the cards and
    buttons vanish. The page keeps its own scrolling, the browser stops taking the drag. */
 #scroll{height:100%;height:100svh;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain}
+/* Every control answers on the first tap. Without this the browser keeps double-tap
+   zoom armed on the buttons, and a quick second tap is taken as a zoom gesture instead
+   of a press, so the tap is simply lost (the world's answer buttons, 56px tall, showed
+   touch-action:auto). */
+button,.b,.mo,.ob,.chip2,.r2chip,.hm-card,.hm-cta,.hm-ico{touch-action:manipulation}
+/* A portal can put the game in a frame that reports a zero height (itch on a phone
+   does). 100svh is then 0, so the whole game collapses and the frame stays empty.
+   When the viewport is that small, fall back to a real minimum height. */
+@media (max-height:240px){
+  html,body{min-height:600px}
+  #scroll{height:auto;min-height:600px}
+  .hbw{height:420px}
+}
 body{background:var(--bg);color:var(--ink);font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','Android Emoji';font-weight:500;min-height:100vh}
 #app{max-width:440px;margin:0 auto;padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 h1{font-size:28px;font-weight:800;margin:0}
