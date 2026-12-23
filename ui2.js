@@ -212,7 +212,7 @@
           group(L.performance,groupIcons.performance,'03','performance',choices(L.quality,'q',[['high',L.high],['mid',L.medium],['low',L.low]])+choices(L.motion,'anim',[['full',L.full],['lite',L.light],['off',L.off]]))+
           '<p class="set-note"><span class="set-note-icon">'+noteIcon+'</span><span>'+L.note+'</span></p>'+
           '<div class="set-social"><span>'+L.follow+'</span><div class="soc"><a href="'+SOCIAL.tiktok+'" target="_blank" rel="noopener noreferrer">'+L.tiktok+'</a><a href="'+SOCIAL.facebook+'" target="_blank" rel="noopener noreferrer">'+L.facebook+'</a></div></div>'+
-          '<a class="set-stats" href="/players"><span class="set-stats-icon">'+statsIcon+'</span><span class="set-stats-copy"><b>'+L.stats+'</b><small>'+L.statsHint+'</small></span><span class="set-arrow" aria-hidden="true">'+(ar?'←':'→')+'</span></a>'+
+          '<a class="set-stats" href="'+((typeof LANG4!=='undefined'&&LANG4==='tr')?'/tr/players/':'/players')+'"><span class="set-stats-icon">'+statsIcon+'</span><span class="set-stats-copy"><b>'+L.stats+'</b><small>'+L.statsHint+'</small></span><span class="set-arrow" aria-hidden="true">'+(ar?'←':'→')+'</span></a>'+
         '</div>');
       host.querySelectorAll('.sw').forEach(function(sw){bind(sw);paint(sw)});
       host.querySelectorAll('.ink').forEach(function(b){

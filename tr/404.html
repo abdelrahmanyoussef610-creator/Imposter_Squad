@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sayfa bulunamadı | Imposter Squad</title>
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12172B;--ink:#E8EAF6;--mute:#98A0C4;--surf:#1B2240;--line:#2D3562;--blue:#6FA3FF;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg);color:var(--ink);font-family:'Cairo',system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.7}
+.box{max-width:560px;width:100%;background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.code{font-size:52px;font-weight:800;letter-spacing:2px;color:var(--blue);margin:0 0 4px}
+h1{font-size:22px;margin:0 0 8px}
+p{color:var(--mute);margin:0 0 18px;font-size:15px}
+a.btn{display:inline-block;margin:6px 4px;padding:11px 18px;border-radius:12px;background:var(--blue);color:#0B1020;font-weight:800;text-decoration:none}
+a.link{color:var(--blue);text-decoration:none}
+ul{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:14px}
+</style>
+</head>
+<body>
+<main class="box">
+  <p class="code">404</p>
+  <h1>Bu sayfa burada değil</h1>
+  <p id="m-en" hidden>O sayfa burada değil. Bağlantı eski olabilir veya harflerinden biri bozuk olabilir.</p>
+  <p id="m-ar" lang="ar" dir="rtl" hidden>الصفحة دي مش موجودة. يمكن اللينك قديم أو فيه غلطة في الحروف.</p>
+  <script>try{if(localStorage.getItem("lang")==="ar"){document.getElementById("m-en").hidden=true;document.getElementById("m-ar").hidden=false;document.documentElement.lang="ar";document.documentElement.dir="rtl";var u=document.querySelectorAll("a.link");for(var i=0;i<u.length;i++){}document.title="الصفحة غير موجودة | إمبوستر سكواد";}}catch(e){}</script>
+  <a class="btn" href="/">Imposter Squad oyna</a>
+  <ul>
+    <li><a class="link" href="/tr/how-to-play/">Nasıl oynanır</a></li>
+    <li><a class="link" href="/tr/faq/">SSS</a></li>
+    <li><a class="link" href="/tr/words/">Kelime listeleri</a></li>
+    <li><a class="link" href="/ar/how-to-play/" lang="ar">بالعربي</a></li>
+  </ul>
+</main>
+</body>
+</html>

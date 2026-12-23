@@ -235,7 +235,7 @@ function authPick(){try{return localStorage.getItem(AUTHPICK)||''}catch(e){retur
 function setAuthPick(v){try{localStorage.setItem(AUTHPICK,v)}catch(e){}}
 function welcome(){
   V.h=1;
-  V(`<div class="hm-welcome"><div class="hmw-lang" dir="ltr"><button class="chip2 ${LANG4==='en'?'on':''}" onclick="setLangW('en')">English</button><button class="chip2 ${LANG4==='fr'?'on':''}" onclick="setLangW('fr')">Français</button><button class="chip2 ${LANG4==='de'?'on':''}" onclick="setLangW('de')">Deutsch</button><button class="chip2 ${LANG4==='tr'?'on':''}" onclick="setLangW('tr')">Türkçe</button><button class="chip2 ${LANG4==='ar'?'on':''}" onclick="setLangW('ar')">العربية</button></div>
+  V(`<div class="hm-welcome"><div class="hmw-lang" dir="ltr"><button class="chip2 ${LANG4==='en'?'on':''}" onclick="setLangW('en')">English</button><button class="chip2 ${LANG4==='fr'?'on':''}" onclick="setLangW('fr')">Français</button><button class="chip2 ${LANG4==='de'?'on':''}" onclick="setLangW('de')">Deutsch</button><button class="chip2 ${LANG4==='tr'?'on':''}" onclick="setLangW('tr')">Türkçe</button><button class="chip2 ${LANG4==='ar'?'on':''}" onclick="setLangW('ar')">العربية</button></div>
   <div class="hmw-art">${DET}</div><h1>Imposter Squad</h1><p class="m">العب مع صحابك من أي مكان</p>
   <button class="hmw-g" onclick="pickGoogle()">${GICON}<b>المتابعة بجوجل</b></button>
   <button class="hmw-guest" onclick="pickGuest()">العب كضيف</button>
@@ -257,7 +257,9 @@ function footLang(){
       tr:{pr:'Gizlilik Politikası',te:'Kullanım Koşulları',me:'Abdelrahman Youssef',bt:'Tarayıcı araçları',cp:'© 2026 Abdelrahman Youssef — Tüm hakları saklıdır. Oyun ve kodu Abdelrahman Youssef\'e aittir.'}
     };
     var t=T[l]||T.ar;
-    f.innerHTML='<a href="privacy.html">'+t.pr+'</a>&nbsp;· <a href="terms.html">'+t.te+'</a>&nbsp;· '+
+    var _pv=(l==='tr')?'/tr/privacy/':'privacy.html';
+    var _tv=(l==='tr')?'/tr/terms/':'terms.html';
+    f.innerHTML='<a href="'+_pv+'">'+t.pr+'</a>&nbsp;· <a href="'+_tv+'">'+t.te+'</a>&nbsp;· '+
       '<a href="https://abdelrahmanyoussef610-creator.github.io/" rel="me">'+t.me+'</a>&nbsp;· '+
       '<a href="https://www.tiktok.com/@imposter_squad" rel="me">TikTok</a>&nbsp;· '+
       '<a href="https://last-site-check.pages.dev/abdelrahmanyoussef610/">'+t.bt+'</a>'+
@@ -873,7 +875,7 @@ const mopt=(a,i,t,enA,allEN)=>{if(LANG4==='ar')return esc(String(t));return enA?
 const trP=t=>t.split(/(\u0001[^\u0002]*\u0002)/).map(x=>x[0]==='\u0001'?x:trT(x)).join('');
 Object.assign(EN,{'__x':'__x'});
 const TRH=h=>{h=TRH0(h);return h.replace(/[\u0001\u0002]/g,'')};
-const TRH0=h=>TRON()?('>'+h+'<').replace(/>([^<>]+)</g,(m,t)=>'>'+rtr(trP(t))+'<').replace(/(placeholder|aria-label)=(["'])(.*?)\2/g,(m,a,q,v)=>a+'='+q+trT(v)+q).slice(1,-1).replace(/text-align:right/g,'text-align:left'):h;
+const TRH0=h=>TRON()?('>'+h+'<').replace(/>([^<>]+)</g,(m,t)=>'>'+rtr(trP(t))+'<').replace(/(placeholder|aria-label|title|alt)=(["'])(.*?)\2/g,(m,a,q,v)=>a+'='+q+rtr(trT(v))+q).slice(1,-1).replace(/text-align:right/g,'text-align:left'):h;
 /* flag questions carry English country names; the browser knows every country's name in
    every language, so they are shown in the language being read without a hand-written table */
 /* the flag questions' own line, which some packs carry in English */
@@ -2734,7 +2736,8 @@ function olMilRender(v){
 }
 
 /* --- الواجهة --- */
-const olRows=v=>v.ps.map((p,i)=>`<div class="row"><b>${pn(p.n)}</b><span>${i===0?'👑':''}${i===v.me?' (أنت)':''}</span></div>`).join('');
+const olYou=()=>LANG4==='tr'?' (sen)':LANG4==='fr'?' (toi)':LANG4==='de'?' (du)':LANG4==='ar'?' (أنت)':' (you)';
+const olRows=v=>v.ps.map((p,i)=>`<div class="row"><b>${pn(p.n)}</b><span>${i===0?'👑':''}${i===v.me?olYou():''}</span></div>`).join('');
 const olWord=v=>OL.show?`<div class="card ${v.imp?'r':''}">${v.imp?'أنت برّه 🕵️':esc(v.word)}</div>${btn('إخفاء','olShow(0)')}`:btn('اعرض كلمتي','olShow(1)','bl');
 function olRender(v){
   if(!OL)return;

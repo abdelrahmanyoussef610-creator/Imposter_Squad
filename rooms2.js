@@ -397,8 +397,8 @@
     if (!m || typeof m !== 'object') return;
     if (m.t === 'join') {
       var nm = String(m.name || '').slice(0, 20).trim();
-      var base = ar() ? 'لاعب' : 'Player';
-      var generic = !nm || nm === 'لاعب' || nm === 'Player';
+      var base = ar() ? 'لاعب' : ((typeof LANG4!=='undefined'&&LANG4==='tr') ? 'Oyuncu' : 'Player');
+      var generic = !nm || nm === 'لاعب' || nm === 'Player' || nm === 'Oyuncu';
       if (blockedHere(id)) { sendTo(id, { t: 'deny' }); try { delete N.conns[id]; } catch (e) {} return; }
       var pid = String(m.pid || '').slice(0, 24);
       var back = null, qi;
@@ -822,7 +822,7 @@
     game = (game === 'oops') ? 'oops' : (game === 'mil' ? 'mil' : 'gw');
     var n = '';
     try { n = (JSON.parse(localStorage.getItem('isq_name') || '""') || '') || store('r2name') || ''; } catch (e) {}
-    if (!n) n = L('لاعب', 'Player');
+    if (!n) n = L('لاعب', (typeof LANG4!=='undefined'&&LANG4==='tr')?'Oyuncu':'Player');
     reset();
     N.me = { id: 'h', name: n };
     N.holdRender = true;      /* no room screen, no lobby flash: the search stays on screen */

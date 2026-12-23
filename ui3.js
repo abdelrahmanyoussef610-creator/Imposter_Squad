@@ -91,8 +91,9 @@
       var TXT={ar:'تسجيل الدخول بيبعت اسمك لسيرفر اللعبة، والكوينز بتتزامن مع حسابك. ',
                en:'Signing in sends your name to the game server, and your coins sync to your account. ',
                fr:'La connexion envoie ton nom au serveur du jeu et tes pièces se synchronisent avec ton compte. ',
-               de:'Beim Anmelden wird dein Name an den Server des Spiels gesendet und deine Münzen werden mit deinem Konto synchronisiert. '};
-      var LAB={ar:'سياسة الخصوصية',en:'Privacy policy',fr:'Politique de confidentialité',de:'Datenschutz'};
+               de:'Beim Anmelden wird dein Name an den Server des Spiels gesendet und deine Münzen werden mit deinem Konto synchronisiert. ',
+               tr:'Giriş yapınca adınız oyun sunucusuna gönderilir ve altınlarınız hesabınızla eşitlenir. '};
+      var LAB={ar:'سياسة الخصوصية',en:'Privacy policy',fr:'Politique de confidentialité',de:'Datenschutz',tr:'Gizlilik politikası'};
       var els=document.querySelectorAll('.hm-welcome p.m.s');
       for(var i=0;i<els.length;i++){
         var e=els[i];

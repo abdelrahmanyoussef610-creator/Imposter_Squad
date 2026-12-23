@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="tr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Imposter Squad ziyaretleri</title>
+<meta property="og:title" content="Imposter Squad ziyaretleri"><meta property="og:url" content="https://impostersquad.pages.dev/tr/players/"><meta property="og:description" content="Imposter Squad sunucusunun saydığı canlı ziyaretler ve ülkelere göre tarihli, taranabilir bir özet. Bunlar kişi sayısı değil ziyaret sayısıdır."><meta property="og:locale" content="tr_TR">
+<meta name="description" content="Imposter Squad sunucusunun saydığı canlı ziyaretler ve ülkelere göre tarihli, taranabilir bir özet. Bunlar kişi sayısı değil ziyaret sayısıdır.">
+
+<link rel="alternate" hreflang="tr" href="https://impostersquad.pages.dev/tr/players/"><link rel="alternate" hreflang="en" href="https://impostersquad.pages.dev/players/"><link rel="alternate" hreflang="ar" href="https://impostersquad.pages.dev/players/"><link rel="alternate" hreflang="x-default" href="https://impostersquad.pages.dev/players/"><link rel="canonical" href="https://impostersquad.pages.dev/tr/players/">
+<style>
+:root{--bg:#12172B;--surf:#1B2140;--line:#2A3157;--ink:#E9ECF6;--mut:#9AA3C4;--gold:#F2C14E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:23px;line-height:1.25;margin:0 0 6px}
+h2{font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:24px 0 8px}
+p{margin:8px 0}
+.sub,.muted{color:var(--mut);font-size:14px}
+.card{display:inline-flex;flex-direction:column;min-width:180px;margin:8px 8px 0 0;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card b{font-size:32px;color:var(--gold);line-height:1.1}
+.card span{font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+td{padding:7px 4px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.snapshot{margin-top:20px;padding:14px;background:var(--surf);border:1px solid var(--line);border-radius:14px}
+.snapshot h2{margin:0 0 6px}
+.snapshot p{margin:4px 0}
+.m{color:var(--mut);font-size:13px}
+a{color:var(--gold)}
+.back{display:inline-block;margin-top:26px;background:var(--gold);color:#231a05;font-weight:800;text-decoration:none;padding:11px 20px;border-radius:999px}
+.err{background:#2A1F2A;border:1px solid #5A3B4A;border-radius:12px;padding:12px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Imposter Squad ziyaretleri</h1>
+  <p class="sub">Oyunun sunucusu, sayfa yüklemesi kaydedildiğinde ziyareti sayar. Ziyaretler kişi değildir: Aynı kişi birden fazla ziyaret edebilir ve botlar veya tarayıcılar dahil edilebilir.</p>
+  <div class="card"><b id="total">6,398</b><span>canlı ziyaret, her zaman sayılan</span></div>
+  <p class="muted" id="updated">Canlı toplam. Aşağıdaki tarihli anlık görüntü 2026-12-23 22:44 UTC'de kaydedildi.</p>
+  <div id="fallback" class="err" hidden>Canlı toplam yenilenemedi. Aşağıdaki tarihli anlık görüntü hala mevcuttur.</div>
+
+  <section class="snapshot" aria-labelledby="snapshot-heading">
+    <h2 id="snapshot-heading">Taranabilir anlık görüntü · 2026-12-23 22:44 UTC</h2>
+    <p><b>6.398 ziyaret</b> 3 Aralık 2026'dan beri sayılıyor. Bu, kişi sayısı değil, ziyaret sayısıdır. Tekrarlanan ziyaretler ve otomatik tarayıcılar dahil edilebilir.</p>
+    <h2>Ülkeye göre ziyaretler</h2>
+    <table aria-label="Ülkeye göre tarihli ziyaret sayıları"><tbody>
+<tr><td>US</td><td>5,023</td></tr>
+<tr><td>EG</td><td>1,221</td></tr>
+<tr><td>TR</td><td>45</td></tr>
+<tr><td>DE</td><td>26</td></tr>
+<tr><td>DZ</td><td>15</td></tr>
+<tr><td>PL</td><td>15</td></tr>
+<tr><td>FR</td><td>12</td></tr>
+<tr><td>NL</td><td>10</td></tr>
+<tr><td>BE</td><td>4</td></tr>
+<tr><td>JO</td><td>4</td></tr>
+<tr><td>MA</td><td>4</td></tr>
+<tr><td>GB</td><td>3</td></tr>
+<tr><td>SA</td><td>3</td></tr>
+<tr><td>FI</td><td>2</td></tr>
+<tr><td>QA</td><td>2</td></tr>
+<tr><td>SK</td><td>2</td></tr>
+<tr><td>BH</td><td>1</td></tr>
+<tr><td>CA</td><td>1</td></tr>
+<tr><td>KW</td><td>1</td></tr>
+<tr><td>LY</td><td>1</td></tr>
+<tr><td>OM</td><td>1</td></tr>
+<tr><td>PH</td><td>1</td></tr>
+<tr><td>SE</td><td>1</td></tr>
+</tbody></table>
+  </section>
+
+  <h2>Ziyaretler nasıl sayılır?</h2>
+  <p>Her sayım, oyun sunucusu tarafından ülke düzeyinde sayımla kaydedilen bir sayfa yüklemesidir. Yeniden yükleme başka bir ziyaret ekleyebilir. Bu bir kişi sayımı değil.</p>
+  <p class="m">Bu sayfada hiçbir isim, e-posta adresi, telefon numarası, IP adresi veya bireysel ziyaret kaydı yayınlanmaz.</p>
+  
+  <noscript><p class="m">JavaScript kapalı. Yukarıdaki tarihli anlık görüntü bu sayfanın HTML'sinde mevcuttur.</p></noscript>
+  <a class="back" href="/">Imposter Squad oyna</a>
+</main>
+<script>
+(function () {
+  var API = 'https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/visits-total';
+  fetch(API, { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function (d) {
+      if (d.total !== undefined && d.total !== null) document.getElementById('total').textContent = Number(d.total).toLocaleString('tr-TR');
+      if (d.generated_at) document.getElementById('updated').textContent = 'Canlı toplam ' + d.generated_at.replace('T', ' ').slice(0, 16) + ' UTC itibarıyla yenilendi. Aşağıdaki ülke dağılımı tarihli anlık görüntüdür.';
+    })
+    .catch(function () { document.getElementById('fallback').hidden = false; });
+})();
+</script>
+</body>
+</html>

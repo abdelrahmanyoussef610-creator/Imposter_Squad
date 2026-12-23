@@ -14,6 +14,17 @@
     } catch (x) { return a; }
   }
   /* same shape as the global T4, kept local so this file never depends on load order */
+  /* the room carries the Arabic question and options; Turkish reads them through the
+     same dictionary the offline quiz uses, so both screens say the same thing */
+  function mqTxt(s) {
+    try {
+      if (typeof LANG4 !== 'undefined' && LANG4 === 'tr' && typeof MEN === 'function') {
+        var v = MEN()[String(s)];
+        if (v) return v;
+      }
+    } catch (e) {}
+    return String(s);
+  }
   function TL4(a, e, f, d) { try { return LANG4 === 'ar' ? a : (LANG4 === 'tr' ? (typeof TRX === 'function' ? TRX(e) : e) : (LANG4 === 'fr' ? (f || e) : (LANG4 === 'de' ? (d || e) : e))); } catch (x) { return a; } }
   function RN() { try { return window.R2DEBUG || {}; } catch (e) { return {}; } }
   function nameOf(id) { try { return (RN().ps || []).filter(function (p) { return p.id === id; })[0].name; } catch (e) { return '?'; } }
@@ -74,7 +85,7 @@
       if (M.opts[a] && M.opts[a].ok) { M.scores[id] += prize; M.ok[id]++; }
     });
     M.phase = 'rev';
-    M.msg = L('الإجابة الصح: ', 'Correct answer: ') + (M.opts.filter(function (o) { return o.ok; })[0] || {}).t;
+    M.msg = L('الإجابة الصح: ', 'Correct answer: ') + mqTxt((M.opts.filter(function (o) { return o.ok; })[0] || {}).t);
   }
   function next() {
     if (!M) return;
@@ -125,7 +136,7 @@
         if (o.ok) cls += ' ok';
         else if (M.answers[meId] === k) cls += ' no';
       } else if (answered) dis = ' disabled';
-      return '<button class="' + cls + '"' + dis + ' onclick="r2mAns(' + k + ')"><b>' + 'أبجد'[k] + '</b><span>' + ((typeof qr === 'function') ? qr((typeof ctry === 'function') ? ctry(String(o.t)) : String(o.t)) : String(o.t)) + '</span></button>';
+      return '<button class="' + cls + '"' + dis + ' onclick="r2mAns(' + k + ')"><b>' + 'أبجد'[k] + '</b><span>' + ((typeof qr === 'function') ? qr((typeof ctry === 'function') ? ctry(mqTxt(o.t)) : mqTxt(o.t)) : mqTxt(o.t)) + '</span></button>';
     }).join('');
     /* the clock is a bar that drains, the way the offline question screen shows it */
     var tm = '';
@@ -139,7 +150,7 @@
     return head + tm +
       '<div class="mq">' +
       ((q.flag && typeof FLAGS !== 'undefined' && FLAGS[q.flag]) ? '<div class="mfl"><svg viewBox="0 0 90 60">' + FLAGS[q.flag] + '</svg></div>' : (q.emoji ? '<div class="mem">' + String(q.emoji) + '</div>' : '')) +
-      '<p>' + ((typeof qr === 'function') ? qr(String(q.q || '')) : String(q.q || '')) + '</p></div>' +
+      '<p>' + ((typeof qr === 'function') ? qr(mqTxt(q.q || '')) : mqTxt(q.q || '')) + '</p></div>' +
       /* the letter circle sits at the right edge on Arabic, exactly like the offline screen:
          the room wrapper is not RTL, so the options say it themselves */
       '<div class="mopts" dir="' + (LANG4 === 'ar' ? 'rtl' : 'ltr') + '">' + opts + '</div>' + who +
