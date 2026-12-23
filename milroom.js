@@ -14,7 +14,7 @@
     } catch (x) { return a; }
   }
   /* same shape as the global T4, kept local so this file never depends on load order */
-  function TL4(a, e, f, d) { try { return LANG4 === 'ar' ? a : (LANG4 === 'fr' ? (f || e) : (LANG4 === 'de' ? (d || e) : e)); } catch (x) { return a; } }
+  function TL4(a, e, f, d) { try { return LANG4 === 'ar' ? a : (LANG4 === 'tr' ? (typeof TRX === 'function' ? TRX(e) : e) : (LANG4 === 'fr' ? (f || e) : (LANG4 === 'de' ? (d || e) : e))); } catch (x) { return a; } }
   function RN() { try { return window.R2DEBUG || {}; } catch (e) { return {}; } }
   function nameOf(id) { try { return (RN().ps || []).filter(function (p) { return p.id === id; })[0].name; } catch (e) { return '?'; } }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }

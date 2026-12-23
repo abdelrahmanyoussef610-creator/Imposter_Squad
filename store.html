@@ -21,7 +21,8 @@ tr:last-child td{border-bottom:0}
 .ways{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .way{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:14px;font-weight:700}
 .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-[hidden]{display:none!important}</style></head><body><main><div class="top"><a class="btn" href="index.html"><span data-l="ar">← العودة إلى اللعبة</span><span data-l="en">← Back to game</span></a><div><button class="btn" data-b="ar" onclick="setL('ar')">العربية</button> <button class="btn" data-b="en" onclick="setL('en')">English</button></div></div><section data-l="ar">
+[hidden]{display:none!important}</style></head><body><main><div class="top"><a class="btn" href="index.html"><span data-l="ar">← العودة إلى اللعبة</span><span data-l="en">← Back to game</span>
+<span data-l="tr" hidden>← Oyuna geri dön</span></a><div><button class="btn" data-b="ar" onclick="setL('ar')">العربية</button> <button class="btn" data-b="en" onclick="setL('en')">English</button> <button class="btn" data-b="tr" onclick="setL('tr')">Türkçe</button></div></div><section data-l="ar">
 <h1>متجر الكوينز</h1>
 <p class="m">أسعار الكوينز · بالجنيه المصري (EGP)</p>
 <p>الكوينز هي العملة اللي بتستخدمها جوه لعبة Imposter Squad بس: بتفتح بيها حاجات في اللعبة، ومالهاش أي قيمة نقدية، ومش بتتحوّل لفلوس ومش بتتباع بره اللعبة.</p>
@@ -69,10 +70,39 @@ tr:last-child td{border-bottom:0}
 <li>Full terms are in the <a href="terms.html">Terms of Use</a>.</li>
 </ul>
 <div class="links"><a class="btn" href="terms.html">Terms of Use</a><a class="btn" href="refund.html">Refund policy</a><a class="btn" href="contact.html">Contact us</a></div>
-</section><p class="m" style="margin-top:20px">© 2026 عبد الرحمن يوسف — جميع الحقوق محفوظة.<br>© 2026 Abdelrahman Youssef — All rights reserved.</p><p class="m"><a href="privacy.html"><span data-l="ar">سياسة الخصوصية</span><span data-l="en">Privacy Policy</span></a> · <a href="terms.html"><span data-l="ar">الشروط والأحكام</span><span data-l="en">Terms of Use</span></a> · <a href="refund.html"><span data-l="ar">سياسة الاسترداد والاستبدال</span><span data-l="en">Refund and Exchange Policy</span></a> · <a href="contact.html"><span data-l="ar">تواصل معنا</span><span data-l="en">Contact us</span></a></p></main><script>
-var L='ar';try{L=localStorage.getItem('lang')==='en'?'en':'ar'}catch(e){}
+</section>
+<section data-l="tr" hidden hidden>
+<h1>Para Mağazası</h1>
+<p class="m">Madeni para fiyatları · Mısır poundu (EGP) cinsinden</p>
+<p>Paralar yalnızca Imposter Squad'da kullanılan para birimidir: onları oyundaki şeylere harcarsınız. Nakit değeri yoktur, paraya çevrilemez ve oyun dışında satılamaz.</p>
+<h2>Para paketleri</h2>
+<table>
+<thead><tr><th>Ambalaj</th><th>Fiyat</th></tr></thead>
+<tbody><tr><td>200 jeton</td><td class="p">Mısır 50'si</td></tr><tr><td>450 jeton</td><td class="p">EGP 99</td></tr><tr><td>1.000 jeton</td><td class="p">Mısır 199</td></tr><tr><td>2.200 jeton<span class="tag">En iyi değer</span></td><td class="p">Mısır 399</td></tr><tr><td>5.000 jeton</td><td class="p">Mısır 799</td></tr></tbody>
+</table>
+<p class="m">Her fiyat Mısır poundu (EGP) cinsindendir ve her paketin yanında gösterilir.</p>
+<h2>Nasıl satın alınır</h2>
+<p>Satın alma oyunun içinde gerçekleşir. Oyunu açın, jeton dükkanına gidin ve istediğiniz paketi seçin.</p>
+<a class="btn play" href="index.html">Oyunu aç</a>
+<h2>Ödeme yöntemleri</h2>
+<p>Ödeme sağlayıcısı XPay aracılığıyla kartla veya mobil cüzdanınızla ödeme yapın:</p>
+<div class="ways"><span class="way">Meeza kartı</span><span class="way">Vize kartı</span><span class="way">Etisalat Nakit</span><span class="way">Vodafone Nakit</span></div>
+<p class="m">Ödemeler hâlâ etkinleştiriliyor. Bu sayfada paketler ve fiyatlar listelenmektedir; Ödemeler açıldığında bunları oyunun içinde bulacaksınız.</p>
+<h2>Satın almadan önce</h2>
+<ul>
+<li>Coinler oynadığınız hesaba eklenir ve süreleri hiçbir zaman dolmaz.</li>
+<li>Madeni paraların nakit değeri yoktur ve para olarak iade edilmez, ancak iade ve değişim haklarınız <a href="refund.html">İade ve Değişim Politikası</a>.</li>
+<li>Şartların tamamı şuradadır <a href="terms.html">Kullanım Koşulları</a>.</li>
+</ul>
+<div class="links"><a class="btn" href="terms.html">Kullanım Koşulları</a><a class="btn" href="refund.html">Geri ödeme politikası</a><a class="btn" href="contact.html">Bize Ulaşın</a></div>
+</section><p class="m" style="margin-top:20px">© 2026 عبد الرحمن يوسف — جميع الحقوق محفوظة.<br>© 2026 Abdelrahman Youssef — All rights reserved.</p><p class="m"><a href="privacy.html"><span data-l="ar">سياسة الخصوصية</span><span data-l="en">Privacy Policy</span>
+<span data-l="tr" hidden>Gizlilik Politikası</span></a> · <a href="terms.html"><span data-l="ar">الشروط والأحكام</span><span data-l="en">Terms of Use</span>
+<span data-l="tr" hidden>Kullanım Koşulları</span></a> · <a href="refund.html"><span data-l="ar">سياسة الاسترداد والاستبدال</span><span data-l="en">Refund and Exchange Policy</span>
+<span data-l="tr" hidden>İade ve Değişim Politikası</span></a> · <a href="contact.html"><span data-l="ar">تواصل معنا</span><span data-l="en">Contact us</span>
+<span data-l="tr" hidden>Bize Ulaşın</span></a></p></main><script>
+var L='ar';try{L=(function(){try{var x=localStorage.getItem('lang');return (x==='en'||x==='tr')?x:'ar'}catch(e){return 'ar'}})()}catch(e){}
 try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}
-function setL(l){L=l;document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';
+function setL(l){L=l;document.documentElement.lang=l;document.documentElement.dir=(l==='en'||l==='tr')?'ltr':'rtl';
 document.querySelectorAll('[data-l]').forEach(function(e){e.hidden=e.getAttribute('data-l')!==l});
 document.querySelectorAll('.btn[data-b]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-b')===l)})}
 setL(L);

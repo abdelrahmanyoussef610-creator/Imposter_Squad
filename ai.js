@@ -50,6 +50,29 @@
       errNet: "Can't reach the server. Check your connection and try again.",
       errLong: 'That message is too long. Shorten it a bit.',
       errEmpty: 'Type something first.'
+    },
+    tr: {
+      dir: 'ltr', code: 'TR',
+      title: 'Catherine',
+      sub: 'Imposter Squad yardımcısı — oyunun içindekiyle aynı',
+      placeholder: 'Sorunu buraya yaz…',
+      send: 'Gönder',
+      label: 'Mesajını yaz',
+      back: 'Oyuna dön',
+      newChat: 'Yeni sohbet',
+      lang: 'Dili değiştir',
+      foot: 'Yapay zekâ yanıtları yanlış olabilir. Yazdıkların kaydedilmez, çerez yok.',
+      hello: "Merhaba! Ben Catherine 🤖 Imposter Squad yardımcısı, oyunun içindekiyle aynıyım. Bana oyunla ilgili her şeyi sor (kurallar, altın, çevrimiçi, arkadaşlar) ya da başka bir şey: bir konuyu anlat, kod, video fikirleri.",
+      chips: ['Imposter Squad nasıl oynanır?', 'Hilekâr ile Bomba arasındaki fark ne?', 'Nasıl altın kazanırım?', 'Oyun için bir TikTok açıklaması yaz'],
+      thinking: 'Düşünüyor…',
+      copy: 'Kopyala',
+      copied: 'Kopyalandı ✓',
+      errRate: 'Mesajlar arasında biraz bekle. Bir dakika sonra tekrar dene.',
+      errQuota: 'Yardımcı bugünkü mesaj sınırına ulaştı. Yarın tekrar dene.',
+      errBusy: 'Yardımcı şu anda meşgul. Birazdan tekrar dene.',
+      errNet: 'Sunucuya ulaşılamıyor. Bağlantını kontrol edip tekrar dene.',
+      errLong: 'Bu mesaj çok uzun. Biraz kısalt.',
+      errEmpty: 'Önce bir şey yaz.'
     }
   };
 
@@ -64,7 +87,7 @@
   var newBtn = document.getElementById('newChat');
 
   var lang = 'ar';
-  try { if (localStorage.getItem('isq_ai_lang') === 'en') lang = 'en'; } catch (e) {}
+  try { var _al = localStorage.getItem('isq_ai_lang'); if (_al === 'en' || _al === 'tr') lang = _al; } catch (e) {}
   var history = [];
   var busy = false;
   var t = T[lang];
@@ -276,7 +299,7 @@
     if (input.value.length > MAXLEN) input.value = input.value.slice(0, MAXLEN);
   });
 
-  langBtn.addEventListener('click', function () { applyLang(lang === 'ar' ? 'en' : 'ar'); });
+  langBtn.addEventListener('click', function () { applyLang(lang === 'ar' ? 'en' : (lang === 'en' ? 'tr' : 'ar')); });
   newBtn.addEventListener('click', function () { if (!busy) reset(); });
 
   applyLang(lang);

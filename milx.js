@@ -7,7 +7,7 @@ const nq=s=>String(s).replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإ�
 function ens(){try{X.forEach(x=>{const pk=MP.find(p=>p.id===x.p);if(!pk)return;const nx=nq(x.q);if(pk.questions.some(q=>(q.flag||'')===(x.flag||'')&&nq(q.q)===nx))return;const q={q:x.q,a:x.a.slice(),c:0,d:x.d,en:x.en};if(x.flag)q.flag=x.flag;pk.questions.push(q)})}catch(e){}}
 ens();setTimeout(ens,1500);setTimeout(ens,5000);
 ['milSetup','milStart'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){ens();return f.apply(this,arguments)}});
-const E=()=>typeof LANG!=='undefined'&&LANG==='en';
+const E=()=>{try{if(typeof LANG4!=='undefined')return LANG4==='en'}catch(e){}return typeof LANG!=='undefined'&&LANG==='en'};
 const _q=window.milQ;
 window.milQ=function(){_q.apply(this,arguments);if(!E())return;try{
  const q=MQ.cur&&MQ.cur.q;if(!q||!q.en)return;

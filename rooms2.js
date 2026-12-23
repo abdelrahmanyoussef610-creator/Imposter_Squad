@@ -14,7 +14,8 @@
   var PRESET_EN = ['Hi 👋', 'Your turn', 'One sec', 'Nice one 😂', 'I am innocent', 'Let us start'];
   var PRESET_FR = ['Salut 👋', 'À toi', 'Un instant', 'Bien joué 😂', 'Je suis innocent', 'On commence'];
   var PRESET_DE = ['Hallo 👋', 'Du bist dran', 'Einen Moment', 'Gut gespielt 😂', 'Ich bin unschuldig', 'Los geht’s'];
-  var PRESETS = PRESET_AR.concat(PRESET_EN, PRESET_FR, PRESET_DE);
+  var PRESET_TR = ['Selam 👋', 'Sıra sende', 'Bir saniye', 'İyi oyun 😂', 'Ben masumum', 'Hadi başlayalım'];
+  var PRESETS = PRESET_AR.concat(PRESET_EN, PRESET_FR, PRESET_DE, PRESET_TR);
   /* a phrase relayed from another player comes in their language; show the same phrase
      in the reader's language instead of translating it word by word */
   function presetShow(txt) {
@@ -22,6 +23,7 @@
     if (i < 0) i = PRESET_EN.indexOf(txt);
     if (i < 0) i = PRESET_FR.indexOf(txt);
     if (i < 0) i = PRESET_DE.indexOf(txt);
+    if (i < 0) i = PRESET_TR.indexOf(txt);
     if (i < 0) return txt;
     var l = presetList();
     return l[i] || txt;
@@ -32,6 +34,7 @@
       if (LANG4 === 'ar') return PRESET_AR;
       if (LANG4 === 'fr') return PRESET_FR;
       if (LANG4 === 'de') return PRESET_DE;
+      if (LANG4 === 'tr') return PRESET_TR;
     } catch (e) {}
     return PRESET_EN;
   }
@@ -222,6 +225,7 @@
       if (LANG4 === 'ar') return a;
       if (LANG4 === 'fr') return RFR[e] || e;
       if (LANG4 === 'de') return RDE[e] || e;
+      if (LANG4 === 'tr') return (window.TRE && window.TRE[e]) || e;
       return e;
     } catch (x) { return e; }
   }
@@ -1625,6 +1629,7 @@
       try {
         if (LANG4 === 'fr') return ['Salon de la bande', 'Salon rapide', 'Salon des rires', 'Salon défi', 'Salon des amis', 'Salon de nuit'];
         if (LANG4 === 'de') return ['Crew-Raum', 'Schneller Raum', 'Lachraum', 'Herausforderungs-Raum', 'Freundes-Raum', 'Nachtraum'];
+        if (LANG4 === 'tr') return ['Ekip odası', 'Hızlı oda', 'Kahkaha odası', 'Meydan okuma odası', 'Arkadaş odası', 'Gece odası'];
         if (LANG4 !== 'ar') return ['Squad room', 'Quick room', 'Laugh room', 'Challenge room', 'Friends room', 'Night room'];
       } catch (e) {}
       return ['غرفة الشلة', 'غرفة سريعة', 'غرفة الضحك', 'غرفة التحدي', 'غرفة الأصحاب', 'غرفة الليل'];

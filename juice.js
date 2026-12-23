@@ -11,7 +11,8 @@
     ar: { votes: 'التصويت', mute: 'كتم الصوت', unmute: 'تشغيل الصوت' },
     en: { votes: 'Votes', mute: 'Mute sound', unmute: 'Unmute sound' },
     fr: { votes: 'Votes', mute: 'Couper le son', unmute: 'Activer le son' },
-    de: { votes: 'Stimmen', mute: 'Ton aus', unmute: 'Ton an' }
+    de: { votes: 'Stimmen', mute: 'Ton aus', unmute: 'Ton an' },
+    tr: { votes: 'Oylar', mute: 'Sesi kapat', unmute: 'Sesi aç' }
   };
   function lang() { try { return LBL[LANG4] ? LANG4 : 'en'; } catch (e) { return 'en'; } }
   function t(k) { return LBL[lang()][k]; }

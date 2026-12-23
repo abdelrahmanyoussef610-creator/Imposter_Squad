@@ -5,9 +5,44 @@
 const AR=()=>{try{return (typeof LANG4!=='undefined')?LANG4==='ar':document.documentElement.getAttribute('lang')==='ar'}catch(e){return false}};
 /* Catherine used to have two voices, Arabic and English, so on French and German she
    answered in English and some lines stayed Arabic. L4 adds the two missing voices. */
-const L4=(a,e,f,d)=>{try{return LANG4==='ar'?a:(LANG4==='fr'?(f||e):(LANG4==='de'?(d||e):e))}catch(x){return a}};
+/* Catherine builds many answers by gluing numbers and names into English sentences.
+   Turkish cannot be produced by translating the finished English word by word, so the
+   finished sentence is matched here and rebuilt in Turkish. A line that does not match
+   is left exactly as it was. */
+function trPost(s){
+  try{
+    if(typeof LANG4==='undefined'||LANG4!=='tr'||typeof s!=='string')return s;
+    return s
+      .replace(/^Hi (\S+)! /,'Merhaba $1! ')
+      .replace(/^Nice to meet you, (.+?) 🤝 I will remember your name\.$/,'Tanıştığımıza sevindim, $1 🤝 Adını hatırlayacağım.')
+      .replace(/^Your name is (.+?) 🤝$/,'Adın $1 🤝')
+      .replace(/^You have (\d+) coins 🪙 right now\.$/,'Şu anda $1 altının var 🪙.')
+      .replace(/ Your daily bonus is waiting: (\d+) coins(?: \((\d+) day streak 🔥\))?, grab it on the home screen\./,' Günlük bonusun bekliyor: $1 altın$2, ana ekrandan al.')
+      .replace(/ You already claimed today's bonus ✔/,' Bugünkü bonusu zaten aldın ✔')
+      .replace(/^you are on level (\d+) of 50 in Guess the Character$/,"Karakteri Tahmin Et'te 50 seviyeden $1. seviyedesin")
+      .replace(/^your win streak vs the computer in Guess the Character: (\d+) \(best: (\d+)\)$/,"Karakteri Tahmin Et'te bilgisayara karşı serin: $1 (en iyi: $2)")
+      .replace(/^and in Oops: (\d+) \(best: (\d+)\)$/,'ve Oops\'ta: $1 (en iyi: $2)')
+      .replace(/^your daily login streak is (\d+) day\(s\) 🔥$/,'günlük giriş serin $1 gün 🔥')
+      .replace(/ and today's bonus is waiting: (\d+) coins, grab it on the home screen\./,' ve bugünün bonusu bekliyor: $1 altın, ana ekrandan al.')
+      .replace(/ and you already claimed today's bonus ✔ come back tomorrow\./,' ve bugünün bonusunu zaten aldın ✔ yarın yine gel.')
+      .replace(/^🎯 Today challenges: (\d+) of (\d+) done$/,'🎯 Bugünün görevleri: $2 görevden $1 tanesi tamam')
+      .replace(/^closest: "(.+)"$/,'en yakını: "$1"')
+      .replace(/^Grab your daily bonus first 🎁 \((\d+) 🪙\)$/,'Önce günlük bonusunu al 🎁 ($1 🪙)')
+      .replace(/^Your challenge "(.+)" needs (\d+) more — (\d+) 🪙$/,'"$1" görevi için $2 tane daha lazım — $3 🪙')
+      .replace(/^Start today's "(.+)" — (\d+) 🪙$/,'Bugünün "$1" görevine başla — $2 🪙')
+      .replace(/^You have (\d+) 🪙 and can afford "(.+)" for (\d+) 🪙$/,'$1 🪙 var ve "$2" için $3 🪙 yetiyor')
+      .replace(/^You have (\d+) 🪙\. Cheapest missing item is "(.+)" for (\d+) 🪙 — (\d+) short\.$/,'$1 🪙 var. En ucuz eksik "«$2»" $3 🪙 — $4 eksik.')
+      .replace(/^You have (\d+) 🪙\. I would get:$/,'$1 🪙 var. Şunları alırdım:')
+      .replace(/^My suggestions, (.+):$/,'Önerilerim, $1:')
+      .replace(/^My suggestions:$/,'Önerilerim:')
+      .replace(/^Opening (.+) 🎮$/,'$1 açılıyor 🎮')
+      .replace(/^How (.+) works, step by step:$/,'$1 nasıl oynanır, adım adım:');
+  }catch(e){return s}
+}
+const T4P=(a,e,f,d)=>trPost(T4(a,e,f,d));
+const L4=(a,e,f,d)=>{try{return trPost(LANG4==='ar'?a:(LANG4==='tr'?(typeof TRX==='function'?TRX(e):e):(LANG4==='fr'?(f||e):(LANG4==='de'?(d||e):e))))}catch(x){return a}};
 const LANGNOW=()=>{try{return LANG4||'en'}catch(e){return 'en'}};
-const PICK4=o=>{try{const l=LANGNOW();return l==='ar'?o.ar:(l==='fr'?(o.fr||o.en):(l==='de'?(o.de||o.en):o.en))}catch(e){return o.ar||o.en}};
+const PICK4=o=>{try{const l=LANGNOW();return l==='ar'?o.ar:(l==='tr'?(o.tr||(window.TRE&&window.TRE[o.en])||o.en):(l==='fr'?(o.fr||o.en):(l==='de'?(o.de||o.en):o.en)))}catch(e){return o.ar||o.en}};
 const norm=s=>String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\u0621/g,'').replace(/[^\p{L}\p{N} ]+/gu,' ').replace(/(.)\1+/g,'$1').replace(/\s+/g,' ').trim();
 const SITE='https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/';
 const ITCH='https://abdelrahmanyoussef610.itch.io/imposter-squad';
@@ -209,6 +244,7 @@ function tail(t,ar){
   if(l==='ar')return [' اتفضل! 😊',' تحب تسأل عن حاجة تانية؟ 🙂',' 🎮'];
   if(l==='fr')return [' Voilà ! 😊',' Autre chose que tu veux savoir ? 🙂',' 🎮'];
   if(l==='de')return [' Bitte schön! 😊',' Noch etwas, das du wissen willst? 🙂',' 🎮'];
+  if(l==='tr')return [' İşte! 😊',' Başka merak ettiğin bir şey var mı? 🙂',' 🎮'];
   return [' There you go! 😊',' Anything else you want to know? 🙂',' 🎮'];
  })();
  return t+pool[Math.floor(Math.random()*pool.length)];
@@ -393,7 +429,7 @@ window.HELPBOT={
   let extra='';
   try{
    const cl=(typeof NW!=='undefined'&&NW&&NW.cl)?NW.cl:null;
-   if(cl&&cl.items&&cl.items.length){const it=cl.items[0];const line=L4(it.ar,it.en,(it.fr||it.en),(it.de||it.en));if(line)extra+='\n\n🆕 '+T4('آخر تحديث: ', 'What is new: ', 'Quoi de neuf : ', 'Neu: ')+String(line).slice(0,160)}
+   if(cl&&cl.items&&cl.items.length){const it=cl.items[0];const line=L4(it.ar,it.en,(it.fr||it.en),(it.de||it.en));if(line)extra+='\n\n🆕 '+T4P('آخر تحديث: ', 'What is new: ', 'Quoi de neuf : ', 'Neu: ')+String(line).slice(0,160)}
   }catch(e){}
   try{
    if(typeof dchToday==='function'){
@@ -401,15 +437,15 @@ window.HELPBOT={
     if(list&&list.length){
      const done=list.filter(c=>x.c[c.id]).length;
      const nx=list.filter(c=>!x.c[c.id]).sort((a,b)=>((+x.p[b.id]||0)/b.goal)-((+x.p[a.id]||0)/a.goal))[0];
-     extra+='\n\n'+T4('🎯 تحديات النهارده: خلصت '+done+' من '+list.length, '🎯 Today challenges: '+done+' of '+list.length+' done', '🎯 Défis du jour : '+done+' sur '+list.length+' faits', '🎯 Heutige Aufgaben: '+done+' von '+list.length+' erledigt');
-     if(nx&&done<list.length)extra+=' — '+T4('أقربها «'+nx.ar+'»', 'closest: "'+nx.en+'"', 'le plus proche : « '+nx.en+' »', 'am nächsten: „'+nx.en+'“')+' ('+(+x.p[nx.id]||0)+'/'+nx.goal+')';
+     extra+='\n\n'+T4P('🎯 تحديات النهارده: خلصت '+done+' من '+list.length, '🎯 Today challenges: '+done+' of '+list.length+' done', '🎯 Défis du jour : '+done+' sur '+list.length+' faits', '🎯 Heutige Aufgaben: '+done+' von '+list.length+' erledigt');
+     if(nx&&done<list.length)extra+=' — '+T4P('أقربها «'+nx.ar+'»', 'closest: "'+(LANG4==='tr'&&typeof TRX==='function'?TRX(nx.en):nx.en)+'"', 'le plus proche : « '+nx.en+' »', 'am nächsten: „'+nx.en+'“')+' ('+(+x.p[nx.id]||0)+'/'+nx.goal+')';
     }
    }
   }catch(e){}
-  if(n)return T4('أهلاً يا '+escH(n)+'! ', 'Hi '+escH(n)+'! ', 'Salut '+escH(n)+' ! ', 'Hallo '+escH(n)+'! ')+T4('أنا كاثرين 🤖 مساعدة اللعبة. اسألني عن أي حاجة في اللعبة أو أي سؤال تاني: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.', 'I am Catherine 🤖 the game helper. Ask me anything about the game, or any other question: rules, scoring, coins, friends, online play, settings, where to play or the Android download.', 'Je suis Catherine 🤖 l’aide du jeu. Pose-moi une question sur le jeu ou autre chose : les règles, les points, les coins, les amis, le jeu en ligne, les réglages, où jouer ou le téléchargement Android.', 'Ich bin Catherine 🤖 die Spielhilfe. Frag mich alles zum Spiel oder etwas anderes: Regeln, Punkte, Coins, Freunde, Online, Einstellungen, wo du spielen kannst oder den Android-Download.')+extra;
+  if(n)return (LANG4==='tr'?'Merhaba '+escH(n)+'! ':(LANG4==='ar'?'أهلاً يا '+escH(n)+'! ':(LANG4==='fr'?'Salut '+escH(n)+' ! ':(LANG4==='de'?'Hallo '+escH(n)+'! ':'Hi '+escH(n)+'! '))))+T4P('أنا كاثرين 🤖 مساعدة اللعبة. اسألني عن أي حاجة في اللعبة أو أي سؤال تاني: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.', 'I am Catherine 🤖 the game helper. Ask me anything about the game, or any other question: rules, scoring, coins, friends, online play, settings, where to play or the Android download.', 'Je suis Catherine 🤖 l’aide du jeu. Pose-moi une question sur le jeu ou autre chose : les règles, les points, les coins, les amis, le jeu en ligne, les réglages, où jouer ou le téléchargement Android.', 'Ich bin Catherine 🤖 die Spielhilfe. Frag mich alles zum Spiel oder etwas anderes: Regeln, Punkte, Coins, Freunde, Online, Einstellungen, wo du spielen kannst oder den Android-Download.')+extra;
   NMWAIT=true;
   return L4('أهلاً يا صديقي! أنا كاثرين 🤖 مساعدة اللعبة. اسألني عن أي حاجة في اللعبة أو أي سؤال تاني: القواعد، النقاط، الكوينز، الأصحاب، الأونلاين، الإعدادات، فين تلعب أو تحميل الأندرويد.\n\n',
-    'Hi there! I am Catherine 🤖 the game helper. Ask me anything about the game, or any other question: rules, scoring, coins, friends, online play, settings, where to play or the Android download.\n\n',
+    (LANG4==='tr'?'Merhaba! Ben Catherine 🤖 oyunun yardımcısı. Bana oyunla ilgili ya da başka her şeyi sorabilirsin: kurallar, puanlama, altın, arkadaşlar, çevrimiçi oyun, ayarlar, nerede oynanır ya da Android indirmesi.\n\n':'Hi there! I am Catherine 🤖 the game helper. Ask me anything about the game, or any other question: rules, scoring, coins, friends, online play, settings, where to play or the Android download.\n\n'),
     'Salut ! Je suis Catherine 🤖 l’aide du jeu. Pose-moi une question sur le jeu ou autre chose : les règles, les points, les coins, les amis, le jeu en ligne, les réglages, où jouer ou le téléchargement Android.\n\n',
     'Hallo! Ich bin Catherine 🤖 die Spielhilfe. Frag mich alles zum Spiel oder etwas anderes: Regeln, Punkte, Coins, Freunde, Online-Spiel, Einstellungen, wo du spielen kannst oder den Android-Download.\n\n')+nmAsk(AR())+extra;
  },

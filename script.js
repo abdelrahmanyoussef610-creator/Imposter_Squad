@@ -1,13 +1,15 @@
 
 /* ===== اللغة / Language ===== */
-let LANG4='en';try{const sl=localStorage.getItem('lang');LANG4=(sl==='ar'||sl==='en'||sl==='fr'||sl==='de')?sl:'en'}catch(e){}
+let LANG4='en';try{const sl=localStorage.getItem('lang');LANG4=(sl==='ar'||sl==='en'||sl==='fr'||sl==='de'||sl==='tr')?sl:'en'}catch(e){}
 let LANG=(LANG4==='ar')?'ar':'en';
 /* ===== الإعدادات ===== */
 const CFG={sound:true,vib:true,q:'high',anim:'full'};
 const AD_OK=false;   // the rewarded-ad reward path is not wired yet: no button until it pays out
-function T4(a,e,f,d){return LANG4==='ar'?a:(LANG4==='fr'?(f||e):(LANG4==='de'?(d||e):e))}
+/* Turkish: the dictionaries live in tr.js (window.TRD / window.TRE) */
+function TRX(s){try{if(s==null)return s;var e=window.TRE,d=window.TRD;if(e&&e[s])return e[s];if(d&&d[s])return d[s]}catch(x){}return s}
+function T4(a,e,f,d){return LANG4==='ar'?a:(LANG4==='tr'?TRX(e):(LANG4==='fr'?(f||e):(LANG4==='de'?(d||e):e)))}
 /* a data row that carries its own four languages (shop items, challenges, changelog) */
-const N4=o=>{try{const l=LANG4;return l==='ar'?(o.ar||o.en):(l==='fr'?(o.fr||o.en||o.ar):(l==='de'?(o.de||o.en||o.ar):(o.en||o.ar)))}catch(e){return o.ar||o.en}};
+const N4=o=>{try{const l=LANG4;return l==='ar'?(o.ar||o.en):(l==='tr'?(o.tr||TRX(o.en)||o.en||o.ar):(l==='fr'?(o.fr||o.en||o.ar):(l==='de'?(o.de||o.en||o.ar):(o.en||o.ar))))}catch(e){return o.ar||o.en}};
 const WORD4={'مكتبة':['Library','Bibliothèque','Bibliothek'],'مصور':['Photographer','Photographe','Fotograf'],'برج':['Tower','Tour','Turm'],'جمل':['Camel','Chameau','Kamel'],'الأرجنتين':['Argentina','Argentine','Argentinien'],'اليابان':['Japan','Japon','Japan'],'البرازيل':['Brazil','Brésil','Brasilien'],'تركيا':['Turkey','Turquie','Türkei'],'المغرب':['Morocco','Maroc','Marokko'],'كندا':['Canada','Canada','Kanada'],'ألمانيا':['Germany','Allemagne','Deutschland'],'شاورما':['Shawarma','Chawarma','Schawarma'],'ملوخية':['Molokhia','Molokhia','Molochia'],'كبسة':['Kabsa','Kabsa','Kabsa'],'فطير':['Feteer','Feteer','Feteer'],'حمص':['Hummus','Houmous','Hummus'],'فلافل':['Falafel','Falafel','Falafel'],'كنافة':['Kunafa','Kunafa','Kunafa'],'بطاطس مقلية':['French fries','Frites','Pommes'],'صيدلي':['Pharmacist','Pharmacien','Apotheker'],'نجار':['Carpenter','Menuisier','Tischler'],'سواق':['Driver','Chauffeur','Fahrer'],'ممرض':['Nurse','Infirmier','Krankenpfleger'],'صحفي':['Journalist','Journaliste','Journalist'],'حلاق':['Barber','Coiffeur','Friseur'],'مهندس معماري':['Architect','Architecte','Architekt'],'تمساح':['Crocodile','Crocodile','Krokodil'],'بومة':['Owl','Hibou','Eule'],'غوريلا':['Gorilla','Gorille','Gorilla'],'بطريق':['Penguin','Pingouin','Pinguin'],'ثعبان':['Snake','Serpent','Schlange'],'خفاش':['Bat','Chauve-souris','Fledermaus'],'ذئب':['Wolf','Loup','Wolf'],'متحف':['Museum','Musée','Museum'],'محطة قطار':['Train station','Gare','Bahnhof'],'حديقة حيوان':['Zoo','Zoo','Zoo'],'صحراء':['Desert','Désert','Wüste'],'جزيرة':['Island','Île','Insel'],'ملعب':['Stadium','Stade','Stadion']};
 function wtr(w){
   try{
@@ -17,7 +19,8 @@ function wtr(w){
     if(m&&m[k]!==undefined)return m[k];
     if(LANG4==='en'&&typeof EN!=='undefined'&&EN[k]!==undefined)return EN[k];
     const t=WORD4[k];
-    if(t)return LANG4==='fr'?t[1]:(LANG4==='de'?t[2]:t[0]);
+    if(t)return LANG4==='tr'?(t[3]||TRX(t[0])):(LANG4==='fr'?t[1]:(LANG4==='de'?t[2]:t[0]));
+    if(LANG4==='tr'&&window.TRD&&window.TRD[k])return window.TRD[k];
     return w;
   }catch(e){return w}
 }
@@ -27,7 +30,8 @@ const STK={oops:{c:0,b:0},gw:{c:0,b:0}};
 try{const x=JSON.parse(localStorage.getItem('streak')||'{}');['oops','gw'].forEach(k=>{if(x[k])Object.assign(STK[k],{c:+x[k].c||0,b:+x[k].b||0})})}catch(e){}
 function stkRec(k,win){const s=STK[k],prev=s.c;if(win){s.c++;if(s.c>s.b)s.b=s.c}else s.c=0;try{localStorage.setItem('streak',JSON.stringify(STK))}catch(e){}return{c:s.c,b:s.b,prev,win}}
 const stkBadge=k=>`<div class="stk">🔥 سلسلة الانتصارات ضد الكمبيوتر: <b>${STK[k].c}</b> · الأفضل: <b>${STK[k].b}</b></div>`;
-const stkMsg=r=>{const A=LANG4==='ar',F=LANG4==='fr',D=LANG4==='de';
+const stkMsg=r=>{if(LANG4==='tr'){if(r.win)return '🔥 '+r.c+' art arda galibiyet';return r.prev>0?('Seri bozuldu (önceki: '+r.prev+')'):'Yeni seri başlat'}
+  const A=LANG4==='ar',F=LANG4==='fr',D=LANG4==='de';
   if(r.win){const one=r.c===1;const w=A?(one?'انتصار متتالي':'انتصارات متتالية'):F?(one?'victoire d’affilée':'victoires d’affilée'):D?(one?'Sieg in Folge':'Siege in Folge'):(one?'win in a row':'wins in a row');
     return '🔥 '+r.c+' '+w}
   return r.prev>0?`انقطعت السلسلة (كانت ${r.prev})`:'ابدأ سلسلة جديدة'};
@@ -231,7 +235,7 @@ function authPick(){try{return localStorage.getItem(AUTHPICK)||''}catch(e){retur
 function setAuthPick(v){try{localStorage.setItem(AUTHPICK,v)}catch(e){}}
 function welcome(){
   V.h=1;
-  V(`<div class="hm-welcome"><div class="hmw-lang" dir="ltr"><button class="chip2 ${LANG4==='en'?'on':''}" onclick="setLangW('en')">English</button><button class="chip2 ${LANG4==='fr'?'on':''}" onclick="setLangW('fr')">Français</button><button class="chip2 ${LANG4==='de'?'on':''}" onclick="setLangW('de')">Deutsch</button><button class="chip2 ${LANG4==='ar'?'on':''}" onclick="setLangW('ar')">العربية</button></div>
+  V(`<div class="hm-welcome"><div class="hmw-lang" dir="ltr"><button class="chip2 ${LANG4==='en'?'on':''}" onclick="setLangW('en')">English</button><button class="chip2 ${LANG4==='fr'?'on':''}" onclick="setLangW('fr')">Français</button><button class="chip2 ${LANG4==='de'?'on':''}" onclick="setLangW('de')">Deutsch</button><button class="chip2 ${LANG4==='tr'?'on':''}" onclick="setLangW('tr')">Türkçe</button><button class="chip2 ${LANG4==='ar'?'on':''}" onclick="setLangW('ar')">العربية</button></div>
   <div class="hmw-art">${DET}</div><h1>Imposter Squad</h1><p class="m">العب مع صحابك من أي مكان</p>
   <button class="hmw-g" onclick="pickGoogle()">${GICON}<b>المتابعة بجوجل</b></button>
   <button class="hmw-guest" onclick="pickGuest()">العب كضيف</button>
@@ -249,7 +253,8 @@ function footLang(){
       ar:{pr:'سياسة الخصوصية',te:'الشروط والأحكام',me:'عبد الرحمن يوسف',bt:'أدوات تعمل في المتصفح',cp:'© 2026 عبد الرحمن يوسف — جميع الحقوق محفوظة. اللعبة وكودها ملك عبد الرحمن يوسف.'},
       en:{pr:'Privacy Policy',te:'Terms of Use',me:'Abdelrahman Youssef',bt:'Browser tools',cp:'© 2026 Abdelrahman Youssef — All rights reserved. The game and its code are the property of Abdelrahman Youssef.'},
       fr:{pr:'Politique de confidentialité',te:"Conditions d'utilisation",me:'Abdelrahman Youssef',bt:'Outils du navigateur',cp:'© 2026 Abdelrahman Youssef — Tous droits réservés. Le jeu et son code appartiennent à Abdelrahman Youssef.'},
-      de:{pr:'Datenschutz',te:'Nutzungsbedingungen',me:'Abdelrahman Youssef',bt:'Browser-Werkzeuge',cp:'© 2026 Abdelrahman Youssef — Alle Rechte vorbehalten. Das Spiel und sein Code sind Eigentum von Abdelrahman Youssef.'}
+      de:{pr:'Datenschutz',te:'Nutzungsbedingungen',me:'Abdelrahman Youssef',bt:'Browser-Werkzeuge',cp:'© 2026 Abdelrahman Youssef — Alle Rechte vorbehalten. Das Spiel und sein Code sind Eigentum von Abdelrahman Youssef.'},
+      tr:{pr:'Gizlilik Politikası',te:'Kullanım Koşulları',me:'Abdelrahman Youssef',bt:'Tarayıcı araçları',cp:'© 2026 Abdelrahman Youssef — Tüm hakları saklıdır. Oyun ve kodu Abdelrahman Youssef\'e aittir.'}
     };
     var t=T[l]||T.ar;
     f.innerHTML='<a href="privacy.html">'+t.pr+'</a>&nbsp;· <a href="terms.html">'+t.te+'</a>&nbsp;· '+
@@ -289,7 +294,7 @@ function langWarn(){
   }catch(e){ return true; }
 }
 
-function setLangW(l){LANG4=(l==='ar'||l==='fr'||l==='de'||l==='en')?l:'en';LANG=(LANG4==='ar')?'ar':'en';try{localStorage.setItem('lang',LANG4)}catch(e){}applyDir();footLang();welcome()}
+function setLangW(l){LANG4=(l==='ar'||l==='fr'||l==='de'||l==='en'||l==='tr')?l:'en';LANG=(LANG4==='ar')?'ar':'en';try{localStorage.setItem('lang',LANG4)}catch(e){}applyDir();footLang();welcome()}
 function pickGuest(){setAuthPick('guest');home()}
 async function pickGoogle(){await fbSignIn();if(fbUser()){setAuthPick('google');home()}}
 function acctIni(u){
@@ -803,15 +808,17 @@ Object.assign(DEM,{'🪙 تخطي المرحلة':'🪙 Stufe überspringen','�
    no translation and fell back to English there */
 Object.assign(FRM,{'اكتب الاسم':'Écris le nom','الاسم موجود':'Ce nom existe déjà','شوف الكلمة ومتنساش تتصوّت':'Regarde le mot et n’oublie pas de voter.','هدفك إن الناس تصوّت عليك. لو طلعت في التصويت، انت اللي كسبت.':'Ton but : te faire éliminer au vote. Si tu sors, c’est toi qui gagnes.','شايف الكلمة، بس هدفه إن الناس تصوّت عليه — لو طلع، هو اللي كسب.':'Il voit le mot, mais son but est d’être éliminé au vote — s’il sort, c’est lui qui gagne.','مش شايف الكلمة. لو ما اتكشفش في التصويت، هو اللي كسب.':'Il ne voit pas le mot. S’il n’est pas démasqué au vote, c’est lui qui gagne.','اتنين، كل واحد شايف شريكه، وبيكسبوا مع الشلة.':'Deux joueurs, chacun voit son partenaire, et ils gagnent avec l’équipe.','خطأ ✘ الامبوستر مخمّنش صح':'Faux ✘ l’imposteur n’a pas trouvé','الوورلد مش متاح دلوقتي.':'Le Monde n’est pas disponible là maintenant.','خلص الوقت':'Temps écoulé','كل غرفة عامة ليها وقت، وبتقفل لما الهوست يطلع. الكلام جمل جاهزة بس.':'Chaque salon public a une durée limitée et ferme quand l’hôte part. On parle uniquement avec des phrases prêtes.','لقينا غرفة!':'Salon trouvé !','مفيش غرفة مفتوحة دلوقتي. لو حد فتح واحدة، هتظهر هنا لوحدها.':'Aucun salon ouvert là maintenant. Si quelqu’un en ouvre un, il apparaîtra ici tout seul.'});
 Object.assign(DEM,{'اكتب الاسم':'Namen eingeben','الاسم موجود':'Dieser Name existiert schon','شوف الكلمة ومتنساش تتصوّت':'Sieh dir das Wort an und vergiss nicht zu wählen.','هدفك إن الناس تصوّت عليك. لو طلعت في التصويت، انت اللي كسبت.':'Dein Ziel: rausgewählt werden. Fliegst du raus, gewinnst du.','شايف الكلمة، بس هدفه إن الناس تصوّت عليه — لو طلع، هو اللي كسب.':'Er sieht das Wort, will aber rausgewählt werden — fliegt er raus, gewinnt er.','مش شايف الكلمة. لو ما اتكشفش في التصويت، هو اللي كسب.':'Er sieht das Wort nicht. Wird er nicht enttarnt, gewinnt er.','اتنين، كل واحد شايف شريكه، وبيكسبوا مع الشلة.':'Zwei Spieler, jeder sieht seinen Partner, und sie gewinnen mit der Crew.','خطأ ✘ الامبوستر مخمّنش صح':'Falsch ✘ der Imposter hat nicht getroffen','الوورلد مش متاح دلوقتي.':'World ist gerade nicht verfügbar.','خلص الوقت':'Zeit ist um','كل غرفة عامة ليها وقت، وبتقفل لما الهوست يطلع. الكلام جمل جاهزة بس.':'Jeder öffentliche Raum hat ein Zeitlimit und schließt, wenn der Host geht. Geredet wird nur mit fertigen Sätzen.','لقينا غرفة!':'Raum gefunden!','مفيش غرفة مفتوحة دلوقتي. لو حد فتح واحدة، هتظهر هنا لوحدها.':'Kein offener Raum gerade. Wenn jemand einen öffnet, erscheint er hier von selbst.'});
-const MAPSEL=()=>LANG4==='fr'?FRM:(LANG4==='de'?DEM:EN);
+const MAPSEL=()=>LANG4==='fr'?FRM:(LANG4==='de'?DEM:(LANG4==='tr'?(window.TRD||EN):EN));
 const TRON=()=>LANG4!=='ar';
-let RFR=null,RDE=null;
+let RFR=null,RDE=null,RTR=null;
 function rmap(){
+  if(LANG4==='tr'){if(!RTR)RTR=window.TRE||{};return RTR}
   if(LANG4==='fr'){if(!RFR){RFR={};for(const k in EN)RFR[EN[k]]=FRM[k]||EN[k]}return RFR}
   if(LANG4==='de'){if(!RDE){RDE={};for(const k in EN)RDE[EN[k]]=DEM[k]||EN[k]}return RDE}
   return null;
 }
-function rtr(t){const m=rmap();if(!m)return t;const k=t.trim();if(m[k]!==undefined){const a0=t.match(/^\s*/)[0],b0=t.match(/\s*$/)[0];return a0+m[k]+b0}if(LANG4==='fr'||LANG4==='de'){const F=LANG4==='fr';return t.replace(/Daily gift:/g,F?'Cadeau du jour :':'Tägliches Geschenk:').replace(/Watch an ad and earn/g,F?'Regarde une pub et gagne':'Schau eine Werbung und erhalte').replace(/Bought:/g,F?'Acheté :':'Gekauft:').replace(/Challenge done:/g,F?'Défi terminé :':'Herausforderung geschafft:').replace(/(\d+)\s*days\b/g,(x,n)=>F?n+' jours':n+' Tage').replace(/(\d+)\s*day\b/g,(x,n)=>F?n+' jour':n+' Tag')}return t}
+function rtr(t){const m=rmap();if(!m)return t;const k=t.trim();if(m[k]!==undefined){const a0=t.match(/^\s*/)[0],b0=t.match(/\s*$/)[0];return a0+m[k]+b0}if(LANG4==='tr'){return t.replace(/Daily gift:/g,'Günlük hediye:').replace(/Watch an ad and earn/g,'Reklam izle ve kazan').replace(/Bought:/g,'Satın alındı:').replace(/Challenge done:/g,'Görev tamamlandı:').replace(/(\d+)\s*days\b/g,'$1 gün').replace(/(\d+)\s*day\b/g,'$1 gün')}
+  if(LANG4==='fr'||LANG4==='de'){const F=LANG4==='fr';return t.replace(/Daily gift:/g,F?'Cadeau du jour :':'Tägliches Geschenk:').replace(/Watch an ad and earn/g,F?'Regarde une pub et gagne':'Schau eine Werbung und erhalte').replace(/Bought:/g,F?'Acheté :':'Gekauft:').replace(/Challenge done:/g,F?'Défi terminé :':'Herausforderung geschafft:').replace(/(\d+)\s*days\b/g,(x,n)=>F?n+' jours':n+' Tage').replace(/(\d+)\s*day\b/g,(x,n)=>F?n+' jour':n+' Tag')}return t}
 /* strings the translator left half-Arabic: the category name, the difficulty chips and
    the one-mistake line. Longest key first, so "أفلام وكرتون" wins over "أفلام". */
 Object.assign(EN,{'أفلام وكرتون':'Films and cartoons','جغرافيا':'Geography','متدرج (من عادي لاكستريم)':'Ladder (normal to extreme)','متدرج':'Ladder','عادي':'Normal','صعب':'Hard','اكستريم':'Extreme'});
@@ -836,7 +843,7 @@ function revInit(){
 }
 function trEN(t){
   try{
-    if(LANG4!=='fr'&&LANG4!=='de')return t;
+    if(LANG4!=='fr'&&LANG4!=='de'&&LANG4!=='tr')return t;
     revInit();
     if(!__revRe)return t;
     return t.replace(__revRe,m=>__rev.get(m)||m);
@@ -848,14 +855,14 @@ const trT=t=>{if(!TRON())return t;try{const _m=MAPSEL()||{};if(_m[t]!==undefined
      translation be added where it belongs. */
   if(!/[\u0600-\u06FF]/.test(t))return t;
   return trEN(t.replace(trRe,m=>(MAPSEL()[m]||EN[m])).replace(/،/g,',').replace(/؟/g,'?'))};
-const nmLabel=()=>TRON()?(LANG4==='fr'?'Joueur':LANG4==='de'?'Spieler':'Player'):'لاعب';
+const nmLabel=()=>TRON()?(LANG4==='fr'?'Joueur':LANG4==='de'?'Spieler':LANG4==='tr'?'Oyuncu':'Player'):'لاعب';
 const nmOk=v=>{const t=(v===undefined||v===null)?'':String(v).trim();return (t&&t!=='undefined'&&t!=='null')?t:''};
 const pn=s=>{const v=nmOk(s)||nmLabel();return '\u0001'+esc(v)+'\u0002'};
 const qt=s=>{const k=String(s);const e=EN[k];return '\u0001'+esc(e||k)+'\u0002'};
 /* the markers are only stripped by the translator; on Arabic nothing strips them, so they
    must not be added at all or they show up as little bracket glyphs around the text */
 const qr=s=>TRON()?('\u0001'+esc(String(s))+'\u0002'):esc(String(s));
-const MEN=()=>window.ME||{};
+const MEN=()=>LANG4==='tr'?(window.TRD||window.ME||{}):(window.ME||{});
 /* Arabic is the language the quiz banks are written in. These two helpers used to swap in
    the English dictionary entry whenever one existed, in every language, which is why the
    football, flags and film packs showed English questions and English answers inside an
@@ -902,16 +909,16 @@ function ctry(name){
     return dn.of(code)||name;
   }catch(e){return name}
 }
-function applyDir(){const d=LANG4==='ar'?'rtl':'ltr';document.documentElement.setAttribute('dir',d);document.documentElement.setAttribute('lang',LANG4);document.title=LANG4==='ar'?'Imposter Squad - لعبة الجاسوس أونلاين مجاناً':(LANG4==='fr'?"Imposter Squad - Le jeu de l'imposteur en ligne, gratuit":(LANG4==='de'?'Imposter Squad - Das Spionagespiel kostenlos online':'Imposter Squad - Play the spy game online for free'));if(typeof app!=='undefined')app.setAttribute('dir',d)}
+function applyDir(){const d=LANG4==='ar'?'rtl':'ltr';document.documentElement.setAttribute('dir',d);document.documentElement.setAttribute('lang',LANG4);document.title=LANG4==='ar'?'Imposter Squad - لعبة الجاسوس أونلاين مجاناً':(LANG4==='fr'?"Imposter Squad - Le jeu de l'imposteur en ligne, gratuit":(LANG4==='de'?'Imposter Squad - Das Spionagespiel kostenlos online':(LANG4==='tr'?'Imposter Squad - Casusluk oyunu ücretsiz online':'Imposter Squad - Play the spy game online for free')));if(typeof app!=='undefined')app.setAttribute('dir',d)}
 function togTheme(){const d=document.documentElement,c=d.getAttribute('data-theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');const n=c==='dark'?'light':'dark';d.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
 function langMenu(){try{var old=document.getElementById('langm');if(old){old.remove();return}}catch(e){}
 var d=document.createElement('div');d.id='langm';
 d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(8,10,25,.72);display:flex;align-items:center;justify-content:center;padding:18px';
-var opts=[['en','English'],['fr','Français'],['de','Deutsch'],['ar','العربية']];
+var opts=[['en','English'],['fr','Français'],['de','Deutsch'],['tr','Türkçe'],['ar','العربية']];
 d.innerHTML='<div style="background:#141a2e;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px;min-width:240px;max-width:92vw;direction:ltr"><div style="font-weight:800;margin-bottom:10px;text-align:center;color:#fff">Choose language / اختار اللغة</div>'+opts.map(function(o){return '<button class="b" style="width:100%;margin:6px 0" onclick="pickLang(\''+o[0]+'\')">'+o[1]+(LANG4===o[0]?' ✓':'')+'</button>'}).join('')+'</div>';
 document.body.appendChild(d)}
 function pickLang(l){try{var d=document.getElementById('langm');if(d)d.remove()}catch(e){}setLang(l)}
-function setLang(l){if(!langWarn())return;LANG4=(l==='ar'||l==='fr'||l==='de'||l==='en')?l:'en';LANG=(LANG4==='ar')?'ar':'en';try{localStorage.setItem('lang',LANG4)}catch(e){}applyDir();footLang();toHome()}
+function setLang(l){if(!langWarn())return;LANG4=(l==='ar'||l==='fr'||l==='de'||l==='en'||l==='tr')?l:'en';LANG=(LANG4==='ar')?'ar':'en';try{localStorage.setItem('lang',LANG4)}catch(e){}applyDir();footLang();toHome()}
 
 const WORDS={"وظائف":["طبيب","مهندس","مدرس","طيار","موسيقي","محامي","شرطي","طباخ"],"حيوانات":["أسد","فيل","قطة","كلب","نمر","زرافة","حصان","دلفين"],"أماكن":["كافيه","فندق","مول","سوبر ماركت","مطار","مستشفى","شاطئ","مدرسة"],"دول":["مصر","السعودية","سوريا","إيطاليا","فرنسا","إسبانيا","الصين","الهند","أمريكا"],"أكل":["كشري","بيتزا","سوشي","نودلز","برجر"]};
 const MIX='ميكس',MIN=3;
@@ -1227,6 +1234,7 @@ function HBOTANS(){
   if(l==='en')return "Yes - if nobody is online when you look for a room, you may play against the computer. That opponent is not a real player.";
   if(l==='fr')return "Oui - si personne n'est en ligne quand tu cherches une partie, tu peux jouer contre l'ordinateur. Cet adversaire n'est pas un vrai joueur.";
   if(l==='de')return "Ja - wenn niemand online ist, während du nach einem Raum suchst, kannst du gegen den Computer spielen. Dieser Gegner ist kein echter Spieler.";
+  if(l==='tr')return "Evet - oda ararken kimse çevrimiçi değilse bilgisayara karşı oynayabilirsin. Bu rakip gerçek bir oyuncu değil.";
   return "أيوه — لو مفيش حد أونلاين وقت ما بتدوّر على غرفة، ممكن تلعب ضد الكمبيوتر. الخصم ده مش لاعب حقيقي.";
 }
 function hbSend(q,voice){window.HBVOICE=!!voice;dchAdd('ask');
@@ -1264,7 +1272,7 @@ function nwOpen(){
   const v=+localStorage.getItem('nwv')||0;
   const clItems=NW.cl&&NW.cl.v>v?NW.cl.items:[];
   const evs=[...NW.ev].reverse();
-  const h=clItems.map(i=>`<div class="cm">✨ ${esc(N4(i))}</div>`).join('')+evs.map(e=>`<div class="cm">👥 ${esc(LANG==='en'&&e.te?e.te:e.t)}</div>`).join('');
+  const h=clItems.map(i=>`<div class="cm">✨ ${esc(N4(i))}</div>`).join('')+evs.map(e=>`<div class="cm">👥 ${esc(LANG4==='tr'?(e.tr||e.te||e.t):(LANG==='en'&&e.te?e.te:e.t))}</div>`).join('');
   V(`<h1>🔔 الإشعارات</h1><div class="chat nwlist">${h||'<p class="m">مفيش إشعارات جديدة 🎉</p>'}</div>`+back('رجوع','home()'));
   try{localStorage.setItem('nwseen',String(Date.now()));if(NW.cl)localStorage.setItem('nwv',String(NW.cl.v))}catch(e){}
 }
@@ -1285,7 +1293,7 @@ setInterval(()=>{nwPoll()},60000);
 nwLoad();
 function shareGame(){var u='https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/';var m=LANG==='en'?'Play Imposter Squad with me \u{1F575}\uFE0F Free, no download: ':'العب معايا Imposter Squad \u{1F575}\uFE0F مجاناً وبدون تحميل: ';window.open('https://wa.me/?text='+encodeURIComponent(m+u),'_blank','noopener')}
 function home(){ADGAME=false;try{musDuck(false)}catch(e){}V.h=1;shopApply();V(`<div class="hm">
-<div class="hm-top"><button class="chip2 hm-ico" onclick="appSet()" aria-label="الإعدادات">${ICO.gear}</button><div class="hm-lang" dir="ltr"><button class="chip2 on" onclick="langMenu()" aria-label="${LANG4==='ar'?'تغيير اللغة':'Change language'}">${ICO.globe} ${LANG4==='fr'?'Français':LANG4==='de'?'Deutsch':LANG4==='ar'?'العربية':'English'}</button></div><div class="hm-tools"><button class="chip2 hm-ico" onclick="helpBot()" aria-label="مساعدة">${BOTI}</button><button class="chip2 hm-ico nwbtn" onclick="nwOpen()" aria-label="الجديد">${ICO.bell}<span class="nwbdg" id="nwbdg" style="display:none"></span></button><button class="chip2 hm-ico" onclick="togTheme()" aria-label="الوضع الداكن">${ICO.theme}</button>${coinTop()}</div></div>
+<div class="hm-top"><button class="chip2 hm-ico" onclick="appSet()" aria-label="الإعدادات">${ICO.gear}</button><div class="hm-lang" dir="ltr"><button class="chip2 on" onclick="langMenu()" aria-label="${LANG4==='ar'?'تغيير اللغة':'Change language'}">${ICO.globe} ${LANG4==='fr'?'Français':LANG4==='de'?'Deutsch':LANG4==='tr'?'Türkçe':LANG4==='ar'?'العربية':'English'}</button></div><div class="hm-tools"><button class="chip2 hm-ico" onclick="helpBot()" aria-label="مساعدة">${BOTI}</button><button class="chip2 hm-ico nwbtn" onclick="nwOpen()" aria-label="الجديد">${ICO.bell}<span class="nwbdg" id="nwbdg" style="display:none"></span></button><button class="chip2 hm-ico" onclick="togTheme()" aria-label="الوضع الداكن">${ICO.theme}</button>${coinTop()}</div></div>
 <div class="hm-herowrap"><button class="hm-hero" onclick="S.mode='imp';cats()"><div class="hm-art">${DET}</div><h1>Imposter Squad</h1><p>العب مع صحابك من أي مكان</p><span class="hm-cta">العب</span></button>${acctChip()}</div>
 ${nySplash()}${dailyBar()}${(typeof AD_OK!=='undefined'&&AD_OK)?`<button class="b" onclick="coinAd()" style="width:100%;margin-bottom:10px;font-weight:800">📺 ${LANG==='en'?'Watch an ad and earn '+COIN_AD+' 🪙':'اتفرج على إعلان واكسب '+COIN_AD+' 🪙'}</button>`:''}<div class="hm-grid"><button class="hm-card c-bomb" onclick="bombOpen()"><div class="em">${BOOMART}</div><h2>القنبلة</h2></button><button class="hm-card c-guess" onclick="guessHome()"><div class="em">${GUESSART}</div><h2>خمّن الشخصية</h2></button><button class="hm-card c-oops" onclick="oopsHome()"><div class="em">${OOPSART}</div><h2>${LANG4==='ar'?'أوبس!':LANG4==='fr'?'Oups !':LANG4==='de'?'Ups!':'Oops!'}</h2></button><button class="hm-card c-mil" onclick="milOpen()"><div class="em">${MILART}</div><h2>المليون</h2></button></div>
 <button class="b g" onclick="shareGame()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px"><span>\u{1F4F2}</span><span>ابعت لصحابك</span></button>
@@ -2705,7 +2713,7 @@ function olMilRender(v){
   }
   const vis=v.flag&&FLAGS[v.flag]?`<div class='mfl'><svg viewBox='0 0 90 60'>${FLAGS[v.flag]}</svg></div>`:v.emoji?`<div class='mem'>${esc(v.emoji)}</div>`:'';
   const rev=v.ph==='mrev',ans=v.my!==null&&v.my!==undefined;
-  const opts=v.opts.map((t0,k)=>{const t=ctry(t0);
+  const opts=v.opts.map((t0,k)=>{const t=ctry(LANG4==='tr'?(MEN()[String(t0)]||t0):t0);
     let c='',st='';
     if(rev)c=k===v.okIdx?'ok':(v.res[v.me].c===k?'no':'dim');
     else if(ans){if(k===v.my)st="box-shadow:inset 0 0 0 3px var(--blue)";else c='dim'}
@@ -2992,13 +3000,14 @@ function rexHello(){
       ar:["أهلاً! أنا كاثرين، مساعدة اللعبة.","اللعبة بتتلعب بموبايل واحد بيعدي بينكم: كل واحد يشوف دوره في السر، وبعدين تسألوا بعض أسئلة وتصوّتوا مين الجاسوس.","ولو صحابك مش جانبك، فيه لعب أونلاين: اعمل روم وابعت الكود ليهم.","دوس Play ونبدأ."],
       en:["Hey! I'm Catherine, the game's assistant.","You all play on one phone that gets passed around. Everyone sees their role in secret, then you ask each other questions and vote for the impostor.","And if your friends aren't next to you, there's online mode: create a room and send them the code.","Hit Play and let's go."],
       fr:["Salut ! Je suis Catherine, l’aide du jeu.","On joue tous sur un seul téléphone qui passe de main en main : chacun voit son rôle en secret, puis vous vous posez des questions et vous votez pour l’imposteur.","Et si tes amis ne sont pas à côté, il y a le jeu en ligne : ouvre un salon et envoie-leur le code.","Touche Play, on commence."],
-      de:["Hallo! Ich bin Catherine, die Spielhilfe.","Ihr spielt alle auf einem Handy, das herumgereicht wird: jeder sieht seine Rolle im Geheimen, dann stellt ihr euch Fragen und stimmt ab, wer der Imposter ist.","Und wenn deine Freunde nicht neben dir sind, gibt es das Online-Spiel: öffne einen Raum und schick ihnen den Code.","Tippe auf Play, dann geht es los."]
+      de:["Hallo! Ich bin Catherine, die Spielhilfe.","Ihr spielt alle auf einem Handy, das herumgereicht wird: jeder sieht seine Rolle im Geheimen, dann stellt ihr euch Fragen und stimmt ab, wer der Imposter ist.","Und wenn deine Freunde nicht neben dir sind, gibt es das Online-Spiel: öffne einen Raum und schick ihnen den Code.","Tippe auf Play, dann geht es los."],
+      tr:["Merhaba! Ben Catherine, oyunun yardımcısı.","Hepiniz elden ele dolaşan tek bir telefonda oynuyorsunuz. Herkes rolünü gizlice görür, sonra birbirinize sorular sorup hilekârı oylarsınız.","Arkadaşların yanında değilse çevrimiçi mod var: bir oda aç ve kodu onlara gönder.","Oyna'ya bas ve başlayalım."]
     };
     var lg4=(typeof LANG4!=='undefined')?LANG4:'ar';
     var lines=TXT[lg4]||TXT.en;
     var txt='<div dir="'+(lg4==='ar'?'rtl':'ltr')+'">'+lines.join('<br>')+'</div>';
     var d=document.createElement('div');d.className='rxn';d.id='rexhello';
-    d.innerHTML='<div class="rxnb"><div class="rxnt">'+txt+'</div><button class="b" style="margin-top:10px" onclick="rexHelloDone()">'+(LANG4==='fr'?'Compris':LANG4==='de'?'Verstanden':LANG4==='ar'?'تمام':'Got it')+'</button></div>';
+    d.innerHTML='<div class="rxnb"><div class="rxnt">'+txt+'</div><button class="b" style="margin-top:10px" onclick="rexHelloDone()">'+(LANG4==='fr'?'Compris':LANG4==='de'?'Verstanden':LANG4==='tr'?'Anladım':LANG4==='ar'?'تمام':'Got it')+'</button></div>';
     document.body.appendChild(d);
     localStorage.setItem('isq_rexhello','1');
   }catch(e){}
@@ -3141,6 +3150,7 @@ function mlPickQs(cat,lv){
 function mlLocked(lv){
   const msg=LANG4==='fr'?'Niveau verrouillé : termine le niveau '+(lv-1)+" d'abord":
             LANG4==='de'?'Level gesperrt: schaffe zuerst Level '+(lv-1):
+            LANG4==='tr'?'Seviye kilitli: önce '+(lv-1)+'. seviyeyi bitir':
             LANG4==='ar'?'المستوى ده مقفول — خلّص المستوى '+(lv-1)+' الأول عشان يفتح':
             'Level locked: finish level '+(lv-1)+' first';
   try{

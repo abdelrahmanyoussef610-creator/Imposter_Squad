@@ -59,7 +59,7 @@ async function frScreen(msg){
   }
   frBeat();frListen();
   V(`<h1>👥 ${T('الأصحاب')}</h1><p class="m">${T('اسمك:')} <b dir="ltr">${esc(FR.h)}</b></p>
-  <input type="text" id="fradd" maxlength="16" placeholder="${(typeof LANG4!=='undefined'&&LANG4==='fr')?'Écris le nom de ton ami':((typeof LANG4!=='undefined'&&LANG4==='de')?'Gib den Namen deines Freundes ein':T('اكتب اسم صاحبك'))}" dir="ltr" style="text-transform:lowercase">${btn(T('إضافة صديق'),'frAdd()','g')}
+  <input type="text" id="fradd" maxlength="16" placeholder="${(typeof LANG4!=='undefined'&&LANG4==='fr')?'Écris le nom de ton ami':((typeof LANG4!=='undefined'&&LANG4==='de')?'Gib den Namen deines Freundes ein':((typeof LANG4!=='undefined'&&LANG4==='tr')?'Arkadaşının adını yaz':T('اكتب اسم صاحبك')))}" dir="ltr" style="text-transform:lowercase">${btn(T('إضافة صديق'),'frAdd()','g')}
   <p class="e" id="frerr">${esc(msg||'')}</p><div id="frlist" class="pnl"></div>${back(T('رجوع'),'frLeave()')}`);
   frRefresh();clearInterval(FR.timer);FR.timer=setInterval(()=>{if(document.getElementById('frlist'))frRefresh();else clearInterval(FR.timer)},15000);
 }
