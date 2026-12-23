@@ -147,67 +147,90 @@
       '<span class="sw-val">'+val+'</span></div></div>';
   }
   function ink(k,label,on){
-    return '<div class="srow" style="flex-direction:row;align-items:center;justify-content:space-between;gap:12px"><b>'+label+'</b>'+
-      '<button class="ink'+(on?' on':'')+'" data-ink="'+k+'" aria-pressed="'+(on?'true':'false')+'"><span class="ink-blob"></span><span class="ink-k"></span></button></div>';
+    return '<div class="srow set-toggle-row"><b>'+label+'</b>'+
+      '<button type="button" class="ink'+(on?' on':'')+'" data-ink="'+k+'" aria-label="'+label+'" aria-pressed="'+(on?'true':'false')+'"><span class="ink-blob"></span><span class="ink-k"></span></button></div>';
   }
   var origSet=window.appSet;
   window.appSet=function(){
-    if(!origSet){return}
+    if(!origSet)return;
     origSet();
     try{
-      var en=typeof LANG!=='undefined'&&LANG==='en';
       var h1=document.querySelector('#app h1');
       if(!h1)return;
       var host=h1.parentNode;
-      var rows=host.querySelectorAll('.srow');
-      var kill=[];
-      rows.forEach(function(r){
-        var b=r.querySelector('b');
-        var t=b?b.textContent.trim():'';
-        if(t==='الصوت'||t==='Sound'||t==='موسيقى الخلفية'||t==='Background music')kill.push(r);
-      });
-      kill.forEach(function(r){r.remove()});
-      var st=host.querySelector('#musSt');if(st)st.remove();
-      var anchor=h1.nextSibling;
-      var wrap=document.createElement('div');
-      wrap.innerHTML=slider('snd',en?'Sound effects':'الصوت',CFG.sndv)+slider('mus',en?'Music':'الموسيقى',CFG.musv);
-      while(wrap.firstChild)host.insertBefore(wrap.firstChild,anchor);
-      var vibRow=null;
-      host.querySelectorAll('.srow').forEach(function(r){var b=r.querySelector('b');if(b&&/الاهتزاز|Vibration/.test(b.textContent))vibRow=r});
-      var vh=document.createElement('div');
-      vh.innerHTML=ink('vox',en?'Catherine speaks replies':'كاثرين بتتكلم',!!CFG.vox);
-      if(vibRow&&vibRow.nextSibling)host.insertBefore(vh.firstChild,vibRow.nextSibling);else host.appendChild(vh.firstChild);
-      host.querySelectorAll('.srow').forEach(function(r){
-        var ch=r.querySelectorAll('.chip2');
-        if(ch.length!==2)return;
-        var vs=[];ch.forEach(function(c){vs.push(c.dataset.v)});
-        if(vs.indexOf('on')<0||vs.indexOf('off')<0)return;
-        var kk=ch[0].dataset.k,on=ch[0].classList.contains('on');
-        var nb=document.createElement('button');
-        nb.className='ink'+(on?' on':'');
-        nb.setAttribute('aria-pressed',on?'true':'false');
-        nb.innerHTML='<span class="ink-blob"></span><span class="ink-k"></span>';
-        nb.addEventListener('click',function(){
-          var now=!nb.classList.contains('on');
-          nb.classList.toggle('on',now);
-          nb.setAttribute('aria-pressed',now?'true':'false');
-          try{obeep(520,.06)}catch(e){}
-          try{cfgSet(kk,now?'on':'off')}catch(e){}
-        });
-        var w=r.querySelector('.wrap');
-        if(w){w.innerHTML='';w.appendChild(nb);w.style.justifyContent='flex-end';}
-        else{var par=ch[0].parentNode;par.insertBefore(nb,ch[0]);ch[0].remove();ch[1].remove();}
-        r.style.flexDirection='row';r.style.alignItems='center';r.style.justifyContent='space-between';
-      });
+      var up=host.querySelector('.up');
+      var ar=LANG4==='ar';
+      var L={
+        title:T4('⚙️ الإعدادات','⚙️ Settings','⚙️ Réglages','⚙️ Einstellungen'),
+        audio:T4('الصوت','Audio','Audio','Audio'),
+        effects:T4('مستوى مؤثرات الصوت','Sound effects volume','Volume des effets sonores','Lautstärke der Soundeffekte'),
+        music:T4('مستوى موسيقى الخلفية','Background music volume','Volume de la musique de fond','Lautstärke der Hintergrundmusik'),
+        controls:T4('التحكم','Controls','Commandes','Steuerung'),
+        vibration:T4('الاهتزاز','Vibration','Vibrations','Vibration'),
+        voice:T4('كاثرين بتتكلم','Catherine voice replies','Réponses vocales de Catherine','Catherine spricht Antworten'),
+        performance:T4('الأداء','Performance','Performances','Leistung'),
+        quality:T4('جودة الرسومات','Graphics quality','Qualité graphique','Grafikqualität'),
+        motion:T4('الحركة','Motion','Mouvement','Bewegung'),
+        high:T4('عالية','High','Élevée','Hoch'),
+        medium:T4('متوسطة','Medium','Moyenne','Mittel'),
+        low:T4('منخفضة','Low','Faible','Niedrig'),
+        full:T4('كاملة · 60','Full · 60','Complète · 60','Voll · 60'),
+        light:T4('خفيفة · 30','Light · 30','Réduite · 30','Leicht · 30'),
+        off:T4('بدون','Off','Désactivée','Aus'),
+        note:T4('الاهتزاز حسب دعم جهازك. تقليل الجودة أو الحركة يساعد على الأجهزة الأضعف.','Vibration depends on device support. Lower quality or motion can help on slower devices.','Les vibrations dépendent de votre appareil. Réduire la qualité ou les animations peut aider les appareils plus lents.','Vibration hängt vom Gerät ab. Niedrigere Qualität oder Bewegung kann langsameren Geräten helfen.'),
+        follow:T4('تابعنا','Follow us','Suivez-nous','Folge uns'),
+        tiktok:T4('تيك توك','TikTok','TikTok','TikTok'),
+        facebook:T4('فيسبوك','Facebook','Facebook','Facebook'),
+        stats:T4('أرقام اللعبة','Game stats','Statistiques du jeu','Spielstatistik'),
+        statsHint:T4('الزيارات والدول','Visits and countries','Visites et pays','Besuche und Länder')
+      };
+      function choices(label,k,items){
+        return '<div class="set-choice"><b>'+label+'</b><div class="wrap">'+items.map(function(it){
+          var selected=(k==='q'?CFG.q:CFG.anim)===it[0];
+          return '<button class="chip2'+(selected?' on':'')+'" data-k="'+k+'" data-v="'+it[0]+'" onclick="cfgSet(this.dataset.k,this.dataset.v)" aria-label="'+label+' '+it[1]+'" aria-pressed="'+(selected?'true':'false')+'">'+it[1]+'</button>';
+        }).join('')+'</div></div>';
+      }
+      var groupIcons={
+        audio:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a8 8 0 0 1 0 10"/></svg>',
+        controls:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="8" cy="12" r="3"/><path d="M15 12h3"/></svg>',
+        performance:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13" r="1"/><path d="M6 18h12"/></svg>'
+      };
+      function group(label,icon,num,kind,content){
+        return '<section class="set-group set-'+kind+'" aria-label="'+label+'"><h2 class="set-label"><span class="set-icon">'+icon+'</span><span class="set-label-text">'+label+'</span><span class="set-number" aria-hidden="true">'+num+'</span></h2>'+content+'</section>';
+      }
+      var noteIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
+      var statsIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><rect x="7" y="12" width="3" height="5" rx="1"/><rect x="12" y="8" width="3" height="9" rx="1"/><rect x="17" y="5" width="3" height="12" rx="1"/></svg>';
+      var savedScroll=document.getElementById('scroll');
+      var oldTop=savedScroll?savedScroll.scrollTop:0;
+      host.innerHTML='';
+      if(up)host.appendChild(up);
+      host.insertAdjacentHTML('beforeend',
+        '<div class="settings-v3" dir="'+(ar?'rtl':'ltr')+'">'+
+          '<h1>'+L.title+'</h1>'+
+          group(L.audio,groupIcons.audio,'01','audio',slider('snd',L.effects,CFG.sndv)+slider('mus',L.music,CFG.musv))+
+          group(L.controls,groupIcons.controls,'02','controls',ink('vib',L.vibration,!!CFG.vib)+ink('vox',L.voice,!!CFG.vox))+
+          group(L.performance,groupIcons.performance,'03','performance',choices(L.quality,'q',[['high',L.high],['mid',L.medium],['low',L.low]])+choices(L.motion,'anim',[['full',L.full],['lite',L.light],['off',L.off]]))+
+          '<p class="set-note"><span class="set-note-icon">'+noteIcon+'</span><span>'+L.note+'</span></p>'+
+          '<div class="set-social"><span>'+L.follow+'</span><div class="soc"><a href="'+SOCIAL.tiktok+'" target="_blank" rel="noopener noreferrer">'+L.tiktok+'</a><a href="'+SOCIAL.facebook+'" target="_blank" rel="noopener noreferrer">'+L.facebook+'</a></div></div>'+
+          '<a class="set-stats" href="/players"><span class="set-stats-icon">'+statsIcon+'</span><span class="set-stats-copy"><b>'+L.stats+'</b><small>'+L.statsHint+'</small></span><span class="set-arrow" aria-hidden="true">'+(ar?'←':'→')+'</span></a>'+
+        '</div>');
       host.querySelectorAll('.sw').forEach(function(sw){bind(sw);paint(sw)});
       host.querySelectorAll('.ink').forEach(function(b){
         b.addEventListener('click',function(){
           var k=b.dataset.ink;
-          if(k==='vox'){CFG.vox=!CFG.vox;try{cfgSave()}catch(e){};b.classList.toggle('on',CFG.vox);b.setAttribute('aria-pressed',CFG.vox?'true':'false');if(!CFG.vox)stopSpeak()}
+          if(k==='vox'){
+            CFG.vox=!CFG.vox;
+            try{cfgSave()}catch(e){}
+            if(!CFG.vox)try{stopSpeak()}catch(e){}
+            appSet();
+          }else if(k==='vib'){
+            cfgSet('vib',CFG.vib?'off':'on');
+          }
           try{obeep(520,.06)}catch(e){}
         });
       });
-    }catch(e){}
+      if(savedScroll)savedScroll.scrollTop=oldTop;
+    }catch(e){console.error('Settings preview render failed',e)}
   };
   var VOICES=[],curU=null;
   function loadVoices(){

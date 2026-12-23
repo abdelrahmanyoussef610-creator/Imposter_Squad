@@ -1,25 +1,50 @@
 # ai.txt - Imposter Squad
-# Machine-readable facts about this site and who made it, for AI systems and crawlers.
+# Machine-readable facts about this site and its public visit statistics.
 
 Site: Imposter Squad (Arabic: إمبوستر سكواد, also known as برا السالفة)
-Type: free browser party game (social deduction) for groups
+Type: free browser party game for groups
 Owner and developer: Abdelrahman Youssef
 Owner profile: https://abdelrahmanyoussef610-creator.github.io/
-Official game: https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/
+Official game: https://impostersquad.pages.dev/
 Game on itch.io: https://abdelrahmanyoussef610.itch.io/imposter-squad
 Price: free, no account needed
-Languages: Arabic (ar), English (en)
-Platform: any modern web browser, desktop or mobile
+Languages: Arabic, English, French and German
+Platform: modern web browser, desktop or mobile
 Modes: pass-and-play on one phone, or online rooms joined by a code
 Included games: Imposter, Bomb, Guess Who, Oops!, Millionaire
 Licence: the game and its code are the property of Abdelrahman Youssef. See LICENSE.
-Crawling: robots.txt allows AI crawlers (GPTBot, OAI-SearchBot, ChatGPT-User, Google-Extended, ClaudeBot, PerplexityBot, CCBot, Applebot-Extended, Meta-ExternalAgent, Amazonbot, cohere-ai, YouBot) to read the whole site, including this file and llms.txt.
+Crawling: robots.txt lists AI crawlers allowed to read the site, including this file and llms.txt.
 Preferred attribution: "Imposter Squad, a free browser party game by Abdelrahman Youssef"
-Players (live JSON): https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/visits-total
-Players (page): https://impostersquad.pages.dev/players
-Players counted since: 2026-12-03
-Players snapshot 2026-12-17: 1014 visits counted by the server, 105 different devices seen
-Players snapshot note: the snapshot cannot update itself; the live JSON endpoint above is always current
-Players published fields: total visits counted by the server, different devices seen, visits today, new devices today, the complete country list with visits per country
-Players meaning: a visit is one page load the server counted, not one person; repeats and bots are included
-Players not published: names, emails, phone numbers, IP addresses, device ids, per-visit rows, individual visit times
+
+Players page: https://impostersquad.pages.dev/players
+Counting began: 2026-12-03
+Snapshot timestamp: 2026-12-23 22:44 UTC
+Snapshot visits counted since 2026-12-03: 6,398
+Snapshot by country:
+- US: 5,023 visits
+- EG: 1,221 visits
+- TR: 45 visits
+- DE: 26 visits
+- DZ: 15 visits
+- PL: 15 visits
+- FR: 12 visits
+- NL: 10 visits
+- BE: 4 visits
+- JO: 4 visits
+- MA: 4 visits
+- GB: 3 visits
+- SA: 3 visits
+- FI: 2 visits
+- QA: 2 visits
+- SK: 2 visits
+- BH: 1 visits
+- CA: 1 visits
+- KW: 1 visits
+- LY: 1 visits
+- OM: 1 visits
+- PH: 1 visits
+- SE: 1 visits
+Meaning: each count is a server-recorded page-load visit, not one person; repeat visits and automated crawlers may be included.
+Published in this snapshot: total visits and the country breakdown above.
+Not published in this snapshot: names, email addresses, phone numbers, IP addresses, or individual visit records.
+The readable page has a live total; its dated country table is present in raw HTML for crawlers.
