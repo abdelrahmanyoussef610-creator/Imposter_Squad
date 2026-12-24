@@ -1,0 +1,19 @@
+# Nightly housekeeping for the game database. Pages Functions have no cron, so this
+# scheduled run asks the site own /prune endpoint to drop rows past retention.
+name: Nightly database housekeeping
+on:
+  schedule:
+    - cron: 17 3 * * *
+  workflow_dispatch:
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask the site to prune
+        run: |
+          code=$(curl -sS -o /tmp/out.json -w "%{http_code}" -X POST \
+            "https://impostersquad.pages.dev/prune" \
+            -H "x-prune-key: ${{ secrets.PRUNE_KEY }}" \
+            -H "content-type: application/json" -d "{}")
+          cat /tmp/out.json
+          test "$code" = "200"
