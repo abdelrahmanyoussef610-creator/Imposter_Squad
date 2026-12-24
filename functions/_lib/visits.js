@@ -5,6 +5,8 @@
    The answer is cached at the edge for 5 minutes so crawlers cannot hammer the
    counter, and the counter endpoint itself is never exposed or changed. */
 
+import { logWarn, logError, errText } from './log.js';
+
 const UPSTREAM = 'https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/visits-total';
 const CACHE_KEY = 'https://stats.internal/visits-v1';
 const TTL = 300;
@@ -33,14 +35,19 @@ export async function getVisits() {
         const cached = await hit.json();
         if (cached && cached.ok) return cached;
       }
-    } catch (e) {}
+    } catch (e) {
+      logWarn('visits', 'cache_read_failed', { e: errText(e) });
+    }
   }
 
   const res = await fetch(UPSTREAM, {
     headers: { accept: 'application/json' },
     cf: { cacheTtl: TTL, cacheEverything: true }
   });
-  if (!res.ok) throw new Error('counter answered ' + res.status);
+  if (!res.ok) {
+    logError('visits', 'counter_status', { status: res.status });
+    throw new Error('counter answered ' + res.status);
+  }
   const raw = await res.json();
 
   const countries = [];
@@ -61,7 +68,10 @@ export async function getVisits() {
     countries,
     generated_at: raw && typeof raw.generated_at === 'string' ? raw.generated_at : new Date().toISOString()
   };
-  if (out.total_visits === null || out.visits_today === null) throw new Error('counter shape changed');
+  if (out.total_visits === null || out.visits_today === null) {
+    logError('visits', 'counter_shape_changed', { total: out.total_visits === null, today: out.visits_today === null });
+    throw new Error('counter shape changed');
+  }
 
   if (cache) {
     try {
@@ -71,7 +81,9 @@ export async function getVisits() {
           headers: { 'content-type': 'application/json', 'cache-control': 'max-age=' + TTL }
         })
       );
-    } catch (e) {}
+    } catch (e) {
+      logWarn('visits', 'cache_write_failed', { e: errText(e) });
+    }
   }
   return out;
 }
