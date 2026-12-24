@@ -4,6 +4,7 @@
    ./_lib/visits.js, so no field of the counter other than totals and country
    counts can appear. */
 import { getVisits, COUNTING_SINCE } from './_lib/visits.js';
+import { logError, errText } from './_lib/log.js';
 
 const SITE_URL = 'https://impostersquad.pages.dev';
 
@@ -43,6 +44,7 @@ export async function onRequest() {
     };
     return new Response(JSON.stringify(body, null, 2), { status: 200, headers });
   } catch (e) {
+    logError('stats.json', 'render_failed', { e: errText(e) });
     return new Response(
       JSON.stringify(
         {

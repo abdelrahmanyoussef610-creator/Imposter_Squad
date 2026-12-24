@@ -3,6 +3,7 @@
    fetched and rendered on the server, so a crawler or an AI that does not run
    JavaScript still reads the real figures. Aggregate counts only, never a person. */
 import { getVisits } from './_lib/visits.js';
+import { logError, errText } from './_lib/log.js';
 
 const SITE_URL = 'https://impostersquad.pages.dev';
 
@@ -263,6 +264,7 @@ export async function onRequest(context) {
     const data = await getVisits();
     return shell(lang, t, bodyOk(lang, t, data), 200);
   } catch (e) {
+    logError('stats', 'render_failed', { e: errText(e), lang: lang });
     return shell(lang, t, bodyErr(lang, t), 503);
   }
 }

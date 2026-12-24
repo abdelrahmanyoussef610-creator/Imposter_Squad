@@ -12,6 +12,8 @@
    The page skips a ?t=1 test load and this endpoint skips it again, so the owner's own
    test opens never land in the log. */
 
+import { logInfo, logWarn, logError, errText } from './_lib/log.js';
+
 const KINDS = { open: 1, mode: 1, start: 1, online: 1 };
 const IP_MAX = 60;       // events accepted from one IP per minute
 const DEV_MAX = 400;     // events accepted from one device per day
@@ -54,7 +56,10 @@ async function hit(key, ttl) {
       headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=' + ttl }
     }));
     return n;
-  } catch (e) { return 0; }
+  } catch (e) {
+    logWarn('track', 'rate_counter_unavailable', { e: errText(e) });
+    return 0;
+  }
 }
 
 const SCHEMA = [
@@ -81,7 +86,10 @@ async function prune(env) {
   try {
     const cut = new Date(Date.now() - 120 * 86400000).toISOString().slice(0, 10);
     await env.LOBBY_DB.prepare('DELETE FROM visit_events WHERE day < ?').bind(cut).run();
-  } catch (e) { PRUNED = 0; }
+  } catch (e) {
+    PRUNED = 0;
+    logError('track', 'prune_failed', { e: errText(e) });
+  }
 }
 
 async function ensure(env) {
@@ -106,7 +114,10 @@ export async function onRequestPost(context) {
   if (text.length > BODY_MAX) return json({ ok: false, err: 'big' }, 413);
 
   let b = {};
-  try { b = JSON.parse(text); } catch (e) { return json({ ok: false, err: 'json' }, 400); }
+  try { b = JSON.parse(text); } catch (e) {
+    logInfo('track', 'bad_body', { n: text.length });
+    return json({ ok: false, err: 'json' }, 400);
+  }
   if (!b || typeof b !== 'object') return json({ ok: false, err: 'json' }, 400);
 
   /* the owner's test mode: the page already refuses to send these, and a hand-made
@@ -148,13 +159,20 @@ export async function onRequestPost(context) {
     await insert(env, row);
   } catch (e) {
     if (!/no such table/i.test(String((e && e.message) || e))) {
+      logError('track', 'insert_failed', { e: errText(e) });
       return json({ ok: false, err: 'db' }, 500);
     }
+    logWarn('track', 'table_missing_creating', { e: errText(e) });
     await ensure(env);
-    await insert(env, row);
+    try {
+      await insert(env, row);
+    } catch (e2) {
+      logError('track', 'insert_failed_after_create', { e: errText(e2) });
+      return json({ ok: false, err: 'db' }, 500);
+    }
   }
 
-  try { context.waitUntil(prune(env)); } catch (e) {}
+  try { context.waitUntil(prune(env)); } catch (e) { logWarn('track', 'prune_not_scheduled', { e: errText(e) }); }
   return json({ ok: true });
 }
 

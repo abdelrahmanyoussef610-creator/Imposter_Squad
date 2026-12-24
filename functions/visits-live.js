@@ -9,6 +9,8 @@
    Query: ?hours=24 (1..72, default 24) or ?since=<ISO time> for everything after a
    moment the reader already saw; ?limit=400 (1..800) caps the rows read. */
 
+import { logWarn, logError, errText } from './_lib/log.js';
+
 const HOURS_MAX = 72;
 const ROWS_MAX = 800;
 const CACHE_TTL = 15;
@@ -48,7 +50,10 @@ export async function onRequestGet(context) {
     cacheKey = new Request('https://track.internal/feed-' + url.search);
     const hit = await cache.match(cacheKey);
     if (hit) return hit;
-  } catch (e) { cache = null; }
+  } catch (e) {
+    logWarn('visits-live', 'cache_read_failed', { e: errText(e) });
+    cache = null;
+  }
 
   const hours = int(url.searchParams.get('hours'), 24, 1, HOURS_MAX);
   const limit = int(url.searchParams.get('limit'), 400, 1, ROWS_MAX);
@@ -66,8 +71,10 @@ export async function onRequestGet(context) {
     rows = (q && q.results) || [];
   } catch (e) {
     if (/no such table/i.test(String((e && e.message) || e))) {
+      logWarn('visits-live', 'table_missing', { e: errText(e) });
       return json({ ok: true, generated_at: new Date().toISOString(), window_hours: since ? null : hours, since: since ? since.toISOString() : null, latest: null, counts: { visitors: 0, events: 0, opened: {}, started: {}, online: {} }, visitors: [] });
     }
+    logError('visits-live', 'query_failed', { e: errText(e) });
     return json({ ok: false, err: 'db' }, 500);
   }
 
@@ -136,7 +143,9 @@ export async function onRequestGet(context) {
       await cache.put(cacheKey, new Response(JSON.stringify(out), {
         headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'max-age=' + CACHE_TTL }
       }));
-    } catch (e) {}
+    } catch (e) {
+      logWarn('visits-live', 'cache_write_failed', { e: errText(e) });
+    }
   }
   return json(out);
 }
