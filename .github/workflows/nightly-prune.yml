@@ -3,7 +3,7 @@
 name: Nightly database housekeeping
 on:
   schedule:
-    - cron: '*/20 * * * *'
+    - cron: '17 3 * * *'
   workflow_dispatch:
 jobs:
   prune:
