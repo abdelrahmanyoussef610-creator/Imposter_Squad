@@ -10,7 +10,7 @@
  * Google gets 401. A valid token for any other account gets 403 with no data.
  */
 
-import { logWarn, logError, errText } from '../_lib/log.js';
+import { logWarn, logError, recordError, errText } from '../_lib/log.js';
 
 const PROJECT = 'imposter-squad-7f29a';
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
@@ -109,6 +109,23 @@ async function online(env) {
   return { rooms: null, players: null, source: 'unavailable' };
 }
 
+/* the last few rows the Functions wrote when something failed; the page decides how
+   to show them, and nothing here is personal: a function name, a short code and a
+   truncated error message. */
+async function recentErrors(env) {
+  try {
+    if (!env || !env.LOBBY_DB || typeof env.LOBBY_DB.prepare !== 'function') return { last24h: null, recent: [] };
+    const cut = new Date(Date.now() - 86400000).toISOString();
+    const c = await env.LOBBY_DB.prepare('SELECT COUNT(*) AS n FROM fn_errors WHERE ts >= ?').bind(cut).first();
+    const q = await env.LOBBY_DB.prepare('SELECT ts, fn, code, msg FROM fn_errors ORDER BY ts DESC LIMIT 20').all();
+    return { last24h: Number(c && c.n) || 0, recent: (q && q.results) || [] };
+  } catch (e) {
+    if (/no such table/i.test(String((e && e.message) || e))) return { last24h: 0, recent: [] };
+    logWarn('dev', 'errors_unavailable', { e: errText(e) });
+    return { last24h: null, recent: [] };
+  }
+}
+
 async function visits() {
   try {
     const r = await fetch(VISITS, { headers: { accept: 'application/json' } });
@@ -138,12 +155,13 @@ export async function onRequestGet(context) {
   if (a.err) return a.err;
   const claims = a.claims;
 
-  const [on, vi] = await Promise.all([online(env), visits()]);
+  const [on, vi, er] = await Promise.all([online(env), visits(), recentErrors(env)]);
   return json({
     ok: true,
     who: { email_ok: true, name: claims.name || '' },
     online: on,
     visits: vi,
+    errors: er,
     at: new Date().toISOString()
   });
 }
@@ -214,7 +232,7 @@ export async function onRequestPost(context) {
     await writeCoins(a.claims.sub, a.token, next);
     return json({ ok: true, before: now, coins: next, added: next - now });
   } catch (e) {
-    logError('dev', 'coins_failed', { e: errText(e) });
+    recordError(env, 'dev', 'coins_failed', { e: errText(e) });
     return json({ ok: false, err: 'coins-failed', detail: String(e && e.message ? e.message : e).slice(0, 120) }, 502);
   }
 }
