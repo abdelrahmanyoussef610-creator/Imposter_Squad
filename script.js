@@ -225,8 +225,28 @@ async function fbSync(u){
   }catch(e){}
 }
 function fbSave(){
+  /* Keep the larger of the two balances instead of writing this phone's number over
+     whatever another device saved. Two phones on one account could otherwise take
+     turns lowering each other's coins; a plain write also lost a reward if the tab
+     closed before the request landed. If the transaction cannot run (offline), fall
+     back to the old write so nothing is lost there either. */
   const u=fbUser();if(!u||!FBDB)return;
-  try{FBDB.collection('users').doc(u.uid).set({coins:COINS,name:u.displayName||'',updated:Date.now()},{merge:true}).catch(()=>{})}catch(e){}
+  try{
+    const ref=FBDB.collection('users').doc(u.uid);
+    const mine=COINS,name=u.displayName||'';
+    FBDB.runTransaction(function(t){
+      return t.get(ref).then(function(d){
+        const remote=d.exists?(parseInt(d.data().coins,10)||0):0;
+        const next=Math.max(remote,mine);
+        t.set(ref,{coins:next,name:name,updated:Date.now()},{merge:true});
+        return next;
+      });
+    }).then(function(next){
+      if(next>COINS){COINS=next;coinSave();coinRefresh()}
+    }).catch(function(){
+      try{FBDB.collection('users').doc(u.uid).set({coins:COINS,name:name,updated:Date.now()},{merge:true}).catch(()=>{})}catch(e){}
+    });
+  }catch(e){}
 }
 
 /* ===== شاشة أول زيارة: جوجل أو ضيف ===== */
