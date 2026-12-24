@@ -83,6 +83,11 @@
     return g ? 'friend-play-' + g : 'friend-play';
   });
 
+  /* rooms2: the private-code and public room flow (the one behind "create a room") */
+  wrap('roomsHome', 'online', 'rooms-screen');
+  wrap('r2create', 'online', 'room-create');
+  wrap('r2join', 'online', 'room-join');
+
   /* the World room list */
   wrap('r3world', 'online', 'world-open');
   wrap('r3join', 'online', 'world-join');
