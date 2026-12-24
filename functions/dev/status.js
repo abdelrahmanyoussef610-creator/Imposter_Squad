@@ -10,6 +10,8 @@
  * Google gets 401. A valid token for any other account gets 403 with no data.
  */
 
+import { logWarn, logError, errText } from '../_lib/log.js';
+
 const PROJECT = 'imposter-squad-7f29a';
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const VISITS = 'https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/visits?limit=500';
@@ -89,7 +91,9 @@ async function online(env) {
       const rooms = await env.LOBBY_DB.prepare('SELECT COUNT(*) AS rooms, COALESCE(SUM(count),0) AS players FROM lobby_rooms').first();
       return { rooms: Number(rooms && rooms.rooms) || 0, players: Number(rooms && rooms.players) || 0, source: 'db' };
     }
-  } catch (e) {}
+  } catch (e) {
+    logWarn('dev', 'lobby_db_unavailable', { e: errText(e) });
+  }
   try {
     const r = await fetch('https://impostersquad.pages.dev/lobby', { headers: { accept: 'application/json' } });
     if (r.ok) {
@@ -99,14 +103,19 @@ async function online(env) {
       list.forEach(function (x) { players += Number(x && x.count) || 0; });
       return { rooms: list.length, players: players, source: 'lobby' };
     }
-  } catch (e) {}
+  } catch (e) {
+    logWarn('dev', 'lobby_http_unavailable', { e: errText(e) });
+  }
   return { rooms: null, players: null, source: 'unavailable' };
 }
 
 async function visits() {
   try {
     const r = await fetch(VISITS, { headers: { accept: 'application/json' } });
-    if (!r.ok) return { today: null, total: null, source: 'unavailable' };
+    if (!r.ok) {
+      logWarn('dev', 'visits_counter_status', { status: r.status });
+      return { today: null, total: null, source: 'unavailable' };
+    }
     const j = await r.json();
     const rows = Array.isArray(j) ? j : (j && (j.rows || j.visits)) || [];
     const start = new Date(); start.setUTCHours(22, 0, 0, 0);
@@ -118,6 +127,7 @@ async function visits() {
     });
     return { today: today, total: rows.length, source: 'worker' };
   } catch (e) {
+    logWarn('dev', 'visits_counter_unavailable', { e: errText(e) });
     return { today: null, total: null, source: 'unavailable' };
   }
 }
@@ -181,7 +191,10 @@ async function devAuth(context) {
   if (!m) return { err: json({ ok: false, err: 'no-token' }, 401) };
   let claims;
   try { claims = await verifyIdToken(m[1]); }
-  catch (e) { return { err: json({ ok: false, err: 'bad-token' }, 401) }; }
+  catch (e) {
+    logWarn('dev', 'token_rejected', { e: errText(e) });
+    return { err: json({ ok: false, err: 'bad-token' }, 401) };
+  }
   if (!allowed(env, claims.email)) return { err: json({ ok: false, err: 'not-owner' }, 403) };
   return { claims: claims, token: m[1] };
 }
@@ -201,6 +214,7 @@ export async function onRequestPost(context) {
     await writeCoins(a.claims.sub, a.token, next);
     return json({ ok: true, before: now, coins: next, added: next - now });
   } catch (e) {
+    logError('dev', 'coins_failed', { e: errText(e) });
     return json({ ok: false, err: 'coins-failed', detail: String(e && e.message ? e.message : e).slice(0, 120) }, 502);
   }
 }
