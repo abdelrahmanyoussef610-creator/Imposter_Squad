@@ -9,7 +9,7 @@
    Query: ?hours=24 (1..72, default 24) or ?since=<ISO time> for everything after a
    moment the reader already saw; ?limit=400 (1..800) caps the rows read. */
 
-import { logWarn, logError, errText } from './_lib/log.js';
+import { logWarn, logError, recordError, errText } from './_lib/log.js';
 
 const HOURS_MAX = 72;
 const ROWS_MAX = 800;
@@ -74,7 +74,7 @@ export async function onRequestGet(context) {
       logWarn('visits-live', 'table_missing', { e: errText(e) });
       return json({ ok: true, generated_at: new Date().toISOString(), window_hours: since ? null : hours, since: since ? since.toISOString() : null, latest: null, counts: { visitors: 0, events: 0, opened: {}, started: {}, online: {} }, visitors: [] });
     }
-    logError('visits-live', 'query_failed', { e: errText(e) });
+    recordError(env, 'visits-live', 'query_failed', { e: errText(e) });
     return json({ ok: false, err: 'db' }, 500);
   }
 

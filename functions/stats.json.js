@@ -4,7 +4,7 @@
    ./_lib/visits.js, so no field of the counter other than totals and country
    counts can appear. */
 import { getVisits, COUNTING_SINCE } from './_lib/visits.js';
-import { logError, errText } from './_lib/log.js';
+import { recordError, errText } from './_lib/log.js';
 
 const SITE_URL = 'https://impostersquad.pages.dev';
 
@@ -16,7 +16,7 @@ function countryName(code) {
   }
 }
 
-export async function onRequest() {
+export async function onRequest(context) {
   const headers = {
     'content-type': 'application/json; charset=utf-8',
     'cache-control': 'public, max-age=300, stale-while-revalidate=600',
@@ -44,7 +44,7 @@ export async function onRequest() {
     };
     return new Response(JSON.stringify(body, null, 2), { status: 200, headers });
   } catch (e) {
-    logError('stats.json', 'render_failed', { e: errText(e) });
+    recordError(context.env, 'stats.json', 'render_failed', { e: errText(e) });
     return new Response(
       JSON.stringify(
         {
