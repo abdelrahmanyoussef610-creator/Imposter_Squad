@@ -1,0 +1,154 @@
+/* Pages Function: /track - one small row per thing a visitor did inside the game.
+   The visitor counter is the rex-ai worker, which records the country and the referrer
+   of each visit. This endpoint adds what happened after that: which mode was opened,
+   whether a game was started on the phone, whether a room was opened or joined online
+   and in which mode.
+
+   Storage is the project's own D1 database (the LOBBY_DB binding, the same database the
+   lobby uses). Nothing personal is kept: no name, no email, no IP address. The device id
+   the page sends is stored only as a SHA-256 hash, so one visitor's actions group
+   together without the id itself, and the referrer is cut down to its host.
+
+   The page skips a ?t=1 test load and this endpoint skips it again, so the owner's own
+   test opens never land in the log. */
+
+const KINDS = { open: 1, mode: 1, start: 1, online: 1 };
+const IP_MAX = 60;       // events accepted from one IP per minute
+const DEV_MAX = 400;     // events accepted from one device per day
+const BODY_MAX = 1200;
+
+function json(o, status) {
+  return new Response(JSON.stringify(o), {
+    status: status || 200,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
+  });
+}
+
+function clean(s, n, allowSlash) {
+  const re = allowSlash ? /[^a-zA-Z0-9._/-]/g : /[^a-zA-Z0-9._-]/g;
+  return String(s == null ? '' : s).replace(re, '').slice(0, n);
+}
+
+async function hash(s) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s)));
+  return Array.from(new Uint8Array(buf)).map(function (b) { return ('0' + b.toString(16)).slice(-2); }).join('').slice(0, 16);
+}
+
+function host(ref) {
+  try {
+    const u = new URL(String(ref));
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+    return u.hostname.replace(/^www\./, '').slice(0, 60);
+  } catch (e) { return ''; }
+}
+
+/* A tiny fixed-window counter in the edge cache, the same way the lobby rate-limits. */
+async function hit(key, ttl) {
+  try {
+    const c = caches.default;
+    const r = await c.match(new Request('https://track.internal/' + key));
+    let n = 0;
+    if (r) { try { n = (await r.json()).n | 0; } catch (e) {} }
+    n += 1;
+    await c.put(new Request('https://track.internal/' + key), new Response(JSON.stringify({ n: n }), {
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=' + ttl }
+    }));
+    return n;
+  } catch (e) { return 0; }
+}
+
+const SCHEMA = [
+  'CREATE TABLE IF NOT EXISTS visit_events (' +
+  ' id INTEGER PRIMARY KEY AUTOINCREMENT,' +
+  ' ts TEXT NOT NULL,' +
+  ' day TEXT NOT NULL,' +
+  ' did TEXT NOT NULL,' +
+  ' kind TEXT NOT NULL,' +
+  ' name TEXT NOT NULL DEFAULT \'\',' +
+  ' path TEXT NOT NULL DEFAULT \'\',' +
+  ' country TEXT NOT NULL DEFAULT \'\',' +
+  ' lang TEXT NOT NULL DEFAULT \'\',' +
+  ' ref TEXT NOT NULL DEFAULT \'\')',
+  'CREATE INDEX IF NOT EXISTS visit_events_day ON visit_events(day)'
+];
+
+async function ensure(env) {
+  for (const sql of SCHEMA) await env.LOBBY_DB.prepare(sql).run();
+}
+
+function insert(env, row) {
+  return env.LOBBY_DB
+    .prepare('INSERT INTO visit_events (ts, day, did, kind, name, path, country, lang, ref) VALUES (?,?,?,?,?,?,?,?,?)')
+    .bind(row.ts, row.day, row.did, row.kind, row.name, row.path, row.country, row.lang, row.ref)
+    .run();
+}
+
+export async function onRequestPost(context) {
+  const { request, env } = context;
+
+  if (!env || !env.LOBBY_DB || typeof env.LOBBY_DB.prepare !== 'function') {
+    return json({ ok: false, err: 'no db' }, 503);
+  }
+
+  const text = await request.text();
+  if (text.length > BODY_MAX) return json({ ok: false, err: 'big' }, 413);
+
+  let b = {};
+  try { b = JSON.parse(text); } catch (e) { return json({ ok: false, err: 'json' }, 400); }
+  if (!b || typeof b !== 'object') return json({ ok: false, err: 'json' }, 400);
+
+  /* the owner's test mode: the page already refuses to send these, and a hand-made
+     call that says so is refused here too, so a test never looks like a visitor */
+  if (b.t === 1 || b.t === '1') return json({ ok: true, skipped: 1 });
+
+  const kind = String(b.k || '');
+  if (!KINDS[kind]) return json({ ok: false, err: 'kind' }, 400);
+
+  const did = String(b.d || '');
+  if (did.length < 4 || did.length > 64) return json({ ok: false, err: 'id' }, 400);
+
+  const name = clean(b.n, 24);
+  const path = clean(b.p, 60, true) || '/';
+  const lang = clean(b.l, 10);
+  const ref = host(b.r);
+
+  const ip = clean(request.headers.get('CF-Connecting-IP') || 'x', 40) || 'x';
+  if (await hit('ip-' + ip, 60) > IP_MAX) return json({ ok: false, err: 'slow' }, 429);
+
+  const now = new Date();
+  const day = now.toISOString().slice(0, 10);
+  const tag = await hash(did);
+  if (await hit('dev-' + tag + '-' + day, 86400) > DEV_MAX) return json({ ok: true, skipped: 1 });
+
+  const row = {
+    ts: now.toISOString(),
+    day: day,
+    did: tag,
+    kind: kind,
+    name: name,
+    path: path,
+    country: String((request.cf && request.cf.country) || '').toUpperCase().slice(0, 2),
+    lang: lang,
+    ref: ref
+  };
+
+  try {
+    await insert(env, row);
+  } catch (e) {
+    if (!/no such table/i.test(String((e && e.message) || e))) {
+      return json({ ok: false, err: 'db' }, 500);
+    }
+    await ensure(env);
+    await insert(env, row);
+  }
+
+  return json({ ok: true });
+}
+
+export async function onRequestOptions() {
+  return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': 'https://impostersquad.pages.dev', 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type' } });
+}
+
+export async function onRequest() {
+  return json({ ok: false, err: 'post only' }, 405);
+}
