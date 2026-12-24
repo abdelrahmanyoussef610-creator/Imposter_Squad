@@ -72,6 +72,18 @@ const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS visit_events_day ON visit_events(day)'
 ];
 
+/* The privacy page promises 120 days, the same as the visit records, so old rows are
+   dropped from the log. This runs at most once every six hours per instance. */
+let PRUNED = 0;
+async function prune(env) {
+  if (PRUNED && Date.now() - PRUNED < 6 * 3600 * 1000) return;
+  PRUNED = Date.now();
+  try {
+    const cut = new Date(Date.now() - 120 * 86400000).toISOString().slice(0, 10);
+    await env.LOBBY_DB.prepare('DELETE FROM visit_events WHERE day < ?').bind(cut).run();
+  } catch (e) { PRUNED = 0; }
+}
+
 async function ensure(env) {
   for (const sql of SCHEMA) await env.LOBBY_DB.prepare(sql).run();
 }
@@ -142,6 +154,7 @@ export async function onRequestPost(context) {
     await insert(env, row);
   }
 
+  try { context.waitUntil(prune(env)); } catch (e) {}
   return json({ ok: true });
 }
 
