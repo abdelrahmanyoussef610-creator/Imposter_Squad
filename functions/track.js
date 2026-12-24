@@ -12,7 +12,7 @@
    The page skips a ?t=1 test load and this endpoint skips it again, so the owner's own
    test opens never land in the log. */
 
-import { logInfo, logWarn, logError, errText } from './_lib/log.js';
+import { logInfo, logWarn, logError, recordError, errText } from './_lib/log.js';
 
 const KINDS = { open: 1, mode: 1, start: 1, online: 1 };
 const IP_MAX = 60;       // events accepted from one IP per minute
@@ -74,7 +74,14 @@ const SCHEMA = [
   ' country TEXT NOT NULL DEFAULT \'\',' +
   ' lang TEXT NOT NULL DEFAULT \'\',' +
   ' ref TEXT NOT NULL DEFAULT \'\')',
-  'CREATE INDEX IF NOT EXISTS visit_events_day ON visit_events(day)'
+  'CREATE INDEX IF NOT EXISTS visit_events_day ON visit_events(day)',
+  'CREATE TABLE IF NOT EXISTS fn_errors (' +
+  ' id INTEGER PRIMARY KEY AUTOINCREMENT,' +
+  ' ts TEXT NOT NULL,' +
+  ' fn TEXT NOT NULL,' +
+  ' code TEXT NOT NULL,' +
+  ' msg TEXT NOT NULL DEFAULT \'\')',
+  'CREATE INDEX IF NOT EXISTS fn_errors_ts ON fn_errors(ts)'
 ];
 
 /* The privacy page promises 120 days, the same as the visit records, so old rows are
@@ -88,7 +95,7 @@ async function prune(env) {
     await env.LOBBY_DB.prepare('DELETE FROM visit_events WHERE day < ?').bind(cut).run();
   } catch (e) {
     PRUNED = 0;
-    logError('track', 'prune_failed', { e: errText(e) });
+    recordError(env, 'track', 'prune_failed', { e: errText(e) });
   }
 }
 
@@ -159,7 +166,7 @@ export async function onRequestPost(context) {
     await insert(env, row);
   } catch (e) {
     if (!/no such table/i.test(String((e && e.message) || e))) {
-      logError('track', 'insert_failed', { e: errText(e) });
+      recordError(env, 'track', 'insert_failed', { e: errText(e) });
       return json({ ok: false, err: 'db' }, 500);
     }
     logWarn('track', 'table_missing_creating', { e: errText(e) });
@@ -167,7 +174,7 @@ export async function onRequestPost(context) {
     try {
       await insert(env, row);
     } catch (e2) {
-      logError('track', 'insert_failed_after_create', { e: errText(e2) });
+      recordError(env, 'track', 'insert_failed_after_create', { e: errText(e2) });
       return json({ ok: false, err: 'db' }, 500);
     }
   }
