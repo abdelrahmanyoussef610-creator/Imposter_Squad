@@ -39,7 +39,7 @@ export async function onRequest(context) {
       countries: data.countries.map(function (c) {
         return { country_code: c.country_code, country: countryName(c.country_code), visits: c.visits };
       }),
-      note: 'A visit is one page load counted by the server, not one person. Repeat visits, bots and crawlers can be included, so these are not unique people.',
+      note: 'A visit is one page load counted by the server, not one person. The totals include load tests and repeat visits and may include bots or crawlers. They do not measure unique people or organic traffic.',
       privacy: 'No names, emails, phone numbers, IP addresses, device ids, per-visitor rows or individual visit times are published here or anywhere on this site.'
     };
     return new Response(JSON.stringify(body, null, 2), { status: 200, headers });

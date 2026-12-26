@@ -18,33 +18,5 @@ Preferred attribution: "Imposter Squad, a free browser party game by Abdelrahman
 
 Players page: https://impostersquad.pages.dev/players
 Counting began: 2026-12-03
-Snapshot timestamp: 2026-12-23 22:44 UTC
-Snapshot visits counted since 2026-12-03: 6,398
-Snapshot by country:
-- US: 5,023 visits
-- EG: 1,221 visits
-- TR: 45 visits
-- DE: 26 visits
-- DZ: 15 visits
-- PL: 15 visits
-- FR: 12 visits
-- NL: 10 visits
-- BE: 4 visits
-- JO: 4 visits
-- MA: 4 visits
-- GB: 3 visits
-- SA: 3 visits
-- FI: 2 visits
-- QA: 2 visits
-- SK: 2 visits
-- BH: 1 visits
-- CA: 1 visits
-- KW: 1 visits
-- LY: 1 visits
-- OM: 1 visits
-- PH: 1 visits
-- SE: 1 visits
-Meaning: each count is a server-recorded page-load visit, not one person; repeat visits and automated crawlers may be included.
-Published in this snapshot: total visits and the country breakdown above.
-Not published in this snapshot: names, email addresses, phone numbers, IP addresses, or individual visit records.
-The readable page has a live total; its dated country table is present in raw HTML for crawlers.
+Machine-readable source: https://impostersquad.pages.dev/stats.json
+Meaning: one recorded page load is one visit, not one person. This is not an organic traffic count. Load tests and repeat visits are included, and bots or crawlers may be included.

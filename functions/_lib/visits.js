@@ -14,8 +14,9 @@ const TTL = 300;
 export const COUNTING_SINCE = '2026-12-03';
 
 function count(v) {
+  if (typeof v !== 'number' && !(typeof v === 'string' && /^\d+$/.test(v))) return null;
   const n = Number(v);
-  return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
+  return Number.isSafeInteger(n) && n >= 0 ? n : null;
 }
 
 function edgeCache() {

@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Imposter Squad visits</title>
-<meta name="description" content="Live server-counted visits to Imposter Squad and a dated, crawlable snapshot by country. Visits are not unique people.">
+<meta name="description" content="Live server-counted visits to Imposter Squad and a country breakdown. Visits are not unique people.">
 <link rel="alternate" hreflang="tr" href="https://impostersquad.pages.dev/tr/players/">
+<link rel="alternate" type="application/json" href="/stats.json" title="Visitor stats JSON">
 <link rel="canonical" href="https://impostersquad.pages.dev/players"><link rel="alternate" hreflang="en" href="https://impostersquad.pages.dev/players"><link rel="alternate" hreflang="ar" href="https://impostersquad.pages.dev/players"><link rel="alternate" hreflang="x-default" href="https://impostersquad.pages.dev/players">
 <style>
 :root{--bg:#12172B;--surf:#1B2140;--line:#2A3157;--ink:#E9ECF6;--mut:#9AA3C4;--gold:#F2C14E}
@@ -20,74 +21,29 @@ p{margin:8px 0}
 .card b{font-size:32px;color:var(--gold);line-height:1.1}
 .card span{font-size:13px;color:var(--mut)}
 table{width:100%;border-collapse:collapse;margin-top:6px}
-td{padding:7px 4px;border-bottom:1px solid var(--line)}
-td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-.snapshot{margin-top:20px;padding:14px;background:var(--surf);border:1px solid var(--line);border-radius:14px}
-.snapshot h2{margin:0 0 6px}
-.snapshot p{margin:4px 0}
+th,td{text-align:start;padding:7px 4px;border-bottom:1px solid var(--line)}
+th:last-child,td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.breakdown{margin-top:20px;padding:14px;background:var(--surf);border:1px solid var(--line);border-radius:14px}
+.breakdown h2{margin:0 0 6px}
+.breakdown p{margin:4px 0}
 .m{color:var(--mut);font-size:13px}
 a{color:var(--gold)}
 .back{display:inline-block;margin-top:26px;background:var(--gold);color:#231a05;font-weight:800;text-decoration:none;padding:11px 20px;border-radius:999px}
-.err{background:#2A1F2A;border:1px solid #5A3B4A;border-radius:12px;padding:12px;font-size:14px}
 </style>
 </head>
 <body>
 <main>
   <h1>Imposter Squad visits</h1>
-  <p class="sub">The game's server counts a visit when a page load is recorded. Visits are not people: the same person can visit more than once, and bots or crawlers may be included.</p>
-  <div class="card"><b id="total">6,398</b><span>live visits counted, all time</span></div>
-  <p class="muted" id="updated">Live total. The dated snapshot below was recorded 2026-12-23 22:44 UTC.</p>
-  <div id="fallback" class="err" hidden>The live total could not be refreshed. The dated snapshot below remains available.</div>
-
-  <section class="snapshot" aria-labelledby="snapshot-heading">
-    <h2 id="snapshot-heading">Crawlable snapshot · 2026-12-23 22:44 UTC</h2>
-    <p><b>6,398 visits</b> counted since 3 December 2026. This is a count of visits, not people. Repeat visits and automated crawlers may be included.</p>
-    <h2>Visits by country</h2>
-    <table aria-label="Dated visit counts by country"><tbody>
-<tr><td>US</td><td>5,023</td></tr>
-<tr><td>EG</td><td>1,221</td></tr>
-<tr><td>TR</td><td>45</td></tr>
-<tr><td>DE</td><td>26</td></tr>
-<tr><td>DZ</td><td>15</td></tr>
-<tr><td>PL</td><td>15</td></tr>
-<tr><td>FR</td><td>12</td></tr>
-<tr><td>NL</td><td>10</td></tr>
-<tr><td>BE</td><td>4</td></tr>
-<tr><td>JO</td><td>4</td></tr>
-<tr><td>MA</td><td>4</td></tr>
-<tr><td>GB</td><td>3</td></tr>
-<tr><td>SA</td><td>3</td></tr>
-<tr><td>FI</td><td>2</td></tr>
-<tr><td>QA</td><td>2</td></tr>
-<tr><td>SK</td><td>2</td></tr>
-<tr><td>BH</td><td>1</td></tr>
-<tr><td>CA</td><td>1</td></tr>
-<tr><td>KW</td><td>1</td></tr>
-<tr><td>LY</td><td>1</td></tr>
-<tr><td>OM</td><td>1</td></tr>
-<tr><td>PH</td><td>1</td></tr>
-<tr><td>SE</td><td>1</td></tr>
-</tbody></table>
-  </section>
+  <p class="sub">The game's server counts a visit when a page load is recorded. Visits are not people: the same person can visit more than once, and the counts include load tests and may include bots or crawlers.</p>
+  <!-- visit-stats:start -->
+  <p class="muted">Current visit totals are temporarily unavailable.</p>
+  <!-- visit-stats:end -->
 
   <h2>How visits are counted</h2>
   <p>Each count is one page load recorded by the game's server, with a country-level count. A reload can add another visit. This is not a people count.</p>
   <p class="m">No names, email addresses, phone numbers, IP addresses, or individual visit records are published on this page.</p>
-  <p dir="rtl" lang="ar" class="m">الأرقام دي زيارات بيعدّها سيرفر اللعبة من 3 ديسمبر 2026، مش عدد أشخاص. نفس الشخص ممكن يتعد أكتر من مرة، وممكن تشمل بوتات. الصفحة لا تنشر أسماء أو إيميلات أو أرقام موبايل أو عناوين IP أو سجلات زيارات فردية.</p>
-  <noscript><p class="m">JavaScript is off. The dated snapshot above is available in this page's HTML.</p></noscript>
+  <p dir="rtl" lang="ar" class="m">الأرقام دي زيارات بيعدّها سيرفر اللعبة من 3 ديسمبر 2026، مش عدد أشخاص. نفس الشخص ممكن يتعد أكتر من مرة، والأرقام فيها زيارات اختبارات الضغط، وممكن تشمل بوتات. الصفحة لا تنشر أسماء أو إيميلات أو أرقام موبايل أو عناوين IP أو سجلات زيارات فردية.</p>
   <a class="back" href="/">Play Imposter Squad</a>
 </main>
-<script>
-(function () {
-  var API = 'https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/visits-total';
-  fetch(API, { cache: 'no-store' })
-    .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-    .then(function (d) {
-      if (d.total !== undefined && d.total !== null) document.getElementById('total').textContent = Number(d.total).toLocaleString('en-US');
-      if (d.generated_at) document.getElementById('updated').textContent = 'Live total refreshed ' + d.generated_at.replace('T', ' ').slice(0, 16) + ' UTC. The country breakdown below is the dated snapshot.';
-    })
-    .catch(function () { document.getElementById('fallback').hidden = false; });
-})();
-</script>
 </body>
 </html>

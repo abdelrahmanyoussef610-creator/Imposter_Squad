@@ -25,30 +25,5 @@
 
 - Readable page: https://impostersquad.pages.dev/players
 - Counting began: 3 December 2026, on the game's own server.
-- Dated snapshot, 2026-12-23 22:44 UTC: 6,398 visits counted since 3 December 2026. This is not a count of people; repeat visits and bots or crawlers may be included.
-- Country breakdown in this dated snapshot:
-- US: 5,023 visits
-- EG: 1,221 visits
-- TR: 45 visits
-- DE: 26 visits
-- DZ: 15 visits
-- PL: 15 visits
-- FR: 12 visits
-- NL: 10 visits
-- BE: 4 visits
-- JO: 4 visits
-- MA: 4 visits
-- GB: 3 visits
-- SA: 3 visits
-- FI: 2 visits
-- QA: 2 visits
-- SK: 2 visits
-- BH: 1 visits
-- CA: 1 visits
-- KW: 1 visits
-- LY: 1 visits
-- OM: 1 visits
-- PH: 1 visits
-- SE: 1 visits
-- The live total on the page refreshes from the game's public server data. The dated country breakdown is included as crawlable HTML.
-- No names, email addresses, phone numbers, IP addresses or individual visit records are published in this snapshot.
+- Machine-readable source: https://impostersquad.pages.dev/stats.json
+- These are page-load visits, not unique people or organic traffic. The counts include load tests and repeat visits, and may include bots or crawlers.
