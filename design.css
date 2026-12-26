@@ -106,7 +106,7 @@ body:not(:has(#app .hm)) .t{
   padding:8px 10px;border-radius:8px;cursor:pointer;
   transition:color .15s ease,background .15s ease;
 }
-body:not(:has(#app .hm)) .t:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+@media (hover:hover){body:not(:has(#app .hm)) .t:hover{color:var(--ink);background:rgba(255,255,255,.05)}}
 body:not(:has(#app .hm)) .t:active{transform:none}
 
 body:not(:has(#app .hm)) .chip2{
@@ -117,7 +117,7 @@ body:not(:has(#app .hm)) .chip2{
   background:var(--surf);color:var(--ink);
   transition:background .15s ease,border-color .15s ease,color .15s ease;
 }
-body:not(:has(#app .hm)) .chip2:hover{background:var(--surf-2)}
+@media (hover:hover){body:not(:has(#app .hm)) .chip2:hover{background:var(--surf-2)}}
 body:not(:has(#app .hm)) .chip2.on{
   background:var(--accent-soft);
   border-color:var(--accent-line);
@@ -173,7 +173,7 @@ body:not(:has(#app .hm)) #sitefoot{
   line-height:1.9;
 }
 body:not(:has(#app .hm)) #sitefoot a{color:var(--ink-2);font-weight:500;text-decoration:none}
-body:not(:has(#app .hm)) #sitefoot a:hover{color:var(--ink);text-decoration:underline}
+@media (hover:hover){body:not(:has(#app .hm)) #sitefoot a:hover{color:var(--ink);text-decoration:underline}}
 body:not(:has(#app .hm)) #sitefoot p{
   font-size:10.5px!important;color:var(--ink-3)!important;opacity:1!important;
   margin-top:12px!important;line-height:1.6;
@@ -409,10 +409,10 @@ body:not(:has(#app .hm)) .set-social{display:flex;align-items:center;justify-con
 body:not(:has(#app .hm)) .set-social>span{color:var(--ink-3);font-size:10.5px;font-weight:800;letter-spacing:.03em}
 body:not(:has(#app .hm)) .set-social .soc{display:flex;gap:6px}
 body:not(:has(#app .hm)) .set-social .soc a{padding:5px 9px;border:1px solid rgba(255,255,255,.075);border-radius:9px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.02));box-shadow:0 3px 8px rgba(0,0,0,.13);font-size:10.5px;font-weight:750;transition:transform .16s ease,border-color .16s ease,background .16s ease}
-body:not(:has(#app .hm)) .set-social .soc a:hover{border-color:rgba(255,255,255,.18);background:var(--surf-2);transform:translateY(-1px)}
+@media (hover:hover){body:not(:has(#app .hm)) .set-social .soc a:hover{border-color:rgba(255,255,255,.18);background:var(--surf-2);transform:translateY(-1px)}}
 body:not(:has(#app .hm)) .set-stats{position:relative;isolation:isolate;display:flex;align-items:center;gap:9px;min-height:43px;padding:7px 10px;border:1px solid rgba(255,210,105,.5);border-radius:12px;background:linear-gradient(110deg,rgba(245,194,75,.17),rgba(245,194,75,.06) 56%,rgba(86,217,232,.08));box-shadow:0 7px 16px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.14);color:#FFD56B;text-decoration:none;overflow:hidden;transition:transform .17s ease,box-shadow .17s ease,border-color .17s ease}
 body:not(:has(#app .hm)) .set-stats::before{content:"";position:absolute;inset-block:0;inset-inline-start:-45%;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);transform:skewX(-20deg);animation:set-card-shine 5s ease-in-out infinite;z-index:-1;pointer-events:none}
-body:not(:has(#app .hm)) .set-stats:hover{transform:translateY(-1px);border-color:rgba(255,217,123,.82);box-shadow:0 9px 20px rgba(0,0,0,.24),0 0 16px rgba(245,194,75,.12),inset 0 1px 0 rgba(255,255,255,.17)}
+@media (hover:hover){body:not(:has(#app .hm)) .set-stats:hover{transform:translateY(-1px);border-color:rgba(255,217,123,.82);box-shadow:0 9px 20px rgba(0,0,0,.24),0 0 16px rgba(245,194,75,.12),inset 0 1px 0 rgba(255,255,255,.17)}}
 body:not(:has(#app .hm)) .set-stats-icon{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border:1px solid rgba(245,194,75,.25);border-radius:9px;background:rgba(245,194,75,.11);color:#FFDA7A}
 body:not(:has(#app .hm)) .set-stats-icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body:not(:has(#app .hm)) .set-stats-copy{display:flex;flex:1;flex-direction:column;gap:1px}

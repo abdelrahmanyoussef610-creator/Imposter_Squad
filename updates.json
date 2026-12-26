@@ -17,6 +17,78 @@
   },
   "entries": [
     {
+      "date": "2026-11-23",
+      "ar": "اللعبة نزلت: لعبة جاسوس جماعية في المتصفح، موبايل واحد بيعدّي بينكم أو أونلاين.",
+      "en": "The game launched: a party imposter game in the browser, played by passing one phone around or online.",
+      "tr": "Oyun başlatıldı: Tarayıcıda, bir telefonun elden ele dolaştırılmasıyla veya çevrimiçi olarak oynanan bir parti sahtekarlığı oyunu."
+    },
+    {
+      "date": "2026-11-30",
+      "ar": "الصفحة الرئيسية اتجددت، والدخول بقى بحساب جوجل أو كضيف.",
+      "en": "The home screen was redesigned, and you can now continue with Google or play as a guest.",
+      "tr": "Ana ekran yeniden tasarlandı ve artık Google ile devam edebilir veya misafir olarak oynayabilirsiniz."
+    },
+    {
+      "date": "2026-12-02",
+      "ar": "اللعبة بقت تفتح بالإنجليزي افتراضيًا، ونظام الأصدقاء اتبنى، والمليون اتترجم واتزود بـ١٥٦ سؤال، والزراير بقى ليها أنيميشن وأصوات، والهدية اليومية اشتغلت، وأول ١٠ لاعبين خدوا ١٠٠ كوين.",
+      "en": "The game opened in English by default, the friends system was built, Millionaire was translated and given 156 more questions, buttons got animations and sounds, the daily reward went live, and the first 10 players got 100 coins.",
+      "tr": "Oyun varsayılan olarak İngilizce olarak açıldı, arkadaşlar sistemi kuruldu, Milyoner tercüme edildi ve 156 soru daha verildi, butonlara animasyonlar ve sesler eklendi, günlük ödül yayınlandı ve ilk 10 oyuncuya 100 jeton verildi."
+    },
+    {
+      "date": "2026-12-03",
+      "ar": "اللعبة نزلت على itch.io، وأول ٥ لاعبين فتحوا اللعبة خدوا ٢٠٠ كوين. كاثرين بقت ترحب باللاعب الجديد، وتفتكره، وتتكلم وتاخد كلام بالصوت.",
+      "en": "The game was published on itch.io, and the first 5 players to open it got 200 coins. Catherine started greeting new players, remembering them, and speaking and taking voice notes.",
+      "tr": "Oyun itch.io'da yayınlandı ve oyunu açan ilk 5 oyuncu 200 jeton kazandı. Catherine yeni oyuncuları selamlamaya, onları hatırlamaya, konuşmaya ve sesli notlar almaya başladı."
+    },
+    {
+      "date": "2026-12-04",
+      "ar": "المليون: المستويات بقت عادي/صعب/اكستريم، و١٠١ سؤال اكستريم جديد، وكل الأعلام بقت جوه اللعبة فبتظهر من غير إنترنت.",
+      "en": "Millionaire: difficulties became Normal, Hard and Extreme, with 101 new Extreme questions, and every flag is bundled inside the game so it loads without internet.",
+      "tr": "Milyoner: 101 yeni Ekstrem soruyla zorluklar Normal, Zor ve Ekstrem hale geldi ve her bayrak oyunun içinde paketlendi, böylece internet olmadan yüklenebildi."
+    },
+    {
+      "date": "2026-12-05",
+      "ar": "الدخول لغرفة بالكود بقى يستنى ٧ ثواني ويفضل يحاول في الخلفية، ولو الشبكة مانعة الاتصال المباشر الغرفة بتوصل عن طريق سيرفر وسيط مجاني. وكاثرين بقت تجاوب على أي سؤال مش أسئلة اللعبة بس.",
+      "en": "Joining a room by code now waits 7 seconds and keeps retrying in the background, and if the network blocks a direct connection the room connects through a free relay. Catherine now answers any question, not only game ones.",
+      "tr": "Bir odaya kodla katılmak artık 7 saniye bekliyor ve arka planda yeniden denemeye devam ediyor ve eğer ağ doğrudan bir bağlantıyı engelliyorsa oda boş bir aktarma yoluyla bağlanır. Catherine artık yalnızca oyunla ilgili soruları değil, her soruyu yanıtlıyor."
+    },
+    {
+      "date": "2026-12-06",
+      "ar": "المليون: ٨ أسئلة في الليفل وغلطة واحدة مسموحة، وتبويب أعلام الدول، وتخطي الليفل بـ٤٠ كوين. الهدية اليومية بقت ٣٠ كوين ثابتة، وصفحات الشروط والاسترجاع نزلت.",
+      "en": "Millionaire: 8 questions per level with one mistake allowed, a flags tab, and a level skip for 40 coins. The daily gift became a flat 30 coins, and the terms and refund pages went live.",
+      "tr": "Milyoner: Seviye başına 8 soru, tek hataya izin verilir, bayraklar sekmesi ve 40 jetonluk seviye atlama. Günlük hediye sabit 30 jeton haline geldi ve şartlar ve geri ödeme sayfaları yayına girdi."
+    },
+    {
+      "date": "2026-12-07",
+      "ar": "اللعبة انتقلت لعنوانها الجديد impostersquad.pages.dev، وبقت بترسل هيدرز حماية حقيقية.",
+      "en": "The game moved to its own address, impostersquad.pages.dev, and started sending real security headers.",
+      "tr": "Oyun kendi adresine, imppostersquad.pages.dev'e taşındı ve gerçek güvenlik başlıkları göndermeye başladı."
+    },
+    {
+      "date": "2026-12-08",
+      "ar": "كاثرين بقى ليها صفحة شات لوحدها على /ai بنفس شخصيتها ومعرفتها باللعبة، واتصلح الدخول لغرفة بالكود وزرار اللعب.",
+      "en": "Catherine got her own chat page at /ai with the same persona and game knowledge, and joining a room by code plus the Play button were fixed.",
+      "tr": "Catherine, /ai'de aynı karakter ve oyun bilgisine sahip kendi sohbet sayfasını oluşturdu ve bir odaya kodla ve Oynat düğmesiyle katılma düzeltildi."
+    },
+    {
+      "date": "2026-12-10",
+      "ar": "صوت كاثرين بقى من أصوات Cloudflare، والردود العربية بتتقرا بصوت الموبايل نفسه. والكلام اللي بيتحول لنص مبقاش بيطلع كلام فاضي لما حصة الصوت تخلص.",
+      "en": "Catherine's voice now comes from Cloudflare voices, and Arabic replies are read by the phone's own voice. The speech-to-text fallback no longer produces gibberish when the voice quota runs out.",
+      "tr": "Catherine'in sesi artık Cloudflare seslerinden geliyor ve Arapça cevaplar telefonun kendi sesiyle okunuyor. Konuşmayı metne dönüştürme özelliği artık ses kotası dolduğunda anlamsız sözler üretmiyor."
+    },
+    {
+      "date": "2026-12-12",
+      "ar": "المليون: اتشالت الأسئلة المكررة، وجغرافيا بقت مكان أفلام في مسار الليفلز، وكل ليفل بقى يفتكر الأسئلة اللي سألها، والكلمات الإنجليزية بقت متتخلطش في الأسئلة العربية.",
+      "en": "Millionaire: duplicate questions were removed, geography replaced movies in the level path, each level remembers what it already asked, and English words no longer get mixed into Arabic questions.",
+      "tr": "Milyoner: Tekrarlanan sorular kaldırıldı, seviye yolundaki filmlerin yerini coğrafya aldı, her seviye daha önce sorduğu şeyi hatırlıyor ve İngilizce kelimeler artık Arapça sorulara karıştırılmıyor."
+    },
+    {
+      "date": "2026-12-15",
+      "ar": "كاثرين رجعت تجاوب على أسئلة حقيقية. المشكلة مكانتش في الموديل: الموقع الجديد مكانش مسموح له يكلمها، والسيرفر كان شغال بوضع بيرد بإجابات محفوظة بس.",
+      "en": "Catherine answers real questions again. The model was fine: the new site was not allowed to call her at all, and the server was running in a mode that only returned saved answers.",
+      "tr": "Catherine yine gerçek soruları yanıtlıyor. Model gayet iyiydi: Yeni sitenin onu aramasına hiçbir şekilde izin verilmiyordu ve sunucu yalnızca kayıtlı yanıtları döndüren bir modda çalışıyordu."
+    },
+    {
       "date": "2026-12-16",
       "ar": "العالمي: من المليون وخمّن الشخصية وOops بقى تقدر تلعب مع حد متعرفوش. الغرف العامة بتظهر باسم الغرفة وعدد اللاعبين بس، والكلام جوه الغرفة جمل جاهزة وإيموجي من غير أي كتابة، وفيه زرار بلّغ وحجب، والغرفة بتقفل لما الهوست يطلع وبعد وقت محدد. ولو مفيش حد متاح بتلعب لوحدك على طول.",
       "en": "World: Millionaire, Guess Who and Oops can now match you with someone you do not know. Public rooms list a room name and a player count only, talking inside a room is preset phrases and emoji with no typing, there is a report button and a block, and a room closes when the host leaves and after a time limit. If nobody is available you play on your own right away.",
@@ -59,76 +131,9 @@
       "tr": "Yıldız derecelendirmesi aslında artık saklanıyor. Bundan önce her derecelendirme sunucuya gönderiliyordu ve hiçbir şey onu tutmuyordu."
     },
     {
-      "date": "2026-12-15",
-      "ar": "كاثرين رجعت تجاوب على أسئلة حقيقية. المشكلة مكانتش في الموديل: الموقع الجديد مكانش مسموح له يكلمها، والسيرفر كان شغال بوضع بيرد بإجابات محفوظة بس.",
-      "en": "Catherine answers real questions again. The model was fine: the new site was not allowed to call her at all, and the server was running in a mode that only returned saved answers.",
-      "tr": "Catherine yine gerçek soruları yanıtlıyor. Model gayet iyiydi: Yeni sitenin onu aramasına hiçbir şekilde izin verilmiyordu ve sunucu yalnızca kayıtlı yanıtları döndüren bir modda çalışıyordu."
-    },
-    {
-      "date": "2026-12-12",
-      "ar": "المليون: اتشالت الأسئلة المكررة، وجغرافيا بقت مكان أفلام في مسار الليفلز، وكل ليفل بقى يفتكر الأسئلة اللي سألها، والكلمات الإنجليزية بقت متتخلطش في الأسئلة العربية.",
-      "en": "Millionaire: duplicate questions were removed, geography replaced movies in the level path, each level remembers what it already asked, and English words no longer get mixed into Arabic questions.",
-      "tr": "Milyoner: Tekrarlanan sorular kaldırıldı, seviye yolundaki filmlerin yerini coğrafya aldı, her seviye daha önce sorduğu şeyi hatırlıyor ve İngilizce kelimeler artık Arapça sorulara karıştırılmıyor."
-    },
-    {
-      "date": "2026-12-10",
-      "ar": "صوت كاثرين بقى من أصوات Cloudflare، والردود العربية بتتقرا بصوت الموبايل نفسه. والكلام اللي بيتحول لنص مبقاش بيطلع كلام فاضي لما حصة الصوت تخلص.",
-      "en": "Catherine's voice now comes from Cloudflare voices, and Arabic replies are read by the phone's own voice. The speech-to-text fallback no longer produces gibberish when the voice quota runs out.",
-      "tr": "Catherine'in sesi artık Cloudflare seslerinden geliyor ve Arapça cevaplar telefonun kendi sesiyle okunuyor. Konuşmayı metne dönüştürme özelliği artık ses kotası dolduğunda anlamsız sözler üretmiyor."
-    },
-    {
-      "date": "2026-12-08",
-      "ar": "كاثرين بقى ليها صفحة شات لوحدها على /ai بنفس شخصيتها ومعرفتها باللعبة، واتصلح الدخول لغرفة بالكود وزرار اللعب.",
-      "en": "Catherine got her own chat page at /ai with the same persona and game knowledge, and joining a room by code plus the Play button were fixed.",
-      "tr": "Catherine, /ai'de aynı karakter ve oyun bilgisine sahip kendi sohbet sayfasını oluşturdu ve bir odaya kodla ve Oynat düğmesiyle katılma düzeltildi."
-    },
-    {
-      "date": "2026-12-07",
-      "ar": "اللعبة انتقلت لعنوانها الجديد impostersquad.pages.dev، وبقت بترسل هيدرز حماية حقيقية.",
-      "en": "The game moved to its own address, impostersquad.pages.dev, and started sending real security headers.",
-      "tr": "Oyun kendi adresine, imppostersquad.pages.dev'e taşındı ve gerçek güvenlik başlıkları göndermeye başladı."
-    },
-    {
-      "date": "2026-12-06",
-      "ar": "المليون: ٨ أسئلة في الليفل وغلطة واحدة مسموحة، وتبويب أعلام الدول، وتخطي الليفل بـ٤٠ كوين. الهدية اليومية بقت ٣٠ كوين ثابتة، وصفحات الشروط والاسترجاع نزلت.",
-      "en": "Millionaire: 8 questions per level with one mistake allowed, a flags tab, and a level skip for 40 coins. The daily gift became a flat 30 coins, and the terms and refund pages went live.",
-      "tr": "Milyoner: Seviye başına 8 soru, tek hataya izin verilir, bayraklar sekmesi ve 40 jetonluk seviye atlama. Günlük hediye sabit 30 jeton haline geldi ve şartlar ve geri ödeme sayfaları yayına girdi."
-    },
-    {
-      "date": "2026-12-05",
-      "ar": "الدخول لغرفة بالكود بقى يستنى ٧ ثواني ويفضل يحاول في الخلفية، ولو الشبكة مانعة الاتصال المباشر الغرفة بتوصل عن طريق سيرفر وسيط مجاني. وكاثرين بقت تجاوب على أي سؤال مش أسئلة اللعبة بس.",
-      "en": "Joining a room by code now waits 7 seconds and keeps retrying in the background, and if the network blocks a direct connection the room connects through a free relay. Catherine now answers any question, not only game ones.",
-      "tr": "Bir odaya kodla katılmak artık 7 saniye bekliyor ve arka planda yeniden denemeye devam ediyor ve eğer ağ doğrudan bir bağlantıyı engelliyorsa oda boş bir aktarma yoluyla bağlanır. Catherine artık yalnızca oyunla ilgili soruları değil, her soruyu yanıtlıyor."
-    },
-    {
-      "date": "2026-12-04",
-      "ar": "المليون: المستويات بقت عادي/صعب/اكستريم، و١٠١ سؤال اكستريم جديد، وكل الأعلام بقت جوه اللعبة فبتظهر من غير إنترنت.",
-      "en": "Millionaire: difficulties became Normal, Hard and Extreme, with 101 new Extreme questions, and every flag is bundled inside the game so it loads without internet.",
-      "tr": "Milyoner: 101 yeni Ekstrem soruyla zorluklar Normal, Zor ve Ekstrem hale geldi ve her bayrak oyunun içinde paketlendi, böylece internet olmadan yüklenebildi."
-    },
-    {
-      "date": "2026-12-03",
-      "ar": "اللعبة نزلت على itch.io، وأول ٥ لاعبين فتحوا اللعبة خدوا ٢٠٠ كوين. كاثرين بقت ترحب باللاعب الجديد، وتفتكره، وتتكلم وتاخد كلام بالصوت.",
-      "en": "The game was published on itch.io, and the first 5 players to open it got 200 coins. Catherine started greeting new players, remembering them, and speaking and taking voice notes.",
-      "tr": "Oyun itch.io'da yayınlandı ve oyunu açan ilk 5 oyuncu 200 jeton kazandı. Catherine yeni oyuncuları selamlamaya, onları hatırlamaya, konuşmaya ve sesli notlar almaya başladı."
-    },
-    {
-      "date": "2026-12-02",
-      "ar": "اللعبة بقت تفتح بالإنجليزي افتراضيًا، ونظام الأصدقاء اتبنى، والمليون اتترجم واتزود بـ١٥٦ سؤال، والزراير بقى ليها أنيميشن وأصوات، والهدية اليومية اشتغلت، وأول ١٠ لاعبين خدوا ١٠٠ كوين.",
-      "en": "The game opened in English by default, the friends system was built, Millionaire was translated and given 156 more questions, buttons got animations and sounds, the daily reward went live, and the first 10 players got 100 coins.",
-      "tr": "Oyun varsayılan olarak İngilizce olarak açıldı, arkadaşlar sistemi kuruldu, Milyoner tercüme edildi ve 156 soru daha verildi, butonlara animasyonlar ve sesler eklendi, günlük ödül yayınlandı ve ilk 10 oyuncuya 100 jeton verildi."
-    },
-    {
-      "date": "2026-11-30",
-      "ar": "الصفحة الرئيسية اتجددت، والدخول بقى بحساب جوجل أو كضيف.",
-      "en": "The home screen was redesigned, and you can now continue with Google or play as a guest.",
-      "tr": "Ana ekran yeniden tasarlandı ve artık Google ile devam edebilir veya misafir olarak oynayabilirsiniz."
-    },
-    {
-      "date": "2026-11-23",
-      "ar": "اللعبة نزلت: لعبة جاسوس جماعية في المتصفح، موبايل واحد بيعدّي بينكم أو أونلاين.",
-      "en": "The game launched: a party imposter game in the browser, played by passing one phone around or online.",
-      "tr": "Oyun başlatıldı: Tarayıcıda, bir telefonun elden ele dolaştırılmasıyla veya çevrimiçi olarak oynanan bir parti sahtekarlığı oyunu."
+      "date": "2026-12-26",
+      "ar": "اتصلحت مشكلة الحجات اللي كانت بتظهر وتختفي تحت صباعك وانت بتقلّب: الكروت والأزرار مبقتش تنط ولا تختفي لما إيدك تعدي عليها.",
+      "en": "Fixed the cards and buttons that blinked and vanished under your finger while scrolling: nothing on the page changes appearance now while a finger drags it."
     }
   ]
 }

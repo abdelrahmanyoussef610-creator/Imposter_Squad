@@ -175,19 +175,59 @@
 
   try { new MutationObserver(screenIn).observe(app, { childList: true }); } catch (e) {}
 
-  /* ---------------------------------------------------------------- every tap reacts */
+  /* ---------------------------------------------------------------- every tap reacts
+     The press is its own Web Animation. It used to be a CSS class, and a class that sets
+     `animation` replaces the element's animation shorthand: when it came off, the element's
+     entrance animation (hin) started over, so the card a finger landed on dropped to
+     opacity 0 and flew back in. Every scroll that began on a card made it blink. An
+     Animation composes on top and leaves the element's own animation alone. */
+  var pressAt = null, pressAnim = null;
   try {
     document.addEventListener('pointerdown', function (ev) {
       var el = ev.target && ev.target.closest ? ev.target.closest('button,.btn,.chip2,[onclick]') : null;
+      pressAnim = null;
+      pressAt = el ? { el: el, x: ev.clientX, y: ev.clientY, t: Date.now(), mouse: ev.pointerType === 'mouse' } : null;
       if (!el) return;
       try {
-        el.classList.remove('jz2-press');
-        void el.offsetWidth;
-        el.classList.add('jz2-press');
-        setTimeout(function () { try { el.classList.remove('jz2-press'); } catch (e) {} }, 220);
-      } catch (e) {}
-      if (!el.disabled) cue('tap');
+        if (el.animate && !animOff()) {
+          pressAnim = el.animate(
+            [{ transform: 'scale(1)' }, { transform: 'scale(.96)', offset: .45 }, { transform: 'scale(1)' }],
+            { duration: 130, easing: 'ease-out' }
+          );
+        }
+      } catch (e) { pressAnim = null; }
+      /* a mouse press is a press; a finger may be starting a scroll, so it only counts as a
+         tap when it lifts where it landed */
+      if (pressAt.mouse && !el.disabled) cue('tap');
     }, { passive: true });
+    document.addEventListener('pointermove', function (ev) {
+      if (!pressAt) return;
+      if (Math.abs(ev.clientX - pressAt.x) > 8 || Math.abs(ev.clientY - pressAt.y) > 8) {
+        if (pressAnim) { try { pressAnim.cancel(); } catch (e) {} pressAnim = null; }
+      }
+    }, { passive: true });
+    document.addEventListener('pointerup', function (ev) {
+      var p = pressAt; pressAt = null; pressAnim = null;
+      if (!p || p.mouse || !p.el || p.el.disabled) return;
+      if (Math.abs(ev.clientX - p.x) > 10 || Math.abs(ev.clientY - p.y) > 10) return;
+      if (Date.now() - p.t > 700) return;
+      cue('tap');
+    }, { passive: true });
+    document.addEventListener('pointercancel', function () { pressAt = null; pressAnim = null; }, { passive: true });
+  } catch (e) {}
+
+  /* ---------------------------------------------------------------- a drag is not a press
+     Marks the page while it is being dragged, so CSS can keep press and hover states off
+     anything a moving finger passes over. */
+  try {
+    var rootEl = document.documentElement, scrollEl = document.getElementById('scroll'), dragT = null;
+    function dragOn() {
+      try { rootEl.classList.add('isq-scroll'); } catch (e) {}
+      if (dragT) clearTimeout(dragT);
+      dragT = setTimeout(function () { dragT = null; try { rootEl.classList.remove('isq-scroll'); } catch (e) {} }, 200);
+    }
+    if (scrollEl) scrollEl.addEventListener('scroll', dragOn, { passive: true });
+    document.addEventListener('touchmove', dragOn, { passive: true });
   } catch (e) {}
 
   /* ---------------------------------------------------------------- nav wrappers */

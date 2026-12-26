@@ -16,9 +16,33 @@
   transform-origin:left center;animation:jz2line .45s ease-out both;pointer-events:none;opacity:.85}
 @keyframes jz2line{0%{transform:scaleX(0);opacity:0}25%{opacity:.9}100%{transform:scaleX(1);opacity:0}}
 
-/* every control answers a touch */
-.jz2-press{animation:jz2press .13s ease-out both}
+/* every control answers a touch. The press is a Web Animation started from juice2.js, not a
+   class: a class that sets `animation` replaces the element's animation shorthand, and taking
+   it off started the element's own entrance animation over (the card the finger landed on
+   dropped to opacity 0 and flew back in). */
 @keyframes jz2press{0%{transform:scale(1)}45%{transform:scale(.96)}100%{transform:scale(1)}}
+
+/* While a finger is dragging the page nothing may look pressed. iOS keeps :active on the
+   element the finger landed on until it lifts, so cards and buttons under the finger used to
+   shrink and pop back as the page scrolled. */
+html.isq-scroll button:active,
+html.isq-scroll .b:active,
+html.isq-scroll .ob:active,
+html.isq-scroll .mo:active,
+html.isq-scroll .home:active,
+html.isq-scroll .hm-card:active,
+html.isq-scroll .hm-hero:active,
+html.isq-scroll .hm-cta:active,
+html.isq-scroll .hm-acct:active,
+html.isq-scroll .hmw-g:active,
+html.isq-scroll .hmw-guest:active,
+html.isq-scroll .chip2:active,
+html.isq-scroll .r2chip:active,
+html.isq-scroll .t:active,
+html.isq-scroll .up:active,
+html.isq-scroll .set-stats:active,
+html.isq-scroll .set-social .soc a:active{transform:none!important;filter:none!important}
+html.isq-scroll .hm-hero:active .hm-cta{transform:none!important;box-shadow:0 4px 0 #B98D18}
 
 /* a drawn card lifts off the pile and settles */
 .card.jz2-lift{animation:jz2lift .5s cubic-bezier(.2,.9,.25,1) both}
@@ -50,5 +74,5 @@
   100%{opacity:0;transform:translate(-50%,-8px) scale(.96)}
 }
 @media (prefers-reduced-motion:reduce){
-  #app.jz2-fwd,#app.jz2-back,.jz2-press,.card.jz2-lift,#app.jz2-shake,.jz2-flash,.jz2-toast{animation:none!important}
+  #app.jz2-fwd,#app.jz2-back,.card.jz2-lift,#app.jz2-shake,.jz2-flash,.jz2-toast{animation:none!important}
 }

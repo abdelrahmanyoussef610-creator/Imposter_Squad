@@ -702,7 +702,13 @@ function dchCard(){return `<div class="dchc" id="dchbox">${dchInner()}</div>`}
    حط الـ Publisher ID بتاعك في ADS.client. ADS.test=true لوضع التجربة (شيله قبل النشر). */
 const ADS={client:'ca-pub-8682422749659743',test:false,busy:false};
 let ADGAME=false;
-function adSlotSync(){try{const s=document.getElementById('ad-slot-bottom');if(!s)return;const show=!ADGAME&&!ADS.hid;s.style.display=show?'':'none';s.setAttribute('data-hid',show?'0':'1')}catch(e){}}
+function adSlotSync(){try{const s=document.getElementById('ad-slot-bottom');if(!s)return;
+  const show=!ADGAME&&!ADS.hid;
+  /* showing the slot adds its height to the page. On screen that moves what is being read,
+     and scrolled to the bottom the page snaps up by its height, so it only comes back while
+     it is still below the fold */
+  if(show&&s.style.display==='none'){const r=s.getBoundingClientRect();if(r.top<window.innerHeight)return}
+  s.style.display=show?'':'none';s.setAttribute('data-hid',show?'0':'1')}catch(e){}}
 function adFill(){try{const s=document.getElementById('ad-slot-bottom');if(!s)return;const o=s.querySelector('ins.adsbygoogle');if(o){const n=o.cloneNode(false);n.removeAttribute('data-ad-status');o.parentNode.replaceChild(n,o)};(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}}
 window.adsbygoogle=window.adsbygoogle||[];
 window.adBreak=window.adConfig=function(o){window.adsbygoogle.push(o)};
