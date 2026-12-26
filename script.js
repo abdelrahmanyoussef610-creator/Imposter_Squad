@@ -139,7 +139,7 @@ function fbRemember(){try{localStorage.setItem('fbw','1');localStorage.setItem('
 function fbWire(){
   fbReady().then(()=>{
     /* a sign-in that had to go through signInWithRedirect comes back on this page, not in a popup */
-    try{FBAUTH.getRedirectResult().then(r=>{if(r&&r.user){fbRemember();if(document.querySelector('.hm'))home()}}).catch(()=>{})}catch(e){}
+    try{FBAUTH.getRedirectResult().then(r=>{try{localStorage.removeItem('fbr')}catch(e){};if(r&&r.user){fbRemember();if(document.querySelector('.hm'))home()}}).catch(()=>{try{localStorage.removeItem('fbr')}catch(e){}})}catch(e){}
   }).catch(()=>{});
 }
 /* A player who signed in must still be signed in after a reload. Firebase keeps the
@@ -184,7 +184,7 @@ function fbHasSession(){
 }
 function fbMaybe(){
   var known=false;
-  try{known=localStorage.getItem('fbw')==='1'||localStorage.getItem('authpick')==='google'}catch(e){}
+  try{known=localStorage.getItem('fbw')==='1'||localStorage.getItem('authpick')==='google'||localStorage.getItem('fbr')==='1'}catch(e){}
   if(known){fbWire();return}
   try{fbHasSession().then(function(has){if(has)fbWire()}).catch(function(){})}catch(e){}
 }
@@ -228,6 +228,9 @@ async function fbSignIn(){
        Facebook, an installed home-screen app, a browser that blocks the window. Sending the
        page to Google instead works there, and fbWire() picks up the return leg. */
     if(p&&/popup|blocked|operation-not-supported|web-storage-unsupported|disallowed_useragent|in-app/i.test(FBERR+' '+msg)){
+      /* the page is about to leave for Google, so leave a marker: on the way back fbMaybe()
+         has to bring Firebase up again to finish the sign-in */
+      try{localStorage.setItem('fbr','1')}catch(e){}
       try{await FBAUTH.signInWithRedirect(p);return}catch(e2){FBERR=(e2&&e2.code)||FBERR}
     }
     if(/initial state|sessionStorage|storage-partition|redirect/i.test(msg+FBERR)){signInHelp();return}
