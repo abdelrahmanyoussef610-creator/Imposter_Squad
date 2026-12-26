@@ -123,10 +123,24 @@ async function fbReady(){
   await fbLoad('firebase-app-compat');
   await fbLoad('firebase-auth-compat');
   await fbLoad('firebase-firestore-compat');
-  FB=firebase.initializeApp(FB_CFG);FBAUTH=firebase.auth();FBDB=firebase.firestore();try{FBAUTH.onAuthStateChanged(u=>{fbSync(u)})}catch(e){};return FB;
+  FB=firebase.initializeApp(FB_CFG);FBAUTH=firebase.auth();FBDB=firebase.firestore();
+  /* A player who signed in must still be signed in after a reload. Firebase keeps the session
+     in IndexedDB by default, but it quietly drops to sessionStorage or to memory when the
+     browser restricts storage (private mode, an in-app browser, an installed home-screen app),
+     and then the player is asked to sign in on every open. Ask for local persistence first, in
+     the order that survives a reload, and keep a weaker one only when the browser refuses it.
+     This has to happen before onAuthStateChanged and before any sign-in call. */
+  try{await FBAUTH.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}
+  catch(e){try{await FBAUTH.setPersistence(firebase.auth.Auth.Persistence.SESSION)}catch(_){try{await FBAUTH.setPersistence(firebase.auth.Auth.Persistence.NONE)}catch(__){}}}
+  try{FBAUTH.onAuthStateChanged(u=>{fbSync(u)})}catch(e){}
+  return FB;
 }
+function fbRemember(){try{localStorage.setItem('fbw','1');localStorage.setItem('authpick','google')}catch(e){}}
 function fbWire(){
-  fbReady().then(()=>{FBAUTH.onAuthStateChanged(u=>{fbSync(u)})}).catch(()=>{});
+  fbReady().then(()=>{
+    /* a sign-in that had to go through signInWithRedirect comes back on this page, not in a popup */
+    try{FBAUTH.getRedirectResult().then(r=>{if(r&&r.user){fbRemember();if(document.querySelector('.hm'))home()}}).catch(()=>{})}catch(e){}
+  }).catch(()=>{});
 }
 /* A player who signed in must still be signed in after a reload. Firebase keeps the
    session either in localStorage (a key starting firebase:authUser:<apiKey>) or in its
@@ -170,7 +184,7 @@ function fbHasSession(){
 }
 function fbMaybe(){
   var known=false;
-  try{known=localStorage.getItem('fbw')==='1'}catch(e){}
+  try{known=localStorage.getItem('fbw')==='1'||localStorage.getItem('authpick')==='google'}catch(e){}
   if(known){fbWire();return}
   try{fbHasSession().then(function(has){if(has)fbWire()}).catch(function(){})}catch(e){}
 }
@@ -193,36 +207,49 @@ function signInHelp(kind){
 }
 async function fbSignIn(){
   if(FBBUSY)return;FBBUSY=true;FBERR='';
+  let p=null;
   try{
     if(inFrame()){signInHelp();return}
     await fbReady();
-    const p=new firebase.auth.GoogleAuthProvider();
+    /* Already signed in and only the screen was out of date: never send the player through
+       Google again just to re-show a session the browser was holding all along. */
+    if(FBAUTH.currentUser){fbRemember();if(document.querySelector('.hm'))home();coinToast(LANG==='en'?'Signed in':'تم تسجيل الدخول');return}
+    p=new firebase.auth.GoogleAuthProvider();
     p.setCustomParameters({prompt:'select_account'});
     await FBAUTH.signInWithPopup(p);
-    try{localStorage.setItem('fbw','1');localStorage.setItem('authpick','google')}catch(e){}
+    fbRemember();
     if(document.querySelector('.hm'))home();
     coinToast(LANG==='en'?'Signed in':'تم تسجيل الدخول');
   }catch(e){
     FBERR=(e&&e.code)||'';
     const msg=String((e&&e.message)||'');
     if(FBERR==='auth/popup-closed-by-user'||FBERR==='auth/cancelled-popup-request')return;
+    /* The popup cannot open in plenty of places players arrive from: a link inside TikTok or
+       Facebook, an installed home-screen app, a browser that blocks the window. Sending the
+       page to Google instead works there, and fbWire() picks up the return leg. */
+    if(p&&/popup|blocked|operation-not-supported|web-storage-unsupported|disallowed_useragent|in-app/i.test(FBERR+' '+msg)){
+      try{await FBAUTH.signInWithRedirect(p);return}catch(e2){FBERR=(e2&&e2.code)||FBERR}
+    }
     if(/initial state|sessionStorage|storage-partition|redirect/i.test(msg+FBERR)){signInHelp();return}
     signInHelp('failed');
   }
   finally{FBBUSY=false}
 }
-async function fbSignOut(){try{await fbReady();await FBAUTH.signOut()}catch(e){}try{localStorage.removeItem('fbw')}catch(e){}if(document.querySelector('.hm'))home();coinToast('تم تسجيل الخروج')}
+async function fbSignOut(){try{await fbReady();await FBAUTH.signOut()}catch(e){}try{localStorage.removeItem('fbw');localStorage.setItem('authpick','guest')}catch(e){}try{if(document.querySelector('.hm'))home();else acctOpen()}catch(e){}coinToast('تم تسجيل الخروج')}
 async function fbSync(u){
+  if(!u)return;
+  /* Remember the sign-in on this device even when the coin sync below cannot reach Firestore:
+     whenever Firebase has a user the screen has to show the player as signed in. */
+  try{fbRemember()}catch(e){}
   try{
-    if(!u){return}
     const ref=FBDB.collection('users').doc(u.uid);
     const snap=await ref.get();
     const remote=snap.exists?(parseInt(snap.data().coins,10)||0):null;
     if(remote!==null&&remote>COINS){COINS=remote;coinSave();coinRefresh()}
     else if(remote===null||COINS>remote){await ref.set({coins:COINS,name:u.displayName||'',updated:Date.now()},{merge:true})}
     coinFloat();
-    if(document.querySelector('.hm'))home();
   }catch(e){}
+  try{if(document.querySelector('.hm'))home()}catch(e){}
 }
 function fbSave(){
   const u=fbUser();if(!u||!FBDB)return;
@@ -2811,7 +2838,7 @@ async function giftCheck(){
   }catch(e){}
 }
 setTimeout(giftCheck,3000);
-applyDir();applyCfg();(authPick()?home():welcome());splash();setTimeout(coinFloat,2500);setTimeout(fbMaybe,1200);
+applyDir();applyCfg();(authPick()?home():welcome());splash();setTimeout(coinFloat,2500);setTimeout(fbMaybe,80);
 try{if(new URLSearchParams(location.search).get('room'))onOpen()}catch(e){}
 
 /* يرجّع خلفية الصفحة العادية لما نخرج من Oops */
