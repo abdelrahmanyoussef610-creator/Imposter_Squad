@@ -1,0 +1,78 @@
+/* juice2.css - second feel pass: screen transitions, press reactions, card lift.
+   Motion only: nothing here changes layout size or blocks a tap. */
+#app.jz2-fwd{animation:jz2inF .19s cubic-bezier(.22,.9,.3,1) both}
+#app.jz2-back{animation:jz2inB .17s cubic-bezier(.22,.9,.3,1) both}
+#app.jz2-lite{animation-duration:.12s}
+#app.jz-in{animation:none!important}
+@keyframes jz2inF{
+  from{transform:translate3d(14px,0,0) scale(.994)}to{transform:none}
+}
+@keyframes jz2inB{
+  from{transform:translate3d(-14px,0,0) scale(.994)}to{transform:none}
+}
+/* the thin accent line that sweeps once per screen change */
+#app .jz2-line,.jz2-line{position:fixed;left:0;right:0;top:0;z-index:9997;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,#F4C542,transparent);
+  transform-origin:left center;animation:jz2line .45s ease-out both;pointer-events:none;opacity:.85}
+@keyframes jz2line{0%{transform:scaleX(0);opacity:0}25%{opacity:.9}100%{transform:scaleX(1);opacity:0}}
+
+/* every control answers a touch. The press is a Web Animation started from juice2.js, not a
+   class: a class that sets `animation` replaces the element's animation shorthand, and taking
+   it off started the element's own entrance animation over (the card the finger landed on
+   dropped to opacity 0 and flew back in). */
+@keyframes jz2press{0%{transform:scale(1)}45%{transform:scale(.96)}100%{transform:scale(1)}}
+
+/* While a finger is dragging the page nothing may look pressed. iOS keeps :active on the
+   element the finger landed on until it lifts, so cards and buttons under the finger used to
+   shrink and pop back as the page scrolled. */
+html.isq-scroll button:active,
+html.isq-scroll .b:active,
+html.isq-scroll .ob:active,
+html.isq-scroll .mo:active,
+html.isq-scroll .home:active,
+html.isq-scroll .hm-card:active,
+html.isq-scroll .hm-hero:active,
+html.isq-scroll .hm-cta:active,
+html.isq-scroll .hm-acct:active,
+html.isq-scroll .hmw-g:active,
+html.isq-scroll .hmw-guest:active,
+html.isq-scroll .chip2:active,
+html.isq-scroll .r2chip:active,
+html.isq-scroll .t:active,
+html.isq-scroll .up:active,
+html.isq-scroll .set-stats:active,
+html.isq-scroll .set-social .soc a:active{transform:none!important;filter:none!important}
+html.isq-scroll .hm-hero:active .hm-cta{transform:none!important;box-shadow:0 4px 0 #B98D18}
+
+/* a drawn card lifts off the pile and settles */
+.card.jz2-lift{animation:jz2lift .5s cubic-bezier(.2,.9,.25,1) both}
+@keyframes jz2lift{
+  0%{transform:translate3d(0,18px,0) rotate(-3deg) scale(.92);opacity:.4}
+  55%{transform:translate3d(0,-6px,0) rotate(1.2deg) scale(1.03);opacity:1}
+  100%{transform:none}
+}
+
+/* right / wrong */
+#app.jz2-shake{animation:jz2shake .36s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes jz2shake{
+  10%,90%{transform:translate3d(-2px,0,0)}
+  30%,70%{transform:translate3d(4px,0,0)}
+  50%{transform:translate3d(-5px,0,0)}
+}
+.jz2-flash{position:fixed;inset:0;pointer-events:none;z-index:9998;animation:jz2flash .5s ease-out both}
+@keyframes jz2flash{0%{opacity:0}22%{opacity:1}100%{opacity:0}}
+
+/* join / leave ping */
+.jz2-toast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);
+  background:rgba(46,158,79,.94);color:#fff;font:800 13px/1 Cairo,system-ui,sans-serif;
+  padding:8px 14px;border-radius:999px;pointer-events:none;z-index:9999;
+  animation:jz2toast 1.1s ease-out both}
+@keyframes jz2toast{
+  0%{opacity:0;transform:translate(-50%,10px) scale(.9)}
+  20%{opacity:1;transform:translate(-50%,0) scale(1)}
+  80%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-8px) scale(.96)}
+}
+@media (prefers-reduced-motion:reduce){
+  #app.jz2-fwd,#app.jz2-back,.card.jz2-lift,#app.jz2-shake,.jz2-flash,.jz2-toast{animation:none!important}
+}
