@@ -7,6 +7,8 @@ Owner and developer: Abdelrahman Youssef
 Owner profile: https://abdelrahmanyoussef610-creator.github.io/
 Official game: https://impostersquad.pages.dev/
 Game on itch.io: https://abdelrahmanyoussef610.itch.io/imposter-squad
+Game on Game Jolt: https://gamejolt.com/games/imposter-squad/1126070
+Game on Glaze Games: https://glazegames.com/game/imposter-squad
 Price: free, no account needed
 Languages: Arabic, English, French, German and Turkish
 Platform: modern web browser, desktop or mobile
