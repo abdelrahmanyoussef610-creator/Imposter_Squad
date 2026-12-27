@@ -18,7 +18,7 @@ const VISITS = 'https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/visits?limi
 
 let CERT_CACHE = { at: 0, map: null };
 
-function json(body, status) {
+export function json(body, status) {
   return new Response(JSON.stringify(body), {
     status: status || 200,
     headers: {
@@ -203,7 +203,7 @@ async function writeCoins(uid, token, n) {
   return n;
 }
 
-async function devAuth(context) {
+export async function devAuth(context) {
   const { request, env } = context;
   const m = /^Bearer\s+(.+)$/i.exec(request.headers.get('authorization') || '');
   if (!m) return { err: json({ ok: false, err: 'no-token' }, 401) };
