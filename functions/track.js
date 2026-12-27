@@ -73,7 +73,8 @@ const SCHEMA = [
   ' path TEXT NOT NULL DEFAULT \'\',' +
   ' country TEXT NOT NULL DEFAULT \'\',' +
   ' lang TEXT NOT NULL DEFAULT \'\',' +
-  ' ref TEXT NOT NULL DEFAULT \'\')',
+  ' ref TEXT NOT NULL DEFAULT \'\',' +
+  ' src TEXT NOT NULL DEFAULT \'\')',
   'CREATE INDEX IF NOT EXISTS visit_events_day ON visit_events(day)',
   'CREATE TABLE IF NOT EXISTS fn_errors (' +
   ' id INTEGER PRIMARY KEY AUTOINCREMENT,' +
@@ -83,6 +84,29 @@ const SCHEMA = [
   ' msg TEXT NOT NULL DEFAULT \'\')',
   'CREATE INDEX IF NOT EXISTS fn_errors_ts ON fn_errors(ts)'
 ];
+
+/* Columns added after the table was first created. CREATE TABLE IF NOT EXISTS never
+   changes an existing table, so each one is applied once per instance and a "duplicate
+   column" answer just means it is already there. */
+const MIGRATIONS = [
+  'ALTER TABLE visit_events ADD COLUMN src TEXT NOT NULL DEFAULT \'\''
+];
+let MIGRATED = 0;
+async function migrate(env) {
+  if (MIGRATED) return;
+  let complete = true;
+  for (const sql of MIGRATIONS) {
+    try {
+      await env.LOBBY_DB.prepare(sql).run();
+    } catch (e) {
+      if (!/duplicate column/i.test(String((e && e.message) || ''))) {
+        complete = false;
+        logWarn('track', 'migrate_failed', { e: errText(e) });
+      }
+    }
+  }
+  if (complete) MIGRATED = 1;
+}
 
 /* The privacy page promises 120 days, the same as the visit records, so old rows are
    dropped from the log. This runs at most once every six hours per instance. */
@@ -105,8 +129,8 @@ async function ensure(env) {
 
 function insert(env, row) {
   return env.LOBBY_DB
-    .prepare('INSERT INTO visit_events (ts, day, did, kind, name, path, country, lang, ref) VALUES (?,?,?,?,?,?,?,?,?)')
-    .bind(row.ts, row.day, row.did, row.kind, row.name, row.path, row.country, row.lang, row.ref)
+    .prepare('INSERT INTO visit_events (ts, day, did, kind, name, path, country, lang, ref, src) VALUES (?,?,?,?,?,?,?,?,?,?)')
+    .bind(row.ts, row.day, row.did, row.kind, row.name, row.path, row.country, row.lang, row.ref, row.src)
     .run();
 }
 
@@ -141,6 +165,7 @@ export async function onRequestPost(context) {
   const path = clean(b.p, 60, true) || '/';
   const lang = clean(b.l, 10);
   const ref = host(b.r);
+  const src = clean(b.s, 24);
 
   const ip = clean(request.headers.get('CF-Connecting-IP') || 'x', 40) || 'x';
   if (await hit('ip-' + ip, 60) > IP_MAX) return json({ ok: false, err: 'slow' }, 429);
@@ -159,8 +184,13 @@ export async function onRequestPost(context) {
     path: path,
     country: String((request.cf && request.cf.country) || '').toUpperCase().slice(0, 2),
     lang: lang,
-    ref: ref
+    ref: ref,
+    src: src
   };
+
+  try {
+    await migrate(env);
+  } catch (e) { logWarn('track', 'migrate_skipped', { e: errText(e) }); }
 
   try {
     await insert(env, row);
