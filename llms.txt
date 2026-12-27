@@ -10,7 +10,7 @@
 ## Facts
 
 - Price: free, no account needed
-- Languages: Arabic, English, French and German
+- Languages: Arabic, English, French, German and Turkish
 - Platform: modern web browser, desktop or mobile
 - Modes: pass-and-play on one phone; online rooms joined by a code
 - Games: Imposter, Bomb, Guess Who, Oops!, Millionaire
