@@ -178,11 +178,6 @@
         light:T4('خفيفة · 30','Light · 30','Réduite · 30','Leicht · 30'),
         off:T4('بدون','Off','Désactivée','Aus'),
         note:T4('الاهتزاز حسب دعم جهازك. تقليل الجودة أو الحركة يساعد على الأجهزة الأضعف.','Vibration depends on device support. Lower quality or motion can help on slower devices.','Les vibrations dépendent de votre appareil. Réduire la qualité ou les animations peut aider les appareils plus lents.','Vibration hängt vom Gerät ab. Niedrigere Qualität oder Bewegung kann langsameren Geräten helfen.'),
-        follow:T4('تابعنا','Follow us','Suivez-nous','Folge uns'),
-        tiktok:T4('تيك توك','TikTok','TikTok','TikTok'),
-        facebook:T4('فيسبوك','Facebook','Facebook','Facebook'),
-        stats:T4('أرقام اللعبة','Game stats','Statistiques du jeu','Spielstatistik'),
-        statsHint:T4('الزيارات والدول','Visits and countries','Visites et pays','Besuche und Länder')
       };
       function choices(label,k,items){
         return '<div class="set-choice"><b>'+label+'</b><div class="wrap">'+items.map(function(it){
@@ -199,7 +194,6 @@
         return '<section class="set-group set-'+kind+'" aria-label="'+label+'"><h2 class="set-label"><span class="set-icon">'+icon+'</span><span class="set-label-text">'+label+'</span><span class="set-number" aria-hidden="true">'+num+'</span></h2>'+content+'</section>';
       }
       var noteIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
-      var statsIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><rect x="7" y="12" width="3" height="5" rx="1"/><rect x="12" y="8" width="3" height="9" rx="1"/><rect x="17" y="5" width="3" height="12" rx="1"/></svg>';
       var savedScroll=document.getElementById('scroll');
       var oldTop=savedScroll?savedScroll.scrollTop:0;
       host.innerHTML='';
@@ -211,8 +205,6 @@
           group(L.controls,groupIcons.controls,'02','controls',ink('vib',L.vibration,!!CFG.vib)+ink('vox',L.voice,!!CFG.vox))+
           group(L.performance,groupIcons.performance,'03','performance',choices(L.quality,'q',[['high',L.high],['mid',L.medium],['low',L.low]])+choices(L.motion,'anim',[['full',L.full],['lite',L.light],['off',L.off]]))+
           '<p class="set-note"><span class="set-note-icon">'+noteIcon+'</span><span>'+L.note+'</span></p>'+
-          '<div class="set-social"><span>'+L.follow+'</span><div class="soc"><a href="'+SOCIAL.tiktok+'" target="_blank" rel="noopener noreferrer">'+L.tiktok+'</a><a href="'+SOCIAL.facebook+'" target="_blank" rel="noopener noreferrer">'+L.facebook+'</a></div></div>'+
-          '<a class="set-stats" href="'+((typeof LANG4!=='undefined'&&LANG4==='tr')?'/tr/players/':'/players')+'"><span class="set-stats-icon">'+statsIcon+'</span><span class="set-stats-copy"><b>'+L.stats+'</b><small>'+L.statsHint+'</small></span><span class="set-arrow" aria-hidden="true">'+(ar?'←':'→')+'</span></a>'+
         '</div>');
       host.querySelectorAll('.sw').forEach(function(sw){bind(sw);paint(sw)});
       host.querySelectorAll('.ink').forEach(function(b){
