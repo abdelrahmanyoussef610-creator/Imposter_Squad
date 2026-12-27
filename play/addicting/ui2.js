@@ -202,7 +202,7 @@
         '<div class="settings-v3" dir="'+(ar?'rtl':'ltr')+'">'+
           '<h1>'+L.title+'</h1>'+
           group(L.audio,groupIcons.audio,'01','audio',slider('snd',L.effects,CFG.sndv)+slider('mus',L.music,CFG.musv))+
-          group(L.controls,groupIcons.controls,'02','controls',ink('vib',L.vibration,!!CFG.vib)+ink('vox',L.voice,!!CFG.vox))+
+          group(L.controls,groupIcons.controls,'02','controls',ink('vib',L.vibration,!!CFG.vib))+
           group(L.performance,groupIcons.performance,'03','performance',choices(L.quality,'q',[['high',L.high],['mid',L.medium],['low',L.low]])+choices(L.motion,'anim',[['full',L.full],['lite',L.light],['off',L.off]]))+
           '<p class="set-note"><span class="set-note-icon">'+noteIcon+'</span><span>'+L.note+'</span></p>'+
         '</div>');
@@ -336,3 +336,4 @@
   });
   try{window.shopApply()}catch(e){}
 })();
+
