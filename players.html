@@ -30,19 +30,59 @@ th:last-child,td:last-child{text-align:right;font-weight:700;font-variant-numeri
 a{color:var(--gold)}
 .back{display:inline-block;margin-top:26px;background:var(--gold);color:#231a05;font-weight:800;text-decoration:none;padding:11px 20px;border-radius:999px}
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://impostersquad.pages.dev/#publisher",
+      "name": "Imposter Squad",
+      "url": "https://impostersquad.pages.dev/"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://impostersquad.pages.dev/#website",
+      "name": "Imposter Squad",
+      "url": "https://impostersquad.pages.dev/",
+      "publisher": {"@id": "https://impostersquad.pages.dev/#publisher"}
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://impostersquad.pages.dev/players#webpage",
+      "url": "https://impostersquad.pages.dev/players",
+      "name": "Official Imposter Squad statistics",
+      "isPartOf": {"@id": "https://impostersquad.pages.dev/#website"},
+      "publisher": {"@id": "https://impostersquad.pages.dev/#publisher"},
+      "mainEntity": {"@id": "https://impostersquad.pages.dev/players#dataset"}
+    },
+    {
+      "@type": "Dataset",
+      "@id": "https://impostersquad.pages.dev/players#dataset",
+      "name": "Imposter Squad visit totals by country",
+      "description": "This is the official statistics page for Imposter Squad, published by the game's own server.",
+      "url": "https://impostersquad.pages.dev/players",
+      "isPartOf": {"@id": "https://impostersquad.pages.dev/#website"},
+      "publisher": {"@id": "https://impostersquad.pages.dev/#publisher"},
+      "distribution": {
+        "@type": "DataDownload",
+        "contentUrl": "https://impostersquad.pages.dev/stats.json",
+        "encodingFormat": "application/json"
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <main>
   <h1>Imposter Squad visits</h1>
-  <p class="sub">The game's server counts a visit when a page load is recorded. Visits are not people: the same person can visit more than once, and the counts include load tests and may include bots or crawlers.</p>
+  <p class="sub">The game's server counts a visit when a page load is recorded.</p>
   <!-- visit-stats:start -->
   <p class="muted">Current visit totals are temporarily unavailable.</p>
   <!-- visit-stats:end -->
 
-  <h2>How visits are counted</h2>
-  <p>Each count is one page load recorded by the game's server, with a country-level count. A reload can add another visit. This is not a people count.</p>
-  <p class="m">No names, email addresses, phone numbers, IP addresses, or individual visit records are published on this page.</p>
-  <p dir="rtl" lang="ar" class="m">الأرقام دي زيارات بيعدّها سيرفر اللعبة من 3 ديسمبر 2026، مش عدد أشخاص. نفس الشخص ممكن يتعد أكتر من مرة، والأرقام فيها زيارات اختبارات الضغط، وممكن تشمل بوتات. الصفحة لا تنشر أسماء أو إيميلات أو أرقام موبايل أو عناوين IP أو سجلات زيارات فردية.</p>
+  <p class="m">This is the official statistics page for Imposter Squad, published by the game's own server.</p>
   <a class="back" href="/">Play Imposter Squad</a>
 </main>
 </body>
