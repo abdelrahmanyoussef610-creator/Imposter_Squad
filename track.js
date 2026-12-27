@@ -36,7 +36,8 @@
         n: String(name || '').slice(0, 24),
         p: location.pathname,
         l: (navigator.language || '').slice(0, 5),
-        r: document.referrer || ''
+        r: document.referrer || '',
+        s: (window.ISQ_REF || '')
       });
       fetch('/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
     } catch (e) {}

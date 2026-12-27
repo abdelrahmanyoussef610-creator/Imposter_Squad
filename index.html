@@ -172,10 +172,14 @@
       var W='https://rex-ai.abdelrahmanyoussef610-d05.workers.dev';
       var q=new URLSearchParams(location.search);
       if(q.get('t')==='1')return;
+      /* where a visit came from when a portal links here as /?ref=y8 etc. Kept to letters,
+         digits, - and _, and shared with track.js so the activity log carries it too. */
+      var REF=String(q.get('ref')||q.get('source')||'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,24);
+      try{window.ISQ_REF=REF}catch(e){}
       function did(){var k='isq_did',v=null;try{v=localStorage.getItem(k)}catch(e){}if(!v){v='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);try{localStorage.setItem(k,v)}catch(e){}}return v}
       var d=did();
       try{
-        fetch(W+'/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:d,referrer:document.referrer||'',lang:(navigator.language||'ar').slice(0,5)}),keepalive:true,mode:'cors'}).catch(function(){});
+        fetch(W+'/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:d,referrer:document.referrer||'',lang:(navigator.language||'ar').slice(0,5),ref:REF}),keepalive:true,mode:'cors'}).catch(function(){});
       }catch(e){}
       try{
         if(!localStorage.getItem('isq_five')){
