@@ -14,7 +14,34 @@
       "زحل"
      ],
      "c": 2,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "What is the largest planet in the solar system?",
+      "a": [
+       "Earth",
+       "Mars",
+       "Jupiter",
+       "Saturn"
+      ]
+     },
+     "fr": {
+      "q": "Quelle est la plus grande planète du système solaire ?",
+      "a": [
+       "Terre",
+       "Mars",
+       "Jupiter",
+       "Saturne"
+      ]
+     },
+     "de": {
+      "q": "Welcher ist der größte Planet im Sonnensystem?",
+      "a": [
+       "Erde",
+       "Mars",
+       "Jupiter",
+       "Saturn"
+      ]
+     }
     },
     {
      "q": "ما هو أسرع حيوان بري؟",
@@ -25,7 +52,34 @@
       "النمر"
      ],
      "c": 1,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "What is the fastest land animal?",
+      "a": [
+       "Lion",
+       "Cheetah",
+       "Horse",
+       "Tiger"
+      ]
+     },
+     "fr": {
+      "q": "Quel est l'animal terrestre le plus rapide ?",
+      "a": [
+       "Lion",
+       "Guépard",
+       "Cheval",
+       "Tiger"
+      ]
+     },
+     "de": {
+      "q": "Welches ist das schnellste Landtier?",
+      "a": [
+       "Löwe",
+       "Gepard",
+       "Pferd",
+       "Tiger"
+      ]
+     }
     },
     {
      "q": "ما هي عاصمة المملكة العربية السعودية؟",
@@ -36,7 +90,34 @@
       "الدمام"
      ],
      "c": 2,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "What is the capital of Saudi Arabia?",
+      "a": [
+       "Jeddah",
+       "Mecca",
+       "Riyadh",
+       "Dammam"
+      ]
+     },
+     "fr": {
+      "q": "Quelle est la capitale de l'Arabie saoudite ?",
+      "a": [
+       "Djeddah",
+       "La Mecque",
+       "Riyad",
+       "Dammam"
+      ]
+     },
+     "de": {
+      "q": "Was ist die Hauptstadt Saudi-Arabiens?",
+      "a": [
+       "Dschidda",
+       "Mekka",
+       "Riad",
+       "Dammam"
+      ]
+     }
     },
     {
      "q": "ما هو الكوكب الأقرب إلى الشمس؟",
@@ -47,7 +128,34 @@
       "المريخ"
      ],
      "c": 1,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "Which planet is closest to the Sun?",
+      "a": [
+       "Venus",
+       "Mercury",
+       "Earth",
+       "Mars"
+      ]
+     },
+     "fr": {
+      "q": "Quelle planète est la plus proche du Soleil ?",
+      "a": [
+       "Venus",
+       "Mercure",
+       "Terre",
+       "Mars"
+      ]
+     },
+     "de": {
+      "q": "Welcher Planet ist der Sonne am nächsten?",
+      "a": [
+       "Venus",
+       "Merkur",
+       "Erde",
+       "Mars"
+      ]
+     }
     },
     {
      "q": "ما هي عاصمة أستراليا؟",
@@ -58,7 +166,34 @@
       "بيرث"
      ],
      "c": 2,
-     "d": 2
+     "d": 2,
+     "en": {
+      "q": "What is the capital of Australia?",
+      "a": [
+       "Sydney",
+       "Melbourne",
+       "Canberra",
+       "Perth"
+      ]
+     },
+     "fr": {
+      "q": "Quelle est la capitale de l'Australie ?",
+      "a": [
+       "Sydney",
+       "Melbourne",
+       "Canberra",
+       "Perth"
+      ]
+     },
+     "de": {
+      "q": "Was ist die Hauptstadt Australiens?",
+      "a": [
+       "Sydney",
+       "Melbourne",
+       "Canberra",
+       "Perth"
+      ]
+     }
     },
     {
      "q": "ما هو الرمز الكيميائي للذهب؟",
@@ -80,7 +215,34 @@
       "بيكاسو"
      ],
      "c": 1,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "Who painted the Mona Lisa?",
+      "a": [
+       "Michelangelo",
+       "Leonardo da Vinci",
+       "Van Gogh",
+       "Picasso"
+      ]
+     },
+     "fr": {
+      "q": "Qui a peint la Joconde ?",
+      "a": [
+       "Michel-Ange",
+       "Leonardo da Vinci",
+       "Van Gogh",
+       "Picasso"
+      ]
+     },
+     "de": {
+      "q": "Wer hat die Mona Lisa gemalt?",
+      "a": [
+       "Michelangelo",
+       "Leonardo da Vinci",
+       "Van Gogh",
+       "Picasso"
+      ]
+     }
     },
     {
      "q": "ما هو أكبر محيط في العالم؟",
@@ -91,7 +253,34 @@
       "الهادئ"
      ],
      "c": 3,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "What is the largest ocean in the world?",
+      "a": [
+       "Atlantic",
+       "Indian",
+       "Arctic",
+       "Pacific"
+      ]
+     },
+     "fr": {
+      "q": "Quel est le plus grand océan du monde ?",
+      "a": [
+       "Atlantique",
+       "Indien",
+       "Arctique",
+       "Pacifique"
+      ]
+     },
+     "de": {
+      "q": "Welcher ist der größte Ozean der Welt?",
+      "a": [
+       "Atlantik",
+       "Indischer",
+       "Arktischer",
+       "Pazifischer"
+      ]
+     }
     },
     {
      "q": "كم عدد عظام جسم الإنسان البالغ تقريبًا؟",
@@ -113,7 +302,34 @@
       "إيلون ماسك"
      ],
      "c": 1,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "Who founded Microsoft?",
+      "a": [
+       "Steve Jobs",
+       "Bill Gates",
+       "Mark Zuckerberg",
+       "Elon Musk"
+      ]
+     },
+     "fr": {
+      "q": "Qui a fondé Microsoft ?",
+      "a": [
+       "Steve Jobs",
+       "Bill Gates",
+       "Mark Zuckerberg",
+       "Elon Musk"
+      ]
+     },
+     "de": {
+      "q": "Wer hat Microsoft gegründet?",
+      "a": [
+       "Steve Jobs",
+       "Bill Gates",
+       "Mark Zuckerberg",
+       "Elon Musk"
+      ]
+     }
     },
     {
      "q": "ما هي أصغر دولة في العالم مساحةً؟",
@@ -124,7 +340,34 @@
       "سان مارينو"
      ],
      "c": 2,
-     "d": 2
+     "d": 2,
+     "en": {
+      "q": "What is the smallest country in the world by area?",
+      "a": [
+       "Monaco",
+       "Malta",
+       "Vatican City",
+       "San Marino"
+      ]
+     },
+     "fr": {
+      "q": "Quel est le plus petit pays du monde en superficie ?",
+      "a": [
+       "Monaco",
+       "Malte",
+       "Cité du Vatican",
+       "San Marino"
+      ]
+     },
+     "de": {
+      "q": "Welches ist das flächenmäßig kleinste Land der Welt?",
+      "a": [
+       "Monaco",
+       "Malta",
+       "Vatikanstadt",
+       "San Marino"
+      ]
+     }
     },
     {
      "q": "في أي عام سقط جدار برلين؟",
@@ -146,7 +389,34 @@
       "خندق تونغا"
      ],
      "c": 0,
-     "d": 2
+     "d": 2,
+     "en": {
+      "q": "What is the deepest known point in the oceans?",
+      "a": [
+       "Mariana Trench",
+       "Puerto Rico Trench",
+       "Java Trench",
+       "Tonga Trench"
+      ]
+     },
+     "fr": {
+      "q": "Quel est le point le plus profond connu des océans ?",
+      "a": [
+       "Fosse des Mariannes",
+       "Fosse de Porto Rico",
+       "Fosse de Java",
+       "Fosse des Tonga"
+      ]
+     },
+     "de": {
+      "q": "Wie heißt die tiefste bekannte Stelle der Ozeane?",
+      "a": [
+       "Marianengraben",
+       "Puerto-Rico-Graben",
+       "Java-Graben",
+       "Tongagraben"
+      ]
+     }
     },
     {
      "q": "ما هي أطول سلسلة جبال على اليابسة؟",
@@ -157,7 +427,34 @@
       "جبال الألب"
      ],
      "c": 1,
-     "d": 3
+     "d": 3,
+     "en": {
+      "q": "What is the longest mountain range on land?",
+      "a": [
+       "Himalayas",
+       "Andes",
+       "Rocky Mountains",
+       "Alps"
+      ]
+     },
+     "fr": {
+      "q": "Quelle est la plus longue chaîne de montagnes sur terre ?",
+      "a": [
+       "Himalaya",
+       "Andes",
+       "Montagnes Rocheuses",
+       "Alpes"
+      ]
+     },
+     "de": {
+      "q": "Welches ist das längste Gebirge an Land?",
+      "a": [
+       "Himalaya",
+       "Anden",
+       "Rocky Mountains",
+       "Alpen"
+      ]
+     }
     },
     {
      "q": "كم عدد الكواكب في المجموعة الشمسية؟",
@@ -179,7 +476,34 @@
       "برلين"
      ],
      "c": 2,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "What is the capital of Italy?",
+      "a": [
+       "Paris",
+       "Madrid",
+       "Rome",
+       "Berlin"
+      ]
+     },
+     "fr": {
+      "q": "Quelle est la capitale de l'Italie ?",
+      "a": [
+       "Paris",
+       "Madrid",
+       "Rome",
+       "Berlin"
+      ]
+     },
+     "de": {
+      "q": "Was ist die Hauptstadt Italiens?",
+      "a": [
+       "Paris",
+       "Madrid",
+       "Rom",
+       "Berlin"
+      ]
+     }
     },
     {
      "q": "كم عدد ألوان قوس قزح؟",
@@ -201,7 +525,34 @@
       "أمريكا الشمالية"
      ],
      "c": 1,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "What is the largest continent in the world?",
+      "a": [
+       "Africa",
+       "Asia",
+       "Europe",
+       "North America"
+      ]
+     },
+     "fr": {
+      "q": "Quel est le plus grand continent du monde ?",
+      "a": [
+       "Afrique",
+       "Asie",
+       "Europe",
+       "Amérique du Nord"
+      ]
+     },
+     "de": {
+      "q": "Welcher ist der größte Kontinent der Welt?",
+      "a": [
+       "Afrika",
+       "Asien",
+       "Europa",
+       "Nordamerika"
+      ]
+     }
     },
     {
      "q": "ما هو أكبر حيوان في العالم؟",
@@ -212,7 +563,34 @@
       "الزرافة"
      ],
      "c": 2,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "What is the largest animal in the world?",
+      "a": [
+       "Elephant",
+       "Great white shark",
+       "Blue whale",
+       "Giraffe"
+      ]
+     },
+     "fr": {
+      "q": "Quel est le plus grand animal du monde ?",
+      "a": [
+       "Éléphant",
+       "Grand requin blanc",
+       "Baleine bleue",
+       "Girafe"
+      ]
+     },
+     "de": {
+      "q": "Welches ist das größte Tier der Welt?",
+      "a": [
+       "Elefant",
+       "Weißer Hai",
+       "Blauwal",
+       "Giraffe"
+      ]
+     }
     },
     {
      "q": "من مخترع المصباح الكهربائي؟",
@@ -223,7 +601,34 @@
       "تسلا"
      ],
      "c": 1,
-     "d": 2
+     "d": 2,
+     "en": {
+      "q": "Who invented the light bulb?",
+      "a": [
+       "Newton",
+       "Edison",
+       "Einstein",
+       "Tesla"
+      ]
+     },
+     "fr": {
+      "q": "Qui a inventé l'ampoule électrique ?",
+      "a": [
+       "Newton",
+       "Edison",
+       "Einstein",
+       "Tesla"
+      ]
+     },
+     "de": {
+      "q": "Wer hat die Glühbirne erfunden?",
+      "a": [
+       "Newton",
+       "Edison",
+       "Einstein",
+       "Tesla"
+      ]
+     }
     },
     {
      "q": "ما الغاز الذي تمتصه النباتات في عملية البناء الضوئي؟",
@@ -234,7 +639,34 @@
       "الهيدروجين"
      ],
      "c": 2,
-     "d": 2
+     "d": 2,
+     "en": {
+      "q": "Which gas do plants absorb during photosynthesis?",
+      "a": [
+       "Oxygen",
+       "Nitrogen",
+       "Carbon dioxide",
+       "Hydrogen"
+      ]
+     },
+     "fr": {
+      "q": "Quel gaz les plantes absorbent-elles pendant la photosynthèse ?",
+      "a": [
+       "Oxygène",
+       "Azote",
+       "Dioxyde de carbone",
+       "Hydrogène"
+      ]
+     },
+     "de": {
+      "q": "Welches Gas nehmen Pflanzen bei der Fotosynthese auf?",
+      "a": [
+       "Sauerstoff",
+       "Stickstoff",
+       "Kohlendioxid",
+       "Wasserstoff"
+      ]
+     }
     },
     {
      "q": "ما هو أكبر عضو في جسم الإنسان؟",
@@ -245,7 +677,34 @@
       "القلب"
      ],
      "c": 1,
-     "d": 2
+     "d": 2,
+     "en": {
+      "q": "What is the largest organ in the human body?",
+      "a": [
+       "Liver",
+       "Skin",
+       "Lung",
+       "Heart"
+      ]
+     },
+     "fr": {
+      "q": "Quel est le plus grand organe du corps humain ?",
+      "a": [
+       "Foie",
+       "Peau",
+       "Poumon",
+       "Cœur"
+      ]
+     },
+     "de": {
+      "q": "Welches ist das größte Organ im menschlichen Körper?",
+      "a": [
+       "Leber",
+       "Haut",
+       "Lunge",
+       "Herz"
+      ]
+     }
     },
     {
      "q": "في أي عام بدأت الحرب العالمية الثانية؟",
@@ -278,7 +737,34 @@
       "العقاد"
      ],
      "c": 1,
-     "d": 2
+     "d": 2,
+     "en": {
+      "q": "Who wrote the book \"Al-Ayyam\" (The Days)?",
+      "a": [
+       "Naguib Mahfouz",
+       "Taha Hussein",
+       "Tawfiq al-Hakim",
+       "Al-Aqqad"
+      ]
+     },
+     "fr": {
+      "q": "Qui est l'auteur du livre « Al-Ayyam » (Les Jours) ?",
+      "a": [
+       "Naguib Mahfouz",
+       "Taha Hussein",
+       "Tawfiq al-Hakim",
+       "Al-Aqqad"
+      ]
+     },
+     "de": {
+      "q": "Wer schrieb das Buch „Al-Ayyam“ (Die Tage)?",
+      "a": [
+       "Nagib Mahfuz",
+       "Taha Hussein",
+       "Tawfiq al-Hakim",
+       "Al-Aqqad"
+      ]
+     }
     },
     {
      "q": "ما هو الغاز الأكثر وجودًا في الغلاف الجوي للأرض؟",
@@ -289,7 +775,34 @@
       "الأرجون"
      ],
      "c": 1,
-     "d": 2
+     "d": 2,
+     "en": {
+      "q": "What is the most abundant gas in Earth's atmosphere?",
+      "a": [
+       "Oxygen",
+       "Nitrogen",
+       "Carbon dioxide",
+       "Argon"
+      ]
+     },
+     "fr": {
+      "q": "Quel est le gaz le plus abondant dans l'atmosphère terrestre ?",
+      "a": [
+       "Oxygène",
+       "Azote",
+       "Dioxyde de carbone",
+       "Argon"
+      ]
+     },
+     "de": {
+      "q": "Welches Gas ist in der Erdatmosphäre am häufigsten?",
+      "a": [
+       "Sauerstoff",
+       "Stickstoff",
+       "Kohlendioxid",
+       "Argon"
+      ]
+     }
     },
     {
      "q": "كم عدد أيام السنة الكبيسة؟",
@@ -311,7 +824,34 @@
       "الروبية"
      ],
      "c": 1,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "What is the official currency of Japan?",
+      "a": [
+       "Yuan",
+       "Yen",
+       "Won",
+       "Rupee"
+      ]
+     },
+     "fr": {
+      "q": "Quelle est la monnaie officielle du Japon ?",
+      "a": [
+       "Yuan",
+       "Yen",
+       "Won",
+       "Roupie"
+      ]
+     },
+     "de": {
+      "q": "Was ist die offizielle Währung Japans?",
+      "a": [
+       "Yuan",
+       "Yen",
+       "Won",
+       "Rupie"
+      ]
+     }
     },
     {
      "q": "من كتب مسرحية «روميو وجولييت»؟",
@@ -322,7 +862,34 @@
       "هوجو"
      ],
      "c": 0,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "Who wrote the play Romeo and Juliet?",
+      "a": [
+       "Shakespeare",
+       "Dickens",
+       "Tolstoy",
+       "Hugo"
+      ]
+     },
+     "fr": {
+      "q": "Qui a écrit la pièce Roméo et Juliette ?",
+      "a": [
+       "Shakespeare",
+       "Dickens",
+       "Tolstoï",
+       "Hugo"
+      ]
+     },
+     "de": {
+      "q": "Wer schrieb das Stück Romeo und Julia?",
+      "a": [
+       "Shakespeare",
+       "Dickens",
+       "Tolstoi",
+       "Hugo"
+      ]
+     }
     },
     {
      "q": "ما هو العنصر الكيميائي الذي رمزه O؟",
@@ -333,7 +900,34 @@
       "الحديد"
      ],
      "c": 1,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "Which chemical element has the symbol O?",
+      "a": [
+       "Gold",
+       "Oxygen",
+       "Silver",
+       "Iron"
+      ]
+     },
+     "fr": {
+      "q": "Quel élément chimique a le symbole O ?",
+      "a": [
+       "Or",
+       "Oxygène",
+       "Argent",
+       "Fer"
+      ]
+     },
+     "de": {
+      "q": "Welches chemische Element hat das Symbol O?",
+      "a": [
+       "Gold",
+       "Sauerstoff",
+       "Silber",
+       "Eisen"
+      ]
+     }
     },
     {
      "q": "كم عدد أضلاع الشكل السداسي؟",
@@ -355,7 +949,34 @@
       "اليانغتسي"
      ],
      "c": 0,
-     "d": 2
+     "d": 2,
+     "en": {
+      "q": "What is the longest river in the world?",
+      "a": [
+       "The Nile",
+       "The Amazon",
+       "The Mississippi",
+       "The Yangtze"
+      ]
+     },
+     "fr": {
+      "q": "Quel est le plus long fleuve du monde ?",
+      "a": [
+       "Le Nil",
+       "L'Amazone",
+       "Le Mississippi",
+       "Le Yangtsé"
+      ]
+     },
+     "de": {
+      "q": "Welcher ist der längste Fluss der Welt?",
+      "a": [
+       "Der Nil",
+       "Der Amazonas",
+       "Der Mississippi",
+       "Der Jangtse"
+      ]
+     }
     },
     {
      "q": "من اخترع الهاتف؟",
@@ -366,7 +987,34 @@
       "تسلا"
      ],
      "c": 1,
-     "d": 2
+     "d": 2,
+     "en": {
+      "q": "Who invented the telephone?",
+      "a": [
+       "Edison",
+       "Graham Bell",
+       "Marconi",
+       "Tesla"
+      ]
+     },
+     "fr": {
+      "q": "Qui a inventé le téléphone ?",
+      "a": [
+       "Edison",
+       "Graham Bell",
+       "Marconi",
+       "Tesla"
+      ]
+     },
+     "de": {
+      "q": "Wer hat das Telefon erfunden?",
+      "a": [
+       "Edison",
+       "Graham Bell",
+       "Marconi",
+       "Tesla"
+      ]
+     }
     },
     {
      "q": "ما هي عاصمة إسبانيا؟",
@@ -377,7 +1025,34 @@
       "بلنسية"
      ],
      "c": 1,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "What is the capital of Spain?",
+      "a": [
+       "Barcelona",
+       "Madrid",
+       "Sevilla",
+       "Valencia"
+      ]
+     },
+     "fr": {
+      "q": "Quelle est la capitale de l'Espagne ?",
+      "a": [
+       "Barcelone",
+       "Madrid",
+       "Séville",
+       "Valence"
+      ]
+     },
+     "de": {
+      "q": "Was ist die Hauptstadt Spaniens?",
+      "a": [
+       "Barcelona",
+       "Madrid",
+       "Sevilla",
+       "Valencia"
+      ]
+     }
     },
     {
      "q": "ما هو الحيوان الذي يُلقب بسفينة الصحراء؟",
@@ -388,7 +1063,34 @@
       "الفيل"
      ],
      "c": 1,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "Which animal is nicknamed the ship of the desert?",
+      "a": [
+       "Horse",
+       "Camel",
+       "Donkey",
+       "Elephant"
+      ]
+     },
+     "fr": {
+      "q": "Quel animal est surnommé le vaisseau du désert ?",
+      "a": [
+       "Cheval",
+       "Chameau",
+       "Âne",
+       "Éléphant"
+      ]
+     },
+     "de": {
+      "q": "Welches Tier wird das Schiff der Wüste genannt?",
+      "a": [
+       "Pferd",
+       "Kamel",
+       "Esel",
+       "Elefant"
+      ]
+     }
     },
     {
      "q": "كم عدد لاعبي فريق كرة السلة داخل الملعب؟",
@@ -410,7 +1112,34 @@
       "المشتري"
      ],
      "c": 1,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "Which planet is known as the Red Planet?",
+      "a": [
+       "Venus",
+       "Mars",
+       "Mercury",
+       "Jupiter"
+      ]
+     },
+     "fr": {
+      "q": "Quelle planète est appelée la planète rouge ?",
+      "a": [
+       "Venus",
+       "Mars",
+       "Mercure",
+       "Jupiter"
+      ]
+     },
+     "de": {
+      "q": "Welcher Planet wird der Rote Planet genannt?",
+      "a": [
+       "Venus",
+       "Mars",
+       "Merkur",
+       "Jupiter"
+      ]
+     }
     },
     {
      "q": "ما هي أكبر دولة في العالم من حيث عدد السكان؟",
@@ -421,7 +1150,34 @@
       "إندونيسيا"
      ],
      "c": 1,
-     "d": 2
+     "d": 2,
+     "en": {
+      "q": "Which is the most populous country in the world?",
+      "a": [
+       "China",
+       "India",
+       "United States",
+       "Indonesia"
+      ]
+     },
+     "fr": {
+      "q": "Quel est le pays le plus peuplé du monde ?",
+      "a": [
+       "Chine",
+       "Inde",
+       "États-Unis",
+       "Indonésie"
+      ]
+     },
+     "de": {
+      "q": "Welches ist das bevölkerungsreichste Land der Welt?",
+      "a": [
+       "China",
+       "Indien",
+       "Vereinigte Staaten",
+       "Indonesien"
+      ]
+     }
     },
     {
      "q": "من رسم لوحة «ليلة النجوم»؟",
@@ -432,7 +1188,34 @@
       "دالي"
      ],
      "c": 0,
-     "d": 2
+     "d": 2,
+     "en": {
+      "q": "Who painted \"The Starry Night\"?",
+      "a": [
+       "Van Gogh",
+       "Picasso",
+       "Monet",
+       "Dali"
+      ]
+     },
+     "fr": {
+      "q": "Qui a peint « La Nuit étoilée » ?",
+      "a": [
+       "Van Gogh",
+       "Picasso",
+       "Monet",
+       "Dalí"
+      ]
+     },
+     "de": {
+      "q": "Wer malte „Die Sternennacht“?",
+      "a": [
+       "Van Gogh",
+       "Picasso",
+       "Monet",
+       "Dalí"
+      ]
+     }
     },
     {
      "q": "ما هو الغاز الذي نتنفسه للبقاء أحياء؟",
@@ -443,7 +1226,34 @@
       "الهيليوم"
      ],
      "c": 1,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "Which gas do we breathe to stay alive?",
+      "a": [
+       "Nitrogen",
+       "Oxygen",
+       "Hydrogen",
+       "Helium"
+      ]
+     },
+     "fr": {
+      "q": "Quel gaz respirons-nous pour rester en vie ?",
+      "a": [
+       "Azote",
+       "Oxygène",
+       "Hydrogène",
+       "Hélium"
+      ]
+     },
+     "de": {
+      "q": "Welches Gas atmen wir zum Leben ein?",
+      "a": [
+       "Stickstoff",
+       "Sauerstoff",
+       "Wasserstoff",
+       "Helium"
+      ]
+     }
     },
     {
      "q": "كم عدد قارات العالم؟",
@@ -465,7 +1275,34 @@
       "إيزابيل الليندي"
      ],
      "c": 0,
-     "d": 3
+     "d": 3,
+     "en": {
+      "q": "Who wrote the novel \"One Hundred Years of Solitude\"?",
+      "a": [
+       "Gabriel García Márquez",
+       "Pablo Neruda",
+       "Jorge Luis Borges",
+       "Isabel Allende"
+      ]
+     },
+     "fr": {
+      "q": "Qui a écrit le roman « Cent ans de solitude » ?",
+      "a": [
+       "Gabriel García Márquez",
+       "Pablo Neruda",
+       "Jorge Luis Borges",
+       "Isabel Allende"
+      ]
+     },
+     "de": {
+      "q": "Wer schrieb den Roman „Hundert Jahre Einsamkeit“?",
+      "a": [
+       "Gabriel García Márquez",
+       "Pablo Neruda",
+       "Jorge Luis Borges",
+       "Isabel Allende"
+      ]
+     }
     },
     {
      "q": "كم عدد أضلاع المثلث؟",
@@ -487,7 +1324,34 @@
       "روكي"
      ],
      "c": 1,
-     "d": 2
+     "d": 2,
+     "en": {
+      "q": "What is the longest mountain range in the world?",
+      "a": [
+       "Himalayas",
+       "Andes",
+       "Alps",
+       "Rockies"
+      ]
+     },
+     "fr": {
+      "q": "Quelle est la plus longue chaîne de montagnes du monde ?",
+      "a": [
+       "Himalaya",
+       "Andes",
+       "Alpes",
+       "Rocheuses"
+      ]
+     },
+     "de": {
+      "q": "Welches ist das längste Gebirge der Welt?",
+      "a": [
+       "Himalaya",
+       "Anden",
+       "Alpen",
+       "Rocky Mountains"
+      ]
+     }
     },
     {
      "q": "في أي سنة هبط الإنسان على القمر أول مرة؟",
@@ -520,7 +1384,34 @@
       "الدولار"
      ],
      "c": 1,
-     "d": 2
+     "d": 2,
+     "en": {
+      "q": "What is the currency of Japan?",
+      "a": [
+       "Yuan",
+       "Yen",
+       "Won",
+       "Dollar"
+      ]
+     },
+     "fr": {
+      "q": "Quelle est la monnaie du Japon ?",
+      "a": [
+       "Yuan",
+       "Yen",
+       "Won",
+       "Dollar"
+      ]
+     },
+     "de": {
+      "q": "Welche Währung hat Japan?",
+      "a": [
+       "Yuan",
+       "Yen",
+       "Won",
+       "Dollar"
+      ]
+     }
     },
     {
      "q": "من اخترع المصباح الكهربائي التجاري؟",
@@ -531,7 +1422,34 @@
       "ألبرت أينشتاين"
      ],
      "c": 1,
-     "d": 2
+     "d": 2,
+     "en": {
+      "q": "Who invented the commercial light bulb?",
+      "a": [
+       "Nikola Tesla",
+       "Thomas Edison",
+       "Graham Bell",
+       "Albert Einstein"
+      ]
+     },
+     "fr": {
+      "q": "Qui a inventé l'ampoule électrique commerciale ?",
+      "a": [
+       "Nikola Tesla",
+       "Thomas Edison",
+       "Graham Bell",
+       "Albert Einstein"
+      ]
+     },
+     "de": {
+      "q": "Wer erfand die kommerzielle Glühbirne?",
+      "a": [
+       "Nikola Tesla",
+       "Thomas Edison",
+       "Graham Bell",
+       "Albert Einstein"
+      ]
+     }
     },
     {
      "q": "ما هي اللغة الأكثر تحدثًا كلغة أم في العالم؟",
@@ -542,7 +1460,34 @@
       "الهندية"
      ],
      "c": 1,
-     "d": 2
+     "d": 2,
+     "en": {
+      "q": "Which language has the most native speakers in the world?",
+      "a": [
+       "English",
+       "Mandarin Chinese",
+       "Spanish",
+       "Hindi"
+      ]
+     },
+     "fr": {
+      "q": "Quelle langue compte le plus de locuteurs natifs dans le monde ?",
+      "a": [
+       "Anglais",
+       "Chinois mandarin",
+       "Espagnol",
+       "Hindi"
+      ]
+     },
+     "de": {
+      "q": "Welche Sprache hat weltweit die meisten Muttersprachler?",
+      "a": [
+       "Englisch",
+       "Mandarin-Chinesisch",
+       "Spanisch",
+       "Hindi"
+      ]
+     }
     },
     {
      "q": "ما هي عاصمة مصر؟",
@@ -553,7 +1498,34 @@
       "طنطا"
      ],
      "c": 1,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "What is the capital of Egypt?",
+      "a": [
+       "Alexandria",
+       "Cairo",
+       "Giza",
+       "Tanta"
+      ]
+     },
+     "fr": {
+      "q": "Quelle est la capitale de l'Égypte ?",
+      "a": [
+       "Alexandrie",
+       "Le Caire",
+       "Gizeh",
+       "Tanta"
+      ]
+     },
+     "de": {
+      "q": "Was ist die Hauptstadt Ägyptens?",
+      "a": [
+       "Alexandria",
+       "Kairo",
+       "Gizeh",
+       "Tanta"
+      ]
+     }
     },
     {
      "q": "ما هو الفيتامين الذي يصنعه الجسم بمساعدة أشعة الشمس؟",
@@ -564,7 +1536,34 @@
       "فيتامين ب12"
      ],
      "c": 2,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "Which vitamin does the body make with the help of sunlight?",
+      "a": [
+       "Vitamin A",
+       "Vitamin C",
+       "Vitamin D",
+       "Vitamin B12"
+      ]
+     },
+     "fr": {
+      "q": "Quelle vitamine le corps fabrique-t-il grâce au soleil ?",
+      "a": [
+       "Vitamine A",
+       "Vitamine C",
+       "Vitamine D",
+       "Vitamine B12"
+      ]
+     },
+     "de": {
+      "q": "Welches Vitamin bildet der Körper mit Hilfe von Sonnenlicht?",
+      "a": [
+       "Vitamin A",
+       "Vitamin C",
+       "Vitamin D",
+       "Vitamin B12"
+      ]
+     }
     },
     {
      "q": "ما هو أصلب معدن طبيعي؟",
@@ -575,7 +1574,34 @@
       "الذهب"
      ],
      "c": 2,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "What is the hardest natural mineral?",
+      "a": [
+       "Iron",
+       "Quartz",
+       "Diamond",
+       "Gold"
+      ]
+     },
+     "fr": {
+      "q": "Quel est le minéral naturel le plus dur ?",
+      "a": [
+       "Fer",
+       "Quartz",
+       "Diamant",
+       "Or"
+      ]
+     },
+     "de": {
+      "q": "Welches ist das härteste natürliche Mineral?",
+      "a": [
+       "Eisen",
+       "Quartz",
+       "Diamant",
+       "Gold"
+      ]
+     }
     },
     {
      "q": "كم عدد الغرف في قلب الإنسان؟",
@@ -597,7 +1623,34 @@
       "أورانوس"
      ],
      "c": 2,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "Which planet is known for its clear rings?",
+      "a": [
+       "Jupiter",
+       "Neptune",
+       "Saturn",
+       "Uranus"
+      ]
+     },
+     "fr": {
+      "q": "Quelle planète est connue pour ses anneaux bien visibles ?",
+      "a": [
+       "Jupiter",
+       "Neptune",
+       "Saturne",
+       "Uranus"
+      ]
+     },
+     "de": {
+      "q": "Welcher Planet ist für seine deutlichen Ringe bekannt?",
+      "a": [
+       "Jupiter",
+       "Neptun",
+       "Saturn",
+       "Uranus"
+      ]
+     }
     },
     {
      "q": "ما هو أطول برج في العالم؟",
@@ -608,7 +1661,34 @@
       "أبراج الكويت"
      ],
      "c": 2,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "What is the tallest tower in the world?",
+      "a": [
+       "Eiffel Tower",
+       "Shanghai Tower",
+       "Burj Khalifa",
+       "Kuwait Towers"
+      ]
+     },
+     "fr": {
+      "q": "Quelle est la plus haute tour du monde ?",
+      "a": [
+       "Tour Eiffel",
+       "Tour de Shanghai",
+       "Burj Khalifa",
+       "Tours du Koweït"
+      ]
+     },
+     "de": {
+      "q": "Welcher ist der höchste Turm der Welt?",
+      "a": [
+       "Eiffelturm",
+       "Shanghai Tower",
+       "Burj Khalifa",
+       "Kuwait Towers"
+      ]
+     }
     },
     {
      "q": "من صاحب نظرية النسبية؟",
@@ -619,7 +1699,34 @@
       "أينشتاين"
      ],
      "c": 3,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "Who came up with the theory of relativity?",
+      "a": [
+       "Newton",
+       "Galileo",
+       "Darwin",
+       "Einstein"
+      ]
+     },
+     "fr": {
+      "q": "Qui est l'auteur de la théorie de la relativité ?",
+      "a": [
+       "Newton",
+       "Galilée",
+       "Darwin",
+       "Einstein"
+      ]
+     },
+     "de": {
+      "q": "Wer stellte die Relativitätstheorie auf?",
+      "a": [
+       "Newton",
+       "Galileo",
+       "Darwin",
+       "Einstein"
+      ]
+     }
     },
     {
      "q": "ما هي أطول سورة في القرآن الكريم؟",
@@ -630,7 +1737,34 @@
       "الكهف"
      ],
      "c": 1,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "Which is the longest surah in the Quran?",
+      "a": [
+       "Al Imran",
+       "Al-Baqarah",
+       "An-Nisa",
+       "Al-Kahf"
+      ]
+     },
+     "fr": {
+      "q": "Quelle est la plus longue sourate du Coran ?",
+      "a": [
+       "Al-Imran",
+       "Al-Baqara",
+       "An-Nisa",
+       "Al-Kahf"
+      ]
+     },
+     "de": {
+      "q": "Welche ist die längste Sure des Korans?",
+      "a": [
+       "Al-Imran",
+       "Al-Baqara",
+       "An-Nisa",
+       "Al-Kahf"
+      ]
+     }
     },
     {
      "q": "كم عدد سور القرآن الكريم؟",
@@ -663,7 +1797,34 @@
       "الدرهم"
      ],
      "c": 1,
-     "d": 1
+     "d": 1,
+     "en": {
+      "q": "What is the official currency of Egypt?",
+      "a": [
+       "Riyal",
+       "Egyptian pound",
+       "Dinar",
+       "Dirham"
+      ]
+     },
+     "fr": {
+      "q": "Quelle est la monnaie officielle de l'Égypte ?",
+      "a": [
+       "Riyal",
+       "Livre égyptienne",
+       "Dinar",
+       "Dirham"
+      ]
+     },
+     "de": {
+      "q": "Was ist die offizielle Währung Ägyptens?",
+      "a": [
+       "Rial",
+       "Ägyptisches Pfund",
+       "Dinar",
+       "Dirham"
+      ]
+     }
     },
     {
      "q": "ما هو الحيوان الذي ينام واقفًا؟",

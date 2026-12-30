@@ -905,9 +905,13 @@ const MEN=()=>LANG4==='tr'?(window.TRD||window.ME||{}):(window.ME||{});
    the English dictionary entry whenever one existed, in every language, which is why the
    football, flags and film packs showed English questions and English answers inside an
    Arabic screen while the general pack (no English entries) stayed Arabic. */
-const mtxt=s=>{if(LANG4==='ar')return esc(String(s));const e=MEN()[String(s)];return e?'\u0001'+esc(e)+'\u0002':qt(s)};
+/* A question can carry its own languages next to the Arabic one: en/fr/de objects shaped
+   {q,a}, sitting on the question itself. Keeping the translation with the question means an
+   option and its correct index can never drift apart in another language. */
+const m4=qq=>{try{const o=qq&&qq[LANG4];return o&&o.q?o:null}catch(e){return null}};
+const mtxt=(s,qq)=>{if(LANG4==='ar')return esc(String(s));const t4=m4(qq);if(t4)return '\u0001'+esc(t4.q)+'\u0002';const e=MEN()[String(s)];return e?'\u0001'+esc(e)+'\u0002':qt(s)};
 const mall=a=>a.every(function(t){return !!MEN()[t]});
-const mopt=(a,i,t,enA,allEN)=>{if(LANG4==='ar')return esc(String(t));return enA?esc(enA[i]):(mall(a)?esc(MEN()[t]):(allEN?qt(t):qr(t)))};
+const mopt=(a,i,t,enA,allEN,qq)=>{if(LANG4==='ar')return esc(String(t));const t4=m4(qq);if(t4&&t4.a&&t4.a[i]!=null)return esc(t4.a[i]);return enA?esc(enA[i]):(mall(a)?esc(MEN()[t]):(allEN?qt(t):qr(t)))};
 const trP=t=>t.split(/(\u0001[^\u0002]*\u0002)/).map(x=>x[0]==='\u0001'?x:trT(x)).join('');
 Object.assign(EN,{'__x':'__x'});
 const TRH=h=>{h=TRH0(h);return h.replace(/[\u0001\u0002]/g,'')};
@@ -1301,10 +1305,17 @@ function hbSend(q,voice){window.HBVOICE=!!voice;dchAdd('ask');
 let NW={ev:[],fr:{},cl:null};
 try{NW.ev=JSON.parse(localStorage.getItem('nwev')||'[]')}catch(e){NW.ev=[]}
 function nwSeen(){try{return +localStorage.getItem('nwseen')||0}catch(e){return 0}}
-function nwUnseen(){const v=NW.cl?(+localStorage.getItem('nwv')||0):99;return NW.ev.filter(e=>e.at>nwSeen()).length+(NW.cl&&NW.cl.v>v?NW.cl.items.length:0)}
+/* how many notes are actually new: the ones added since this device last opened the bell, not
+   the whole history. A guest who just arrived used to see every old note counted at once. */
+function nwClSeen(){try{return +localStorage.getItem('nwi')||0}catch(e){return 0}}
+function nwUnseen(){const v=NW.cl?(+localStorage.getItem('nwv')||0):99;const fresh=NW.cl&&NW.cl.v>v?Math.max(0,(NW.cl.items||[]).length-nwClSeen()):0;return NW.ev.filter(e=>e.at>nwSeen()).length+fresh}
 function nwBadge(){const b=$('#nwbdg');if(!b)return;const n=nwUnseen();b.style.display=n?'flex':'none';b.textContent=n>9?'9+':n}
 function nwPush(t,te){NW.ev.push({t,te,at:Date.now()});NW.ev=NW.ev.slice(-20);try{localStorage.setItem('nwev',JSON.stringify(NW.ev))}catch(e){}nwBadge()}
-function nwLoad(){fetch('changelog.json?t='+Date.now(),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v){NW.cl=j;nwBadge()}}).catch(()=>{})}
+function nwLoad(){fetch('changelog.json?t='+Date.now(),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v)return;NW.cl=j;
+  /* a device that has never held a changelog starts from this one: the notes that were already
+     there when the player arrived are history, not nine new notifications */
+  try{if(!localStorage.getItem('nwv')){localStorage.setItem('nwv',String(j.v));localStorage.setItem('nwi',String((j.items||[]).length));if(!localStorage.getItem('nwseen'))localStorage.setItem('nwseen',String(Date.now()))}}catch(e){}
+  nwBadge()}).catch(()=>{})}
 function nwOpen(){
   V.h=1;
   const v=+localStorage.getItem('nwv')||0;
@@ -1312,7 +1323,7 @@ function nwOpen(){
   const evs=[...NW.ev].reverse();
   const h=clItems.map(i=>`<div class="cm">✨ ${esc(N4(i))}</div>`).join('')+evs.map(e=>`<div class="cm">👥 ${esc(LANG4==='tr'?(e.tr||e.te||e.t):(LANG==='en'&&e.te?e.te:e.t))}</div>`).join('');
   V(`<h1>🔔 الإشعارات</h1><div class="chat nwlist">${h||'<p class="m">مفيش إشعارات جديدة 🎉</p>'}</div>`+back('رجوع','home()'));
-  try{localStorage.setItem('nwseen',String(Date.now()));if(NW.cl)localStorage.setItem('nwv',String(NW.cl.v))}catch(e){}
+  try{localStorage.setItem('nwseen',String(Date.now()));if(NW.cl){localStorage.setItem('nwv',String(NW.cl.v));localStorage.setItem('nwi',String((NW.cl.items||[]).length))}}catch(e){}
 }
 async function nwPoll(){
   const u=fbUser();if(!u||!FBDB||document.hidden)return;
@@ -2956,7 +2967,7 @@ function milQ(){
   const I=milInfo(),q=I.q;MQ.scr='q';MQ.cur=I;
   MQ.opts=shuf(q.a.map((t,k)=>({t,ok:k===q.c,i:k})));MQ.lock=false;MQ.last=99;MQ.eA=q.en&&q.en.a?q.en.a:null;MQ.allEN=q.a.every(t=>!!EN[t]);
   const vis=q.flag?`<div class='mfl'><svg viewBox='0 0 90 60' role='img' aria-label='علم دولة'>${FLAGS[q.flag]}</svg></div>`:q.emoji?`<div class='mem'>${esc(q.emoji)}</div>`:'';
-  V(`<div class='mhd'><span class='mpill'>${pn(I.name)}</span><span class='mpill'>💰 ${mfmt(I.prize)}</span></div><div class='mtm' id='mtm'><div class='mbar'><i id='mbi'></i></div><b id='mtn'>${I.sec}</b></div><div class='mq'>${vis}<p>${qtr((LANG4==='en'&&q.en&&q.en.q)?esc(q.en.q):mtxt(q.q))}</p></div><div class='mopts'>${MQ.opts.map((o,i)=>`<button class='mo' id='mo${i}' onclick='milAns(${i})'><b>${(LANG4==='ar'?'أبجد':'ABCD')[i]}</b><span>${qr(ctry(mopt(q.a,o.i,o.t,MQ.eA,MQ.allEN)))}</span></button>`).join('')}</div><div id='mnx' class='mnx'></div>`);
+  V(`<div class='mhd'><span class='mpill'>${pn(I.name)}</span><span class='mpill'>💰 ${mfmt(I.prize)}</span></div><div class='mtm' id='mtm'><div class='mbar'><i id='mbi'></i></div><b id='mtn'>${I.sec}</b></div><div class='mq'>${vis}<p>${qtr((LANG4==='en'&&q.en&&q.en.q)?esc(q.en.q):mtxt(q.q,q))}</p></div><div class='mopts'>${MQ.opts.map((o,i)=>`<button class='mo' id='mo${i}' onclick='milAns(${i})'><b>${(LANG4==='ar'?'أبجد':'ABCD')[i]}</b><span>${qr(ctry(mopt(q.a,o.i,o.t,MQ.eA,MQ.allEN,q)))}</span></button>`).join('')}</div><div id='mnx' class='mnx'></div>`);
   MQ.end=Date.now()+I.sec*1000;MQ.tot=I.sec*1000;
   MQ.t=setInterval(milTick,100);
 }
@@ -3212,7 +3223,7 @@ function mlShow(){
   ML.lock=false;
   const vis=q.flag&&FLAGS[q.flag]?`<div class='mfl'><svg viewBox='0 0 90 60' role='img' aria-label='علم دولة'>${FLAGS[q.flag]}</svg></div>`:q.emoji?`<div class='mem'>${esc(q.emoji)}</div>`:'';
   const life=ML.wrong?`<div style='text-align:center;font-weight:800;margin:2px 0 8px;color:#FF8A80'>💔 آخر فرصة</div>`:`<div style='text-align:center;font-weight:800;margin:2px 0 8px;color:#8AE39A'>❤️ غلطة واحدة مسموحة</div>`;
-  V(`<div class='mhd'><span class='mpill'>${boss?'👑 زعيم':'مرحلة'} ${lv}/50 · 📝 <span dir="ltr">${ML.qi+1}/${ML_N}</span></span></div><div class='mtm' id='mtm'><div class='mbar'><i id='mbi'></i></div><b id='mtn'>${sec}</b></div>${life}<div class='mq'>${vis}<p>${qtr((LANG4==='en'&&q.en&&q.en.q)?esc(q.en.q):mtxt(q.q))}</p></div><div class='mopts'>${ML.opts.map(function(o,i){return `<button class='mo' id='mo${i}' onclick='mlAns(${i})'><b>${(LANG4==='ar'?'أبجد':'ABCD')[i]}</b><span>${qr(ctry(mopt(q.a,o.i,o.t,ML.eA,ML.allEN)))}</span></button>`}).join('')}</div><div id='msk' style='margin-top:12px;text-align:center'>${lv>mlBeaten(ML.cat)?coinSkipBtn('mlSkip()'):''}</div><div id='mnx' class='mnx'></div>`);
+  V(`<div class='mhd'><span class='mpill'>${boss?'👑 زعيم':'مرحلة'} ${lv}/50 · 📝 <span dir="ltr">${ML.qi+1}/${ML_N}</span></span></div><div class='mtm' id='mtm'><div class='mbar'><i id='mbi'></i></div><b id='mtn'>${sec}</b></div>${life}<div class='mq'>${vis}<p>${qtr((LANG4==='en'&&q.en&&q.en.q)?esc(q.en.q):mtxt(q.q,q))}</p></div><div class='mopts'>${ML.opts.map(function(o,i){return `<button class='mo' id='mo${i}' onclick='mlAns(${i})'><b>${(LANG4==='ar'?'أبجد':'ABCD')[i]}</b><span>${qr(ctry(mopt(q.a,o.i,o.t,ML.eA,ML.allEN,q)))}</span></button>`}).join('')}</div><div id='msk' style='margin-top:12px;text-align:center'>${lv>mlBeaten(ML.cat)?coinSkipBtn('mlSkip()'):''}</div><div id='mnx' class='mnx'></div>`);
   ML.end=Date.now()+sec*1000;ML.tot=sec*1000;
   if(ML.t)clearInterval(ML.t);
   ML.t=setInterval(mlTick,100);
