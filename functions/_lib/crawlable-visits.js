@@ -10,13 +10,24 @@ const tr = new Intl.NumberFormat('tr-TR');
 const EN = {
   label: 'recorded visits, all time', since: 'Counting since', asOf: 'Counter as of',
   countries: 'Visits by country', thCountry: 'Country', thVisits: 'Visits',
-  empty: 'No country breakdown is available for this reading.'
+  empty: 'No country breakdown is available for this reading.',
+  sinceLine: 'visits since 27 December 2026, load tests included, so not a count of people'
 };
 const TR = {
   label: 'toplam ziyaret', since: 'Sayım başlangıcı', asOf: 'Sayaç zamanı',
   countries: 'Ülkeye göre ziyaretler', thCountry: 'Ülke', thVisits: 'Ziyaretler',
-  empty: 'Bu ölçüm için ülke dağılımı bulunmuyor.'
+  empty: 'Bu ölçüm için ülke dağılımı bulunmuyor.',
+  sinceLine: '27 Aralık 2026 tarihinden bu yana ziyaret; yük testleri dahil, kişi sayısı değil'
 };
+const AR = {
+  sinceLine: 'زيارة منذ 27 ديسمبر 2026، واختبار التحميل داخل العدد، فمش عدد أشخاص'
+};
+
+/* Recorded visits up to and including 2026-12-26: the sum of the counter's own
+   per-day figures for 2026-12-03 to 2026-12-26. Visits since 27 December are the
+   live all-time total minus this, so the line never needs a typed-in number. */
+const SINCE_DATE = '2026-12-27';
+const BEFORE_SINCE = 16500;
 
 function timestamp(data) {
   const millis = Date.parse(data.generated_at);
@@ -32,7 +43,10 @@ function htmlStats(data, turkish) {
   const table = rows
     ? `<table aria-labelledby="country-heading"><thead><tr><th scope="col">${t.thCountry}</th><th scope="col">${t.thVisits}</th></tr></thead><tbody>${rows}</tbody></table>`
     : `<p>${t.empty}</p>`;
+  const since = Math.max(0, data.total_visits - BEFORE_SINCE);
   return `<div class="card"><b id="total">${n.format(data.total_visits)}</b><span>${t.label}</span></div>
+  <p class="muted" id="visits-since" data-since="${SINCE_DATE}"><b>${n.format(since)}</b> ${t.sinceLine}</p>
+  <p class="muted" id="visits-since-ar" dir="rtl" lang="ar"><b>${en.format(since)}</b> ${AR.sinceLine}</p>
   <p class="muted">${t.since}: <time datetime="${COUNTING_SINCE}">${COUNTING_SINCE}</time>${ts ? ` · ${t.asOf}: <time datetime="${ts}">${ts.slice(0, 16).replace('T', ' ')} UTC</time>` : ''}</p>
   <section class="breakdown" aria-labelledby="country-heading"><h2 id="country-heading">${t.countries}</h2>${table}</section>`;
 }
