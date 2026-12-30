@@ -11,16 +11,16 @@ const EN = {
   label: 'recorded visits, all time', since: 'Counting since', asOf: 'Counter as of',
   countries: 'Visits by country', thCountry: 'Country', thVisits: 'Visits',
   empty: 'No country breakdown is available for this reading.',
-  sinceLine: 'visits since 27 December 2026, load tests included, so not a count of people'
+  sinceLine: 'visits since 27 December 2026'
 };
 const TR = {
   label: 'toplam ziyaret', since: 'Sayım başlangıcı', asOf: 'Sayaç zamanı',
   countries: 'Ülkeye göre ziyaretler', thCountry: 'Ülke', thVisits: 'Ziyaretler',
   empty: 'Bu ölçüm için ülke dağılımı bulunmuyor.',
-  sinceLine: '27 Aralık 2026 tarihinden bu yana ziyaret; yük testleri dahil, kişi sayısı değil'
+  sinceLine: '27 Aralık 2026 tarihinden bu yana ziyaret'
 };
 const AR = {
-  sinceLine: 'زيارة منذ 27 ديسمبر 2026، واختبار التحميل داخل العدد، فمش عدد أشخاص'
+  sinceLine: 'زيارة منذ 27 ديسمبر 2026'
 };
 
 /* Recorded visits up to and including 2026-12-26: the sum of the counter's own
