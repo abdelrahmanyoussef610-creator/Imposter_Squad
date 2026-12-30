@@ -190,7 +190,7 @@ function fbMaybe(){
 }
 function inFrame(){try{return window.top!==window.self}catch(e){return true}}
 function openStandalone(){try{window.open(SITE_STANDALONE,'_blank','noopener')}catch(e){try{location.href=SITE_STANDALONE}catch(_){}}}
-const SITE_STANDALONE='https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/';
+const SITE_STANDALONE='https://impostersquad.pages.dev/';
 function signInHelp(kind){
   const en=LANG==='en';
   /* kind 'failed': the popup never opened (blocked, in-app browser, network). The player

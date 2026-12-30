@@ -190,7 +190,7 @@ function fbMaybe(){
 }
 function inFrame(){try{return window.top!==window.self}catch(e){return true}}
 function openStandalone(){try{window.open(SITE_STANDALONE,'_blank','noopener')}catch(e){try{location.href=SITE_STANDALONE}catch(_){}}}
-const SITE_STANDALONE='https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/';
+const SITE_STANDALONE='https://impostersquad.pages.dev/';
 function signInHelp(kind){
   const en=LANG==='en';
   /* kind 'failed': the popup never opened (blocked, in-app browser, network). The player
@@ -1329,7 +1329,7 @@ async function nwPoll(){
 }
 setInterval(()=>{nwPoll()},60000);
 nwLoad();
-function shareGame(){var u='https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/';var m=LANG==='en'?'Play Imposter Squad with me \u{1F575}\uFE0F Free, no download: ':'العب معايا Imposter Squad \u{1F575}\uFE0F مجاناً وبدون تحميل: ';window.open('https://wa.me/?text='+encodeURIComponent(m+u),'_blank','noopener')}
+function shareGame(){var u='https://impostersquad.pages.dev/';var m=LANG==='en'?'Play Imposter Squad with me \u{1F575}\uFE0F Free, no download: ':'العب معايا Imposter Squad \u{1F575}\uFE0F مجاناً وبدون تحميل: ';window.open('https://wa.me/?text='+encodeURIComponent(m+u),'_blank','noopener')}
 function home(){ADGAME=false;try{musDuck(false)}catch(e){}V.h=1;shopApply();V(`<div class="hm">
 <div class="hm-top"><button class="chip2 hm-ico" onclick="appSet()" aria-label="الإعدادات">${ICO.gear}</button><div class="hm-lang" dir="ltr"><button class="chip2 on" onclick="langMenu()" aria-label="${LANG4==='ar'?'تغيير اللغة':'Change language'}">${ICO.globe} ${LANG4==='fr'?'Français':LANG4==='de'?'Deutsch':LANG4==='tr'?'Türkçe':LANG4==='ar'?'العربية':'English'}</button></div><div class="hm-tools"><button class="chip2 hm-ico" onclick="helpBot()" aria-label="مساعدة">${BOTI}</button><button class="chip2 hm-ico nwbtn" onclick="nwOpen()" aria-label="الجديد">${ICO.bell}<span class="nwbdg" id="nwbdg" style="display:none"></span></button><button class="chip2 hm-ico" onclick="togTheme()" aria-label="الوضع الداكن">${ICO.theme}</button>${coinTop()}</div></div>
 <div class="hm-herowrap"><button class="hm-hero" onclick="S.mode='imp';cats()"><div class="hm-art">${DET}</div><h1>Imposter Squad</h1><p>العب مع صحابك من أي مكان</p><span class="hm-cta">العب</span></button>${acctChip()}</div>

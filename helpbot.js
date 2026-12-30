@@ -44,7 +44,7 @@ const L4=(a,e,f,d)=>{try{return trPost(LANG4==='ar'?a:(LANG4==='tr'?(typeof TRX=
 const LANGNOW=()=>{try{return LANG4||'en'}catch(e){return 'en'}};
 const PICK4=o=>{try{const l=LANGNOW();return l==='ar'?o.ar:(l==='tr'?(o.tr||(window.TRE&&window.TRE[o.en])||o.en):(l==='fr'?(o.fr||o.en):(l==='de'?(o.de||o.en):o.en)))}catch(e){return o.ar||o.en}};
 const norm=s=>String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\u0621/g,'').replace(/[^\p{L}\p{N} ]+/gu,' ').replace(/(.)\1+/g,'$1').replace(/\s+/g,' ').trim();
-const SITE='https://abdelrahmanyoussef610-creator.github.io/Imposter_Squad/';
+const SITE='https://impostersquad.pages.dev/';
 const ITCH='https://abdelrahmanyoussef610.itch.io/imposter-squad';
 const APK='https://drive.google.com/file/d/1PV1OVIPs8nwi_hUryWyrt6whBXkjAGoY/view';
 const NMK='rexName';

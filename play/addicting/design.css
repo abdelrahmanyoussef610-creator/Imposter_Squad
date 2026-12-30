@@ -118,6 +118,11 @@ body:not(:has(#app .hm)) .chip2{
   transition:background .15s ease,border-color .15s ease,color .15s ease;
 }
 @media (hover:hover){body:not(:has(#app .hm)) .chip2:hover{background:var(--surf-2)}}
+/* login language chips: five of them did not fit one row on a 360px phone
+   (English was clipped off the left edge). Smaller type/padding fits 360 and 390;
+   .hmw-lang also wraps so a very narrow screen still shows every language. */
+body:not(:has(#app .hm)) .hmw-lang .chip2{font-size:12px;padding:0 10px;min-height:38px}
+body:not(:has(#app .hm)) .hmw-lang{gap:5px}
 body:not(:has(#app .hm)) .chip2.on{
   background:var(--accent-soft);
   border-color:var(--accent-line);
