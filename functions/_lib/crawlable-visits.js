@@ -54,8 +54,9 @@ function htmlStats(data, turkish) {
 function textStats(data, markdown) {
   const ts = timestamp(data);
   const prefix = markdown ? '- ' : '';
+  const since = Math.max(0, data.total_visits - BEFORE_SINCE);
   const rows = data.countries.map(c => `- ${c.country_code}: ${en.format(c.visits)} visits`).join('\n');
-  return `\n${prefix}Total recorded visits since ${COUNTING_SINCE}: ${en.format(data.total_visits)}\n${ts ? `${prefix}Counter as of: ${ts}\n` : ''}${rows ? `\nVisits by country:\n${rows}\n` : ''}`;
+  return `\n${prefix}Total recorded visits since ${COUNTING_SINCE}: ${en.format(data.total_visits)}\n${prefix}Visits since ${SINCE_DATE}: ${en.format(since)}\n${ts ? `${prefix}Counter as of: ${ts}\n` : ''}${rows ? `\nVisits by country:\n${rows}\n` : ''}`;
 }
 
 export async function crawlableVisits(context, format) {
