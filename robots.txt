@@ -38,3 +38,4 @@ User-agent: YouBot
 Allow: /
 
 Sitemap: https://impostersquad.pages.dev/sitemap.xml
+Sitemap: https://impostersquad.pages.dev/sitemap-all.xml
