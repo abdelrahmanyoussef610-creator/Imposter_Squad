@@ -1426,7 +1426,12 @@
     var barTxt = v.over ? '' : (myTurn ? L('دورك', 'Your turn') : L('دور ', 'Turn ') + esc2(oppName));
     V('<div class="gwb" style="background:var(--card)">' +
       '<div class="gwh"><b>' + barTxt + '</b>' +
-      '<span class="gwme"><span class="gwmf">' + (v.secret != null ? gwAv(v.secret) : '') + '</span>' + esc2(mine) + '</span></div>' +
+      /* both players sit in the header, like the offline round shows who it is against:
+         your own character card, then the opponent's name with their initial */
+      '<span class="gwside">' +
+      '<span class="gwme"><span class="gwmf">' + (v.secret != null ? gwAv(v.secret) : '') + '</span>' + esc2(mine) + '</span>' +
+      (oppName ? '<span class="gwme gwop"><span class="gwmf gwoi">' + esc2(String(oppName).trim().charAt(0)) + '</span><span class="gwnm">' + esc2(oppName) + '</span></span>' : '') +
+      '</span></div>' +
       '<div id="gwq" class="gwq">' + kept + '</div>' +
       grid +
       '<p class="m s">' + L('الوجوه اللي فاضلة عندك', 'Faces you still have') + ': ' + (chars.length - offCount) + '</p>' +
