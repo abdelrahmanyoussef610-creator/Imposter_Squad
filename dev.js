@@ -72,7 +72,7 @@
     lines.push('DEV  ' + (d.who && d.who.name ? d.who.name : 'owner'));
     lines.push('imposter: ' + (imp && imp.name ? imp.name + ' (' + imp.where + ')' : '-'));
     lines.push('online: ' + (d.online && d.online.players != null ? d.online.players + ' players / ' + d.online.rooms + ' rooms' : 'n/a'));
-    lines.push('visits: ' + (d.visits && d.visits.today != null ? d.visits.today + ' today / ' + d.visits.total + ' recent' : 'n/a'));
+    lines.push('visits: ' + (d.visits && d.visits.today != null ? d.visits.today + ' today / ' + d.visits.total + ' total' : 'n/a'));
     build();
     TEXT.textContent = lines.join('\n');
     watchPlay();
