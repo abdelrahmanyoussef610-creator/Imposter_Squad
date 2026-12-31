@@ -721,19 +721,19 @@ function dchCard(){return `<div class="dchc" id="dchbox">${dchInner()}</div>`}
 
 /* ===== إعلانات H5 Games Ads (إعلانات المكافأة) =====
    حط الـ Publisher ID بتاعك في ADS.client. ADS.test=true لوضع التجربة (شيله قبل النشر). */
-const ADS={client:'ca-pub-8682422749659743',test:false,busy:false};
+const ADS={client:'ca-pub-8682422749659743',test:false,busy:false,enabled:false};
 let ADGAME=false;
 function adSlotSync(){try{const s=document.getElementById('ad-slot-bottom');if(!s)return;
-  const show=!ADGAME&&!ADS.hid;
+  const show=ADS.enabled&&!ADGAME&&!ADS.hid;
   /* showing the slot adds its height to the page. On screen that moves what is being read,
      and scrolled to the bottom the page snaps up by its height, so it only comes back while
      it is still below the fold */
   if(show&&s.style.display==='none'){const r=s.getBoundingClientRect();if(r.top<window.innerHeight)return}
   s.style.display=show?'':'none';s.setAttribute('data-hid',show?'0':'1')}catch(e){}}
-function adFill(){try{const s=document.getElementById('ad-slot-bottom');if(!s)return;const o=s.querySelector('ins.adsbygoogle');if(o){const n=o.cloneNode(false);n.removeAttribute('data-ad-status');o.parentNode.replaceChild(n,o)};(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}}
+function adFill(){try{if(!ADS.enabled)return;const s=document.getElementById('ad-slot-bottom');if(!s)return;const o=s.querySelector('ins.adsbygoogle');if(o){const n=o.cloneNode(false);n.removeAttribute('data-ad-status');o.parentNode.replaceChild(n,o)};(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}}
 window.adsbygoogle=window.adsbygoogle||[];
 window.adBreak=window.adConfig=function(o){window.adsbygoogle.push(o)};
-ADS.ready=!/X{6,}/.test(ADS.client);
+ADS.ready=ADS.enabled&&!/X{6,}/.test(ADS.client);
 (function(){try{
   if(!ADS.ready||document.querySelector('script[data-ad-client],script[src*="adsbygoogle.js"]'))return;
   const s=document.createElement('script');s.async=true;s.setAttribute('data-ad-client',ADS.client);
@@ -741,7 +741,7 @@ ADS.ready=!/X{6,}/.test(ADS.client);
   s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
   document.head.appendChild(s);
 }catch(e){}})();
-try{adConfig({preloadAdBreaks:'on',sound:CFG.sound?'on':'off'})}catch(e){}
+if(ADS.enabled)try{adConfig({preloadAdBreaks:'on',sound:CFG.sound?'on':'off'})}catch(e){}
 function adReward(name,onReward){
   if(ADS.busy)return;
   if(!ADS.ready){coinToast('الإعلانات مش متفعّلة');return}
@@ -981,7 +981,17 @@ function setLang(l){if(!langWarn())return;LANG4=(l==='ar'||l==='fr'||l==='de'||l
 
 const WORDS={"وظائف":["طبيب","مهندس","مدرس","طيار","موسيقي","محامي","شرطي","طباخ"],"حيوانات":["أسد","فيل","قطة","كلب","نمر","زرافة","حصان","دلفين"],"أماكن":["كافيه","فندق","مول","سوبر ماركت","مطار","مستشفى","شاطئ","مدرسة"],"دول":["مصر","السعودية","سوريا","إيطاليا","فرنسا","إسبانيا","الصين","الهند","أمريكا"],"أكل":["كشري","بيتزا","سوشي","نودلز","برجر"]};
 const MIX='ميكس',MIN=3;
-const S={cat:MIX,players:[],scores:{},oddDiff:false};let G={};
+const IMP_PLAYERS_KEY='isq_imp_players';
+function loadImpPlayers(){
+  try{
+    const a=JSON.parse(sessionStorage.getItem(IMP_PLAYERS_KEY)||'[]');
+    if(!Array.isArray(a))return [];
+    const seen=new Set();
+    return a.filter(p=>typeof p==='string').map(p=>p.trim().slice(0,20)).filter(p=>{if(!p||seen.has(p))return false;seen.add(p);return true});
+  }catch(e){return []}
+}
+function saveImpPlayers(){try{sessionStorage.setItem(IMP_PLAYERS_KEY,JSON.stringify(S.players))}catch(e){}}
+const S={cat:MIX,players:loadImpPlayers(),scores:{},oddDiff:false};let G={};
 const app=document.getElementById('app'),$=s=>document.querySelector(s);
 const toTop=()=>{const sc=document.getElementById('scroll');if(sc)sc.scrollTop=0;window.scrollTo(0,0)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1366,7 +1376,9 @@ function setCat(c){S.cat=c;players()}
 
 function players(err=''){
   const rows=S.players.map((p,i)=>`<div class="row"><b>${pn(p)}</b><span><button class="t" onclick="nameForm(${i})">تعديل</button><button class="t" onclick="del(${i})">حذف</button></span></div>`).join('');
-  V(`<h1>اللاعبين</h1><p class="m">الفئة: ${S.cat}</p>${rows}${btn('+ لاعب جديد','nameForm(-1)')}${err?`<p class="e">${err}</p>`:''}
+  const guide=T4('١. كل لاعب يشوف كلمة من الفئة؛ الجاسوس ما يعرفش كلمة الشلة. لو خيار الكلمة المختلفة شغال، يشوف كلمة تانية.<br>٢. كل واحد يسأل سؤالًا عن الكلمة من غير ما يقولها؛ والإجابات بالكلام.<br>٣. صوّتوا على الجاسوس. لو اتكشف، له تخمين أخير.','1. Everyone sees a category word; the imposter does not know the crew’s word. With the different-word option on, they see another word.<br>2. Take turns asking about it without naming it; answer out loud.<br>3. Vote for the imposter. If caught, they get one last guess.');
+  const guideUrl=LANG4==='ar'?'/ar/how-to-play/':'/how-to-play/';
+  V(`<h1>اللاعبين</h1><p class="m">الفئة: ${S.cat}</p><p class="m" style="font-size:15px;line-height:1.55">${guide}</p><a class="t" href="${guideUrl}">${T4('شرح القواعد كاملة','Full rules')}</a>${rows}${btn('+ لاعب جديد','nameForm(-1)')}${err?`<p class="e">${err}</p>`:''}
   <label class="sw"><input type="checkbox" ${S.oddDiff?'checked':''} onchange="S.oddDiff=this.checked"> الامبوستر ياخد كلمة مختلفة</label>
   <p class="m s">لو مقفول: الامبوستر بيشوف «أنت برّه»</p>
   ${S.players.length>=MIN?btn('العب','start()','bl'):`<p class="m">محتاج ${MIN} لاعبين على الأقل</p>`}${back('تغيير الفئة','cats()')}`);
@@ -1381,9 +1393,10 @@ function saveName(i){
   if(S.players.some((p,j)=>p===n&&j!==i))return nameForm(i,'الاسم ده موجود');
   if(i<0){S.players.push(n);S.scores[n]=S.scores[n]||0}
   else{const o=S.players[i];S.players[i]=n;if(o!==n){S.scores[n]=S.scores[o]||0;delete S.scores[o]}}
+  saveImpPlayers();
   goBack();
 }
-function del(i){const n=S.players[i];delete S.scores[n];S.players.splice(i,1);goBack()}
+function del(i){const n=S.players[i];delete S.scores[n];S.players.splice(i,1);saveImpPlayers();goBack()}
 
 function start(){ADGAME=true;
   if(S.players.length<MIN)return players();
@@ -1399,11 +1412,13 @@ function deal(c,rev){
   if(rev)obeep(700,.06);
   if(!rev)return V(h+`<p>أعطِ الهاتف إلى</p><h1 class="big">${pn(G.P[c])}</h1>`+btn('اعرض كلمتي',`deal(${c},true)`,'bl'));
   const odd=c===G.odd,w=odd?G.oddWord:G.main,imp=odd&&!w;
-  V(h+`<h2>${pn(G.P[c])}</h2><div class="card ${imp?'r':''}">${imp?'أنت برّه 🕵️':esc(wtr(w))}</div>`+btn('إخفاء والتالي',c+1<n?`deal(${c+1},false)`:'ask(0)','bl'));
+  const hint=imp?'':`<p class="m s" style="font-size:14px;line-height:1.5">${T4('اقرأ الكلمة من غير ما تقولها، وخبّي الكارت قبل ما تعدّي الموبايل.','Read the word silently. Hide the card before passing the phone.')}</p>`;
+  V(h+`<h2>${pn(G.P[c])}</h2><div class="card ${imp?'r':''}">${imp?'أنت برّه 🕵️':esc(wtr(w))}</div>`+hint+btn('إخفاء والتالي',c+1<n?`deal(${c+1},false)`:'ask(0)','bl'));
 }
 function ask(s){
   const o=G.order,n=o.length;
-  V(`<p class="m">السؤال ${s+1} من ${n}</p><div class="chip" style="background:var(--red)">${pn(o[s])}</div><p class="m">اسأل</p><p style="color:var(--red);font-size:24px">▼</p><div class="chip" style="background:var(--navy)">${pn(o[(s+1)%n])}</div>`+btn('التالي',s+1<n?`ask(${s+1})`:'vote(0)','bl'));
+  const hint=T4('كل لاعب يسأل سؤالًا واحدًا عن الكلمة من غير ما يقولها؛ والإجابات بالكلام.','Each player asks one question about the word without naming it; answers are spoken out loud.');
+  V(`<p class="m">السؤال ${s+1} من ${n}</p><div class="chip" style="background:var(--red)">${pn(o[s])}</div><p class="m">اسأل</p><p style="color:var(--red);font-size:24px">▼</p><div class="chip" style="background:var(--navy)">${pn(o[(s+1)%n])}</div><p class="m s" style="font-size:14px;line-height:1.5">${hint}</p>`+btn('التالي',s+1<n?`ask(${s+1})`:'vote(0)','bl'));
 }
 function vote(v){
   const cand=G.tie||G.P.map((_,i)=>i);
@@ -1445,9 +1460,9 @@ function fin(r){
   const odd=G.P[G.odd],c=caught(),win=!c||r===true;
   if(win)S.scores[odd]=(S.scores[odd]||0)+2;
   else G.P.forEach(p=>{if(p!==odd)S.scores[p]=(S.scores[p]||0)+1});
-  const [msg,col]=r===null?[T4('الامبوستر نجا من التصويت','The imposter survived the vote','L’imposteur a survécu au vote','Der Imposter hat die Abstimmung überlebt'),'red']
-    :r?[T4('الامبوستر عرف الكلمة ✔','The imposter guessed the word ✔','L’imposteur a trouvé le mot ✔','Der Imposter hat das Wort erraten ✔'),'red']
-    :[T4('خطأ ✘ الامبوستر مخمّنش صح','Wrong ✘ the imposter did not guess','Faux ✘ l’imposteur n’a pas trouvé','Falsch ✘ der Imposter hat nicht getroffen'),'green'];
+  const [msg,col]=r===null?[T4('الامبوستر نجا من التصويت','The imposter survived the vote','L’imposteur a survécu au vote','Der Imposter hat die Abstimmung überlebt'),'green']
+    :r?[T4('الامبوستر عرف الكلمة ✔','The imposter guessed the word ✔','L’imposteur a trouvé le mot ✔','Der Imposter hat das Wort erraten ✔'),'green']
+    :[T4('خطأ ✘ الامبوستر مخمّنش صح','Wrong ✘ the imposter did not guess','Faux ✘ l’imposteur n’a pas trouvé','Falsch ✘ der Imposter hat nicht getroffen'),'red'];
   if(win)obeep(200,.25);else obeep(880,.3);
   scores(msg,col);
 }

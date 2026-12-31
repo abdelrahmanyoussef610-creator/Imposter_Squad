@@ -131,9 +131,24 @@
       "tr": "Yıldız derecelendirmesi aslında artık saklanıyor. Bundan önce her derecelendirme sunucuya gönderiliyordu ve hiçbir şey onu tutmuyordu."
     },
     {
+      "date": "2026-12-24",
+      "ar": "اللعبة بقت متاحة بالتركي، مع ترجمة شاشات اللعب وصفحات شرح القواعد.",
+      "en": "The game is now available in Turkish, with translated game screens and how-to-play pages."
+    },
+    {
       "date": "2026-12-26",
-      "ar": "اتصلحت مشكلة الحجات اللي كانت بتظهر وتختفي تحت صباعك وانت بتقلّب: الكروت والأزرار مبقتش تنط ولا تختفي لما إيدك تعدي عليها.",
-      "en": "Fixed the cards and buttons that blinked and vanished under your finger while scrolling: nothing on the page changes appearance now while a finger drags it."
+      "ar": "اتصلح وميض الكروت والأزرار وقت السحب، وتسجيل الدخول بحساب جوجل بيفضل شغال بعد إعادة تحميل الصفحة أو الرجوع من تسجيل الدخول.",
+      "en": "Cards and buttons no longer flash while you scroll by touch, and Google sign-in stays active after a reload or redirect."
+    },
+    {
+      "date": "2026-12-27",
+      "ar": "بقى فيه نسخة منفصلة من اللعبة على /play/addicting/.",
+      "en": "A separate version of the game is now available at /play/addicting/."
+    },
+    {
+      "date": "2026-12-30",
+      "ar": "اختيارات اللغة في شاشة تسجيل الدخول بقت بتظهر بشكل أوضح على الموبايلات الصغيرة.",
+      "en": "Language choices on the sign-in screen now fit better on small phones."
     }
   ]
 }
