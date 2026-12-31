@@ -68,7 +68,7 @@
        "Lion",
        "Guépard",
        "Cheval",
-       "Tiger"
+       "Léopard"
       ]
      },
      "de": {
@@ -519,7 +519,7 @@
       ]
      },
      "fr": {
-      "q": "Quelle est la plus longue chaîne de montagnes sur terre ?",
+      "q": "Quelle est la plus longue chaîne de montagnes sur Terre ?",
       "a": [
        "Himalaya",
        "Andes",
@@ -2801,7 +2801,7 @@
      "fr": {
       "q": "Quel animal est appelé le roi de la jungle ?",
       "a": [
-       "Tiger",
+       "Léopard",
        "Éléphant",
        "Lion",
        "Loup"
