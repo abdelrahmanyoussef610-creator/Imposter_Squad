@@ -2134,82 +2134,6 @@
      }
     },
     {
-     "q": "ما هي أطول سورة في القرآن الكريم؟",
-     "a": [
-      "آل عمران",
-      "البقرة",
-      "النساء",
-      "الكهف"
-     ],
-     "c": 1,
-     "d": 1,
-     "en": {
-      "q": "Which is the longest surah in the Quran?",
-      "a": [
-       "Al Imran",
-       "Al-Baqarah",
-       "An-Nisa",
-       "Al-Kahf"
-      ]
-     },
-     "fr": {
-      "q": "Quelle est la plus longue sourate du Coran ?",
-      "a": [
-       "Al-Imran",
-       "Al-Baqara",
-       "An-Nisa",
-       "Al-Kahf"
-      ]
-     },
-     "de": {
-      "q": "Welche ist die längste Sure des Korans?",
-      "a": [
-       "Al-Imran",
-       "Al-Baqara",
-       "An-Nisa",
-       "Al-Kahf"
-      ]
-     }
-    },
-    {
-     "q": "كم عدد سور القرآن الكريم؟",
-     "a": [
-      "112",
-      "116",
-      "114",
-      "120"
-     ],
-     "c": 2,
-     "d": 1,
-     "en": {
-      "q": "How many surahs are in the Quran?",
-      "a": [
-       "112",
-       "116",
-       "114",
-       "120"
-      ]
-     },
-     "fr": {
-      "q": "Combien de sourates compte le Coran ?",
-      "a": [
-       "112",
-       "116",
-       "114",
-       "120"
-      ]
-     },
-     "de": {
-      "q": "Wie viele Suren hat der Koran?",
-      "a": [
-       "112",
-       "116",
-       "114",
-       "120"
-      ]
-     }
-    },
-    {
      "q": "كم عدد حروف اللغة العربية؟",
      "a": [
       "26",
@@ -3198,44 +3122,6 @@
      }
     },
     {
-     "q": "ما هو أكبر مسجد في العالم؟",
-     "a": [
-      "المسجد النبوي",
-      "المسجد الأزرق",
-      "المسجد الحرام",
-      "مسجد الحسن الثاني"
-     ],
-     "c": 2,
-     "d": 2,
-     "en": {
-      "q": "What is the largest mosque in the world?",
-      "a": [
-       "Al-Masjid an-Nabawi",
-       "Blue Mosque",
-       "The Grand Mosque",
-       "Hassan II Mosque"
-      ]
-     },
-     "fr": {
-      "q": "Quelle est la plus grande mosquée du monde ?",
-      "a": [
-       "Mosquée du Prophète",
-       "Mosquée bleue",
-       "La Grande Mosquée",
-       "Mosquée Hassan-II"
-      ]
-     },
-     "de": {
-      "q": "Welches ist die größte Moschee der Welt?",
-      "a": [
-       "Prophetenmoschee",
-       "Blaue Moschee",
-       "Die Große Moschee",
-       "Hassan-II.-Moschee"
-      ]
-     }
-    },
-    {
      "q": "ما هي أكبر دولة عربية من حيث عدد السكان؟",
      "a": [
       "السعودية",
@@ -4220,82 +4106,6 @@
        "Venus",
        "Mars",
        "Jupiter"
-      ]
-     }
-    },
-    {
-     "q": "في أي مدينة يقع المسجد الأزرق؟",
-     "a": [
-      "القاهرة",
-      "إسطنبول",
-      "دلهي",
-      "سمرقند"
-     ],
-     "c": 1,
-     "d": 3,
-     "en": {
-      "q": "In which city is the Blue Mosque?",
-      "a": [
-       "Cairo",
-       "Istanbul",
-       "Delhi",
-       "Samarkand"
-      ]
-     },
-     "fr": {
-      "q": "Dans quelle ville se trouve la Mosquée bleue ?",
-      "a": [
-       "Le Caire",
-       "Istanbul",
-       "Delhi",
-       "Samarcande"
-      ]
-     },
-     "de": {
-      "q": "In welcher Stadt steht die Blaue Moschee?",
-      "a": [
-       "Kairo",
-       "Istanbul",
-       "Delhi",
-       "Samarkand"
-      ]
-     }
-    },
-    {
-     "q": "من رسم سقف كنيسة سيستينا؟",
-     "a": [
-      "ليوناردو دا فينشي",
-      "مايكل أنجلو",
-      "رافائيل",
-      "بوتيتشيلي"
-     ],
-     "c": 1,
-     "d": 3,
-     "en": {
-      "q": "Who painted the ceiling of the Sistine Chapel?",
-      "a": [
-       "Leonardo da Vinci",
-       "Michelangelo",
-       "Raphael",
-       "Botticelli"
-      ]
-     },
-     "fr": {
-      "q": "Qui a peint le plafond de la chapelle Sixtine ?",
-      "a": [
-       "Leonardo da Vinci",
-       "Michel-Ange",
-       "Raphaël",
-       "Botticelli"
-      ]
-     },
-     "de": {
-      "q": "Wer malte die Decke der Sixtinischen Kapelle?",
-      "a": [
-       "Leonardo da Vinci",
-       "Michelangelo",
-       "Raffael",
-       "Botticelli"
       ]
      }
     },
@@ -21067,44 +20877,6 @@
        "Straße von Gibraltar",
        "Straße von Hormus",
        "Bab al-Mandab"
-      ]
-     }
-    },
-    {
-     "q": "أي دولة تضم أكبر عدد من المسلمين في العالم؟",
-     "a": [
-      "السعودية",
-      "إندونيسيا",
-      "باكستان",
-      "مصر"
-     ],
-     "c": 1,
-     "d": 2,
-     "en": {
-      "q": "Which country has the most Muslims in the world?",
-      "a": [
-       "Saudi Arabia",
-       "Indonesia",
-       "Pakistan",
-       "Egypt"
-      ]
-     },
-     "fr": {
-      "q": "Quel pays compte le plus de musulmans au monde ?",
-      "a": [
-       "Arabie saoudite",
-       "Indonésie",
-       "Pakistan",
-       "Égypte"
-      ]
-     },
-     "de": {
-      "q": "Welches Land hat die meisten Muslime der Welt?",
-      "a": [
-       "Saudi-Arabien",
-       "Indonesien",
-       "Pakistan",
-       "Ägypten"
       ]
      }
     },
