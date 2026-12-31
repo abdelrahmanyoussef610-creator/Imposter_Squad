@@ -3,7 +3,7 @@
    answer is not "ok", no panel is created and no data exists in the page. */
 (function () {
   'use strict';
-  var PANEL = null, TEXT = null, TIMER = null, BUSY = false, TOKEN = null;
+  var PANEL = null, TEXT = null, MSG = null, LOG = null, TIMER = null, BUSY = false, TOKEN = null;
 
   function build() {
     if (PANEL && PANEL.parentNode) return PANEL;
@@ -35,6 +35,36 @@
     btn.onclick = function () { addCoins(Number(inp.value) || 0, btn); };
     row.appendChild(inp); row.appendChild(btn);
     PANEL.appendChild(row);
+
+    /* Coins for another player, by their username. The username is turned into the
+       player's account id here, with this signed-in browser's own Firestore read (the
+       same lookup the friends screen uses); the server then records the grant against
+       that id. Nothing about the lookup is trusted by the server beyond the id shape. */
+    var row2 = document.createElement('div');
+    row2.style.cssText = 'display:flex;gap:6px;margin-top:6px;align-items:center';
+    var who = document.createElement('input');
+    who.type = 'text'; who.maxLength = '16'; who.placeholder = 'username';
+    who.setAttribute('aria-label', 'player username');
+    who.style.cssText = 'flex:1;min-width:0;padding:3px 5px;border-radius:7px;border:1px solid rgba(255,213,74,.5);background:#0b1020;color:inherit;font:inherit;text-transform:lowercase';
+    var amt = document.createElement('input');
+    amt.type = 'number'; amt.min = '1'; amt.max = '100000'; amt.value = '500';
+    amt.setAttribute('aria-label', 'coins to give');
+    amt.style.cssText = 'width:70px;padding:3px 5px;border-radius:7px;border:1px solid rgba(255,213,74,.5);background:#0b1020;color:inherit;font:inherit';
+    var give = document.createElement('button');
+    give.type = 'button';
+    give.textContent = 'give';
+    give.style.cssText = btn.style.cssText;
+    give.onclick = function () { giveCoins(who.value, Number(amt.value) || 0, give); };
+    row2.appendChild(who); row2.appendChild(amt); row2.appendChild(give);
+    PANEL.appendChild(row2);
+
+    MSG = document.createElement('div');
+    MSG.style.cssText = 'margin-top:6px;color:#9AA3B2;min-height:1em';
+    PANEL.appendChild(MSG);
+
+    LOG = document.createElement('div');
+    LOG.style.cssText = 'margin-top:4px;color:#7f8896;font-size:11px';
+    PANEL.appendChild(LOG);
 
     document.body.appendChild(PANEL);
     return PANEL;
@@ -81,7 +111,74 @@
 
   function hide() {
     if (PANEL && PANEL.parentNode) PANEL.parentNode.removeChild(PANEL);
-    PANEL = null; TEXT = null;
+    PANEL = null; TEXT = null; MSG = null; LOG = null;
+  }
+
+  function say(msg, colour) {
+    try { if (!MSG) build(); MSG.textContent = String(msg); MSG.style.color = colour || '#9AA3B2'; } catch (e) {}
+  }
+
+  /* The username is the only player name that is unique, so it is what a grant is aimed
+     at. handles/{username} holds {uid}; that document is readable by any signed-in
+     browser (the friends screen reads it the same way). */
+  async function handleUid(h) {
+    try {
+      if (typeof fbReady === 'function') await fbReady();
+      var db = (typeof FBDB !== 'undefined') ? FBDB : null;
+      if (!db) return null;
+      var snap = await db.collection('handles').doc(h).get();
+      if (!snap || !snap.exists) return null;
+      var d = snap.data() || {};
+      return String(d.uid || '') || null;
+    } catch (e) { return null; }
+  }
+
+  async function giveCoins(name, n, btn) {
+    var h = String(name == null ? '' : name).trim().toLowerCase().replace(/^@/, '');
+    if (!h) { say('type the player username first', '#FFB4B4'); return; }
+    if (!/^[a-z0-9_]{3,16}$/.test(h)) { say('usernames are 3-16 letters, numbers or _', '#FFB4B4'); return; }
+    if (!(n > 0)) { say('amount must be more than 0', '#FFB4B4'); return; }
+    if (!TOKEN) { say('not signed in', '#FFB4B4'); return; }
+    var old = btn.textContent;
+    btn.disabled = true; btn.textContent = '...';
+    try {
+      var uid = await handleUid(h);
+      if (!uid) { say('no player has the username "' + h + '"', '#FFB4B4'); return; }
+      var r = await fetch('/dev/give', {
+        method: 'POST',
+        headers: { authorization: 'Bearer ' + TOKEN, 'content-type': 'application/json' },
+        body: JSON.stringify({ add: n, uid: uid, handle: h })
+      });
+      var d = await r.json();
+      if (d && d.ok) {
+        say('gave ' + d.added + ' to ' + h + (d.waiting > 0 ? ' (' + d.waiting + ' waiting for their next open)' : ''), '#9BE3A6');
+        loadGrants();
+      } else {
+        say('refused: ' + ((d && d.err) || ('http ' + r.status)), '#FFB4B4');
+      }
+    } catch (e) {
+      say('failed: ' + (e && e.name ? e.name : 'error'), '#FFB4B4');
+    } finally {
+      btn.disabled = false; btn.textContent = old;
+    }
+  }
+
+  /* The last few grants, so a wrong entry can be seen. An asterisk means the player has
+     not opened the game since, so the coins are still waiting for them. */
+  async function loadGrants() {
+    if (!TOKEN) return;
+    try {
+      var r = await fetch('/dev/give', { headers: { authorization: 'Bearer ' + TOKEN }, cache: 'no-store' });
+      if (!r.ok) return;
+      var d = await r.json();
+      if (!d || !d.ok) return;
+      if (!LOG) build();
+      var list = d.grants || [];
+      if (!list.length) { if (LOG) LOG.textContent = 'no coins given yet'; return; }
+      if (LOG) LOG.textContent = 'last: ' + list.map(function (g) {
+        return (g.handle || '?') + ' +' + g.amount + (g.claimed ? '' : '*');
+      }).join(', ');
+    } catch (e) {}
   }
 
   async function token() {
@@ -135,6 +232,7 @@
       var d = await r.json();
       if (!d || !d.ok) { hide(); fastOff(); return; }
       paint(d);
+      if (!LOG || !LOG.textContent) loadGrants();
       fastOff();
     } catch (e) {
       hide();

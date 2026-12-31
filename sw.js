@@ -3,7 +3,7 @@
    was holding. Nothing that carries a ?v= string is precached: versioned scripts and
    styles are always fetched from the network first, so a stored copy can never win
    over a fresh deploy. */
-var CACHE = 'isq-live-20261226p';
+var CACHE = 'isq-live-20261231a';
 var SHELL = [
   './',
   'index.html',
@@ -60,7 +60,7 @@ self.addEventListener('fetch', function (e) {
   // API paths are never cached: always network, never a stored or stale copy
   try {
     var _u = new URL(req.url);
-    if (_u.origin === self.location.origin && (/^\/lobby(\/|$)/.test(_u.pathname) || /^\/api\//.test(_u.pathname))) return;
+    if (_u.origin === self.location.origin && (/^\/lobby(\/|$)/.test(_u.pathname) || /^\/api\//.test(_u.pathname) || /^\/coins\//.test(_u.pathname) || /^\/dev\//.test(_u.pathname))) return;
   } catch (e2) {}
 
   var url = new URL(req.url);

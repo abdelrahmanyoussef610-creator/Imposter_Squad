@@ -252,7 +252,28 @@ async function fbSync(u){
     else if(remote===null||COINS>remote){await ref.set({coins:COINS,name:u.displayName||'',updated:Date.now()},{merge:true})}
     coinFloat();
   }catch(e){}
+  try{await coinClaim(u)}catch(e){}
   try{if(document.querySelector('.hm'))home()}catch(e){}
+}
+/* Coins the developer sent this account while it was away. The server marks them claimed
+   before it answers, so they can only land once even with two devices open; the amount is
+   then added on top of whatever this device reconciled a moment ago and written straight
+   back to the account, so a stored balance can never overwrite it. */
+async function coinClaim(u){
+  if(!u||!FBDB)return;
+  try{
+    const tk=await u.getIdToken();
+    if(!tk)return;
+    const r=await fetch('/coins/claim',{method:'POST',headers:{authorization:'Bearer '+tk,'content-type':'application/json'},body:'{}',cache:'no-store'});
+    if(!r.ok)return;
+    const d=await r.json();
+    const add=d&&d.ok?Number(d.total)||0:0;
+    if(!(add>0))return;
+    COINS=Math.min(9999999,COINS+add);
+    coinSave();coinRefresh();coinFloat();
+    try{await FBDB.collection('users').doc(u.uid).set({coins:COINS,name:u.displayName||'',updated:Date.now()},{merge:true})}catch(e){}
+    try{coinToast('+'+add+' 🪙')}catch(e){}
+  }catch(e){}
 }
 function fbSave(){
   const u=fbUser();if(!u||!FBDB)return;
