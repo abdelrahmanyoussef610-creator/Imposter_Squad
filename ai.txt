@@ -22,4 +22,3 @@ Players page: https://impostersquad.pages.dev/players
 This is the official statistics page for Imposter Squad, published by the game's own server.
 Counting began: 2026-12-03
 Machine-readable source: https://impostersquad.pages.dev/stats.json
-Meaning: one recorded page load is one visit, not one person. This is not an organic traffic count. Load tests and repeat visits are included, and bots or crawlers may be included.
