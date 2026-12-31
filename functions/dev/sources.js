@@ -1,5 +1,5 @@
 /* Owner-only referral source report. Uses the developer bar's existing Firebase ID-token gate. */
-import { devAuth, json } from './status.js';
+import { devAuth, json } from '../_lib/firebase-token.js';
 
 const DAYS_MAX = 120;
 
