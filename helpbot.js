@@ -72,6 +72,22 @@ function nmClean(v){return String(v||'').replace(/[<>]/g,'').replace(/[\u064B-\u
 function nmAsk(ar){return L4('ناديني بإيه؟ اكتب اسمك وأنا هفتكره 👋','What should I call you? Type your name and I will remember it 👋','Comment je t’appelle ? Écris ton nom et je m’en souviendrai 👋','Wie soll ich dich nennen? Schreib deinen Namen, ich merke ihn mir 👋')}
 function nmOk(n,ar){return L4('تشرفنا يا '+escH(n)+' 🤝 هفتكر اسمك وأستخدمه معاك.','Nice to meet you, '+escH(n)+' 🤝 I will remember your name.','Enchanté '+escH(n)+' 🤝 Je retiens ton nom et je l’utiliserai.','Freut mich, '+escH(n)+' 🤝 Ich merke mir deinen Namen.')}
 function nmPlausible(q){const s=String(q||'').trim();if(!s||s.length>20)return false;if(/[?\u061F]/.test(s))return false;if(s.split(/\s+/).length>3)return false;return !/\d{3,}/.test(s)}
+/* Catherine greets a first-time player and asks what to call them, so the next message was
+   taken as the name. A real question was swallowed that way: "ازاي العب" is two words and no
+   question mark, so it was stored as a name and answered with "nice to meet you". A message is
+   only a name when it does not read like a question, a greeting or something she can answer. */
+const NM_ASK=new RegExp('(^| )(ايه|إيه|ازاي|إزاي|كيف|ليه|ليش|فين|امتى|إمتى|متى|مين|هل|كام|عايز|عاوز|ممكن|وريني|قولي|ساعدني|ابعت|العب|عرفني|what|how|why|where|when|who|which|can|could|should|do|does|did|is|are|am|comment|pourquoi|quand|où|qui|quel|quelle|est|wie|warum|wann|wo|wer|was|kann)( |$)');
+const NM_HELLO=/^(هلا|هالو|مرحبا|مرحبًا|اهلا|أهلا|السلام|عليكم|سلام|hi|hello|hey|yo|salut|bonjour|hallo|merhaba|selam)$/;
+function nmIsName(q){
+  if(!nmPlausible(q))return false;
+  const t=norm(q);
+  if(!t||t.length<2)return false;
+  if(NM_HELLO.test(t))return false;
+  if(/^(كاثرين|كاترين|catherine|ريكس|rex)$/.test(t))return false;
+  if(NM_ASK.test(t))return false;
+  try{if(KB.some(e=>(e.k||[]).some(k=>{const kk=norm(k);return kk&&(t===kk||t.includes(kk))})))return false}catch(e){}
+  return true;
+}
 let NMWAIT=false;
 const KB=[
 {id:'voice',k:['صوت','صوتية','رسالة صوتية','فويس','voice','mic','مايك','ميكروفون','اسمعك','record','تسجيل','كلام','sesli','mikrofon','mik','ses kaydı','konuşarak','sesli mesaj','sesli yanıt'],
@@ -453,7 +469,10 @@ window.HELPBOT={
   const c=rexCmd(q);
   if(c)return c;
   const ar=AR();
-  if(NMWAIT&&!nmGet()&&nmPlausible(q)){const nm=nmClean(q);if(nm){nmSet(nm);NMWAIT=false;return nmOk(nm,ar)}}
+  if(NMWAIT&&!nmGet()){
+    if(nmIsName(q)){const nm=nmClean(q);if(nm){nmSet(nm);NMWAIT=false;return nmOk(nm,ar)}}
+    else NMWAIT=false;   /* it was a real question: answer it, and stop treating the next message as a name */
+  }
 
   const p=personal(q);
   if(p){
