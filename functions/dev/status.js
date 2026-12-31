@@ -11,10 +11,11 @@
  */
 
 import { logWarn, logError, recordError, errText } from '../_lib/log.js';
+import { getVisits } from '../_lib/visits.js';
 
 const PROJECT = 'imposter-squad-7f29a';
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
-const VISITS = 'https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/visits?limit=500';
+
 
 let CERT_CACHE = { at: 0, map: null };
 
@@ -126,23 +127,14 @@ async function recentErrors(env) {
   }
 }
 
+/* The panel and the public /stats page read the same thing: the counter's own aggregate
+   answer, total visits and today's visits, cached for five minutes. The panel used to
+   count rows in a 500-row listing of visits, so both of its numbers stopped at 500 and
+   its "today" started at 22:00 UTC instead of matching the stats page. */
 async function visits() {
   try {
-    const r = await fetch(VISITS, { headers: { accept: 'application/json' } });
-    if (!r.ok) {
-      logWarn('dev', 'visits_counter_status', { status: r.status });
-      return { today: null, total: null, source: 'unavailable' };
-    }
-    const j = await r.json();
-    const rows = Array.isArray(j) ? j : (j && (j.rows || j.visits)) || [];
-    const start = new Date(); start.setUTCHours(22, 0, 0, 0);
-    if (start.getTime() > Date.now()) start.setUTCDate(start.getUTCDate() - 1);
-    let today = 0;
-    rows.forEach(function (x) {
-      const t = Date.parse((x && (x.ts || x.time || x.at)) || '');
-      if (t && t >= start.getTime()) today++;
-    });
-    return { today: today, total: rows.length, source: 'worker' };
+    const v = await getVisits();
+    return { today: v.visits_today, total: v.total_visits, source: 'worker' };
   } catch (e) {
     logWarn('dev', 'visits_counter_unavailable', { e: errText(e) });
     return { today: null, total: null, source: 'unavailable' };
