@@ -986,16 +986,20 @@ function setLang(l){if(!langWarn())return;LANG4=(l==='ar'||l==='fr'||l==='de'||l
 
 const WORDS={"وظائف":["طبيب","مهندس","مدرس","طيار","موسيقي","محامي","شرطي","طباخ"],"حيوانات":["أسد","فيل","قطة","كلب","نمر","زرافة","حصان","دلفين"],"أماكن":["كافيه","فندق","مول","سوبر ماركت","مطار","مستشفى","شاطئ","مدرسة"],"دول":["مصر","السعودية","سوريا","إيطاليا","فرنسا","إسبانيا","الصين","الهند","أمريكا"],"أكل":["كشري","بيتزا","سوشي","نودلز","برجر"]};
 const MIX='ميكس',MIN=3;
-const IMP_PLAYERS_KEY='isq_imp_players';
+const IMP_PLAYERS_KEY='isq_players',IMP_PLAYERS_OLD='isq_imp_players';
 function loadImpPlayers(){
   try{
-    const a=JSON.parse(sessionStorage.getItem(IMP_PLAYERS_KEY)||'[]');
+    /* the list now survives a reload, a closed browser and a phone restart, so it
+       lives in localStorage. The old sessionStorage copy is read once and moved. */
+    let raw=localStorage.getItem(IMP_PLAYERS_KEY);
+    if(!raw){try{raw=sessionStorage.getItem(IMP_PLAYERS_OLD);if(raw)localStorage.setItem(IMP_PLAYERS_KEY,raw)}catch(e){}}
+    const a=JSON.parse(raw||'[]');
     if(!Array.isArray(a))return [];
     const seen=new Set();
     return a.filter(p=>typeof p==='string').map(p=>p.trim().slice(0,20)).filter(p=>{if(!p||seen.has(p))return false;seen.add(p);return true});
   }catch(e){return []}
 }
-function saveImpPlayers(){try{sessionStorage.setItem(IMP_PLAYERS_KEY,JSON.stringify(S.players))}catch(e){}}
+function saveImpPlayers(){try{localStorage.setItem(IMP_PLAYERS_KEY,JSON.stringify(S.players))}catch(e){}}
 const S={cat:MIX,players:loadImpPlayers(),scores:{},oddDiff:false};let G={};
 const app=document.getElementById('app'),$=s=>document.querySelector(s);
 const toTop=()=>{const sc=document.getElementById('scroll');if(sc)sc.scrollTop=0;window.scrollTo(0,0)};
