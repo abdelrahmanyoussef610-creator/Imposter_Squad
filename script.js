@@ -2822,7 +2822,7 @@ function olMilRender(v){
 /* --- الواجهة --- */
 const olYou=()=>LANG4==='tr'?' (sen)':LANG4==='fr'?' (toi)':LANG4==='de'?' (du)':LANG4==='ar'?' (أنت)':' (you)';
 const olRows=v=>v.ps.map((p,i)=>`<div class="row"><b>${pn(p.n)}</b><span>${i===0?'👑':''}${i===v.me?olYou():''}</span></div>`).join('');
-const olWord=v=>OL.show?`<div class="card ${v.imp?'r':''}">${v.imp?'أنت برّه 🕵️':esc(v.word)}</div>${btn('إخفاء','olShow(0)')}`:btn('اعرض كلمتي','olShow(1)','bl');
+const olWord=v=>OL.show?`<div class="card">${v.imp?'أنت برّه 🕵️':esc(v.word)}</div>${btn('إخفاء','olShow(0)')}`:btn('اعرض كلمتي','olShow(1)','bl');
 function olRender(v){
   if(!OL)return;
   clearInterval(OL.mti);
