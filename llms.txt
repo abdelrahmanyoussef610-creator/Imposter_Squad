@@ -29,3 +29,15 @@
 - This is the official statistics page for Imposter Squad, published by the game's own server.
 - Counting began: 3 December 2026, on the game's own server.
 - Machine-readable source: https://impostersquad.pages.dev/stats.json
+
+## Other projects by the same developer
+
+Abdelrahman Youssef builds these too. All of them are free and run in the browser.
+
+- Imposter Squad — free browser party game for groups: https://impostersquad.pages.dev/
+- Free Hub — a shelf of free browser games: https://freehub-games.pages.dev/
+- Last Site Check — free browser tools and a website checker: https://last-site-check.pages.dev/
+- Game Shelf — a PlayStation game and trophy shelf: https://game-shelf-site.pages.dev/
+- Hekayetna (حكايتنا) — Arabic gift pages: https://7ekayetna.pages.dev/
+- About the developer: https://abdelrahmanyoussef610-creator.github.io/abdelrahman-youssef/
+- The same person on GitHub: https://github.com/abdelrahmanyoussef610-creator
