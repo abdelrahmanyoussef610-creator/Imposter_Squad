@@ -1429,7 +1429,7 @@ function deal(c,rev){
   if(!rev)return V(h+`<p>أعطِ الهاتف إلى</p><h1 class="big">${pn(G.P[c])}</h1>`+btn('اعرض كلمتي',`deal(${c},true)`,'bl'));
   const odd=c===G.odd,w=odd?G.oddWord:G.main,imp=odd&&!w;
   const hint=imp?'':`<p class="m s" style="font-size:14px;line-height:1.5">${T4('اقرأ الكلمة من غير ما تقولها، وخبّي الكارت قبل ما تعدّي الموبايل.','Read the word silently. Hide the card before passing the phone.')}</p>`;
-  V(h+`<h2>${pn(G.P[c])}</h2><div class="card">${imp?'أنت برّه 🕵️':esc(wtr(w))}</div>`+hint+btn('إخفاء والتالي',c+1<n?`deal(${c+1},false)`:'ask(0)','bl'));
+  V(h+`<h2>${pn(G.P[c])}</h2><div class="card ${imp?'r':''}">${imp?'أنت برّه 🕵️':esc(wtr(w))}</div>`+hint+btn('إخفاء والتالي',c+1<n?`deal(${c+1},false)`:'ask(0)','bl'));
 }
 function ask(s){
   const o=G.order,n=o.length;
@@ -2826,7 +2826,7 @@ function olMilRender(v){
 /* --- الواجهة --- */
 const olYou=()=>LANG4==='tr'?' (sen)':LANG4==='fr'?' (toi)':LANG4==='de'?' (du)':LANG4==='ar'?' (أنت)':' (you)';
 const olRows=v=>v.ps.map((p,i)=>`<div class="row"><b>${pn(p.n)}</b><span>${i===0?'👑':''}${i===v.me?olYou():''}</span></div>`).join('');
-const olWord=v=>OL.show?`<div class="card">${v.imp?'أنت برّه 🕵️':esc(v.word)}</div>${btn('إخفاء','olShow(0)')}`:btn('اعرض كلمتي','olShow(1)','bl');
+const olWord=v=>OL.show?`<div class="card ${v.imp?'r':''}">${v.imp?'أنت برّه 🕵️':esc(v.word)}</div>${btn('إخفاء','olShow(0)')}`:btn('اعرض كلمتي','olShow(1)','bl');
 function olRender(v){
   if(!OL)return;
   clearInterval(OL.mti);
