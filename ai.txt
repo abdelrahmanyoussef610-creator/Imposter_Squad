@@ -22,3 +22,12 @@ Players page: https://impostersquad.pages.dev/players
 This is the official statistics page for Imposter Squad, published by the game's own server.
 Counting began: 2026-12-03
 Machine-readable source: https://impostersquad.pages.dev/stats.json
+
+Other projects by the same developer (Abdelrahman Youssef):
+Imposter Squad (free browser party game): https://impostersquad.pages.dev/
+Free Hub (free browser-game shelf): https://freehub-games.pages.dev/
+Last Site Check (free browser tools and a website checker): https://last-site-check.pages.dev/
+Game Shelf (PlayStation game and trophy shelf): https://game-shelf-site.pages.dev/
+Hekayetna (Arabic gift pages): https://7ekayetna.pages.dev/
+About the developer: https://abdelrahmanyoussef610-creator.github.io/abdelrahman-youssef/
+GitHub: https://github.com/abdelrahmanyoussef610-creator
