@@ -149,6 +149,11 @@
       "date": "2026-12-30",
       "ar": "اختيارات اللغة في شاشة تسجيل الدخول بقت بتظهر بشكل أوضح على الموبايلات الصغيرة.",
       "en": "Language choices on the sign-in screen now fit better on small phones."
+    },
+    {
+      "date": "2027-01-01",
+      "ar": "التعادل في التصويت مبقاش فيه إعادة تصويت: محدش بيخرج والامبوستر بيكمل الجولة. وخمّن الشخصية بقى ٣٠ شخصية زي صفحة القواعد.",
+      "en": "A tied vote no longer triggers a second vote: nobody is out and the imposter survives the round. Guess Who now has the 30 characters the rules page lists."
     }
   ]
 }

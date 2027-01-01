@@ -1,7 +1,35 @@
 {
-  "v": 32,
-  "date": "2026-12-05",
+  "v": 40,
+  "date": "2027-01-01",
   "items": [
+    {
+      "ar": "أسئلة المليون بقت بالعربي والإنجليزي والفرنسي والألماني، والأسئلة الدينية اتشالت من البنك.",
+      "en": "Millionaire questions now come in Arabic, English, French and German, and religious questions were removed from the bank.",
+      "fr": "Les questions du Millionnaire existent maintenant en arabe, anglais, français et allemand, et les questions religieuses ont été retirées.",
+      "de": "Die Millionär-Fragen gibt es jetzt auf Arabisch, Englisch, Französisch und Deutsch, und religiöse Fragen wurden entfernt.",
+      "tr": "Milyoner soruları artık Arapça, İngilizce, Fransızca ve Almanca var; dinî sorular bankadan çıkarıldı."
+    },
+    {
+      "ar": "التعادل في التصويت مبقاش فيه إعادة تصويت: محدش بيخرج والامبوستر بيكمل الجولة.",
+      "en": "A tied vote no longer triggers a second vote: nobody is out and the imposter survives the round.",
+      "fr": "Une égalité ne déclenche plus de second vote : personne n’est éliminé et l’imposteur survit au tour.",
+      "de": "Bei Stimmengleichheit gibt es keine zweite Abstimmung mehr: niemand fliegt raus und der Imposter übersteht die Runde.",
+      "tr": "Oylar eşit çıkarsa artık ikinci oylama yok: kimse elenmez ve hilekâr turu atlatır."
+    },
+    {
+      "ar": "خمّن الشخصية بقى فيه ٣٠ شخصية زي ما مكتوب في صفحة القواعد.",
+      "en": "Guess Who now has the 30 characters the rules page lists.",
+      "fr": "Qui est-ce a maintenant les 30 personnages listés dans les règles.",
+      "de": "Wer ist es hat jetzt die 30 Charaktere, die in den Regeln stehen.",
+      "tr": "Bil bakalım kim artık kurallar sayfasındaki 30 karakterle oynanıyor."
+    },
+    {
+      "ar": "اللعبة بقت أسهل في الوصول ليها: خريطة للموقع وروابط في صفحة الأسئلة الشائعة، وشارة Glaze Games على نسخة الـ embed.",
+      "en": "The game is easier to find: a sitemap, links on the FAQ page, and a Glaze Games badge on the embed build.",
+      "fr": "Le jeu est plus facile à trouver : un sitemap, des liens dans la FAQ et un badge Glaze Games sur la version embed.",
+      "de": "Das Spiel ist leichter zu finden: eine Sitemap, Links in den FAQ und ein Glaze-Games-Badge in der Embed-Version.",
+      "tr": "Oyunu bulmak kolaylaştı: site haritası, SSS sayfasında bağlantılar ve embed sürümünde Glaze Games rozeti."
+    },
     {
       "ar": "مساعد اللعبة بقى اسمه كاثرين",
       "en": "The game's helper is now called Catherine",

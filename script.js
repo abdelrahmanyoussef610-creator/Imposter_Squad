@@ -730,10 +730,11 @@ function adSlotSync(){try{const s=document.getElementById('ad-slot-bottom');if(!
      it is still below the fold */
   if(show&&s.style.display==='none'){const r=s.getBoundingClientRect();if(r.top<window.innerHeight)return}
   s.style.display=show?'':'none';s.setAttribute('data-hid',show?'0':'1')}catch(e){}}
-function adFill(){try{if(!ADS.enabled)return;const s=document.getElementById('ad-slot-bottom');if(!s)return;const o=s.querySelector('ins.adsbygoogle');if(o){const n=o.cloneNode(false);n.removeAttribute('data-ad-status');o.parentNode.replaceChild(n,o)};(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}}
+function adFill(){try{if(!ADS.enabled||!ADS.consent)return;const s=document.getElementById('ad-slot-bottom');if(!s)return;const o=s.querySelector('ins.adsbygoogle');if(o){const n=o.cloneNode(false);n.removeAttribute('data-ad-status');o.parentNode.replaceChild(n,o)};(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}}
 window.adsbygoogle=window.adsbygoogle||[];
 window.adBreak=window.adConfig=function(o){window.adsbygoogle.push(o)};
-ADS.ready=ADS.enabled&&!/X{6,}/.test(ADS.client);
+ADS.consent=(function(){try{return localStorage.getItem('isq_ads_consent')==='1'}catch(e){return false}})();
+ADS.ready=ADS.enabled&&ADS.consent&&!/X{6,}/.test(ADS.client);
 (function(){try{
   if(!ADS.ready||document.querySelector('script[data-ad-client],script[src*="adsbygoogle.js"]'))return;
   const s=document.createElement('script');s.async=true;s.setAttribute('data-ad-client',ADS.client);
@@ -741,7 +742,7 @@ ADS.ready=ADS.enabled&&!/X{6,}/.test(ADS.client);
   s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
   document.head.appendChild(s);
 }catch(e){}})();
-if(ADS.enabled)try{adConfig({preloadAdBreaks:'on',sound:CFG.sound?'on':'off'})}catch(e){}
+if(ADS.enabled&&ADS.consent)try{adConfig({preloadAdBreaks:'on',sound:CFG.sound?'on':'off'})}catch(e){}
 function adReward(name,onReward){
   if(ADS.busy)return;
   if(!ADS.ready){coinToast('الإعلانات مش متفعّلة');return}
@@ -1424,7 +1425,7 @@ function deal(c,rev){
   if(!rev)return V(h+`<p>أعطِ الهاتف إلى</p><h1 class="big">${pn(G.P[c])}</h1>`+btn('اعرض كلمتي',`deal(${c},true)`,'bl'));
   const odd=c===G.odd,w=odd?G.oddWord:G.main,imp=odd&&!w;
   const hint=imp?'':`<p class="m s" style="font-size:14px;line-height:1.5">${T4('اقرأ الكلمة من غير ما تقولها، وخبّي الكارت قبل ما تعدّي الموبايل.','Read the word silently. Hide the card before passing the phone.')}</p>`;
-  V(h+`<h2>${pn(G.P[c])}</h2><div class="card ${imp?'r':''}">${imp?'أنت برّه 🕵️':esc(wtr(w))}</div>`+hint+btn('إخفاء والتالي',c+1<n?`deal(${c+1},false)`:'ask(0)','bl'));
+  V(h+`<h2>${pn(G.P[c])}</h2><div class="card">${imp?'أنت برّه 🕵️':esc(wtr(w))}</div>`+hint+btn('إخفاء والتالي',c+1<n?`deal(${c+1},false)`:'ask(0)','bl'));
 }
 function ask(s){
   const o=G.order,n=o.length;
@@ -2615,7 +2616,7 @@ function olView(i){
   if(o.ph==='ask')v.order=R.order;
   if(o.ph==='vote'){v.my=R.votes[i];if(R.tied)v.tied=R.tied}
   if(o.ph==='guess'){v.odd=R.odd;if(i===R.odd)v.opts=R.options}
-  if(o.ph==='final'){v.odd=R.odd;v.main=R.main;v.oddWord=R.oddWord;v.msg=R.msg;v.win=R.win;v.col=R.win?'red':'green'}
+  if(o.ph==='final'){v.odd=R.odd;v.main=R.main;v.oddWord=R.oddWord;v.msg=R.msg;v.win=R.win;v.col=R.win?'green':'red'}
   return v;
 }
 function olNew(){
