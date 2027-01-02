@@ -3,7 +3,7 @@
    was holding. Nothing that carries a ?v= string is precached: versioned scripts and
    styles are always fetched from the network first, so a stored copy can never win
    over a fresh deploy. */
-var CACHE = 'isq-live-20270102c';
+var CACHE = 'isq-live-20270102d';
 var SHELL = [
   './',
   'index.html',

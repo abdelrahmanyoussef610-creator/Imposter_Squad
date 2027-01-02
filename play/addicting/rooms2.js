@@ -385,9 +385,30 @@
       var still = N.ps.indexOf(seat) >= 0;
       if (!still || !seat.gone) return;
       N.ps = N.ps.filter(function (x) { return x !== seat; });
-      if (N.ph !== 'lobby' && N.ph !== 'reveal' && activePs().length < 3) {
+      /* the seat takes its own vote and its "seen" mark with it: a vote left behind
+         kept counting in the tally, and a missing one kept the round waiting for a
+         player who is not here any more */
+      try { delete N.votes[seat.id]; } catch (e) {}
+      try { delete N.seen[seat.id]; } catch (e) {}
+      N.order = (N.order || []).filter(function (x) { return x !== seat.id; });
+      /* the imposter leaving ends the round: there is nobody left to catch */
+      if (N.game === 'imp' && N.impId === seat.id && (N.ph === 'deal' || N.ph === 'ask' || N.ph === 'vote')) {
+        N.impLeft = String(seat.name || '');
+        N.outId = null; N.caught = false; N.tied = false; N.jokerOut = false;
+        N.ph = 'reveal';
+      } else if (N.ph !== 'lobby' && N.ph !== 'reveal' && activePs().length < minP(N.game)) {
+        /* every mode has its own minimum, so Oops keeps going with two while
+           Imposter, which is built for three, goes back to the lobby */
         N.ph = 'lobby';
         setErr(L('لاعب خرج — رجعنا للوبي', 'A player left, back to the lobby'));
+      } else if (N.ph === 'deal' && allSeen()) {
+        /* the player who had not seen their card is the one who left, so the round
+           moves on instead of sitting on the deal screen */
+        N.ph = 'ask';
+      } else if (N.ph === 'vote' && allVoted()) {
+        /* their vote went with them, so the tally is complete now */
+        tally();
+        return;
       }
       bcast();
     }, 12000);
@@ -552,16 +573,31 @@
     return 10;
   }
 
+  /* the correct option used to travel to every guest inside the state, so the answer
+     was readable in devtools before anybody had answered. Guests get the question and
+     the options without the flag; the flag goes out only with the reveal. */
+  function milState() {
+    var st = null;
+    try { st = window.MILROOM && window.MILROOM.state ? window.MILROOM.state() : null; } catch (e) { st = null; }
+    if (!st) return null;
+    if (st.phase !== 'rev' && st.phase !== 'over') {
+      st.opts = (st.opts || []).map(function (o) { return { t: o.t }; });
+      st.qs = (st.qs || []).map(function (q) { return { q: q.q, flag: q.flag, emoji: q.emoji }; });
+    }
+    return st;
+  }
+
   function pub() {
     return {
       ph: N.ph, code: N.code, round: N.round, game: N.game, cat: N.cat, diff: !!N.diff,
       roles: N.roles, roleOf: (N.ph === 'reveal' ? N.roleOf : {}),
       op: (N.ph === 'oopsplay' && window.OOPSROOM) ? window.OOPSROOM.state() : null,
-      mil: (N.ph === 'milplay' && window.MILROOM) ? window.MILROOM.state() : null,
+      mil: (N.ph === 'milplay' && window.MILROOM) ? milState() : null,
       ps: N.ps.map(function (p) { return { id: p.id, name: p.name, ready: !!p.ready, score: p.score || 0 }; }),
       order: N.order, votes: N.votes,
       seenCount: Object.keys(N.seen).filter(function (k) { return N.seen[k]; }).length,
       impId: N.ph === 'reveal' ? N.impId : '',
+      impLeft: N.impLeft || '',
       word: N.ph === 'reveal' ? N.word : '',
       tied: !!N.tied, tieIds: N.tieIds || null, revoted: !!N.revoted,
       pb: N.pub.on ? { name: N.pub.name, until: N.pub.until } : null,
@@ -892,7 +928,7 @@
     var ids = N.ps.map(function (p) { return p.id; });
     N.impId = ids[Math.floor(Math.random() * ids.length)];
     try { N.order = shuf(ids); } catch (e) { N.order = ids.slice(); }
-    N.votes = {}; N.seen = {}; N.caught = null; N.tied = false; N.err = '';
+    N.votes = {}; N.seen = {}; N.caught = null; N.tied = false; N.err = ''; N.impLeft = '';
     N.tieIds = null; N.revoted = false;
     N.ph = 'deal';
     N.roleOf = {}; N.twinOf = {};
@@ -1465,7 +1501,7 @@
       (N.tied ? '<p class="m">' + L('تعادل — محدش خرج، والجاسوس نجا', 'Tie - nobody is out, the imposter survives') + '</p>' : '') +
       (N.jokerOut ? '<p class="m" style="color:var(--green)">🃏 ' + L('الجوكر كسب!', 'The Joker wins!') + '</p>' : '') +
       '<p class="m">' + L('الجاسوس كان', 'The imposter was') + '</p>' +
-      '<h1 class="big" style="color:var(--red)">' + esc2(nameOf(N.impId)) + '</h1>' +
+      '<h1 class="big" style="color:var(--red)">' + esc2(N.impLeft || nameOf(N.impId)) + '</h1>' +
       '<p>' + L('الكلمة', 'Word') + ': <b>' + esc2(N.word) + '</b></p>' +
       '<div class="jzt"><div class="jzt-h">' + L('التصويت', 'Votes') + '</div>' + rows + '</div>' +
       (N.role === 'host' ? (typeof btn === 'function' ? btn(L('جولة جديدة', 'New round'), 'r2start()', 'bl') : '') : '<p class="m s">' + L('مستني الهوست', 'Waiting for the host') + '</p>'));
