@@ -597,6 +597,7 @@
       order: N.order, votes: N.votes,
       seenCount: Object.keys(N.seen).filter(function (k) { return N.seen[k]; }).length,
       impId: N.ph === 'reveal' ? N.impId : '',
+      impLeft: N.impLeft || '',
       word: N.ph === 'reveal' ? N.word : '',
       tied: !!N.tied, tieIds: N.tieIds || null, revoted: !!N.revoted,
       pb: N.pub.on ? { name: N.pub.name, until: N.pub.until } : null,

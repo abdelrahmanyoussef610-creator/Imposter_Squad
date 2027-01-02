@@ -2798,16 +2798,16 @@ function olRender(v){
       b+=okn?btn('ابدأ',"olSend({t:'start'})",'bl'):`<p class="m">محتاج ${lim[0]===lim[1]?lim[0]:lim[0]+'–'+lim[1]} لاعبين</p>`;
     }else{
       b+=`<p class="m">اللعبة: ${OLGM.find(x=>x[0]===g)[1]}</p>`;
-      if(g==='imp')b+=`<p class="m">الفئة: ${v.cfg.cat}</p>${v.cfg.diff?'<p class="m">الامبوستر ياخد كلمة مختلفة</p>':''}`;
+      if(g==='imp')b+=`<p class="m">الفئة: ${esc(v.cfg.cat)}</p>${v.cfg.diff?'<p class="m">الامبوستر ياخد كلمة مختلفة</p>':''}`;
       if(g==='mil'){const omp=v.cfg.mp&&v.cfg.mp.length?v.cfg.mp:MP.map(p=>p.id);b+=`<p class="m">المواضيع: ${esc(MP.filter(p=>omp.includes(p.id)).map(p=>p.title).join('، '))}</p><p class="m">الصعوبة: ${{ladder:'📈 متدرج','1':'🟢 عادي','2':'🟡 صعب','3':'🔴 اكستريم'}[v.cfg.md||'ladder']}</p>`}
       b+=`<p class="m">مستني الهوست</p>`;
     }
   }else if(v.ph==='word'){
     const me=v.ps[v.me];
-    b=`<p class="m">الفئة: ${v.cat}</p>${olWord(v)}${me.r?'<p class="m">مستني الباقي…</p>':btn('جاهز ✔',"olSend({t:'ready'})",'g')}${v.ps.map(p=>`<div class="row"><b>${pn(p.n)}</b><span>${p.g?'❌':p.r?'✔':'…'}</span></div>`).join('')}${cancel}`;
+    b=`<p class="m">الفئة: ${esc(v.cat)}</p>${olWord(v)}${me.r?'<p class="m">مستني الباقي…</p>':btn('جاهز ✔',"olSend({t:'ready'})",'g')}${v.ps.map(p=>`<div class="row"><b>${pn(p.n)}</b><span>${p.g?'❌':p.r?'✔':'…'}</span></div>`).join('')}${cancel}`;
   }else if(v.ph==='ask'){
     const n=v.order.length;
-    b=`<p class="m">الفئة: ${v.cat}</p>${olWord(v)}<h2>اسألوا بعض</h2>${v.order.map((a,k)=>`<div class="row"><b>${pn(v.ps[a].n)}</b><span>يسأل ⬅</span><b>${pn(v.ps[v.order[(k+1)%n]].n)}</b></div>`).join('')}${host?btn('ابدأ التصويت',"olSend({t:'tovote'})",'bl'):'<p class="m">مستني الهوست يبدأ التصويت</p>'}${cancel}`;
+    b=`<p class="m">الفئة: ${esc(v.cat)}</p>${olWord(v)}<h2>اسألوا بعض</h2>${v.order.map((a,k)=>`<div class="row"><b>${pn(v.ps[a].n)}</b><span>يسأل ⬅</span><b>${pn(v.ps[v.order[(k+1)%n]].n)}</b></div>`).join('')}${host?btn('ابدأ التصويت',"olSend({t:'tovote'})",'bl'):'<p class="m">مستني الهوست يبدأ التصويت</p>'}${cancel}`;
   }else if(v.ph==='vote'){
     const nv=v.ps.filter(p=>p.v).length;
     const cand=v.tied||v.ps.map((p,j)=>j);
@@ -2820,7 +2820,7 @@ function olRender(v){
   }else if(v.ph==='final'){
     if(OL.paid!==v.rid){OL.paid=v.rid;if((v.me===v.odd)===v.win){dchAdd('online');winReward()}}
     const rows=[...v.ps].sort((a,c)=>c.s-a.s).map(p=>`<div class="sc"><span>${pn(p.n)}</span><span>${p.s}</span></div>`).join('');
-    b=`<h1 style="color:var(--${v.col})">${v.msg}</h1><p>الكلمة: <b>${esc(v.main)}</b> · الفئة: ${v.cat}</p>${v.oddWord?`<p class="m">كلمة الامبوستر كانت: ${esc(v.oddWord)}</p>`:''}<p class="m">الامبوستر كان: ${pn(v.ps[v.odd].n)}</p><p class="m">النقاط</p>${rows}${host?`<div class="wrap">${btn('دور جديد',"olSend({t:'again'})",'bl')}${btn('رجوع للوبي',"olSend({t:'lobby'})")}</div>`:'<p class="m">مستني الهوست</p>'}`;
+    b=`<h1 style="color:var(--${esc(v.col)})">${esc(v.msg)}</h1><p>الكلمة: <b>${esc(v.main)}</b> · الفئة: ${esc(v.cat)}</p>${v.oddWord?`<p class="m">كلمة الامبوستر كانت: ${esc(v.oddWord)}</p>`:''}<p class="m">الامبوستر كان: ${pn(v.ps[v.odd].n)}</p><p class="m">النقاط</p>${rows}${host?`<div class="wrap">${btn('دور جديد',"olSend({t:'again'})",'bl')}${btn('رجوع للوبي',"olSend({t:'lobby'})")}</div>`:'<p class="m">مستني الهوست</p>'}`;
   }
   V(hd+b+exit);
 }

@@ -1195,7 +1195,9 @@
       tip = L('هدفك إن الناس تصوّت عليك — لو طلعت في التصويت، انت اللي كسبت.', 'Get yourself voted out and you win.');
     } else if (role === 'twin') {
       cardHtml = '<div class="card">👯 ' + L('أنت التوأم', 'You are a Twin') + '<br><span style="font-size:22px">' + esc2(sec.word || '') + '</span></div>';
-      tip = L('شريكك: ' + (sec.twin || '?') + ' — متصوّتش عليه.', 'Your twin: ' + (sec.twin || '?') + ' - never vote for them.');
+      /* the twin's name comes from another phone: escape it before it lands in the card */
+      var twNm = esc2(sec.twin || '?');
+      tip = L('شريكك: ' + twNm + ' — متصوّتش عليه.', 'Your twin: ' + twNm + ' - never vote for them.');
     } else {
       cardHtml = '<div class="card">' + esc2(sec.word || '') + '</div>';
     }

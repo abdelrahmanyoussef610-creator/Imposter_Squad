@@ -54,7 +54,8 @@
   function O_OFF() { try { return O; } catch (e) { return null; } }
   function O_SET(v) { try { O = v; } catch (e) {} }
   function RN() { try { return window.R2DEBUG || {}; } catch (e) { return {}; } }
-  function nameOf(id) { try { return (RN().ps || []).filter(function (p) { return p.id === id; })[0].name; } catch (e) { return '?'; } }
+  /* names arrive from other players' phones, so they are text, never markup */
+  function nameOf(id) { try { return esc2((RN().ps || []).filter(function (p) { return p.id === id; })[0].name); } catch (e) { return '?'; } }
 
   /* every legal move for the current card */
   function moves(id, c) {
@@ -276,7 +277,16 @@
     start: function (ids) { newGame(ids); return B; },
     draw: draw, pick: pick, moves: moves, view: view, place: place,
     state: function () { return B ? { ids: B.ids, pawns: B.pawns, turn: B.turn, card: B.card, phase: B.phase, msgK: B.msgK, bumpNames: B.bumpNames, winner: B.winner } : null; },
-    load: function (s) { if (s) B = s; return B; }
+    /* the state comes from the host's phone: a tag can never start in it */
+    load: function (s) {
+      if (s) {
+        if (typeof s.msg === 'string') s.msg = s.msg.replace(/</g, '&lt;');
+        if (s.msgK && typeof s.msgK.n === 'string') s.msgK.n = s.msgK.n.replace(/</g, '&lt;');
+        if (Array.isArray(s.bumpNames)) s.bumpNames = s.bumpNames.map(function (x) { return String(x).replace(/</g, '&lt;'); });
+        B = s;
+      }
+      return B;
+    }
   };
   function esc2(s) { try { return esc(String(s)); } catch (e) { return String(s); } }
 })();

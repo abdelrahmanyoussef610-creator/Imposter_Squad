@@ -27,7 +27,9 @@
   }
   function TL4(a, e, f, d) { try { return LANG4 === 'ar' ? a : (LANG4 === 'tr' ? (typeof TRX === 'function' ? TRX(e) : e) : (LANG4 === 'fr' ? (f || e) : (LANG4 === 'de' ? (d || e) : e))); } catch (x) { return a; } }
   function RN() { try { return window.R2DEBUG || {}; } catch (e) { return {}; } }
-  function nameOf(id) { try { return (RN().ps || []).filter(function (p) { return p.id === id; })[0].name; } catch (e) { return '?'; } }
+  /* names arrive from other players' phones, so they are text, never markup */
+  function esc2(s) { try { return esc(String(s)); } catch (e) { return String(s); } }
+  function nameOf(id) { try { return esc2((RN().ps || []).filter(function (p) { return p.id === id; })[0].name); } catch (e) { return '?'; } }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function shuf(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function fmt(n) { try { return Number(n).toLocaleString('en-US'); } catch (e) { return String(n); } }
@@ -65,7 +67,8 @@
     M.answers = {};
     M.phase = 'q';
     M.deadline = Date.now() + 25000;
-    M.msg = TL4('السؤال ', 'Question ', 'Question ', 'Frage ') + '<span dir="ltr" style="unicode-bidi:isolate">' + (M.i + 1) + ' / ' + M.qs.length + '</span>';
+    /* plain text: the only thing that ever renders this is the winner line */
+    M.msg = TL4('السؤال ', 'Question ', 'Question ', 'Frage ') + (M.i + 1) + ' / ' + M.qs.length;
   }
   function answer(id, i) {
     if (!M || M.phase !== 'q') return false;
@@ -165,6 +168,7 @@
       return false;
     },
     state: function () { return M ? { ids: M.ids, qs: M.qs, i: M.i, phase: M.phase, answers: M.answers, scores: M.scores, ok: M.ok, deadline: M.deadline, msg: M.msg, opts: M.opts, winner: M.winner } : null; },
-    load: function (s) { if (s) M = s; return M; }
+    /* the state comes from the host's phone: a tag can never start in it */
+    load: function (s) { if (s) { if (typeof s.msg === 'string') s.msg = s.msg.replace(/</g, '&lt;'); M = s; } return M; }
   };
 })();
