@@ -19,7 +19,7 @@ function countryName(code) {
 export async function onRequest(context) {
   const headers = {
     'content-type': 'application/json; charset=utf-8',
-    'cache-control': 'public, max-age=300, stale-while-revalidate=600',
+    'cache-control': 'no-store',
     'access-control-allow-origin': '*',
     'x-content-type-options': 'nosniff'
   };

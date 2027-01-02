@@ -209,7 +209,7 @@ function shell(lang, t, body, status) {
     status: status || 200,
     headers: {
       'content-type': 'text/html; charset=utf-8',
-      'cache-control': status && status >= 500 ? 'no-store' : 'public, max-age=300, stale-while-revalidate=600',
+      'cache-control': status && status >= 500 ? 'no-store' : 'no-store',
       'x-content-type-options': 'nosniff'
     }
   });

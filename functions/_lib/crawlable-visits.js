@@ -77,7 +77,7 @@ export async function crawlableVisits(context, format) {
     if (page && !SLOT.test(base)) throw new Error('visit stats template slot missing');
     const data = await getVisits();
     body = page ? base.replace(SLOT, () => htmlStats(data, format === 'tr')) : base + textStats(data, format === 'llms');
-    headers.set('cache-control', 'public, max-age=60');
+    headers.set('cache-control', 'no-store');
   } catch (error) {
     logWarn('crawlable-visits', 'temporarily_unavailable', { format, e: errText(error) });
     // Keep these pages and their non-stat content readable; do not show old figures or zero.

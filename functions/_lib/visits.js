@@ -2,14 +2,13 @@
    It asks the existing counter endpoint server-side and rebuilds the answer from a
    fixed whitelist, so only aggregate numbers can ever reach a visitor: no names,
    emails, phone numbers, IP addresses, device ids, per-visit rows or visit times.
-   The answer is cached at the edge for 5 minutes so crawlers cannot hammer the
-   counter, and the counter endpoint itself is never exposed or changed. */
+   It is read fresh on every request (no edge cache), so the stats pages and
+   /stats.json always show the counter's current reading. The counter endpoint
+   itself is never exposed or changed. */
 
-import { logWarn, logError, errText } from './log.js';
+import { logError } from './log.js';
 
 const UPSTREAM = 'https://rex-ai.abdelrahmanyoussef610-d05.workers.dev/visits-total';
-const CACHE_KEY = 'https://stats.internal/visits-v1';
-const TTL = 300;
 
 export const COUNTING_SINCE = '2026-12-03';
 
@@ -19,31 +18,10 @@ function count(v) {
   return Number.isSafeInteger(n) && n >= 0 ? n : null;
 }
 
-function edgeCache() {
-  try {
-    return typeof caches !== 'undefined' && caches.default ? caches.default : null;
-  } catch (e) {
-    return null;
-  }
-}
-
 export async function getVisits() {
-  const cache = edgeCache();
-  if (cache) {
-    try {
-      const hit = await cache.match(new Request(CACHE_KEY));
-      if (hit) {
-        const cached = await hit.json();
-        if (cached && cached.ok) return cached;
-      }
-    } catch (e) {
-      logWarn('visits', 'cache_read_failed', { e: errText(e) });
-    }
-  }
-
   const res = await fetch(UPSTREAM, {
     headers: { accept: 'application/json' },
-    cf: { cacheTtl: TTL, cacheEverything: true }
+    cf: { cacheTtl: 0, cacheEverything: false }
   });
   if (!res.ok) {
     logError('visits', 'counter_status', { status: res.status });
@@ -74,17 +52,5 @@ export async function getVisits() {
     throw new Error('counter shape changed');
   }
 
-  if (cache) {
-    try {
-      await cache.put(
-        new Request(CACHE_KEY),
-        new Response(JSON.stringify(out), {
-          headers: { 'content-type': 'application/json', 'cache-control': 'max-age=' + TTL }
-        })
-      );
-    } catch (e) {
-      logWarn('visits', 'cache_write_failed', { e: errText(e) });
-    }
-  }
   return out;
 }
